@@ -17,6 +17,7 @@ Start with the root README, canonical product brief, and feature table. Then rea
 | --- | --- |
 | Product purpose, users, long-term direction | `docs/product/SyncrAI_Product_Context_and_Roadmap.md` (canonical); `docs/product/SyncrAI.md` (expanded concept) |
 | MVP 1 requirements versus stretch/later releases | `docs/product/SyncrAI-MVP1-Features.md` |
+| Synthetic business examples, expected outcomes, proposed fixture policies | `docs/product/xSyncrAI-MVP1-Business-Scenarios.md` (draft acceptance companion; conventions require confirmation) |
 | Services, HTTP contracts, data ownership, workers, pipeline | `docs/architecture/SyncrAI-MVP1-Architecture.md` |
 | Owner registration, sessions, organization boundaries, open decisions | `docs/architecture/xSyncrAI-Account-Access.md` |
 | Client links, expiring codes, upload restrictions, local email | `docs/architecture/SyncrAI-Client-Intake.md` |
