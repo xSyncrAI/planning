@@ -12,6 +12,7 @@ An AI-native business reconciliation, exception-management, and evidence-backed 
 | [`docs/history/`](docs/history/) | Roadmap alignment and planning decision history |
 | [`presentations/`](presentations/) | Project overview in PowerPoint/Keynote, speaking script, and task-tracking PowerPoint |
 | [`mocks/`](mocks/) | Interactive HTML prototype and usage notes |
+| [`skills/`](skills/) | Shareable project-context skill for teammate onboarding |
 
 ## Start here
 
@@ -23,6 +24,12 @@ An AI-native business reconciliation, exception-management, and evidence-backed 
 6. Open [the HTML prototype](mocks/index.html) to explore the proposed user experience; see its [usage notes](mocks/README.md).
 
 For access design, see [owner account creation](docs/architecture/xSyncrAI-Account-Access.md) and [secure client uploads](docs/architecture/SyncrAI-Client-Intake.md). For presenting the project, use the [overview PowerPoint](presentations/SyncrAI-MVP1-POC.pptx), [Keynote copy](presentations/SyncrAI-MVP1-POC.key), and [speaking script](presentations/SyncrAI-Presentation-Script.txt).
+
+## Team onboarding skill
+
+The shareable [xSyncrAI project-context skill](skills/xsyncrai-project-context/SKILL.md) guides a teammate or AI assistant through the documentation, MVP boundaries, architecture, client uploads, and delivery backlog. It reads the maintained project documents rather than replacing them.
+
+To use it from this checkout, ask your assistant: “Read `skills/xsyncrai-project-context/SKILL.md` and use it to onboard me to xSyncrAI. Explain how MVP 1 works and which documents and stories matter for my role.” Teammates can also read the file directly. This repository copy has not been installed into anyone's personal skill directory; its UI metadata is included for use when installed.
 
 ## Scope and status
 

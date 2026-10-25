@@ -1,0 +1,4 @@
+interface:
+  display_name: "xSyncrAI Project Context"
+  short_description: "Understand xSyncrAI plans, scope, and architecture"
+  default_prompt: "Use $xsyncrai-project-context to onboard me to xSyncrAI, explain how MVP 1 works, and point me to the documentation relevant to my role."
