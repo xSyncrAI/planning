@@ -1,20 +1,21 @@
-SyncrAI — Presentation Script
-Approximate duration: five minutes
+xSyncrAI — Presentation Script
+Approximate duration: five to six minutes
+Product framing and FastAPI/PostgreSQL architecture aligned on October 25, 2026. The PowerPoint and Keynote slides now match this direction and retain a closing Questions slide.
 
 SLIDE 1 — SYNCRAI: THE PROBLEM
 
-Our project is called SyncrAI, an AI-assisted reconciliation and exception review system.
+Our project is called xSyncrAI, an AI-native business reconciliation, exception-management, and evidence-backed reporting platform. Procure-to-pay is our first Business Pack, with its own rules and review process.
 
 Accounts payable teams need to verify that invoices agree with purchase orders, receiving records, and supplier information. But the evidence needed to make that decision often sits across different documents, spreadsheets, and emails.
 
 For example, an invoice might show a higher price than the purchase order, while a separate supplier email explains a recent price change. Someone still needs to find that email, check whether it applies, and determine whether the change was authorized.
 
-That investigation can repeat across several invoices. SyncrAI aims to reduce this manual effort while keeping people responsible for decisions that require business judgment.
+That investigation can repeat across several invoices. xSyncrAI aims to reduce this manual effort while keeping people responsible for decisions that require business judgment.
 
 
 SLIDE 2 — THE SOLUTION
 
-SyncrAI brings the relevant evidence together into one invoice case.
+xSyncrAI brings the relevant evidence together into one invoice case.
 
 First, it connects the invoice to supporting records, such as its purchase order and receipts. Then it applies explicit business rules to check prices, quantities, and required information.
 
@@ -29,15 +30,17 @@ SLIDE 3 — MVP 1 FEATURES
 
 For our first proof of concept, we’re focusing on a complete invoice-review workflow using synthetic business data.
 
-Users will upload invoices and supporting files. The system will extract invoice fields, flag uncertain values, and allow corrections.
+Phase 1 includes secure client intake. An authenticated owner creates a client-bound upload request. The client uses a single-use email code that expires after ten minutes to access an upload-only session. The owner can revoke access and reviews submitted files in the intake inbox. Proposed defaults also include a 24-hour invitation and a 30-minute session.
+
+Internal users can also upload directly. The system will extract invoice fields, flag uncertain values, and allow corrections.
 
 It will match related records and run checks for issues such as price differences, quantity mismatches, missing evidence, and possible duplicate invoices.
 
 Reviewers will have a queue showing which cases need attention. Inside each case, they can inspect the evidence, read an AI-generated explanation, record a decision, and view its history.
 
-We’ll evaluate the results against known expected outcomes.
+We’ll evaluate the results against known expected outcomes, including unsafe auto-clears, structured-output validity, evidence traceability, and processing reliability.
 
-Our stretch feature is grouping exceptions with the same underlying cause so a reviewer could resolve several equivalent issues together.
+MVP 1 stretch features include CSV export, suggested exception groups, and scoped batch decisions so a reviewer could resolve equivalent issues together. MVP 2 focuses on exception intelligence and reducing human decisions. MVP 3 turns repeated approved resolutions into policy proposals that require human approval before deterministic rules execute them.
 
 
 SLIDE 4 — HIGH-LEVEL DESIGN ARCHITECTURE
@@ -46,13 +49,13 @@ We’re proposing three repositories.
 
 The first contains the React frontend, where users upload documents and review cases.
 
-The second contains the Flask application API. This manages business records, evidence access, case statuses, and reviewer decisions.
+The second contains the FastAPI application API. This manages owner authentication, client upload requests and verification, business records, evidence access, and reviewer decisions.
 
-The third contains a separate Flask workflow service using LangGraph. The application API submits analysis requests to this service over HTTP.
+The third contains a separate FastAPI workflow service using LangGraph. The application API submits analysis requests to this service over HTTP.
 
 Background workers handle processing so users don’t need to keep a request open while the AI runs.
 
-MongoDB stores the application records and workflow jobs, with separate database ownership for each service. Original evidence files stay in persistent file storage.
+PostgreSQL stores the application records and workflow jobs, with separate schemas and access roles for each service. Original evidence files stay in persistent file storage.
 
 This separation lets us develop the user experience and analysis workflow independently while keeping the application API in control of business outcomes.
 
@@ -61,11 +64,11 @@ SLIDE 5 — THE AGENTIC WORKFLOW
 
 LangGraph coordinates the analysis through a defined sequence of steps.
 
-First, the workflow validates the inputs and loads the evidence. Next, AI extracts structured invoice fields, and validation checks identify missing or uncertain information.
+Before the agentic workflow begins, the application API verifies uploader access and validates the submitted files. The owner starts reconciliation on validated evidence. First, the workflow loads that evidence. Next, AI extracts structured invoice fields, and validation checks identify missing or uncertain information.
 
 The workflow then matches the invoice to supporting records, using exact identifiers wherever possible and flagging ambiguous matches.
 
-Python rules perform the reconciliation checks. AI then summarizes the findings and cites the supporting evidence.
+Python rules perform the reconciliation checks. AI then summarizes the findings and cites the supporting evidence. Any proposed common cause remains a hypothesis unless the evidence establishes it.
 
 The application API validates the result and routes the case. If every required check passes, the case can clear automatically. Failed or unresolved checks go to human review.
 

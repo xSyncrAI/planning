@@ -1,0 +1,798 @@
+# xSyncrAI — MVP 1 Delivery Backlog
+
+This is the editable planning source for the task-tracking presentation. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. All start **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
+
+## Tracking conventions
+
+- Issue IDs use `xSyncrAI-001` onward and remain stable. Dependencies use complete IDs.
+- Types distinguish implementation tasks, user-facing stories, and design spikes. P0 means dependency/security/acceptance critical; P1 is still required core work; P2 is stretch.
+- Board states: To Do, In Progress, In Review, Done, Blocked. A completed story includes acceptance evidence and linked implementation/checks. A mock alone does not satisfy API/security stories.
+- Phase 1 is foundations and secure intake. Phase 2 adds reconciliation, processing, and review. Phase 3 validates the complete MVP. The final release needs every core item, not Phase 1 alone.
+- Proposed owner onboarding is email/password registration and one organization per owner, verified through Mailpit. Clients have no accounts and use request-scoped verification. This assumption awaits product confirmation in xSyncrAI-009.
+- Local mail uses Mailpit and real randomly generated server codes. Tests use a controlled clock and captured inbox, never a fixed public code or a production bypass. Local services bind to loopback; no public email infrastructure or SMTP server development is required.
+
+## Scope totals
+
+| Delivery group | Items | Initial state |
+| --- | --- | --- |
+| Phase 1 foundations and secure intake | 42 | To Do |
+| Phase 2 reconciliation and review | 21 | To Do |
+| Phase 3 acceptance and evaluation | 2 | To Do |
+| Stretch after core | 3 | To Do |
+| Total core | 65 | To Do |
+| Total including stretch | 68 | To Do |
+
+## First implementation slice
+
+Start xSyncrAI-001, 002, 003, and 005. Connect the services in 004, establish contracts/migrations/local runtime in 006–008, and settle account policy in 009. The automated connectivity story 060 also depends on the minimal graph in 044, which can run before the full pipeline. Plan capacity and assign owners before estimating dates.
+
+## Story index
+
+| ID | Summary | Epic | Phase | Type | Priority | Scope | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| xSyncrAI-001 | Scaffold the FastAPI application API | Service foundations | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-002 | Scaffold the bare-bones React UI | Service foundations | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-003 | Scaffold the FastAPI workflow service | Service foundations | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-004 | Connect the three applications | Service foundations | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-005 | Design the DDL and ownership model | Service foundations | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-006 | Create database migrations and service roles | Service foundations | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-007 | Assemble the local development environment | Service foundations | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-008 | Define shared HTTP contracts and errors | Service foundations | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-009 | Decide owner onboarding and session policy | Accounts and authorization | Phase 1 | Spike | P0 | Core | To Do |
+| xSyncrAI-010 | Implement owner registration and organization creation | Accounts and authorization | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-011 | Verify owner email through the local inbox | Accounts and authorization | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-012 | Implement owner login, logout, and sessions | Accounts and authorization | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-013 | Enforce organization and role authorization | Accounts and authorization | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-014 | Implement local password recovery | Accounts and authorization | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-015 | Test the complete owner account lifecycle | Accounts and authorization | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-016 | Define the synthetic scenario and label contract | Synthetic data | Phase 1 | Spike | P0 | Core | To Do |
+| xSyncrAI-017 | Generate deterministic structured records | Synthetic data | Phase 1 | Task | P1 | Core | To Do |
+| xSyncrAI-018 | Generate invoice PDFs and supplier emails | Synthetic data | Phase 2 | Task | P1 | Core | To Do |
+| xSyncrAI-019 | Separate development and held-out labels | Synthetic data | Phase 2 | Task | P0 | Core | To Do |
+| xSyncrAI-020 | Generate repeated and adversarial exceptions | Synthetic data | Phase 2 | Task | P1 | Core | To Do |
+| xSyncrAI-021 | Provide seed, reset, and demo fixtures | Synthetic data | Phase 1 | Task | P1 | Core | To Do |
+| xSyncrAI-022 | Implement owner batches and file staging | Evidence intake API | Phase 1 | Story | P1 | Core | To Do |
+| xSyncrAI-023 | Validate and quarantine uploaded files | Evidence intake API | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-024 | Normalize structured records and source metadata | Evidence intake API | Phase 1 | Story | P1 | Core | To Do |
+| xSyncrAI-025 | Serve scoped evidence safely | Evidence intake API | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-026 | Record intake audit and field provenance | Evidence intake API | Phase 1 | Story | P1 | Core | To Do |
+| xSyncrAI-027 | Finalize intake and recover partial uploads | Evidence intake API | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-028 | Create owner-managed client upload requests | Secure client intake | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-029 | Deliver real generated codes to Mailpit | Secure client intake | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-030 | Implement code verification, expiry, and throttling | Secure client intake | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-031 | Issue restricted client upload sessions | Secure client intake | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-032 | Implement client file upload and one-time submission | Secure client intake | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-033 | Implement revocation and owner intake inbox | Secure client intake | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-034 | Test codes with controllable time and email capture | Secure client intake | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-035 | Test client isolation and submission abuse | Secure client intake | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-036 | Implement case list and detail APIs | Application API and decisions | Phase 2 | Story | P1 | Core | To Do |
+| xSyncrAI-037 | Implement validated corrections and evidence links | Application API and decisions | Phase 2 | Story | P0 | Core | To Do |
+| xSyncrAI-038 | Submit immutable analysis requests | Application API and decisions | Phase 2 | Story | P0 | Core | To Do |
+| xSyncrAI-039 | Implement sync dispatch and result import | Application API and decisions | Phase 2 | Story | P0 | Core | To Do |
+| xSyncrAI-040 | Implement scoped reviewer decisions | Application API and decisions | Phase 2 | Story | P0 | Core | To Do |
+| xSyncrAI-041 | Implement reruns and case history APIs | Application API and decisions | Phase 2 | Story | P0 | Core | To Do |
+| xSyncrAI-042 | Implement summary and evaluation read APIs | Application API and decisions | Phase 2 | Story | P1 | Core | To Do |
+| xSyncrAI-043 | Design the bounded LangGraph pipeline | Agentic workflow | Phase 1 | Spike | P0 | Core | To Do |
+| xSyncrAI-044 | Build a simple end-to-end graph | Agentic workflow | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-045 | Implement durable workflow jobs and leases | Agentic workflow | Phase 2 | Story | P0 | Core | To Do |
+| xSyncrAI-046 | Implement source-aware extraction and validation | Agentic workflow | Phase 2 | Story | P1 | Core | To Do |
+| xSyncrAI-047 | Implement exact-first matching and ambiguity handling | Agentic workflow | Phase 2 | Story | P1 | Core | To Do |
+| xSyncrAI-048 | Implement deterministic reconciliation rules | Agentic workflow | Phase 2 | Story | P0 | Core | To Do |
+| xSyncrAI-049 | Generate grounded explanations with a fallback | Agentic workflow | Phase 2 | Story | P1 | Core | To Do |
+| xSyncrAI-050 | Integrate workflow output and auto-clear policy | Agentic workflow | Phase 2 | Story | P0 | Core | To Do |
+| xSyncrAI-051 | Build the authenticated Material UI shell | React UI pages | Phase 1 | Story | P1 | Core | To Do |
+| xSyncrAI-052 | Build account and organization onboarding pages | React UI pages | Phase 1 | Story | P1 | Core | To Do |
+| xSyncrAI-053 | Build the overview page | React UI pages | Phase 2 | Story | P1 | Core | To Do |
+| xSyncrAI-054 | Build batches and evidence-library pages | React UI pages | Phase 1 | Story | P1 | Core | To Do |
+| xSyncrAI-055 | Build client-request management and inbox pages | React UI pages | Phase 1 | Story | P1 | Core | To Do |
+| xSyncrAI-056 | Build the restricted client upload pages | React UI pages | Phase 1 | Story | P1 | Core | To Do |
+| xSyncrAI-057 | Build the exception queue page | React UI pages | Phase 2 | Story | P1 | Core | To Do |
+| xSyncrAI-058 | Build the case review workspace | React UI pages | Phase 2 | Story | P1 | Core | To Do |
+| xSyncrAI-059 | Build the evaluation page | React UI pages | Phase 2 | Story | P1 | Core | To Do |
+| xSyncrAI-060 | Automate the three-service connectivity smoke test | Integration and release verification | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-061 | Test account-to-client-intake end to end | Integration and release verification | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-062 | Validate intake cleanup and file safety | Integration and release verification | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-063 | Test workflow recovery and stale-result safety | Integration and release verification | Phase 2 | Task | P0 | Core | To Do |
+| xSyncrAI-064 | Run held-out reconciliation and AI evaluation | Integration and release verification | Phase 3 | Task | P0 | Core | To Do |
+| xSyncrAI-065 | Complete the local MVP acceptance demonstration | Integration and release verification | Phase 3 | Task | P0 | Core | To Do |
+| xSyncrAI-066 | Export reconciliation results as CSV | Stretch scope | After core | Story | P2 | Stretch | To Do |
+| xSyncrAI-067 | Suggest equivalent exception groups | Stretch scope | After core | Story | P2 | Stretch | To Do |
+| xSyncrAI-068 | Apply scoped batch review decisions | Stretch scope | After core | Story | P2 | Stretch | To Do |
+
+## Story acceptance and dependencies
+
+### xSyncrAI-001 — Scaffold the FastAPI application API
+
+Task · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Service starts locally with configuration validation, health routes, a test, and an example environment file.
+
+**Depends on:** None
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-002 — Scaffold the bare-bones React UI
+
+Task · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** React, TypeScript, Vite, and Material UI render a navigation shell with placeholder routes and no mock completion claims.
+
+**Depends on:** None
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-003 — Scaffold the FastAPI workflow service
+
+Task · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Separate service starts with health routes, versioned request/result models, and a worker entry point.
+
+**Depends on:** None
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-004 — Connect the three applications
+
+Task · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** React calls the application API, which calls a workflow stub over HTTP and returns a correlated result to the UI.
+
+**Depends on:** xSyncrAI-001, xSyncrAI-002, xSyncrAI-003
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-005 — Design the DDL and ownership model
+
+Task · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Reviewed ERD and initial PostgreSQL DDL cover owner/org access, evidence/cases, client requests/codes/sessions/submissions, jobs, and audit with constraints and decimal fields.
+
+**Depends on:** None
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-006 — Create database migrations and service roles
+
+Task · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Alembic creates separate app/workflow schemas from empty PostgreSQL; roles cannot access the other service or evaluation labels.
+
+**Depends on:** xSyncrAI-001, xSyncrAI-003, xSyncrAI-005
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-007 — Assemble the local development environment
+
+Task · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Compose starts APIs, UI, workers, PostgreSQL, Mailpit, and scanning/file storage dependencies with persistent volumes and loopback-only host exposure.
+
+**Depends on:** xSyncrAI-001, xSyncrAI-002, xSyncrAI-003, xSyncrAI-006
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-008 — Define shared HTTP contracts and errors
+
+Task · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Versioned OpenAPI snapshots define IDs, decimal strings, auth errors, idempotency, timeouts, request correlation, and compatibility checks.
+
+**Depends on:** xSyncrAI-004, xSyncrAI-005
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-009 — Decide owner onboarding and session policy
+
+Spike · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Record whether owner self-registration or seeded accounts apply, email verification, account recovery, session transport, expiry, and local HTTPS settings.
+
+**Depends on:** xSyncrAI-005, xSyncrAI-008
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-010 — Implement owner registration and organization creation
+
+Story · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Proposed email/password registration creates a user and one organization atomically, hashes passwords, rejects duplicates safely, and rolls back partial creation.
+
+**Depends on:** xSyncrAI-006, xSyncrAI-009
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-011 — Verify owner email through the local inbox
+
+Story · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Single-use expiring verification messages reach Mailpit; wrong or replayed tokens fail and unverified owners cannot issue client requests.
+
+**Depends on:** xSyncrAI-007, xSyncrAI-010
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-012 — Implement owner login, logout, and sessions
+
+Story · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Credentials establish a protected cookie session; logout/expiry revoke access; invalid logins are throttled and secrets never enter logs.
+
+**Depends on:** xSyncrAI-010, xSyncrAI-011
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-013 — Enforce organization and role authorization
+
+Story · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Every owner record/file route enforces organization membership; upload-only clients cannot call owner or workflow endpoints.
+
+**Depends on:** xSyncrAI-012, xSyncrAI-008
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-014 — Implement local password recovery
+
+Story · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Mailpit receives an expiring single-use reset link; generic responses resist enumeration, reset invalidates old sessions, and attempts are limited.
+
+**Depends on:** xSyncrAI-011, xSyncrAI-012
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-015 — Test the complete owner account lifecycle
+
+Task · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Register, verify, log in, recover, and log out across two synthetic organizations; cross-org access, expired sessions, and CSRF attempts fail.
+
+**Depends on:** xSyncrAI-010, xSyncrAI-011, xSyncrAI-012, xSyncrAI-013, xSyncrAI-014
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-016 — Define the synthetic scenario and label contract
+
+Spike · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Document record schemas, supported layouts, expected outcomes, linked IDs, exception combinations, receipt-allocation rules, and split boundaries.
+
+**Depends on:** xSyncrAI-005, xSyncrAI-008
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-017 — Generate deterministic structured records
+
+Task · Phase 1 · Core · P1 · To Do
+
+**Acceptance:** Seeded generator creates reproducible suppliers, POs, receipts, invoice lines, clean cases, and controlled exception cases using synthetic values only.
+
+**Depends on:** xSyncrAI-016
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-018 — Generate invoice PDFs and supplier emails
+
+Task · Phase 2 · Core · P1 · To Do
+
+**Acceptance:** Render supported synthetic invoice layouts and dated emails from structured fixtures with source locations and known extraction targets.
+
+**Depends on:** xSyncrAI-017
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-019 — Separate development and held-out labels
+
+Task · Phase 2 · Core · P0 · To Do
+
+**Acceptance:** Keep ground truth inaccessible to runtime roles; split related pricing events/scenario families to prevent development/evaluation leakage.
+
+**Depends on:** xSyncrAI-006, xSyncrAI-016, xSyncrAI-017
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-020 — Generate repeated and adversarial exceptions
+
+Task · Phase 2 · Core · P1 · To Do
+
+**Acceptance:** Include multiple blockers, partial/cumulative receipts, duplicate pairs, ambiguous identities, conflicting emails, and similar-but-ineligible groups.
+
+**Depends on:** xSyncrAI-017, xSyncrAI-018, xSyncrAI-019
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-021 — Provide seed, reset, and demo fixtures
+
+Task · Phase 1 · Core · P1 · To Do
+
+**Acceptance:** A repeatable local command creates two owners/orgs and synthetic intake data; reset operates only on the named development database.
+
+**Depends on:** xSyncrAI-007, xSyncrAI-010, xSyncrAI-017
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-022 — Implement owner batches and file staging
+
+Story · Phase 1 · Core · P1 · To Do
+
+**Acceptance:** Authenticated owner creates a batch and stages supported files with generated keys, org ownership, and visible intake state.
+
+**Depends on:** xSyncrAI-006, xSyncrAI-013, xSyncrAI-008
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-023 — Validate and quarantine uploaded files
+
+Story · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Enforce file/count/aggregate limits and detected types, scan before parsing/preview, reject unsafe content, and record reasons for failed files.
+
+**Depends on:** xSyncrAI-022
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-024 — Normalize structured records and source metadata
+
+Story · Phase 1 · Core · P1 · To Do
+
+**Acceptance:** Supported CSV and saved-email adapters validate mappings and retain source IDs, row/field references, and available sender/date metadata.
+
+**Depends on:** xSyncrAI-016, xSyncrAI-022, xSyncrAI-023
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-025 — Serve scoped evidence safely
+
+Story · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Only authorized owners may retrieve their evidence; unsafe files remain inaccessible, source types use safe response headers, and paths cannot be supplied by clients.
+
+**Depends on:** xSyncrAI-013, xSyncrAI-023, xSyncrAI-024
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-026 — Record intake audit and field provenance
+
+Story · Phase 1 · Core · P1 · To Do
+
+**Acceptance:** Capture actor, client/request when relevant, source location, method, uncertainty, timestamps, and validation events without secrets.
+
+**Depends on:** xSyncrAI-024, xSyncrAI-025
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-027 — Finalize intake and recover partial uploads
+
+Story · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Database finalization is idempotent, filesystem staging failures remain visible, abandoned files clean up, and only validated files can enter a ready batch.
+
+**Depends on:** xSyncrAI-022, xSyncrAI-023, xSyncrAI-026
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-028 — Create owner-managed client upload requests
+
+Story · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Bind invitation to one client/email/org/batch, store secret digests and expiry, and let only its owner list or inspect the request.
+
+**Depends on:** xSyncrAI-013, xSyncrAI-022, xSyncrAI-026
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-029 — Deliver real generated codes to Mailpit
+
+Story · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Backend generates random 8-digit codes and sends via an email adapter to local Mailpit; no hardcoded code, public debug endpoint, plaintext database code, or production fallback.
+
+**Depends on:** xSyncrAI-007, xSyncrAI-028
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-030 — Implement code verification, expiry, and throttling
+
+Story · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Atomically verify/consume codes with 10-minute validity, 24-hour invite expiry, five guesses across resends, resend cooldown, and recipient/IP limits.
+
+**Depends on:** xSyncrAI-029
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-031 — Issue restricted client upload sessions
+
+Story · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Verified code creates upload-only access lasting at most 30 minutes and bounded by invite expiry; every call checks request/org scope and session validity.
+
+**Depends on:** xSyncrAI-030
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-032 — Implement client file upload and one-time submission
+
+Story · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Client stages validated files for its request; finalization consumes request/sessions transactionally and retry returns the same receipt.
+
+**Depends on:** xSyncrAI-023, xSyncrAI-027, xSyncrAI-031
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-033 — Implement revocation and owner intake inbox
+
+Story · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Owner revokes pending access and inspects client-labeled submissions; closed/revoked access blocks in-flight finalization; owner explicitly starts validated intake.
+
+**Depends on:** xSyncrAI-028, xSyncrAI-032
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-034 — Test codes with controllable time and email capture
+
+Task · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Mailpit capture and a test-only injected clock verify expiry/replay/resend boundaries without waiting; no test code shortcut exists in runtime APIs.
+
+**Depends on:** xSyncrAI-029, xSyncrAI-030, xSyncrAI-031
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-035 — Test client isolation and submission abuse
+
+Task · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Wrong/used/expired codes, races, cross-client/org access, oversize/spoofed files, revoked sessions, and duplicate finalization fail safely.
+
+**Depends on:** xSyncrAI-032, xSyncrAI-033, xSyncrAI-034
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-036 — Implement case list and detail APIs
+
+Story · Phase 2 · Core · P1 · To Do
+
+**Acceptance:** Org-scoped paginated cases expose status/type/supplier filters, source links, check results, revision, and history through versioned contracts.
+
+**Depends on:** xSyncrAI-008, xSyncrAI-013, xSyncrAI-024, xSyncrAI-026
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-037 — Implement validated corrections and evidence links
+
+Story · Phase 2 · Core · P0 · To Do
+
+**Acceptance:** Owner corrects fields/links with expected version, records provenance/history, and marks old analysis stale; ambiguous links remain unresolved.
+
+**Depends on:** xSyncrAI-025, xSyncrAI-036
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-038 — Submit immutable analysis requests
+
+Story · Phase 2 · Core · P0 · To Do
+
+**Acceptance:** Owner start action freezes case, pack, rules, and batch context atomically with dispatch state; repeats use one idempotent request.
+
+**Depends on:** xSyncrAI-027, xSyncrAI-033, xSyncrAI-036, xSyncrAI-008
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-039 — Implement sync dispatch and result import
+
+Story · Phase 2 · Core · P0 · To Do
+
+**Acceptance:** Sync worker retries submissions, polls workflow results, validates contract/revision, imports once, and cannot overwrite newer evidence or decisions.
+
+**Depends on:** xSyncrAI-038, xSyncrAI-044
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-040 — Implement scoped reviewer decisions
+
+Story · Phase 2 · Core · P0 · To Do
+
+**Acceptance:** Resolve/reject/request-more records rationale, actor, issue scope, status, and history in one transaction; unresolved blockers and stale versions prevent closure.
+
+**Depends on:** xSyncrAI-036, xSyncrAI-037
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-041 — Implement reruns and case history APIs
+
+Story · Phase 2 · Core · P0 · To Do
+
+**Acceptance:** New evidence/corrections create a new revision/run; affected resolutions require renewed review; prior values, decisions, and runs remain inspectable.
+
+**Depends on:** xSyncrAI-037, xSyncrAI-038, xSyncrAI-039, xSyncrAI-040
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-042 — Implement summary and evaluation read APIs
+
+Story · Phase 2 · Core · P1 · To Do
+
+**Acceptance:** Return batch/outcome counts separately from authorized ground-truth metrics, with denominators, dataset versions, and unsupported measures marked unavailable.
+
+**Depends on:** xSyncrAI-019, xSyncrAI-036, xSyncrAI-039
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-043 — Design the bounded LangGraph pipeline
+
+Spike · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Define node state/contracts, deterministic versus AI roles, review branches, provider boundary, provenance, retry policy, and no approval/payment tools.
+
+**Depends on:** xSyncrAI-003, xSyncrAI-008, xSyncrAI-016
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-044 — Build a simple end-to-end graph
+
+Story · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** One validated sample passes through a minimal graph using deterministic/model stubs and returns schema-valid results without model credentials.
+
+**Depends on:** xSyncrAI-003, xSyncrAI-008, xSyncrAI-043
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-045 — Implement durable workflow jobs and leases
+
+Story · Phase 2 · Core · P0 · To Do
+
+**Acceptance:** PostgreSQL queue claims short transactions, renews/fences leases, bounds retries, exposes terminal failures, and commits before network/model work.
+
+**Depends on:** xSyncrAI-006, xSyncrAI-044
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-046 — Implement source-aware extraction and validation
+
+Story · Phase 2 · Core · P1 · To Do
+
+**Acceptance:** Parse supported documents into validated fields with citations and corrections; invalid/uncertain required values block auto-clearance.
+
+**Depends on:** xSyncrAI-018, xSyncrAI-024, xSyncrAI-025, xSyncrAI-043, xSyncrAI-044
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-047 — Implement exact-first matching and ambiguity handling
+
+Story · Phase 2 · Core · P1 · To Do
+
+**Acceptance:** Match supplier/PO/receipt IDs deterministically; AI may suggest ambiguous links with evidence, but unresolved identity remains review-required.
+
+**Depends on:** xSyncrAI-017, xSyncrAI-024, xSyncrAI-043, xSyncrAI-046
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-048 — Implement deterministic reconciliation rules
+
+Story · Phase 2 · Core · P0 · To Do
+
+**Acceptance:** Versioned decimal-based price/quantity/arithmetic/evidence/duplicate rules pass fixture tests including cumulative receipts and unsupported checks.
+
+**Depends on:** xSyncrAI-016, xSyncrAI-017, xSyncrAI-020, xSyncrAI-047
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-049 — Generate grounded explanations with a fallback
+
+Story · Phase 2 · Core · P1 · To Do
+
+**Acceptance:** Cite supplied evidence/checks, identify uncertainty, reject unsupported references, and retain check-based summaries when model calls fail.
+
+**Depends on:** xSyncrAI-046, xSyncrAI-047, xSyncrAI-048
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-050 — Integrate workflow output and auto-clear policy
+
+Story · Phase 2 · Core · P0 · To Do
+
+**Acceptance:** Final result includes pack/rule/model/prompt versions; only current validated inputs and all required passing checks permit auto-clearance; no payment authority.
+
+**Depends on:** xSyncrAI-039, xSyncrAI-045, xSyncrAI-048, xSyncrAI-049
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-051 — Build the authenticated Material UI shell
+
+Story · Phase 1 · Core · P1 · To Do
+
+**Acceptance:** Working routes, current account context, responsive navigation, session expiry handling, loading/error/empty states, and consistent theme replace bare placeholders.
+
+**Depends on:** xSyncrAI-002, xSyncrAI-008, xSyncrAI-012
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-052 — Build account and organization onboarding pages
+
+Story · Phase 1 · Core · P1 · To Do
+
+**Acceptance:** Register, verify email, login, logout, and password-recovery pages connect to real local APIs with accessible validation and no embedded secrets.
+
+**Depends on:** xSyncrAI-010, xSyncrAI-011, xSyncrAI-012, xSyncrAI-014, xSyncrAI-051
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-053 — Build the overview page
+
+Story · Phase 2 · Core · P1 · To Do
+
+**Acceptance:** Show counts and amounts from the API with clear denominators and links to matching case filters; avoid fabricated performance claims.
+
+**Depends on:** xSyncrAI-042, xSyncrAI-051
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-054 — Build batches and evidence-library pages
+
+Story · Phase 1 · Core · P1 · To Do
+
+**Acceptance:** Owner uploads supported files, sees validation/progress/errors, browses batch files, and opens only authorized safe evidence.
+
+**Depends on:** xSyncrAI-022, xSyncrAI-023, xSyncrAI-025, xSyncrAI-027, xSyncrAI-051
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-055 — Build client-request management and inbox pages
+
+Story · Phase 1 · Core · P1 · To Do
+
+**Acceptance:** Owner creates a bound request, shares its local link, sees expiry/status/submission metadata, and revokes access through the API.
+
+**Depends on:** xSyncrAI-028, xSyncrAI-033, xSyncrAI-051
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-056 — Build the restricted client upload pages
+
+Story · Phase 1 · Core · P1 · To Do
+
+**Acceptance:** Client opens link, requests and verifies a code, uploads files, and gets a receipt; expired/revoked/error states never expose owner navigation or records.
+
+**Depends on:** xSyncrAI-030, xSyncrAI-031, xSyncrAI-032, xSyncrAI-051
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-057 — Build the exception queue page
+
+Story · Phase 2 · Core · P1 · To Do
+
+**Acceptance:** Community Data Grid uses API search/filter/pagination and explicit statuses; opening a case preserves useful queue context.
+
+**Depends on:** xSyncrAI-036, xSyncrAI-051
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-058 — Build the case review workspace
+
+Story · Phase 2 · Core · P1 · To Do
+
+**Acceptance:** Linked evidence, citations, comparisons, corrections, reruns, scoped decisions, rationale, and audit history connect to APIs with stale-data handling.
+
+**Depends on:** xSyncrAI-025, xSyncrAI-037, xSyncrAI-040, xSyncrAI-041, xSyncrAI-049, xSyncrAI-057
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-059 — Build the evaluation page
+
+Story · Phase 2 · Core · P1 · To Do
+
+**Acceptance:** Display real held-out metrics/counts with dataset and sample sizes; distinguish unmeasured metrics from zero values and show failure breakdowns.
+
+**Depends on:** xSyncrAI-019, xSyncrAI-042, xSyncrAI-051
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-060 — Automate the three-service connectivity smoke test
+
+Task · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** One local command checks React request through application API to workflow stub and back, plus database readiness, migrations, and dependency failures.
+
+**Depends on:** xSyncrAI-004, xSyncrAI-006, xSyncrAI-007, xSyncrAI-008, xSyncrAI-044
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-061 — Test account-to-client-intake end to end
+
+Task · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Browser test registers/verifies an owner, creates request, obtains Mailpit code, submits client files, sees owner inbox, and rejects unauthorized access.
+
+**Depends on:** xSyncrAI-015, xSyncrAI-027, xSyncrAI-035, xSyncrAI-052, xSyncrAI-054, xSyncrAI-055, xSyncrAI-056
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-062 — Validate intake cleanup and file safety
+
+Task · Phase 1 · Core · P0 · To Do
+
+**Acceptance:** Test scan failures, interrupted writes, abandoned staging, invalid types, aggregate quotas, and owner-only handoff with isolated audit history.
+
+**Depends on:** xSyncrAI-023, xSyncrAI-025, xSyncrAI-027, xSyncrAI-032, xSyncrAI-033
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-063 — Test workflow recovery and stale-result safety
+
+Task · Phase 2 · Core · P0 · To Do
+
+**Acceptance:** Restart workers/APIs, retry requests and imports, expire leases, edit a running case, and verify no lost requests or duplicate/stale business outcomes.
+
+**Depends on:** xSyncrAI-039, xSyncrAI-041, xSyncrAI-045, xSyncrAI-050
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-064 — Run held-out reconciliation and AI evaluation
+
+Task · Phase 3 · Core · P0 · To Do
+
+**Acceptance:** Measure field/matching correctness, exception precision/recall, unsafe auto-clear counts, provenance, latency, retries, and failure isolation on sealed synthetic scenarios.
+
+**Depends on:** xSyncrAI-019, xSyncrAI-020, xSyncrAI-042, xSyncrAI-046, xSyncrAI-047, xSyncrAI-048, xSyncrAI-049, xSyncrAI-050, xSyncrAI-059
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-065 — Complete the local MVP acceptance demonstration
+
+Task · Phase 3 · Core · P0 · To Do
+
+**Acceptance:** Repeat documented owner/client intake, clean auto-clear, exception review/correction, and recovery scenarios; no unresolved core blockers or false production claims.
+
+**Depends on:** xSyncrAI-021, xSyncrAI-053, xSyncrAI-058, xSyncrAI-060, xSyncrAI-061, xSyncrAI-062, xSyncrAI-063, xSyncrAI-064
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-066 — Export reconciliation results as CSV
+
+Story · After core · Stretch · P2 · To Do
+
+**Acceptance:** Owner exports only authorized case outcomes and decisions with safe cell encoding and matching workspace counts.
+
+**Depends on:** xSyncrAI-042, xSyncrAI-065
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-067 — Suggest equivalent exception groups
+
+Story · After core · Stretch · P2 · To Do
+
+**Acceptance:** One explicit scenario groups cases by shared validated cause/evidence while excluding different dates/items or additional blockers.
+
+**Depends on:** xSyncrAI-020, xSyncrAI-048, xSyncrAI-049, xSyncrAI-065
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-068 — Apply scoped batch review decisions
+
+Story · After core · Stretch · P2 · To Do
+
+**Acceptance:** Reviewer inspects/removes members and resolves only the shared issue; submit-time membership/version checks preserve per-case histories.
+
+**Depends on:** xSyncrAI-040, xSyncrAI-058, xSyncrAI-067
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+## Common definition of done
+
+Implementation connects to the real local API/data boundary instead of browser-only mock state. Required schema migrations and contract docs accompany changes. Relevant failure/security cases pass. Synthetic data stays separate from sealed labels; secrets never enter logs or the repository. Evidence of completion links to the responsible repository/commit and verification results. Work cannot silently broaden client permissions or policy authority.
+
+## Local-first delivery decisions
+
+Mailpit captures email for verification and recovery in local Compose. The backend generates and validates codes exactly as it would with a real delivery provider. Tests can control time through dependency injection only. Use a same-origin local gateway and locally trusted HTTPS for secure-cookie flows, with explicit development configuration; never expose insecure defaults to external clients. A hosted demonstration, external email provider/domain, and production access review are separate follow-up scope.
+
+Owner registration is app account creation, not a legal account-opening or payment workflow. Enterprise SSO, team invitations, billing, and general client accounts remain out of scope. Choose maintained auth/password tooling and record the decision in 009 before coding it. Review delivery scope if onboarding assumptions change.
+
+## References
+
+[Phase 1](SyncrAI-MVP1-Phase1.md), [architecture](../architecture/SyncrAI-MVP1-Architecture.md), [feature scope](../product/SyncrAI-MVP1-Features.md), [client intake](../architecture/SyncrAI-Client-Intake.md), [canonical roadmap](../product/SyncrAI_Product_Context_and_Roadmap.md).
+
+Local email implementation reference: [Mailpit Docker setup](https://mailpit.axllent.org/docs/install/docker/). Password-hashing background: [FastAPI security guidance](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/). The proposed cookie/session policy is a project design decision, not a claim that FastAPI supplies an account system automatically.

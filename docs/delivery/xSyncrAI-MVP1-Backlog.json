@@ -1,0 +1,1227 @@
+{
+  "project": "xSyncrAI",
+  "release": "MVP 1 local POC",
+  "status_note": "All items start To Do. Planning and HTML mocks do not establish implementation completion.",
+  "stories": [
+    {
+      "id": "xSyncrAI-001",
+      "summary": "Scaffold the FastAPI application API",
+      "epic": "Service foundations",
+      "phase": "Phase 1",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [],
+      "acceptance_criteria": "Service starts locally with configuration validation, health routes, a test, and an example environment file."
+    },
+    {
+      "id": "xSyncrAI-002",
+      "summary": "Scaffold the bare-bones React UI",
+      "epic": "Service foundations",
+      "phase": "Phase 1",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [],
+      "acceptance_criteria": "React, TypeScript, Vite, and Material UI render a navigation shell with placeholder routes and no mock completion claims."
+    },
+    {
+      "id": "xSyncrAI-003",
+      "summary": "Scaffold the FastAPI workflow service",
+      "epic": "Service foundations",
+      "phase": "Phase 1",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [],
+      "acceptance_criteria": "Separate service starts with health routes, versioned request/result models, and a worker entry point."
+    },
+    {
+      "id": "xSyncrAI-004",
+      "summary": "Connect the three applications",
+      "epic": "Service foundations",
+      "phase": "Phase 1",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-001",
+        "xSyncrAI-002",
+        "xSyncrAI-003"
+      ],
+      "acceptance_criteria": "React calls the application API, which calls a workflow stub over HTTP and returns a correlated result to the UI."
+    },
+    {
+      "id": "xSyncrAI-005",
+      "summary": "Design the DDL and ownership model",
+      "epic": "Service foundations",
+      "phase": "Phase 1",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [],
+      "acceptance_criteria": "Reviewed ERD and initial PostgreSQL DDL cover owner/org access, evidence/cases, client requests/codes/sessions/submissions, jobs, and audit with constraints and decimal fields."
+    },
+    {
+      "id": "xSyncrAI-006",
+      "summary": "Create database migrations and service roles",
+      "epic": "Service foundations",
+      "phase": "Phase 1",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-001",
+        "xSyncrAI-003",
+        "xSyncrAI-005"
+      ],
+      "acceptance_criteria": "Alembic creates separate app/workflow schemas from empty PostgreSQL; roles cannot access the other service or evaluation labels."
+    },
+    {
+      "id": "xSyncrAI-007",
+      "summary": "Assemble the local development environment",
+      "epic": "Service foundations",
+      "phase": "Phase 1",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-001",
+        "xSyncrAI-002",
+        "xSyncrAI-003",
+        "xSyncrAI-006"
+      ],
+      "acceptance_criteria": "Compose starts APIs, UI, workers, PostgreSQL, Mailpit, and scanning/file storage dependencies with persistent volumes and loopback-only host exposure."
+    },
+    {
+      "id": "xSyncrAI-008",
+      "summary": "Define shared HTTP contracts and errors",
+      "epic": "Service foundations",
+      "phase": "Phase 1",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-004",
+        "xSyncrAI-005"
+      ],
+      "acceptance_criteria": "Versioned OpenAPI snapshots define IDs, decimal strings, auth errors, idempotency, timeouts, request correlation, and compatibility checks."
+    },
+    {
+      "id": "xSyncrAI-009",
+      "summary": "Decide owner onboarding and session policy",
+      "epic": "Accounts and authorization",
+      "phase": "Phase 1",
+      "type": "Spike",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-005",
+        "xSyncrAI-008"
+      ],
+      "acceptance_criteria": "Record whether owner self-registration or seeded accounts apply, email verification, account recovery, session transport, expiry, and local HTTPS settings."
+    },
+    {
+      "id": "xSyncrAI-010",
+      "summary": "Implement owner registration and organization creation",
+      "epic": "Accounts and authorization",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-006",
+        "xSyncrAI-009"
+      ],
+      "acceptance_criteria": "Proposed email/password registration creates a user and one organization atomically, hashes passwords, rejects duplicates safely, and rolls back partial creation."
+    },
+    {
+      "id": "xSyncrAI-011",
+      "summary": "Verify owner email through the local inbox",
+      "epic": "Accounts and authorization",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-007",
+        "xSyncrAI-010"
+      ],
+      "acceptance_criteria": "Single-use expiring verification messages reach Mailpit; wrong or replayed tokens fail and unverified owners cannot issue client requests."
+    },
+    {
+      "id": "xSyncrAI-012",
+      "summary": "Implement owner login, logout, and sessions",
+      "epic": "Accounts and authorization",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-010",
+        "xSyncrAI-011"
+      ],
+      "acceptance_criteria": "Credentials establish a protected cookie session; logout/expiry revoke access; invalid logins are throttled and secrets never enter logs."
+    },
+    {
+      "id": "xSyncrAI-013",
+      "summary": "Enforce organization and role authorization",
+      "epic": "Accounts and authorization",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-012",
+        "xSyncrAI-008"
+      ],
+      "acceptance_criteria": "Every owner record/file route enforces organization membership; upload-only clients cannot call owner or workflow endpoints."
+    },
+    {
+      "id": "xSyncrAI-014",
+      "summary": "Implement local password recovery",
+      "epic": "Accounts and authorization",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-011",
+        "xSyncrAI-012"
+      ],
+      "acceptance_criteria": "Mailpit receives an expiring single-use reset link; generic responses resist enumeration, reset invalidates old sessions, and attempts are limited."
+    },
+    {
+      "id": "xSyncrAI-015",
+      "summary": "Test the complete owner account lifecycle",
+      "epic": "Accounts and authorization",
+      "phase": "Phase 1",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-010",
+        "xSyncrAI-011",
+        "xSyncrAI-012",
+        "xSyncrAI-013",
+        "xSyncrAI-014"
+      ],
+      "acceptance_criteria": "Register, verify, log in, recover, and log out across two synthetic organizations; cross-org access, expired sessions, and CSRF attempts fail."
+    },
+    {
+      "id": "xSyncrAI-016",
+      "summary": "Define the synthetic scenario and label contract",
+      "epic": "Synthetic data",
+      "phase": "Phase 1",
+      "type": "Spike",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-005",
+        "xSyncrAI-008"
+      ],
+      "acceptance_criteria": "Document record schemas, supported layouts, expected outcomes, linked IDs, exception combinations, receipt-allocation rules, and split boundaries."
+    },
+    {
+      "id": "xSyncrAI-017",
+      "summary": "Generate deterministic structured records",
+      "epic": "Synthetic data",
+      "phase": "Phase 1",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-016"
+      ],
+      "acceptance_criteria": "Seeded generator creates reproducible suppliers, POs, receipts, invoice lines, clean cases, and controlled exception cases using synthetic values only."
+    },
+    {
+      "id": "xSyncrAI-018",
+      "summary": "Generate invoice PDFs and supplier emails",
+      "epic": "Synthetic data",
+      "phase": "Phase 2",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-017"
+      ],
+      "acceptance_criteria": "Render supported synthetic invoice layouts and dated emails from structured fixtures with source locations and known extraction targets."
+    },
+    {
+      "id": "xSyncrAI-019",
+      "summary": "Separate development and held-out labels",
+      "epic": "Synthetic data",
+      "phase": "Phase 2",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-006",
+        "xSyncrAI-016",
+        "xSyncrAI-017"
+      ],
+      "acceptance_criteria": "Keep ground truth inaccessible to runtime roles; split related pricing events/scenario families to prevent development/evaluation leakage."
+    },
+    {
+      "id": "xSyncrAI-020",
+      "summary": "Generate repeated and adversarial exceptions",
+      "epic": "Synthetic data",
+      "phase": "Phase 2",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-017",
+        "xSyncrAI-018",
+        "xSyncrAI-019"
+      ],
+      "acceptance_criteria": "Include multiple blockers, partial/cumulative receipts, duplicate pairs, ambiguous identities, conflicting emails, and similar-but-ineligible groups."
+    },
+    {
+      "id": "xSyncrAI-021",
+      "summary": "Provide seed, reset, and demo fixtures",
+      "epic": "Synthetic data",
+      "phase": "Phase 1",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-007",
+        "xSyncrAI-010",
+        "xSyncrAI-017"
+      ],
+      "acceptance_criteria": "A repeatable local command creates two owners/orgs and synthetic intake data; reset operates only on the named development database."
+    },
+    {
+      "id": "xSyncrAI-022",
+      "summary": "Implement owner batches and file staging",
+      "epic": "Evidence intake API",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-006",
+        "xSyncrAI-013",
+        "xSyncrAI-008"
+      ],
+      "acceptance_criteria": "Authenticated owner creates a batch and stages supported files with generated keys, org ownership, and visible intake state."
+    },
+    {
+      "id": "xSyncrAI-023",
+      "summary": "Validate and quarantine uploaded files",
+      "epic": "Evidence intake API",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-022"
+      ],
+      "acceptance_criteria": "Enforce file/count/aggregate limits and detected types, scan before parsing/preview, reject unsafe content, and record reasons for failed files."
+    },
+    {
+      "id": "xSyncrAI-024",
+      "summary": "Normalize structured records and source metadata",
+      "epic": "Evidence intake API",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-016",
+        "xSyncrAI-022",
+        "xSyncrAI-023"
+      ],
+      "acceptance_criteria": "Supported CSV and saved-email adapters validate mappings and retain source IDs, row/field references, and available sender/date metadata."
+    },
+    {
+      "id": "xSyncrAI-025",
+      "summary": "Serve scoped evidence safely",
+      "epic": "Evidence intake API",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-013",
+        "xSyncrAI-023",
+        "xSyncrAI-024"
+      ],
+      "acceptance_criteria": "Only authorized owners may retrieve their evidence; unsafe files remain inaccessible, source types use safe response headers, and paths cannot be supplied by clients."
+    },
+    {
+      "id": "xSyncrAI-026",
+      "summary": "Record intake audit and field provenance",
+      "epic": "Evidence intake API",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-024",
+        "xSyncrAI-025"
+      ],
+      "acceptance_criteria": "Capture actor, client/request when relevant, source location, method, uncertainty, timestamps, and validation events without secrets."
+    },
+    {
+      "id": "xSyncrAI-027",
+      "summary": "Finalize intake and recover partial uploads",
+      "epic": "Evidence intake API",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-022",
+        "xSyncrAI-023",
+        "xSyncrAI-026"
+      ],
+      "acceptance_criteria": "Database finalization is idempotent, filesystem staging failures remain visible, abandoned files clean up, and only validated files can enter a ready batch."
+    },
+    {
+      "id": "xSyncrAI-028",
+      "summary": "Create owner-managed client upload requests",
+      "epic": "Secure client intake",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-013",
+        "xSyncrAI-022",
+        "xSyncrAI-026"
+      ],
+      "acceptance_criteria": "Bind invitation to one client/email/org/batch, store secret digests and expiry, and let only its owner list or inspect the request."
+    },
+    {
+      "id": "xSyncrAI-029",
+      "summary": "Deliver real generated codes to Mailpit",
+      "epic": "Secure client intake",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-007",
+        "xSyncrAI-028"
+      ],
+      "acceptance_criteria": "Backend generates random 8-digit codes and sends via an email adapter to local Mailpit; no hardcoded code, public debug endpoint, plaintext database code, or production fallback."
+    },
+    {
+      "id": "xSyncrAI-030",
+      "summary": "Implement code verification, expiry, and throttling",
+      "epic": "Secure client intake",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-029"
+      ],
+      "acceptance_criteria": "Atomically verify/consume codes with 10-minute validity, 24-hour invite expiry, five guesses across resends, resend cooldown, and recipient/IP limits."
+    },
+    {
+      "id": "xSyncrAI-031",
+      "summary": "Issue restricted client upload sessions",
+      "epic": "Secure client intake",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-030"
+      ],
+      "acceptance_criteria": "Verified code creates upload-only access lasting at most 30 minutes and bounded by invite expiry; every call checks request/org scope and session validity."
+    },
+    {
+      "id": "xSyncrAI-032",
+      "summary": "Implement client file upload and one-time submission",
+      "epic": "Secure client intake",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-023",
+        "xSyncrAI-027",
+        "xSyncrAI-031"
+      ],
+      "acceptance_criteria": "Client stages validated files for its request; finalization consumes request/sessions transactionally and retry returns the same receipt."
+    },
+    {
+      "id": "xSyncrAI-033",
+      "summary": "Implement revocation and owner intake inbox",
+      "epic": "Secure client intake",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-028",
+        "xSyncrAI-032"
+      ],
+      "acceptance_criteria": "Owner revokes pending access and inspects client-labeled submissions; closed/revoked access blocks in-flight finalization; owner explicitly starts validated intake."
+    },
+    {
+      "id": "xSyncrAI-034",
+      "summary": "Test codes with controllable time and email capture",
+      "epic": "Secure client intake",
+      "phase": "Phase 1",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-029",
+        "xSyncrAI-030",
+        "xSyncrAI-031"
+      ],
+      "acceptance_criteria": "Mailpit capture and a test-only injected clock verify expiry/replay/resend boundaries without waiting; no test code shortcut exists in runtime APIs."
+    },
+    {
+      "id": "xSyncrAI-035",
+      "summary": "Test client isolation and submission abuse",
+      "epic": "Secure client intake",
+      "phase": "Phase 1",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-032",
+        "xSyncrAI-033",
+        "xSyncrAI-034"
+      ],
+      "acceptance_criteria": "Wrong/used/expired codes, races, cross-client/org access, oversize/spoofed files, revoked sessions, and duplicate finalization fail safely."
+    },
+    {
+      "id": "xSyncrAI-036",
+      "summary": "Implement case list and detail APIs",
+      "epic": "Application API and decisions",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-008",
+        "xSyncrAI-013",
+        "xSyncrAI-024",
+        "xSyncrAI-026"
+      ],
+      "acceptance_criteria": "Org-scoped paginated cases expose status/type/supplier filters, source links, check results, revision, and history through versioned contracts."
+    },
+    {
+      "id": "xSyncrAI-037",
+      "summary": "Implement validated corrections and evidence links",
+      "epic": "Application API and decisions",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-025",
+        "xSyncrAI-036"
+      ],
+      "acceptance_criteria": "Owner corrects fields/links with expected version, records provenance/history, and marks old analysis stale; ambiguous links remain unresolved."
+    },
+    {
+      "id": "xSyncrAI-038",
+      "summary": "Submit immutable analysis requests",
+      "epic": "Application API and decisions",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-027",
+        "xSyncrAI-033",
+        "xSyncrAI-036",
+        "xSyncrAI-008"
+      ],
+      "acceptance_criteria": "Owner start action freezes case, pack, rules, and batch context atomically with dispatch state; repeats use one idempotent request."
+    },
+    {
+      "id": "xSyncrAI-039",
+      "summary": "Implement sync dispatch and result import",
+      "epic": "Application API and decisions",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-038",
+        "xSyncrAI-044"
+      ],
+      "acceptance_criteria": "Sync worker retries submissions, polls workflow results, validates contract/revision, imports once, and cannot overwrite newer evidence or decisions."
+    },
+    {
+      "id": "xSyncrAI-040",
+      "summary": "Implement scoped reviewer decisions",
+      "epic": "Application API and decisions",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-036",
+        "xSyncrAI-037"
+      ],
+      "acceptance_criteria": "Resolve/reject/request-more records rationale, actor, issue scope, status, and history in one transaction; unresolved blockers and stale versions prevent closure."
+    },
+    {
+      "id": "xSyncrAI-041",
+      "summary": "Implement reruns and case history APIs",
+      "epic": "Application API and decisions",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-037",
+        "xSyncrAI-038",
+        "xSyncrAI-039",
+        "xSyncrAI-040"
+      ],
+      "acceptance_criteria": "New evidence/corrections create a new revision/run; affected resolutions require renewed review; prior values, decisions, and runs remain inspectable."
+    },
+    {
+      "id": "xSyncrAI-042",
+      "summary": "Implement summary and evaluation read APIs",
+      "epic": "Application API and decisions",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-019",
+        "xSyncrAI-036",
+        "xSyncrAI-039"
+      ],
+      "acceptance_criteria": "Return batch/outcome counts separately from authorized ground-truth metrics, with denominators, dataset versions, and unsupported measures marked unavailable."
+    },
+    {
+      "id": "xSyncrAI-043",
+      "summary": "Design the bounded LangGraph pipeline",
+      "epic": "Agentic workflow",
+      "phase": "Phase 1",
+      "type": "Spike",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-003",
+        "xSyncrAI-008",
+        "xSyncrAI-016"
+      ],
+      "acceptance_criteria": "Define node state/contracts, deterministic versus AI roles, review branches, provider boundary, provenance, retry policy, and no approval/payment tools."
+    },
+    {
+      "id": "xSyncrAI-044",
+      "summary": "Build a simple end-to-end graph",
+      "epic": "Agentic workflow",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-003",
+        "xSyncrAI-008",
+        "xSyncrAI-043"
+      ],
+      "acceptance_criteria": "One validated sample passes through a minimal graph using deterministic/model stubs and returns schema-valid results without model credentials."
+    },
+    {
+      "id": "xSyncrAI-045",
+      "summary": "Implement durable workflow jobs and leases",
+      "epic": "Agentic workflow",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-006",
+        "xSyncrAI-044"
+      ],
+      "acceptance_criteria": "PostgreSQL queue claims short transactions, renews/fences leases, bounds retries, exposes terminal failures, and commits before network/model work."
+    },
+    {
+      "id": "xSyncrAI-046",
+      "summary": "Implement source-aware extraction and validation",
+      "epic": "Agentic workflow",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-018",
+        "xSyncrAI-024",
+        "xSyncrAI-025",
+        "xSyncrAI-043",
+        "xSyncrAI-044"
+      ],
+      "acceptance_criteria": "Parse supported documents into validated fields with citations and corrections; invalid/uncertain required values block auto-clearance."
+    },
+    {
+      "id": "xSyncrAI-047",
+      "summary": "Implement exact-first matching and ambiguity handling",
+      "epic": "Agentic workflow",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-017",
+        "xSyncrAI-024",
+        "xSyncrAI-043",
+        "xSyncrAI-046"
+      ],
+      "acceptance_criteria": "Match supplier/PO/receipt IDs deterministically; AI may suggest ambiguous links with evidence, but unresolved identity remains review-required."
+    },
+    {
+      "id": "xSyncrAI-048",
+      "summary": "Implement deterministic reconciliation rules",
+      "epic": "Agentic workflow",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-016",
+        "xSyncrAI-017",
+        "xSyncrAI-020",
+        "xSyncrAI-047"
+      ],
+      "acceptance_criteria": "Versioned decimal-based price/quantity/arithmetic/evidence/duplicate rules pass fixture tests including cumulative receipts and unsupported checks."
+    },
+    {
+      "id": "xSyncrAI-049",
+      "summary": "Generate grounded explanations with a fallback",
+      "epic": "Agentic workflow",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-046",
+        "xSyncrAI-047",
+        "xSyncrAI-048"
+      ],
+      "acceptance_criteria": "Cite supplied evidence/checks, identify uncertainty, reject unsupported references, and retain check-based summaries when model calls fail."
+    },
+    {
+      "id": "xSyncrAI-050",
+      "summary": "Integrate workflow output and auto-clear policy",
+      "epic": "Agentic workflow",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-039",
+        "xSyncrAI-045",
+        "xSyncrAI-048",
+        "xSyncrAI-049"
+      ],
+      "acceptance_criteria": "Final result includes pack/rule/model/prompt versions; only current validated inputs and all required passing checks permit auto-clearance; no payment authority."
+    },
+    {
+      "id": "xSyncrAI-051",
+      "summary": "Build the authenticated Material UI shell",
+      "epic": "React UI pages",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-002",
+        "xSyncrAI-008",
+        "xSyncrAI-012"
+      ],
+      "acceptance_criteria": "Working routes, current account context, responsive navigation, session expiry handling, loading/error/empty states, and consistent theme replace bare placeholders."
+    },
+    {
+      "id": "xSyncrAI-052",
+      "summary": "Build account and organization onboarding pages",
+      "epic": "React UI pages",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-010",
+        "xSyncrAI-011",
+        "xSyncrAI-012",
+        "xSyncrAI-014",
+        "xSyncrAI-051"
+      ],
+      "acceptance_criteria": "Register, verify email, login, logout, and password-recovery pages connect to real local APIs with accessible validation and no embedded secrets."
+    },
+    {
+      "id": "xSyncrAI-053",
+      "summary": "Build the overview page",
+      "epic": "React UI pages",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-042",
+        "xSyncrAI-051"
+      ],
+      "acceptance_criteria": "Show counts and amounts from the API with clear denominators and links to matching case filters; avoid fabricated performance claims."
+    },
+    {
+      "id": "xSyncrAI-054",
+      "summary": "Build batches and evidence-library pages",
+      "epic": "React UI pages",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-022",
+        "xSyncrAI-023",
+        "xSyncrAI-025",
+        "xSyncrAI-027",
+        "xSyncrAI-051"
+      ],
+      "acceptance_criteria": "Owner uploads supported files, sees validation/progress/errors, browses batch files, and opens only authorized safe evidence."
+    },
+    {
+      "id": "xSyncrAI-055",
+      "summary": "Build client-request management and inbox pages",
+      "epic": "React UI pages",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-028",
+        "xSyncrAI-033",
+        "xSyncrAI-051"
+      ],
+      "acceptance_criteria": "Owner creates a bound request, shares its local link, sees expiry/status/submission metadata, and revokes access through the API."
+    },
+    {
+      "id": "xSyncrAI-056",
+      "summary": "Build the restricted client upload pages",
+      "epic": "React UI pages",
+      "phase": "Phase 1",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-030",
+        "xSyncrAI-031",
+        "xSyncrAI-032",
+        "xSyncrAI-051"
+      ],
+      "acceptance_criteria": "Client opens link, requests and verifies a code, uploads files, and gets a receipt; expired/revoked/error states never expose owner navigation or records."
+    },
+    {
+      "id": "xSyncrAI-057",
+      "summary": "Build the exception queue page",
+      "epic": "React UI pages",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-036",
+        "xSyncrAI-051"
+      ],
+      "acceptance_criteria": "Community Data Grid uses API search/filter/pagination and explicit statuses; opening a case preserves useful queue context."
+    },
+    {
+      "id": "xSyncrAI-058",
+      "summary": "Build the case review workspace",
+      "epic": "React UI pages",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-025",
+        "xSyncrAI-037",
+        "xSyncrAI-040",
+        "xSyncrAI-041",
+        "xSyncrAI-049",
+        "xSyncrAI-057"
+      ],
+      "acceptance_criteria": "Linked evidence, citations, comparisons, corrections, reruns, scoped decisions, rationale, and audit history connect to APIs with stale-data handling."
+    },
+    {
+      "id": "xSyncrAI-059",
+      "summary": "Build the evaluation page",
+      "epic": "React UI pages",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-019",
+        "xSyncrAI-042",
+        "xSyncrAI-051"
+      ],
+      "acceptance_criteria": "Display real held-out metrics/counts with dataset and sample sizes; distinguish unmeasured metrics from zero values and show failure breakdowns."
+    },
+    {
+      "id": "xSyncrAI-060",
+      "summary": "Automate the three-service connectivity smoke test",
+      "epic": "Integration and release verification",
+      "phase": "Phase 1",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-004",
+        "xSyncrAI-006",
+        "xSyncrAI-007",
+        "xSyncrAI-008",
+        "xSyncrAI-044"
+      ],
+      "acceptance_criteria": "One local command checks React request through application API to workflow stub and back, plus database readiness, migrations, and dependency failures."
+    },
+    {
+      "id": "xSyncrAI-061",
+      "summary": "Test account-to-client-intake end to end",
+      "epic": "Integration and release verification",
+      "phase": "Phase 1",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-015",
+        "xSyncrAI-027",
+        "xSyncrAI-035",
+        "xSyncrAI-052",
+        "xSyncrAI-054",
+        "xSyncrAI-055",
+        "xSyncrAI-056"
+      ],
+      "acceptance_criteria": "Browser test registers/verifies an owner, creates request, obtains Mailpit code, submits client files, sees owner inbox, and rejects unauthorized access."
+    },
+    {
+      "id": "xSyncrAI-062",
+      "summary": "Validate intake cleanup and file safety",
+      "epic": "Integration and release verification",
+      "phase": "Phase 1",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-023",
+        "xSyncrAI-025",
+        "xSyncrAI-027",
+        "xSyncrAI-032",
+        "xSyncrAI-033"
+      ],
+      "acceptance_criteria": "Test scan failures, interrupted writes, abandoned staging, invalid types, aggregate quotas, and owner-only handoff with isolated audit history."
+    },
+    {
+      "id": "xSyncrAI-063",
+      "summary": "Test workflow recovery and stale-result safety",
+      "epic": "Integration and release verification",
+      "phase": "Phase 2",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-039",
+        "xSyncrAI-041",
+        "xSyncrAI-045",
+        "xSyncrAI-050"
+      ],
+      "acceptance_criteria": "Restart workers/APIs, retry requests and imports, expire leases, edit a running case, and verify no lost requests or duplicate/stale business outcomes."
+    },
+    {
+      "id": "xSyncrAI-064",
+      "summary": "Run held-out reconciliation and AI evaluation",
+      "epic": "Integration and release verification",
+      "phase": "Phase 3",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-019",
+        "xSyncrAI-020",
+        "xSyncrAI-042",
+        "xSyncrAI-046",
+        "xSyncrAI-047",
+        "xSyncrAI-048",
+        "xSyncrAI-049",
+        "xSyncrAI-050",
+        "xSyncrAI-059"
+      ],
+      "acceptance_criteria": "Measure field/matching correctness, exception precision/recall, unsafe auto-clear counts, provenance, latency, retries, and failure isolation on sealed synthetic scenarios."
+    },
+    {
+      "id": "xSyncrAI-065",
+      "summary": "Complete the local MVP acceptance demonstration",
+      "epic": "Integration and release verification",
+      "phase": "Phase 3",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P0",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-021",
+        "xSyncrAI-053",
+        "xSyncrAI-058",
+        "xSyncrAI-060",
+        "xSyncrAI-061",
+        "xSyncrAI-062",
+        "xSyncrAI-063",
+        "xSyncrAI-064"
+      ],
+      "acceptance_criteria": "Repeat documented owner/client intake, clean auto-clear, exception review/correction, and recovery scenarios; no unresolved core blockers or false production claims."
+    },
+    {
+      "id": "xSyncrAI-066",
+      "summary": "Export reconciliation results as CSV",
+      "epic": "Stretch scope",
+      "phase": "After core",
+      "type": "Story",
+      "scope": "Stretch",
+      "priority": "P2",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-042",
+        "xSyncrAI-065"
+      ],
+      "acceptance_criteria": "Owner exports only authorized case outcomes and decisions with safe cell encoding and matching workspace counts."
+    },
+    {
+      "id": "xSyncrAI-067",
+      "summary": "Suggest equivalent exception groups",
+      "epic": "Stretch scope",
+      "phase": "After core",
+      "type": "Story",
+      "scope": "Stretch",
+      "priority": "P2",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-020",
+        "xSyncrAI-048",
+        "xSyncrAI-049",
+        "xSyncrAI-065"
+      ],
+      "acceptance_criteria": "One explicit scenario groups cases by shared validated cause/evidence while excluding different dates/items or additional blockers."
+    },
+    {
+      "id": "xSyncrAI-068",
+      "summary": "Apply scoped batch review decisions",
+      "epic": "Stretch scope",
+      "phase": "After core",
+      "type": "Story",
+      "scope": "Stretch",
+      "priority": "P2",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-040",
+        "xSyncrAI-058",
+        "xSyncrAI-067"
+      ],
+      "acceptance_criteria": "Reviewer inspects/removes members and resolves only the shared issue; submit-time membership/version checks preserve per-case histories."
+    }
+  ]
+}
