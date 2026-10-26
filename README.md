@@ -25,6 +25,8 @@ An AI-native business reconciliation, exception-management, and evidence-backed 
 
 For access design, see [owner account creation](docs/architecture/xSyncrAI-Account-Access.md) and [secure client uploads](docs/architecture/SyncrAI-Client-Intake.md). For presenting the project, use the [overview PowerPoint](presentations/SyncrAI-MVP1-POC.pptx), [Keynote copy](presentations/SyncrAI-MVP1-POC.key), and [speaking script](presentations/SyncrAI-Presentation-Script.txt).
 
+For synthetic examples and proposed acceptance criteria, read [MVP 1 business scenarios and expected results](docs/product/xSyncrAI-MVP1-Business-Scenarios.md). This draft complements the approved scope; its fixture policies still require team confirmation.
+
 ## Team onboarding skill
 
 The shareable [xSyncrAI project-context skill](skills/xsyncrai-project-context/SKILL.md) guides a teammate or AI assistant through the documentation, MVP boundaries, architecture, client uploads, and delivery backlog. It reads the maintained project documents rather than replacing them.
