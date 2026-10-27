@@ -1,7 +1,7 @@
 {
   "project": "xSyncrAI",
   "release": "MVP 1 local POC",
-  "status_note": "All items start To Do. Planning and HTML mocks do not establish implementation completion.",
+  "status_note": "Statuses reflect recorded implementation evidence; planning and HTML mocks alone do not establish completion.",
   "stories": [
     {
       "id": "xSyncrAI-001",
@@ -11,7 +11,7 @@
       "type": "Task",
       "scope": "Core",
       "priority": "P0",
-      "status": "To Do",
+      "status": "Done",
       "assignee": "Unassigned",
       "estimate": "Unestimated",
       "depends_on": [],

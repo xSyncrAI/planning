@@ -1,0 +1,32 @@
+[tool.poetry]
+name = "syncrai-backend"
+version = "0.1.0"
+description = "xSyncrAI FastAPI application API"
+authors = ["Michael Lasso <lassomicha@hotmail.com>"]
+readme = "README.md"
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.13,<3.14"
+fastapi = ">=0.115,<1.0"
+uvicorn = {extras = ["standard"], version = ">=0.34,<1.0"}
+pydantic-settings = ">=2.7,<3.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.3,<10.0"
+httpx = ">=0.28,<1.0"
+ruff = ">=0.11,<1.0"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+
+[build-system]
+requires = ["poetry-core>=2.0,<3.0"]
+build-backend = "poetry.core.masonry.api"

@@ -1,0 +1,38 @@
+POETRY ?= poetry
+PYTHON ?= python3.13
+HOST ?= 127.0.0.1
+PORT ?= 8000
+
+.DEFAULT_GOAL := help
+.PHONY: help install build start dev test lint format check
+
+help:
+	@echo "make install  Install dependencies using Python 3.13"
+	@echo "make start    Start FastAPI with auto-reload on localhost:8000"
+	@echo "make test     Run tests"
+	@echo "make check    Check formatting, lint, and tests"
+
+install:
+	$(POETRY) env use $(PYTHON)
+	$(POETRY) install
+
+build: install
+
+start: dev
+
+dev:
+	$(POETRY) run uvicorn application:application --reload --host $(HOST) --port $(PORT)
+
+test:
+	$(POETRY) run pytest
+
+lint:
+	$(POETRY) run ruff check .
+
+format:
+	$(POETRY) run ruff format .
+
+check:
+	$(POETRY) run ruff format --check .
+	$(POETRY) run ruff check .
+	$(POETRY) run pytest

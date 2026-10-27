@@ -1,6 +1,8 @@
 # xSyncrAI — MVP 1 Delivery Backlog
 
-This is the editable planning source for the task-tracking presentation. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. All start **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
+This is the editable planning source for the task-tracking presentation. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
+
+Current progress: **xSyncrAI-001 is Done** with [implementation evidence](../../tasks/xSyncrAI-001.md). The other 67 items remain To Do. The task-tracking PowerPoint is an earlier planning snapshot and has not been regenerated for this status update.
 
 ## Tracking conventions
 
@@ -24,13 +26,13 @@ This is the editable planning source for the task-tracking presentation. It defi
 
 ## First implementation slice
 
-Start xSyncrAI-001, 002, 003, and 005. Connect the services in 004, establish contracts/migrations/local runtime in 006–008, and settle account policy in 009. The automated connectivity story 060 also depends on the minimal graph in 044, which can run before the full pipeline. Plan capacity and assign owners before estimating dates.
+xSyncrAI-001 is complete. Next foundation candidates are xSyncrAI-002, 003, and 005. Connect the services in 004, establish contracts/migrations/local runtime in 006–008, and settle account policy in 009. The automated connectivity story 060 also depends on the minimal graph in 044, which can run before the full pipeline. Plan capacity and assign owners before estimating dates.
 
 ## Story index
 
 | ID | Summary | Epic | Phase | Type | Priority | Scope | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| xSyncrAI-001 | Scaffold the FastAPI application API | Service foundations | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-001 | Scaffold the FastAPI application API | Service foundations | Phase 1 | Task | P0 | Core | In Progress |
 | xSyncrAI-002 | Scaffold the bare-bones React UI | Service foundations | Phase 1 | Task | P0 | Core | To Do |
 | xSyncrAI-003 | Scaffold the FastAPI workflow service | Service foundations | Phase 1 | Task | P0 | Core | To Do |
 | xSyncrAI-004 | Connect the three applications | Service foundations | Phase 1 | Task | P0 | Core | To Do |
@@ -103,7 +105,7 @@ Start xSyncrAI-001, 002, 003, and 005. Connect the services in 004, establish co
 
 ### xSyncrAI-001 — Scaffold the FastAPI application API
 
-Task · Phase 1 · Core · P0 · To Do
+Task · Phase 1 · Core · P0 · In Progress
 
 **Acceptance:** Service starts locally with configuration validation, health routes, a test, and an example environment file.
 
@@ -113,7 +115,7 @@ Task · Phase 1 · Core · P0 · To Do
 
 ### xSyncrAI-002 — Scaffold the bare-bones React UI
 
-Task · Phase 1 · Core · P0 · To Do
+Task · Phase 1 · Core · P0 · Done
 
 **Acceptance:** React, TypeScript, Vite, and Material UI render a navigation shell with placeholder routes and no mock completion claims.
 

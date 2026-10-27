@@ -9,6 +9,7 @@ An AI-native business reconciliation, exception-management, and evidence-backed 
 | [`docs/product/`](docs/product/) | Canonical product context and roadmap, project concept, and MVP feature list |
 | [`docs/architecture/`](docs/architecture/) | Architecture, owner accounts, and secure client-intake design |
 | [`docs/delivery/`](docs/delivery/) | Phase 1 plan, task backlog, and structured backlog data |
+| [`tasks/`](tasks/) | Working task files and an index of status, owners, and related OpenSpec changes |
 | [`docs/history/`](docs/history/) | Roadmap alignment and planning decision history |
 | [`presentations/`](presentations/) | Project overview in PowerPoint/Keynote, speaking script, and task-tracking PowerPoint |
 | [`mocks/`](mocks/) | Interactive HTML prototype and usage notes |
