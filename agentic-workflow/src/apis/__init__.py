@@ -1,0 +1,20 @@
+"""Workflow application factory, independent of the application API."""
+
+from fastapi import FastAPI
+
+from src.apis.demo import router as demo_router
+from src.apis.health import router as health_router
+from src.config import Settings
+from src.workflows.demo import DemoRunner, Runner
+
+
+def create_app(
+    settings: Settings | None = None, runner: Runner | None = None
+) -> FastAPI:
+    settings = settings if settings is not None else Settings()
+    app = FastAPI(title=settings.app_name, version="0.1.0", debug=settings.debug)
+    app.state.settings = settings
+    app.state.demo_runner = runner if runner is not None else DemoRunner()
+    app.include_router(health_router)
+    app.include_router(demo_router)
+    return app

@@ -1,0 +1,144 @@
+# xSyncrAI agentic workflow service
+
+Independent FastAPI/LangGraph scaffold for **xSyncrAI-003**, using the backend's
+application factory, configuration, tooling, and testing conventions.
+
+This local smoke test runs a **real compiled LangGraph** with deterministic nodes.
+It does not call an LLM, process invoice evidence, reconcile records, approve
+anything, or provide durable background processing.
+
+## Setup
+
+Requires Python 3.13 and Poetry 2.x. From the repository root:
+
+```bash
+cd agentic-workflow
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install "poetry>=2,<3"
+make install
+make start
+```
+
+If a Python 3.13 `.venv` already exists here, activate it and skip its creation.
+Use this service's own environment, not `backend/.venv`. Reactivate it in each
+new terminal before Make commands. `make install` installs the generated
+`poetry.lock`; keep the manifest and lockfile together in version control.
+LangGraph is a main/runtime dependency. `make build` aliases installation.
+
+No `.env`, API key, database, application API, frontend, LangSmith service, or model
+provider is required. Do not configure optional external tracing for this local
+credential-free demo. Dependency installation itself requires package access.
+
+## Local service and configuration
+
+The server listens on **127.0.0.1:8001**. Stop with Ctrl+C. For another port:
+
+```bash
+make start PORT=8002
+```
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `SYNCRAI_WORKFLOW_APP_NAME` | `xSyncrAI Workflow API` | Nonempty API title |
+| `SYNCRAI_WORKFLOW_ENVIRONMENT` | `local` | `local`, `test`, `development`, `staging`, or `production` |
+| `SYNCRAI_WORKFLOW_DEBUG` | `false` | Boolean development debug setting |
+
+Run commands from `agentic-workflow/`. An optional `.env` is loaded from this
+working directory; `.env.example` shows safe local settings. Process variables
+override file values, which override defaults. Invalid known settings prevent
+startup. Backend `SYNCRAI_APP_NAME` does not configure this service.
+
+- Health: http://127.0.0.1:8001/health
+- Liveness: http://127.0.0.1:8001/health/live
+- API docs: http://127.0.0.1:8001/docs
+- OpenAPI: http://127.0.0.1:8001/openapi.json
+
+Both health routes return `{"status":"ok"}` and indicate process liveness only.
+They do not prove database, model, queue, or dependency readiness. The local
+`/internal/` path name does not provide authentication; public hosting is outside
+this scaffold. Keep the service loopback-bound.
+
+## Execute the demo over HTTP
+
+With the server running, use another activated terminal in this directory:
+
+```bash
+curl --fail-with-body http://127.0.0.1:8001/internal/v1/demo-runs \
+  -H 'Content-Type: application/json' \
+  --data-binary @examples/demo-request.json
+```
+
+The [sample request](examples/demo-request.json) supplies all required fields:
+`schema_version` must be `"1.0"`, `request_id` must be a UUID, and `message` must be
+an actual string of 1–1000 characters with non-whitespace content. Missing fields,
+unknown fields, invalid values, and unsupported versions return 422 before the
+graph executes.
+
+Successful HTTP 200 response:
+
+```json
+{
+  "schema_version": "1.0",
+  "request_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+  "workflow_version": "demo-v1",
+  "status": "completed",
+  "demo": true,
+  "normalized_message": "Hello xSyncrAI",
+  "steps": ["normalize_message", "build_result"]
+}
+```
+
+The graph runs `START -> normalize_message -> build_result -> END`. It collapses
+message whitespace while retaining words and case. Nodes record their steps as
+they execute, and the shared runner validates the result and request correlation.
+Graph construction happens once per API application; invocation state is separate
+for each run. Repeat submissions execute again; IDs are correlation, not deduplication.
+
+Graph or output-validation failure returns HTTP 500 with this generic shape:
+
+```json
+{"error":{"code":"demo_execution_failed","request_id":"526d8384-f5ab-4c27-99d3-e4cdf76cce9b"}}
+```
+
+Execution errors do not echo the input or expose stack traces. A successful demo
+is not a business decision or proof of AI reasoning.
+
+## One-shot worker
+
+No HTTP server is needed. Both commands read one request from stdin, execute the
+same graph/contracts, emit one JSON result to stdout, and exit:
+
+```bash
+poetry run python -m src.worker < examples/demo-request.json
+make worker < examples/demo-request.json
+```
+
+Success exits 0. Invalid JSON/request input exits 2 with `invalid_demo_request`
+on stderr; graph/result failure exits 1 with `demo_execution_failed` on stderr.
+Failures emit no completed result. The Make wrapper also returns nonzero on
+failure, but Make may remap the module's exit code and add its own diagnostic.
+Its command echo is suppressed to keep successful stdout machine-readable.
+
+This worker is a one-shot graph entry point, **not a persistent queue consumer**.
+The HTTP demo waits for completion; it never reports queued/accepted work.
+`/internal/v1/runs`, durable jobs, polling, idempotency, persistence, leases,
+restart recovery, and checkpoint storage are not implemented. PostgreSQL job
+processing remains xSyncrAI-045; business graph work remains xSyncrAI-043/044.
+
+## Checks and tracking
+
+```bash
+make help
+make test
+make check
+```
+
+`make check` verifies Ruff formatting/lint and Pytest. Tests exercise the actual
+graph, input boundaries, HTTP responses/failures, worker subprocess behavior,
+configuration isolation, and API discovery. Failure injection is test-only;
+there are no public debug/failure/bypass request fields.
+
+See the [task record](../tasks/xSyncrAI-003.md),
+[OpenSpec proposal](../openspec/changes/archive/2026-10-27-scaffold-agentic-workflow/proposal.md), and
+[architecture](../docs/architecture/SyncrAI-MVP1-Architecture.md).

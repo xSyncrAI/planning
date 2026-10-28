@@ -2,42 +2,198 @@
 
 An AI-native business reconciliation, exception-management, and evidence-backed reporting platform. MVP 1 demonstrates the first procure-to-pay Business Pack using synthetic business data.
 
-## Project folders
-
-| Folder | Contents |
-| --- | --- |
-| [`docs/product/`](docs/product/) | Canonical product context and roadmap, project concept, and MVP feature list |
-| [`docs/architecture/`](docs/architecture/) | Architecture, owner accounts, and secure client-intake design |
-| [`docs/delivery/`](docs/delivery/) | Phase 1 plan, task backlog, and structured backlog data |
-| [`tasks/`](tasks/) | Working task files and an index of status, owners, and related OpenSpec changes |
-| [`docs/history/`](docs/history/) | Roadmap alignment and planning decision history |
-| [`presentations/`](presentations/) | Project overview in PowerPoint/Keynote, speaking script, and task-tracking PowerPoint |
-| [`mocks/`](mocks/) | Interactive HTML prototype and usage notes |
-| [`skills/`](skills/) | Shareable project-context skill for teammate onboarding |
-
 ## Start here
 
-1. [Product Context and Roadmap](docs/product/SyncrAI_Product_Context_and_Roadmap.md) is the canonical product direction and release boundary.
-2. [MVP 1 features](docs/product/SyncrAI-MVP1-Features.md) separates core requirements from stretch and later releases.
-3. [Architecture and implementation plan](docs/architecture/SyncrAI-MVP1-Architecture.md) describes React/Material UI, FastAPI, LangGraph, and PostgreSQL.
-4. [Phase 1 plan](docs/delivery/SyncrAI-MVP1-Phase1.md) defines the foundation and secure-intake delivery gate.
-5. [Delivery backlog](docs/delivery/xSyncrAI-MVP1-Backlog.md) tracks 65 core and 3 stretch items. [JSON source](docs/delivery/xSyncrAI-MVP1-Backlog.json) supports the [task-tracking PowerPoint](presentations/xSyncrAI-MVP1-Task-Tracker.pptx).
-6. Open [the HTML prototype](mocks/index.html) to explore the proposed user experience; see its [usage notes](mocks/README.md).
+New teammates only need these three documents to get oriented:
 
-For access design, see [owner account creation](docs/architecture/xSyncrAI-Account-Access.md) and [secure client uploads](docs/architecture/SyncrAI-Client-Intake.md). For presenting the project, use the [overview PowerPoint](presentations/SyncrAI-MVP1-POC.pptx), [Keynote copy](presentations/SyncrAI-MVP1-POC.key), and [speaking script](presentations/SyncrAI-Presentation-Script.txt).
+1. [Product overview and roadmap](docs/product/SyncrAI_Product_Context_and_Roadmap.md): the problem, users, product direction, and MVP boundaries. Begin with its **Start here** section.
+2. [MVP 1 feature table](docs/product/SyncrAI-MVP1-Features.md): core, stretch, and later-release features at a glance.
+3. [Architecture](docs/architecture/SyncrAI-MVP1-Architecture.md): service responsibilities, data ownership, processing, and implementation direction.
 
-For synthetic examples and proposed acceptance criteria, read [MVP 1 business scenarios and expected results](docs/product/xSyncrAI-MVP1-Business-Scenarios.md). This draft complements the approved scope; its fixture policies still require team confirmation.
+## Current implementation
+
+The [application API](backend/README.md), [React/Material UI navigation shell](frontend/README.md), and [FastAPI/LangGraph demo service](agentic-workflow/README.md) are complete independent scaffolds. See the [task index](tasks/README.md) for verification evidence. Service integration, PostgreSQL persistence, accounts, secure intake, and business reconciliation remain planned. The workflow demo is a credential-free synchronous graph and one-shot CLI, not a durable analysis worker.
+
+The [HTML prototype](mocks/index.html) illustrates the intended experience; its uploads, codes, processing, and access controls are simulations. See [mock usage notes](mocks/README.md). Auto-clearance never authorizes payment.
+
+## Read next for your work
+
+| Need | Reference |
+| --- | --- |
+| Pick a story or understand delivery milestones | [Delivery backlog, including Phase 1](docs/delivery/xSyncrAI-MVP1-Backlog.md) |
+| Owner accounts, client links, expiring codes, local email, access controls | [Accounts and secure intake](docs/architecture/xSyncrAI-Accounts-and-Intake.md) |
+| Synthetic examples, expected outcomes, proposed fixture policies | [Business scenarios](docs/product/xSyncrAI-MVP1-Business-Scenarios.md); fixture conventions still require confirmation |
+| Run an application | [Backend](backend/README.md), [frontend](frontend/README.md), or [workflow service](agentic-workflow/README.md) setup |
+| Review implemented behavior or a change's design | [Maintained OpenSpec specifications](openspec/specs/) and [archived changes](openspec/changes/archive/), linked from each task |
+| Present the project | [Overview PowerPoint](presentations/SyncrAI-MVP1-POC.pptx), [Keynote](presentations/SyncrAI-MVP1-POC.key), [speaking script](presentations/SyncrAI-Presentation-Script.txt) |
+| Understand earlier planning changes | [Historical alignment record](docs/history/SyncrAI-Roadmap-Alignment.md); optional background, not onboarding reading |
+
+## Maintaining documentation
+
+Product direction lives in the product overview; release classification lives in the feature table. Architecture owns technical boundaries; accounts/intake owns detailed access controls and numeric defaults. Link to these sources instead of copying their requirements into milestone plans or task notes.
+
+Edit story fields, acceptance criteria, dependencies, and status in [backlog JSON](docs/delivery/xSyncrAI-MVP1-Backlog.json), then run:
+
+```bash
+python3 scripts/render_backlog.py
+python3 scripts/render_backlog.py --check
+```
+
+The generated Markdown preserves manually authored milestone guidance. Task files hold concise completion evidence and OpenSpec links. The [task-tracking PowerPoint](presentations/xSyncrAI-MVP1-Task-Tracker.pptx) is an earlier snapshot and is regenerated separately.
 
 ## Team onboarding skill
 
-The shareable [xSyncrAI project-context skill](skills/xsyncrai-project-context/SKILL.md) guides a teammate or AI assistant through the documentation, MVP boundaries, architecture, client uploads, and delivery backlog. It reads the maintained project documents rather than replacing them.
+The [project-context skill](skills/xsyncrai-project-context/SKILL.md) directs assistants to current sources. Ask: “Read `skills/xsyncrai-project-context/SKILL.md` and onboard me to xSyncrAI for my role.” It is a repository resource, not installed in teammates' personal skill directories.
 
-To use it from this checkout, ask your assistant: “Read `skills/xsyncrai-project-context/SKILL.md` and use it to onboard me to xSyncrAI. Explain how MVP 1 works and which documents and stories matter for my role.” Teammates can also read the file directly. This repository copy has not been installed into anyone's personal skill directory; its UI metadata is included for use when installed.
+## Project-specific OpenSpec skills
 
-## Scope and status
+The shared wrappers in `skills/` combine the installed OpenSpec workflows with this project's documentation, `tasks/` records, and JSON backlog conventions. They reuse one [project workflow reference](skills/xsyncrai-project-context/references/spec-driven-development.md), rather than copying the project specification.
 
-These resources describe planned capabilities, not a completed application. The HTML prototype simulates processing and access controls. Local implementation will use Mailpit to capture real server-generated verification codes. Auto-clearance records a reconciliation outcome and does not authorize payment.
+| Skill | Use it to |
+| --- | --- |
+| [xsyncrai-explore](skills/xsyncrai-explore/SKILL.md) | Investigate a story; capture task notes when requested |
+| [xsyncrai-propose](skills/xsyncrai-propose/SKILL.md) | Create OpenSpec planning artifacts and a linked task record |
+| [xsyncrai-update](skills/xsyncrai-update/SKILL.md) | Revise an existing plan and reconcile task notes |
+| [xsyncrai-apply](skills/xsyncrai-apply/SKILL.md) | Implement the change and record verification/progress |
+| [xsyncrai-sync](skills/xsyncrai-sync/SKILL.md) | Merge delta specs into maintained specs without archiving |
+| [xsyncrai-archive](skills/xsyncrai-archive/SKILL.md) | Archive reviewed work and refresh task/documentation links |
 
-The product name is **xSyncrAI**. Existing resource filenames and proposed repository slugs remain unchanged. Relative links reflect the folder structure above.
+### What spec-driven development means here
 
-Temporary presentation builds in `.presentation-build/`, generated copies in `output/`, environment files, and macOS metadata remain excluded from version control. The maintained presentation files live in `presentations/`.
+Agree on the expected behavior before implementing it. A **specification** describes what should happen, including failure cases; a **design** explains how we will build it; an **implementation checklist** breaks the work into verifiable steps. OpenSpec organizes these files into a **change**, which is a named piece of proposed work.
+
+For example, xSyncrAI-004 is the backlog story about connecting the three applications. Its OpenSpec change might have a descriptive name such as `connect-three-applications`. The story ID and change name are different identifiers, linked in the task record. That name is illustrative: the assistant should check existing changes before creating one.
+
+The xSyncrAI skills are instructions for your coding assistant. They read and follow the underlying OpenSpec skills, add our project context, and maintain task records. They are not terminal commands or background services.
+
+### Install the prerequisites
+
+Install the following before starting development. Commands in this section run in your **terminal**; skill prompts run in your **coding assistant chat**. The setup commands below use macOS/Linux shell syntax; Windows teammates can use WSL for the same commands.
+
+| Tool | Project requirement | Why it is needed |
+| --- | --- | --- |
+| Git | Available on your PATH | Clone the repository and review changes |
+| Node.js | **24.19.0 or newer within Node 24** (`>=24.19.0 <25`) | Run the frontend and install the npm-based OpenSpec CLI; see `frontend/package.json` |
+| npm | Installed with Node.js; verify with `npm --version` | Install frontend dependencies and OpenSpec |
+| Python | **3.13.x** (`>=3.13,<3.14`) | Run both FastAPI services and their checks |
+| Poetry | **2.x**, installed inside each Python service's activated virtual environment | Install locked Python dependencies and run service commands |
+| OpenSpec CLI | Install with the command below | Manage specification-driven changes |
+| Coding assistant | One able to read repository files and use the existing OpenSpec skills | Run the project-aware skill workflows |
+
+**1. Install Node.js and npm.** Follow the [official npm installation guide](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm/) and choose the project's Node 24 version rather than an arbitrary latest major. npm is included with the standard Node.js installation. If you already use nvm, the repository's `frontend/.nvmrc` selects Node 24:
+
+```bash
+cd frontend
+nvm install
+nvm use
+node --version
+npm --version
+cd ..
+```
+
+The `nvm` commands require nvm to be installed first; otherwise use the installer/version-manager instructions linked above. Check that the installed Node 24 patch satisfies `frontend/package.json`.
+
+**2. Install Python 3.13.** Use the [official Python downloads](https://www.python.org/downloads/) and choose a 3.13.x release for your platform. On macOS, if you already use Homebrew, an alternative is:
+
+```bash
+brew install python@3.13
+```
+
+Verify the specific interpreter, since your machine's default `python3` may point to another version:
+
+```bash
+python3.13 --version
+```
+
+**3. Install OpenSpec after Node/npm.** Run the requested npm installation, documented in the [OpenSpec installation guide](https://github.com/Fission-AI/OpenSpec/blob/main/docs/installation.md):
+
+```bash
+npm install -g @fission-ai/openspec@latest
+openspec --version
+```
+
+OpenSpec's own Node minimum can be lower than this frontend's requirement; use the project's Node 24 requirement for both. With a Node version manager, install OpenSpec while the project Node version is active. If a command is not found, reopen the terminal and check the selected runtime and PATH.
+
+**4. Open the project and verify OpenSpec.** Clone the repository if needed, then work from its root:
+
+```bash
+git clone https://github.com/xSyncrAI/planning.git
+cd planning
+openspec list --json
+openspec list --specs
+```
+
+If you already have a checkout (possibly named `SyncrAI`), open that directory instead of cloning again. This repository already has an OpenSpec project: do not run `openspec init` as a routine onboarding step. Installing the CLI does not register the project-specific wrappers; use the explicit file-reading prompts below.
+
+**5. Install application dependencies only for the services you need.** Follow the maintained [frontend](frontend/README.md), [backend](backend/README.md), and [workflow service](agentic-workflow/README.md) READMEs. The frontend uses `npm ci`. Each Python service gets its own Python 3.13 `.venv`; after activating that environment, install Poetry with:
+
+```bash
+python -m pip install "poetry>=2,<3"
+```
+
+Then follow that service's `make install`, verification, and startup instructions. These are independent scaffolds today, so there is no single command that starts an integrated application. PostgreSQL, Mailpit, and durable workers belong to later integration work and are not required to run the current standalone scaffolds or start planning a story.
+
+### Before your first task
+
+Open this repository in your coding assistant and follow the three **Start here** links above. You can also ask:
+
+> Read `skills/xsyncrai-project-context/SKILL.md` and onboard me to xSyncrAI as a backend developer. Explain what is implemented and what remains planned.
+
+The project-aware wrappers are shared under `skills/`; they are not automatically registered just because you cloned the repository. The “Read … and use it …” prompts below work without registering them. If your assistant has installed or registered a wrapper, you can instead use shorthand such as `$xsyncrai-propose xSyncrAI-004` in assistant chat. Do not enter that shorthand in your terminal.
+
+The existing OpenSpec skills and CLI are dependencies. Ask the assistant to check availability before starting; it should report a missing dependency rather than silently installing tools or initializing another project. From the repository root, `openspec list --json` lists active changes and `openspec list --specs` lists maintained specifications. No active changes can be a normal result.
+
+### Walk through your first story
+
+Use xSyncrAI-004 below as an example; replace it with your assigned story. Review its acceptance criteria and dependencies in the [backlog](docs/delivery/xSyncrAI-MVP1-Backlog.md), and check the [task index](tasks/README.md) for work already started. You do not need to run every skill for every task.
+
+1. **Explore when the approach is unclear.** Ask:
+
+   > Read `skills/xsyncrai-explore/SKILL.md` and help me explore xSyncrAI-004. Inspect the existing services and explain the smallest approach that meets the backlog acceptance criteria.
+
+   Expect findings, options, and questions. This does not implement anything or automatically write notes. When you want a record, say:
+
+   > Record our confirmed decisions and open questions in `tasks/xSyncrAI-004.md` and update the task index. Do not implement yet.
+
+2. **Create a reviewable plan.** Ask:
+
+   > Read `skills/xsyncrai-propose/SKILL.md` and use it to plan xSyncrAI-004 using the backlog, architecture, and our confirmed decisions.
+
+   Expect a linked task record and an OpenSpec proposal, behavior specifications, design, and implementation checklist. Review scope, inputs/outputs, failure behavior, dependencies, and verification steps. A complete plan does not mean the feature is built.
+
+3. **Revise the plan if needed.** Ask:
+
+   > Read `skills/xsyncrai-update/SKILL.md` and revise the linked xSyncrAI-004 change to account for this feedback: [describe the change].
+
+   The assistant follows the underlying update workflow, explains affected artifacts, and requests confirmation where that workflow requires it. This step changes planning, not application code.
+
+4. **Implement the agreed change.** Ask:
+
+   > I approve the plan. Read `skills/xsyncrai-apply/SKILL.md` and implement the OpenSpec change linked from xSyncrAI-004. Run the relevant checks and record results in the task file.
+
+   Expect implementation, verified checklist progress, concise evidence, and synchronized story/task status. If a design issue emerges, resolve it before accepting a different behavior. Apply does not automatically commit, push, or archive.
+
+5. **Review the result yourself.** Read the changes and recorded checks, run the relevant services using their READMEs, and compare observed behavior with acceptance criteria. A placeholder screen or passing health endpoint is not evidence that the complete business flow works. Request corrections when needed; report failures rather than marking work complete.
+
+6. **Archive reviewed work.** Ask:
+
+   > I reviewed xSyncrAI-004 and it meets the agreed acceptance criteria. Read `skills/xsyncrai-archive/SKILL.md` and archive its linked OpenSpec change, syncing its specifications and updating task links.
+
+   Expect completion checks, specification synchronization and validation, preserved change history, and refreshed links. Archiving does not delete the implementation or create a Git commit. Request committing/pushing separately according to the team's review process.
+
+**Optional sync:** If you need maintained specifications updated while keeping the change active, ask the assistant to read `skills/xsyncrai-sync/SKILL.md` and sync the linked change. Most teammates can let the archive workflow handle this at the end. Syncing specs does not prove implementation is complete.
+
+### Where to find things afterward
+
+| Location | What it answers |
+| --- | --- |
+| Backlog JSON and generated Markdown | What is the story, its acceptance, dependencies, and current status? |
+| `tasks/xSyncrAI-###.md` | Which change belongs to this story, what was decided/delivered, and how was it verified? |
+| `openspec/changes/<change-name>/` | What is the active proposal, specification delta, design, and implementation checklist? |
+| `openspec/specs/` | What behavior contracts have been incorporated into the maintained specification set? Check task evidence before assuming implementation. |
+| `openspec/changes/archive/` | What was proposed and delivered in a completed change? |
+| Each service's README | How do I install, run, and check that application? |
+
+The assistant edits story data in JSON, runs `scripts/render_backlog.py`, and keeps task/index status aligned. Do not manually edit generated backlog story sections or duplicate OpenSpec checklists in task notes. When resuming in a new chat, provide the story ID and ask the assistant to read its task file and linked change before proceeding. If a skill shorthand is unavailable, use the explicit file-reading prompt above.
+
+Maintained presentation files live in `presentations/`. Temporary builds in `.presentation-build/` and generated copies in `output/` are excluded from version control. The product name is **xSyncrAI**; existing filenames and planned repository slugs remain unchanged.

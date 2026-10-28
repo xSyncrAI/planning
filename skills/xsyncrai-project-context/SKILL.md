@@ -15,13 +15,12 @@ Start with the root README, canonical product brief, and feature table. Then rea
 
 | Teammate needs | Read from the repository root |
 | --- | --- |
-| Product purpose, users, long-term direction | `docs/product/SyncrAI_Product_Context_and_Roadmap.md` (canonical); `docs/product/SyncrAI.md` (expanded concept) |
+| Product purpose, users, long-term direction | `docs/product/SyncrAI_Product_Context_and_Roadmap.md` (canonical overview, roadmap, and operating details) |
 | MVP 1 requirements versus stretch/later releases | `docs/product/SyncrAI-MVP1-Features.md` |
 | Synthetic business examples, expected outcomes, proposed fixture policies | `docs/product/xSyncrAI-MVP1-Business-Scenarios.md` (draft acceptance companion; conventions require confirmation) |
 | Services, HTTP contracts, data ownership, workers, pipeline | `docs/architecture/SyncrAI-MVP1-Architecture.md` |
-| Owner registration, sessions, organization boundaries, open decisions | `docs/architecture/xSyncrAI-Account-Access.md` |
-| Client links, expiring codes, upload restrictions, local email | `docs/architecture/SyncrAI-Client-Intake.md` |
-| Foundation milestone and secure-intake acceptance | `docs/delivery/SyncrAI-MVP1-Phase1.md` |
+| Owner accounts, organization boundaries, client links/codes, upload restrictions, local email | `docs/architecture/xSyncrAI-Accounts-and-Intake.md` |
+| Foundation milestone and secure-intake acceptance | `docs/delivery/xSyncrAI-MVP1-Backlog.md` |
 | Work items, dependencies, acceptance criteria, current planning status | `docs/delivery/xSyncrAI-MVP1-Backlog.md` and `.json` |
 | Proposed screens and simulated interactions | `mocks/README.md`, then `mocks/index.html` |
 | Presentation or speaking material | `presentations/SyncrAI-MVP1-POC.pptx`, `SyncrAI-Presentation-Script.txt`; delivery snapshot: `xSyncrAI-MVP1-Task-Tracker.pptx` |
@@ -43,7 +42,7 @@ Keep these distinctions clear:
 
 ## Explain the proposed implementation
 
-The selected direction is React with Material UI, two separate Python FastAPI services, LangGraph, and PostgreSQL. Flask and MongoDB are superseded choices. The three application repositories are planned: `syncrai-web`, `syncrai-api`, and `syncrai-workflows`; their existence or completion must be verified separately from this planning repository.
+The selected direction is React with Material UI, two separate Python FastAPI services, LangGraph, and PostgreSQL. Flask and MongoDB are superseded choices. Independent scaffolds exist locally in `frontend/`, `backend/`, and `agentic-workflow/`; read their READMEs and task evidence for current behavior. Integration, persistence, accounts, intake, and business analysis remain planned. The target repositories are: `syncrai-web`, `syncrai-api`, and `syncrai-workflows`; their existence or completion must be verified separately from this planning repository.
 
 Describe the responsibilities and flow:
 
@@ -60,8 +59,8 @@ For client intake, explain owner-created, client-bound invitations, expiring sin
 
 For a general introduction, cover the problem, an invoice walkthrough, the architecture, core versus stretch scope, and the next reading or work item. For frontend teammates, emphasize the mock, page stories, and application API boundaries. For backend teammates, emphasize accounts, intake, schema ownership, and durable jobs. For workflow teammates, emphasize evidence contracts, deterministic checks, bounded AI tasks, reruns, and synthetic evaluation. Follow the backlog's actual dependencies when recommending a first task; do not assign dates or infer capacity from task counts.
 
-Describe evidence honestly: this repository contains plans, presentations, and an HTML simulation. The mock is Material UI-inspired HTML, not a completed React/MUI application; its uploads, codes, processing, and access controls are simulations. A prototype demonstration does not satisfy backend security or service-connectivity acceptance. Read current implementation evidence before saying a feature is done; a PowerPoint task table is not a live Jira integration.
+Describe evidence honestly: this repository contains implemented independent scaffolds alongside plans, presentations, and an HTML simulation. The current workflow scaffold is a synchronous deterministic diagnostic graph and one-shot CLI; durable processing below is target architecture, not delivered functionality. The mock is Material UI-inspired HTML, not a completed React/MUI application; its uploads, codes, processing, and access controls are simulations. A prototype demonstration does not satisfy backend security or service-connectivity acceptance. Read current implementation evidence before saying a feature is done; a PowerPoint task table is not a live Jira integration.
 
 ## When asked to update plans
 
-Update the source document first, then the directly affected feature, architecture, delivery, mock, or presentation material within the user's requested scope. Preserve stable `xSyncrAI-###` story IDs and keep backlog Markdown and JSON consistent; identify any presentation snapshot that needs regeneration. Use xSyncrAI as the product name while preserving existing filenames and repository slugs unless a rename is requested. Keep substantial requirements in their owning documents rather than copying them into this skill. Onboarding alone does not authorize changing scope, creating external issues, committing, or pushing.
+Update the source document first, then the directly affected feature, architecture, delivery, mock, or presentation material within the user's requested scope. Preserve stable `xSyncrAI-###` story IDs. Edit story data in backlog JSON and run `python3 scripts/render_backlog.py`; Markdown story sections are generated, while milestone guidance remains manually maintained. Keep task summaries/index aligned; identify any presentation snapshot that needs regeneration. Use xSyncrAI as the product name while preserving existing filenames and repository slugs unless a rename is requested. Keep substantial requirements in their owning documents rather than copying them into this skill. Onboarding alone does not authorize changing scope, creating external issues, committing, or pushing.

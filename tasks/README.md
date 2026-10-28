@@ -2,12 +2,18 @@
 
 Store and track the team's working tasks here. The [MVP 1 backlog](../docs/delivery/xSyncrAI-MVP1-Backlog.md) provides the existing story IDs, scope, dependencies, and acceptance criteria.
 
-Create one Markdown file per task, named after its existing ID, for example `xSyncrAI-001.md`. Include the objective, status, owner, linked backlog item, acceptance criteria, and implementation or verification notes. Use **To Do**, **In Progress**, **In Review**, **Done**, or **Blocked** for status.
+Create one Markdown file per task, named after its existing ID, for example `xSyncrAI-001.md`. Include status, owner, a link to backlog acceptance, a concise delivered-behavior summary, verification evidence, limitations, and the OpenSpec archive link. Avoid copying designs, API contracts, or detailed checklists already maintained elsewhere. Use **To Do**, **In Progress**, **In Review**, **Done**, or **Blocked** for status.
 
-Add each task to the index below when its file is created. Keep its status aligned with the delivery backlog and its JSON companion. Record completion evidence before marking a task Done.
+Add each task to the index below when its file is created. Edit story status in the backlog JSON, regenerate backlog Markdown with `python3 scripts/render_backlog.py`, and keep this index and the task summary aligned. Record completion evidence before marking a task Done.
 
 | Task | Description | Status | Owner |
 | --- | --- | --- | --- |
 | [xSyncrAI-001](xSyncrAI-001.md) | Scaffold the FastAPI application API | Done | Unassigned |
+| [xSyncrAI-002](xSyncrAI-002.md) | Scaffold the bare-bones React UI | Done | Unassigned |
+| [xSyncrAI-003](xSyncrAI-003.md) | Scaffold the FastAPI workflow service | Done | Unassigned |
 
 For work planned through OpenSpec, link the corresponding change from the task file. OpenSpec proposals, specifications, designs, and implementation checklists remain under `openspec/`; link to those artifacts rather than duplicating their checklists here.
+
+For project-aware planning and delivery, use the [xSyncrAI OpenSpec wrappers](../README.md#project-specific-openspec-skills). They link task records to OpenSpec artifacts and keep JSON-backed story tracking consistent without duplicating designs/checklists.
+
+New to this workflow? Follow the [first-story walkthrough](../README.md#walk-through-your-first-story) for copyable prompts and expected results at each step.

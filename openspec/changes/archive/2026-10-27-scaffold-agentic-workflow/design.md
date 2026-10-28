@@ -1,0 +1,38 @@
+# Design
+
+## Context
+
+The backend already supplies `application.py`, a `src/apis` application factory, Pydantic Settings, health models/routes, Poetry metadata, a Makefile, and isolated tests. Reuse those conventions in a separate folder, not the backend's `.venv`, environment file, imports, or package identity. See `proposal.md` for motivation and the two delta specs for behavior.
+
+The user explicitly approved a limited synchronous demo. The architecture's `/internal/v1/runs`, separate durable workers, PostgreSQL jobs, and leases remain the later business-analysis design. The demo has a different route and no business meaning. This distinction requires an explicit design rather than silently weakening the durable architecture.
+
+## Goals / Non-Goals
+
+**Goals:** Independent service startup, actual LangGraph execution, one request/result contract shared by HTTP and CLI, reproducible setup, and truthful demo/error semantics.
+
+**Non-Goals:** Generic configurable agents, an LLM provider abstraction before a provider is needed, arbitrary graph selection, stateful queues, database/checkpoint persistence, reconciliation, or modifications to existing applications. The CLI is a one-shot worker entry point and does not satisfy xSyncrAI-045's queue-consumer acceptance.
+
+## Decisions
+
+1. **Separate `agentic-workflow/` application.** Mirror the backend's entry point and factory pattern, with `src/apis`, `src/config.py`, `src/contracts`, `src/workflows`, `src/worker.py`, and `tests`. The directory's hyphen is a filesystem name; Python commands run inside it against the `src` package. Proposed package identity is `xsyncrai-agentic-workflow`. Keep the future `syncrai-workflows` repository boundary as separate work.
+2. **Independent Python environment and dependencies.** Keep Python `>=3.13,<3.14`, Poetry 2.x, FastAPI/Pydantic/Uvicorn, and backend-style Ruff/Pytest/HTTPX checks. Declare `langgraph` in main/runtime dependencies, resolve a Python-3.13-compatible release during apply, and generate a new lockfile with Poetry rather than reusing/editing the backend lockfile. Follow the user's project-local Poetry installation approach in the service's own `.venv` and verify it in a disposable environment.
+3. **Workflow-specific settings.** Use `SYNCRAI_WORKFLOW_` names, the same supported environment labels as the backend, default title `xSyncrAI Workflow API`, and debug false. Default Make port is 8001, host loopback; `PORT=8002` verifies override. Retain health aliases `/health` and `/health/live`. They report process liveness only, not graph/job/dependency readiness. Graph construction can fail startup visibly; health does not execute a demo each time.
+4. **Pydantic contracts at the boundary.** Define distinct v1 request/result types with required schema version, UUID request ID, strict bounded string input, whitespace-only rejection, and forbidden extra fields. Do not silently default unsupported/missing versions. Validate the assembled result before returning it. The request ID is correlation data, not authentication or an idempotency key.
+5. **Real compiled LangGraph, not an endpoint stub.** Build a typed-state StateGraph with `START -> normalize_message -> build_result -> END`. Normalize with whitespace splitting/joining; preserve text content and case. Nodes record their completed step names as they run; the runner builds/validates the declared result from completed state. Compile once at application creation, expose the runner through an injectable factory dependency for failure tests, and keep per-invocation state separate. Use the same graph/runner from the CLI. LangGraph supports compiled graphs with ordinary function nodes; see the [official graph reference](https://reference.langchain.com/python/langgraph/graph).
+6. **Synchronous diagnostic endpoint only.** Use an ordinary FastAPI `def` route for this tiny bounded computation and return 200 with the completed v1 result. Reserve `/internal/v1/runs` and future 202/polling semantics; do not alias them to the demo or use BackgroundTasks/in-memory queue substitutes. No model endpoint, credentials, database, or external callbacks are needed. Error handling returns `{"error":{"code":"demo_execution_failed","request_id":"<uuid>"}}` on graph/result failure, without serializing exception/input details. Invalid requests use the framework's 422 validation path before graph invocation. This is a local smoke-test API, not a secure hosted internal API.
+7. **One-shot worker contract.** `poetry run python -m src.worker` reads one JSON object from stdin; `make worker` invokes it with command echo suppressed so stdout remains machine-readable JSON. Reuse request parsing, graph execution, and result validation. On success emit one JSON object to stdout; diagnostics go to stderr. Use exit 2 for input/JSON validation errors and exit 1 for execution errors, with generic codes `invalid_demo_request` or `demo_execution_failed`. No interactive prompt, daemon loop, persistence, or need for the API process.
+8. **Test real behavior and controlled failures.** Graph tests execute actual nodes and verify normalized output, step order, request isolation, and deterministic repeat behavior. HTTP tests validate status/body/versions and verify invalid input does not call the graph. Inject graph failures/invalid outputs only through test dependencies, never through a public failure/bypass field. CLI tests invoke the module as a subprocess for stdin/stdout/exit semantics; unit tests can inject runner failure. Verify docs/health/settings and actual Make-based HTTP startup as with the backend.
+9. **Document the scope exception and track evidence.** Add a focused demo-scaffold note to the architecture during implementation so the synchronous diagnostic is not mistaken for the durable analysis design. Do not alter the future job requirements or mark xSyncrAI-043/044/045 complete. The task record links OpenSpec artifacts and stores commands/results/file summaries; status updates target xSyncrAI-003 exactly across task/index/backlog Markdown/JSON.
+
+## Risks / Trade-offs
+
+- A deterministic graph could be mistaken for AI business reasoning -> label every result `demo: true` and document that no model or reconciliation was executed.
+- A synchronous route/one-shot worker could be mistaken for durable processing -> keep the diagnostic route distinct and explicitly defer queue/persistence/recovery to xSyncrAI-045.
+- Template copying could leak environment identity or dependencies -> copy only source/tooling conventions, isolate settings/package/environment, and generate a fresh lockfile.
+- Failure outputs could expose request data or appear successful -> validate output, return generic execution errors, and test both HTTP and worker failure paths.
+- Per-request state could bleed between invocations -> use fresh input/state and repeat/isolation tests with different IDs/messages.
+- LangGraph's evolving dependency graph may conflict with Python/tooling -> resolve and lock compatible runtime versions, verify clean installation, and avoid unnecessary provider/checkpointer packages.
+
+## Migration Plan
+
+Add the standalone service and its documentation without modifying backend/frontend runtime behavior. Verify a fresh install, Make checks, API startup on 8001 and overridden port 8002, the demo HTTP request, and the CLI against the same sample. Update the architecture's scoped exception and task evidence only after it is implemented. No database migration or existing API contract changes are needed; rollback reverts this service's files and scope note without deleting user environments or historical artifacts.

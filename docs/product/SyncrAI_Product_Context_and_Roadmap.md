@@ -1,5 +1,13 @@
-# xSyncrAI — Product Context, Mission & Roadmap
-## Canonical Product Brief / AI Context File
+# xSyncrAI — Product Overview and Roadmap
+Canonical product direction and release boundaries. Start with the short overview below; detailed platform direction follows.
+
+## Start here
+
+xSyncrAI helps accounts payable reviewers compare synthetic invoices with purchase orders, receipts, supplier records, and emails. Deterministic controls calculate differences; AI supports extraction and grounded explanations; humans resolve exceptions. Auto-clearance never authorizes payment.
+
+MVP 1 core scope is the end-to-end procure-to-pay workflow plus secure client intake. CSV export, grouping, and batch decisions are stretch. MVP 2 adds exception intelligence; MVP 3 adds governed reusable policies. See the [feature table](SyncrAI-MVP1-Features.md) for release classification.
+
+Current implementation: the application API, React/Material UI navigation shell, and credential-free LangGraph demo service are complete as independent scaffolds. Integration, persistence, accounts, intake, and business reconciliation remain planned; see the [task index](../../tasks/README.md).
 
 **Purpose:** This is the source-of-truth context for SyncrAI. Give this file to teammates or AI assistants so future planning, coding, and design stays aligned with the product vision.
 
@@ -303,7 +311,7 @@ Reports should be grounded in verified metrics and evidence, not generic AI summ
 
 **Goal:** Prove the complete end-to-end workflow with synthetic data.
 
-**Phase 1:** Deliver foundations and secure direct/client intake, including expiring email-code verification, upload-only sessions, owner inbox, revocation, and server-side file/access controls. This is required MVP 1 scope. See the [Phase 1 plan](../delivery/SyncrAI-MVP1-Phase1.md).
+**Phase 1:** Deliver foundations and secure direct/client intake, including expiring email-code verification, upload-only sessions, owner inbox, revocation, and server-side file/access controls. This is required MVP 1 scope. See the [Phase 1 plan](../delivery/xSyncrAI-MVP1-Backlog.md#phase-1--foundations-and-secure-intake).
 
 Core scope:
 - secure client upload requests with expiring verification codes, request-scoped access, and owner intake review
@@ -553,8 +561,81 @@ A reusable business evidence and decision platform where procure-to-pay is the f
 
 ## MVP 1 scope addition: secure client intake
 
-Clients may submit synthetic documents directly to an owner-designated intake request using an expiring invitation and email verification code. This adds a restricted external uploader, not a general client portal or approval role. The [client-intake specification](../architecture/SyncrAI-Client-Intake.md) defines proposed lifetimes, server-side enforcement, file controls, and acceptance cases.
+Clients may submit synthetic documents directly to an owner-designated intake request using an expiring invitation and email verification code. This adds a restricted external uploader, not a general client portal or approval role. The [client-intake specification](../architecture/xSyncrAI-Accounts-and-Intake.md#secure-client-intake) defines proposed lifetimes, server-side enforcement, file controls, and acceptance cases.
 
 ## Local delivery tracking and accounts
 
-The project name is xSyncrAI. Track implementation in the [MVP 1 backlog](../delivery/xSyncrAI-MVP1-Backlog.md) using xSyncrAI-prefixed IDs. MVP 1 implementation phases are distinct from later MVP 2/MVP 3 releases. Local code delivery uses Mailpit with real generated expiring codes. Owner registration/email verification and organization creation are a proposed onboarding path to settle in xSyncrAI-009; clients use request-scoped links and do not create general accounts. See [account access](../architecture/xSyncrAI-Account-Access.md).
+The project name is xSyncrAI. Track implementation in the [MVP 1 backlog](../delivery/xSyncrAI-MVP1-Backlog.md) using xSyncrAI-prefixed IDs. MVP 1 implementation phases are distinct from later MVP 2/MVP 3 releases. Local code delivery uses Mailpit with real generated expiring codes. Owner registration/email verification and organization creation are a proposed onboarding path to settle in xSyncrAI-009; clients use request-scoped links and do not create general accounts. See [account access](../architecture/xSyncrAI-Accounts-and-Intake.md#owner-accounts).
+
+## MVP 1 operating details and open decisions
+
+The following details consolidate the former project-concept document. Proposed conventions and acceptance targets remain proposals; the [business scenarios](xSyncrAI-MVP1-Business-Scenarios.md) supply concrete expected outcomes.
+
+### Proposed first-version boundary
+
+For MVP 1, the unit of work is an invoice case, including its line items, linked evidence, check results, and review history. The initial scenario assumes one organization, one currency, and invoices referencing one purchase order each. Partial receipts may create quantity exceptions; complex allocations across multiple purchase orders are deferred.
+
+All business inputs must be synthetic. An internal user can upload directly, or an external client can submit through an owner-created request protected by an expiring email code and an upload-only session. The owner reviews received submissions before starting reconciliation. See [secure client intake](../architecture/xSyncrAI-Accounts-and-Intake.md#secure-client-intake). Inputs are uploaded or generated files: invoice PDFs, structured purchase orders, supplier master data, receiving records, and selected supplier emails. Live ERP, database, and email integrations are future extensions. Image-only documents and broad document-layout support can be added after the core workflow is demonstrated.
+
+The first version produces reconciliation outcomes and recorded review decisions. Auto-clear means no reconciliation exception was detected under the applicable policy, with all required inputs and checks satisfied. It does not authorize payment, execute a payment, or update an ERP.
+
+#### Core demonstration
+
+1. Ingest a synthetic batch and retain references to the original evidence.
+2. Extract invoice fields and link each invoice to candidate purchase orders, suppliers, and receipts.
+3. Run explicit checks for required evidence, supplier identity, price, quantity, and possible duplicates.
+4. Automatically clear eligible cases; route failed or unresolved checks to review with an explanation.
+5. Let a reviewer inspect evidence, record a decision, and see the resulting case history.
+
+MVP 1 stretch scope includes suggested exception groups, scoped batch decisions, and CSV export. MVP 2 focuses on exception intelligence and decision compression. MVP 3 introduces human-approved reusable policy proposals and governed deterministic execution. These later-release capabilities are not MVP 1 requirements.
+
+### Case outcomes and decisions
+
+A case is **auto-cleared** only when required evidence is present, required fields and links are validated, and every applicable check passes under the configured rules. Otherwise, it is **awaiting review**, with failed checks distinguished from checks that could not run.
+
+A reviewer may resolve an exception with a documented justification, reject the invoice, or request missing information and leave the case open. Human-resolved cases remain distinguishable from auto-cleared cases. New evidence or a changed rule requires reevaluation of affected checks; prior decisions remain in the history.
+
+Each outcome should show the evidence used, relevant values, rule version, check results, and any human decision. Explanations should identify uncertainty rather than invent missing facts.
+
+### Example scenario
+
+A purchase order lists a unit price of $100. Three invoices from the same supplier list $105. A supplier email announces a price increase effective on a specified date.
+
+xSyncrAI detects the price differences and links the email as a possible explanation. The cases remain exceptions unless an authorized business rule already permits the change. A reviewer can inspect whether the email applies to the specific items and dates and whether the organization has accepted the change.
+
+If the MVP 1 grouping stretch feature is included, and the same decision applies to all three invoices, the reviewer may resolve them together. An invoice outside the effective period, with a different item, or with an additional quantity issue must be excluded or reviewed separately. The example demonstrates how one investigation may support several decisions without assuming that similar exceptions are equivalent.
+
+### Synthetic data and evaluation
+
+Use synthetic business data only; exclude confidential employer records, real internal operational data, and proprietary production datasets. Generate linked invoices, purchase orders, supplier records, receipts, and emails with known ground truth. Include clean cases, price and quantity differences, duplicate invoices, missing purchase orders, ambiguous supplier names, and conflicting or incomplete evidence. Include cases that look similar but should not share a group decision.
+
+Keep the ground-truth labels separate from the inputs the system can access. Reserve unseen scenarios for evaluation and avoid putting variations of the same underlying pricing event in both development and evaluation sets. Evaluate the reconciliation logic on validated structured inputs separately from the complete document-to-decision workflow so extraction failures can be distinguished from reconciliation failures.
+
+| Question | Measure |
+| --- | --- |
+| Were fields extracted correctly? | Field-level accuracy, with identifiers and monetary values reported separately |
+| Were model outputs structurally usable? | Structured-output validity rate, reported separately from factual accuracy |
+| Were records linked correctly? | Link precision and recall, including ambiguous and unmatched cases |
+| Were exceptions found? | Precision and recall by exception type |
+| Were unsafe cases auto-cleared? | Incorrect auto-clears divided by all auto-cleared cases, reported with counts |
+| How much work was eligible for automation? | Auto-cleared cases divided by all cases |
+| Were groups valid? | Membership accuracy and cases incorrectly included in a shared decision |
+| Did grouping reduce review work? | Review actions for grouped cases versus individual review, including group inspection and corrections |
+| Could a reviewer verify the explanation? | Correct source references and support for material claims in a reviewed sample |
+| Is evidence provenance complete? | Required values and material conclusions with valid source, method, uncertainty where relevant, and policy/run references divided by those requiring provenance |
+| Did processing behave reliably? | End-to-end latency, retry counts, terminal failures, and whether one failed case leaves other cases processable |
+
+For MVP 1, compare deterministic reconciliation alone with reconciliation plus AI-assisted investigation on the same cases. Add the grouping comparison only if the stretch feature is implemented; otherwise evaluate it in MVP 2. Define how ambiguous cases should be routed in the ground truth so the baseline is evaluated fairly. Report review-action reduction as a proxy for workload; claim time savings only if review time is actually measured.
+
+Proposed acceptance conditions are that every outcome is traceable to evidence and check results, unresolved required checks prevent auto-clearance, and group approvals preserve individual case histories. Target zero incorrect auto-clears in the held-out demonstration set, while reporting the sample size and recognizing that this does not establish a production error rate. Numerical accuracy and workload targets remain to be agreed.
+
+### Decisions before implementation planning
+
+1. **Project setting and constraints:** Is this a course prototype, portfolio demonstration, or product intended for operational use? What timeline and team capacity apply?
+2. **MVP 1 stretch commitment:** The core demonstration is end-to-end procure-to-pay reconciliation. Decide whether capacity also permits grouping, scoped batch decisions, and CSV export; policy learning remains MVP 3.
+3. **Review authority:** Who may resolve a pricing or quantity exception, and what evidence counts as authorization in the synthetic business scenario?
+4. **Business rules:** What tolerances, receipt requirements, duplicate criteria, and invoice-date conventions apply? These need explicit examples and expected outcomes.
+5. **Input complexity:** How many document layouts, invoice lines, suppliers, and exception combinations must the first version support?
+6. **Acceptance targets:** What evaluation-set size and thresholds define a successful demonstration?
+
+Resolve these open product decisions in the relevant backlog stories before implementing the affected business behavior.

@@ -24,7 +24,7 @@ Review date: October 25, 2026. Baseline: [Product Context and Roadmap](../produc
 
 ## Documents updated
 
-- [Project concept](../product/SyncrAI.md)
+- [Project concept](../product/SyncrAI_Product_Context_and_Roadmap.md#mvp-1-operating-details-and-open-decisions)
 - [MVP 1 feature table](../product/SyncrAI-MVP1-Features.md)
 - [Architecture and implementation plan](../architecture/SyncrAI-MVP1-Architecture.md)
 - [Presentation script](../../presentations/SyncrAI-Presentation-Script.txt)

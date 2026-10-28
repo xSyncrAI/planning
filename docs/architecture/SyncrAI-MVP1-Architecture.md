@@ -1,6 +1,6 @@
 # xSyncrAI — MVP 1 POC Architecture and Implementation Plan
 
-Status: proposed MVP 1 implementation architecture, aligned with the [canonical Product Context and Roadmap](../product/SyncrAI_Product_Context_and_Roadmap.md), [project concept](../product/SyncrAI.md), and [feature scope](../product/SyncrAI-MVP1-Features.md). The planning repository exists; application implementation is not established by these documents. FastAPI for both Python APIs and PostgreSQL for persistence are the selected stack direction as of October 25, 2026. Supporting library and deployment choices below remain proposals.
+Status: proposed MVP 1 implementation architecture, aligned with the [canonical Product Context and Roadmap](../product/SyncrAI_Product_Context_and_Roadmap.md) and and [feature scope](../product/SyncrAI-MVP1-Features.md). The three independent scaffolds now exist locally in `backend/`, `frontend/`, and `agentic-workflow/`; see the [task index](../../tasks/README.md) for verification. Integration, PostgreSQL, accounts, intake, and business analysis remain planned. The repository split below is a target, not the current checkout structure. FastAPI for both Python APIs and PostgreSQL for persistence are the selected stack direction as of October 25, 2026. Supporting library and deployment choices below remain proposals.
 
 ## 1. Recommended architecture
 
@@ -200,6 +200,8 @@ Persist job inputs and results in PostgreSQL. Initially, retry a failed graph fr
 
 ## 6. Background execution and failure recovery
 
+**Scaffold diagnostic exception (xSyncrAI-003):** The standalone `agentic-workflow/` service provides `POST /internal/v1/demo-runs`, a synchronous, credential-free smoke test of a bounded deterministic LangGraph. It returns a completed demo result, not queued work. Its one-shot CLI worker runs the same graph without the HTTP server; it is not a persistent queue consumer. This local-only diagnostic does not implement or replace `/internal/v1/runs`, PostgreSQL jobs, polling, idempotency, persistence, or recovery. The durable-analysis design below remains the target for xSyncrAI-045; the business graph remains xSyncrAI-043/044. See the [service README](../../agentic-workflow/README.md) and [task record](../../tasks/xSyncrAI-003.md).
+
 FastAPI endpoints durably accept work and return `202`; they do not run an entire AI workflow inside the HTTP request. Use separate worker processes for durable analysis. Reserve in-process `BackgroundTasks` for small noncritical follow-up tasks, not the workflow job runner. FastAPI discusses separate tools for heavy background computation in its [background-task guidance](https://fastapi.tiangolo.com/tutorial/background-tasks/).
 
 For this low-volume, single-worker POC, use a deliberately limited PostgreSQL-backed job queue to avoid introducing Redis immediately:
@@ -227,7 +229,7 @@ A request for more information leaves the business case awaiting review. A resol
 
 User-facing “review required” maps to the internal `awaiting_review` state. Auto-clear means no reconciliation exception detected under the applicable policy with required evidence and checks satisfied; it never authorizes payment. AI-generated common-cause explanations remain hypotheses pending evidence and review.
 
-A mock reviewer identity is acceptable only for the local synthetic-data UI demonstration. The new secure client-intake feature requires authenticated owners, organization authorization, a distinct upload-only client session, expiring single-use email codes, and server-side enforcement before external use. See [secure client intake](SyncrAI-Client-Intake.md) for the data model, HTTP endpoints, default limits, and acceptance tests. The application API owns this flow; workflow workers receive validated evidence only.
+A mock reviewer identity is acceptable only for the local synthetic-data UI demonstration. The new secure client-intake feature requires authenticated owners, organization authorization, a distinct upload-only client session, expiring single-use email codes, and server-side enforcement before external use. See [secure client intake](xSyncrAI-Accounts-and-Intake.md#secure-client-intake) for the data model, HTTP endpoints, default limits, and acceptance tests. The application API owns this flow; workflow workers receive validated evidence only.
 
 ## 8. POC security and operational basics
 
@@ -243,7 +245,7 @@ A mock reviewer identity is acceptable only for the local synthetic-data UI demo
 
 ## 9. Implementation sequence
 
-**Phase 1 covers foundation and secure intake (milestones 1 and 1b below).** Secure client uploads are a required deliverable, including owner authentication and server-enforced client access. See the [Phase 1 delivery plan](../delivery/SyncrAI-MVP1-Phase1.md) for acceptance gates. Later rows deliver the remainder of MVP 1; they are not prerequisites for validating the initial intake boundary.
+**Phase 1 covers foundation and secure intake (milestones 1 and 1b below).** Secure client uploads are a required deliverable, including owner authentication and server-enforced client access. See the [Phase 1 delivery plan](../delivery/xSyncrAI-MVP1-Backlog.md#phase-1--foundations-and-secure-intake) for acceptance gates. Later rows deliver the remainder of MVP 1; they are not prerequisites for validating the initial intake boundary.
 
 | Milestone | Deliverable | Completion evidence |
 | --- | --- | --- |
@@ -293,4 +295,4 @@ The first implementation should establish a complete structured-data reconciliat
 
 The [xSyncrAI backlog](../delivery/xSyncrAI-MVP1-Backlog.md) gives stable issue IDs, phases, dependencies, acceptance criteria, and editable status. It splits foundation work, local account creation, every MVP page, application API functions, bounded graph design, and integration/evaluation gates. Three phases here are implementation phases inside MVP 1, not MVP 2 or MVP 3 releases.
 
-The proposed [owner account model](xSyncrAI-Account-Access.md) adds users, organizations/memberships, owner sessions, and protected email-verification/recovery tokens to the application schema. Mailpit supplies local delivery capture. Server code generation, expiry, attempt limits, and revocation remain real. External SMTP-provider setup is not required for the local acceptance run.
+The proposed [owner account model](xSyncrAI-Accounts-and-Intake.md#owner-accounts) adds users, organizations/memberships, owner sessions, and protected email-verification/recovery tokens to the application schema. Mailpit supplies local delivery capture. Server code generation, expiry, attempt limits, and revocation remain real. External SMTP-provider setup is not required for the local acceptance run.

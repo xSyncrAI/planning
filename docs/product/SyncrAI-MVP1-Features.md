@@ -24,7 +24,7 @@ Aligned with the [canonical Product Context and Roadmap](SyncrAI_Product_Context
 | 18 | **Suggested exception groups** | Identify invoices that may share the same underlying issue, such as one price change. | **Stretch.** Begin with one explicit grouping scenario. |
 | 19 | **Batch review decisions** | Apply one reviewer decision to confirmed group members while preserving individual histories. | **Stretch.** Requires checks to prevent unrelated issues from being cleared. |
 | 20 | **Reusable rule suggestions** | Propose a future business rule based on repeated approved decisions. | **MVP 3.** AI drafts inactive policy proposals; humans approve activation and deterministic rules execute with versioning and rollback. |
-| 21 | **Secure client upload requests** | Owner creates a client-bound invitation. A short-lived email code unlocks an upload-only session; submissions arrive in the owner’s intake inbox. | **Phase 1 core.** Expiration, single-use codes, throttling, revocation, and strict request isolation are required. [Feature specification](../architecture/SyncrAI-Client-Intake.md). |
+| 21 | **Secure client upload requests** | Owner creates a client-bound invitation. A short-lived email code unlocks an upload-only session; submissions arrive in the owner’s intake inbox. | **Phase 1 core.** Expiration, single-use codes, throttling, revocation, and strict request isolation are required. [Feature specification](../architecture/xSyncrAI-Accounts-and-Intake.md#secure-client-intake). |
 
 **Scope recommendation:** Include features **1–16 plus 21 in deliberately limited forms**. Features **17–19 are MVP 1 stretch**, not core requirements. If capacity permits, demonstrate one narrowly defined grouping scenario without weakening evidence or approval controls. Broader exception intelligence and decision compression belong to MVP 2, and reusable policy proposals belong to MVP 3.
 
@@ -34,4 +34,4 @@ MVP 2 adds stronger evidence linking, grouping, safe batch approval, and evidenc
 
 Additional Business Packs, live integrations, broad input support, multiple currencies, and production administration remain outside MVP 1. Evidence-backed business reports are part of the longer-term platform vision; the core evaluation summary is not a management-reporting engine. Payment execution is outside this POC, and AI may never silently approve consequential exceptions or activate policy.
 
-Secure client intake is a required deliverable of [MVP 1 Phase 1: Foundations and Secure Intake](../delivery/SyncrAI-MVP1-Phase1.md). The HTML simulation is not completion evidence for server-side security.
+Secure client intake is a required deliverable of [MVP 1 Phase 1: Foundations and Secure Intake](../delivery/xSyncrAI-MVP1-Backlog.md#phase-1--foundations-and-secure-intake). The HTML simulation is not completion evidence for server-side security.

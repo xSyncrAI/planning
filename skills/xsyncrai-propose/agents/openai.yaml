@@ -1,0 +1,4 @@
+interface:
+  display_name: "xSyncrAI Propose"
+  short_description: "Project-aware OpenSpec propose and task tracking"
+  default_prompt: "Use $xsyncrai-propose for xSyncrAI-004, following our project documentation and task-tracking conventions."

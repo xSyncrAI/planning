@@ -1,8 +1,51 @@
-# xSyncrAI — Secure Client Upload Requests
+# xSyncrAI — Accounts and Secure Intake
 
-Status: user-approved core deliverable for [MVP 1 Phase 1](../delivery/SyncrAI-MVP1-Phase1.md). Security parameters below are proposed defaults, not implemented guarantees. This extends the single-reviewer workflow with an external uploader; it does not introduce a full client portal.
+This is the maintained design for owner access and restricted external submissions. Owner authentication and client upload verification are separate security boundaries. Neither is implemented by the current service scaffolds.
 
-## User experience
+## Owner accounts
+
+Status: proposed MVP 1 onboarding design. Confirm the approach in **xSyncrAI-009** before implementation. This is separate from client upload-code verification.
+
+### Proposed owner experience
+
+1. Register using a name, email, password, and organization name.
+2. Verify the owner email through a single-use message captured by local Mailpit.
+3. Log in to a server-managed session and access the organization's workspace.
+4. Create client upload requests, review submissions, and manage reconciliation within that organization.
+5. Log out or recover a forgotten password through an expiring one-use recovery link in Mailpit.
+
+MVP 1 assumes one initial owner per organization and no team invitation/admin UI. Every record carries organization ownership. A client is a request-scoped uploader, not a registered owner. Client codes must never become owner login credentials.
+
+### Backend and data requirements
+
+Extend the application schema with users, organizations, memberships, owner sessions, email-verification tokens, and password-reset tokens. Use maintained password hashing and verification libraries, protected secret verifiers, transactional user/organization creation, session revocation, throttling, and audit events without passwords/tokens. Keep owner sessions separate from client-upload sessions and enforce organization scope on every protected endpoint. Invalid account/recovery attempts use generic responses where needed to avoid enumeration.
+
+Proposed endpoint families are registration, email-verification request/confirmation, login, logout, current-account context, and password-recovery request/confirmation. The application API owns these functions; neither the browser nor the LangGraph service controls authorization.
+
+### Local-first setup
+
+Run the real authentication and code-validation logic locally. Deliver verification/recovery/client-code emails to Mailpit on the private Compose network, with its inbox exposed only on loopback for developers. Use a local same-origin gateway and locally trusted HTTPS for secure-cookie flows, or document a loopback-only development transport exception that cannot activate in a hosted profile. Test CSRF/origin handling and session expiration; local deployment does not justify omitting access checks.
+
+Test accounts use synthetic names and `.test` addresses. The generator may create reproducible business fixtures, but production-style secrets and user verification codes must use secure runtime generation. Tests control time through dependency injection, never a runtime endpoint that returns codes or bypasses verification. Mailpit access itself is a local developer capability, not a client feature.
+
+### Decisions still required
+
+- Confirm self-registration versus pre-created owner accounts or an external identity provider.
+- Select maintained authentication/password/session libraries and password/session lifetimes.
+- Confirm local HTTPS/gateway tooling and account-verification/reset token lifetimes.
+- Keep any external email-provider/domain setup outside the required local acceptance run.
+
+### Acceptance
+
+Stories **xSyncrAI-009–015** and **xSyncrAI-052** cover design, implementation, and UI. Validate registration rollback, duplicate emails, email verification, invalid credentials, logout/recovery revocation, throttling, CSRF, and attempts to read or mutate another organization's records. Seed two synthetic organizations to verify boundaries, even if each demonstration account uses only one.
+
+See the [delivery backlog](../delivery/xSyncrAI-MVP1-Backlog.md), [Phase 1 plan](../delivery/xSyncrAI-MVP1-Backlog.md#phase-1--foundations-and-secure-intake), and [client-intake specification](xSyncrAI-Accounts-and-Intake.md#secure-client-intake).
+
+## Secure client intake
+
+Status: user-approved core deliverable for [MVP 1 Phase 1](../delivery/xSyncrAI-MVP1-Backlog.md#phase-1--foundations-and-secure-intake). Security parameters below are proposed defaults, not implemented guarantees. This extends the single-reviewer workflow with an external uploader; it does not introduce a full client portal.
+
+### User experience
 
 1. An authenticated account owner creates an upload request for a named client and a specific verified destination email. The request belongs to the owner's organization and a designated intake batch.
 2. The owner shares the invitation link. The link expires after 24 hours unless revoked earlier.
@@ -13,7 +56,7 @@ Status: user-approved core deliverable for [MVP 1 Phase 1](../delivery/SyncrAI-M
 
 The invitation link and the verification code have separate expirations. Resending a code invalidates the older code but does not extend the invitation. Expired or revoked invitations require the owner to issue a new request. The client cannot change the bound email; the owner must revoke and replace an incorrect request.
 
-## Proposed limits
+### Proposed limits
 
 | Control | Default |
 | --- | --- |
@@ -28,7 +71,7 @@ The invitation link and the verification code have separate expirations. Resendi
 
 These defaults can be tuned after testing. Email-code verification establishes access to the designated mailbox. Do not describe a link and code delivered through that mailbox as independent multi-factor authentication or proof of the client's legal identity.
 
-## Security implementation requirements
+### Security implementation requirements
 
 - All enforcement runs in the application API using server time. Browser timers and disabled buttons are convenience only.
 - Generate high-entropy invitation and session secrets using a cryptographically secure generator. Store only digests of those secrets. Store short-code verifiers using a keyed HMAC with a server-held secret, bound to invitation ID and code generation, to resist offline guessing if the database is exposed. Never store or log plaintext codes, invitation tokens, or session secrets.
@@ -45,7 +88,7 @@ These defaults can be tuned after testing. Email-code verification establishes a
 
 The design adapts expiring, single-use token and throttling principles from [OWASP's token guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html), plus [OWASP's file-upload controls](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html). The concrete lifetimes and limits above are project proposals.
 
-## Architecture additions
+### Architecture additions
 
 The existing React/Material UI frontend gets owner upload-request and client intake screens. FastAPI application API owns invitations, verification, email delivery, sessions, and submissions. The LangGraph service receives only validated evidence through the existing intake boundary; it never handles invitation codes or client authentication.
 
@@ -62,7 +105,7 @@ Add application-owned PostgreSQL tables for `clients`, `upload_requests`, `uploa
 | `POST /client/v1/submission/files` | Stage authorized files for this session's request only |
 | `POST /client/v1/submission/finalize` | Atomically finalize once and return a scoped receipt |
 
-## Acceptance and scope
+### Acceptance and scope
 
 Test wrong/expired/reused codes, attempts across resends, send throttling, simultaneous verification, expired/revoked sessions, cross-client and cross-organization access, oversized/spoofed files, quarantine failures, duplicate finalization, and owner-only reconciliation initiation. Confirm the uploader cannot access cases or other files and that secrets do not appear in logs/referrers.
 

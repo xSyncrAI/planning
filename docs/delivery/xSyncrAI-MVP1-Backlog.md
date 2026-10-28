@@ -1,8 +1,8 @@
 # xSyncrAI — MVP 1 Delivery Backlog
 
-This is the editable planning source for the task-tracking presentation. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
+Story data is maintained in [the JSON source](xSyncrAI-MVP1-Backlog.json). The story index, details, progress, and totals below are generated; edit JSON and run `python3 scripts/render_backlog.py` from the repository root. Milestone guidance outside generated sections remains editable here. The PowerPoint is a presentation snapshot. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
 
-Current progress: **xSyncrAI-001 is Done** with [implementation evidence](../../tasks/xSyncrAI-001.md). The other 67 items remain To Do. The task-tracking PowerPoint is an earlier planning snapshot and has not been regenerated for this status update.
+Current progress: **3 of 68 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
 
 ## Tracking conventions
 
@@ -15,26 +15,73 @@ Current progress: **xSyncrAI-001 is Done** with [implementation evidence](../../
 
 ## Scope totals
 
-| Delivery group | Items | Initial state |
+| Delivery group | Items | Done |
 | --- | --- | --- |
-| Phase 1 foundations and secure intake | 42 | To Do |
-| Phase 2 reconciliation and review | 21 | To Do |
-| Phase 3 acceptance and evaluation | 2 | To Do |
-| Stretch after core | 3 | To Do |
-| Total core | 65 | To Do |
-| Total including stretch | 68 | To Do |
+| Phase 1 | 42 | 3 |
+| Phase 2 | 21 | 0 |
+| Phase 3 | 2 | 0 |
+| After core | 3 | 0 |
+| Total core | 65 | 3 |
+| Total including stretch | 68 | 3 |
+
+## Phase 1 — Foundations and Secure Intake
+
+Status: planned delivery scope. Secure client uploads are a required Phase 1 feature, not stretch scope. This phase establishes the evidence intake boundary used by the later reconciliation workflow. It does not claim any backend or security control has already been implemented.
+
+### Phase objective
+
+An authenticated owner can collect synthetic evidence through direct upload or an external client request. A client verifies a short-lived code, submits only to their designated request, and receives a receipt. The owner sees a validated, traceable submission ready for reconciliation.
+
+### Deliverables
+
+| Deliverable | Phase 1 behavior | Acceptance evidence |
+| --- | --- | --- |
+| Service foundation | React/Material UI frontend, FastAPI application API, FastAPI/LangGraph service skeleton, PostgreSQL schemas/roles, and migrations | Local environment starts; health checks pass; service database permissions are isolated |
+| Owner access | Proposed owner registration, email verification, login/recovery, and organization-scoped access | Unauthenticated and cross-organization actions fail |
+| Internal intake | Owner uploads supported synthetic files to a batch | Accepted/rejected files and validation reasons are visible |
+| Client upload requests | Owner binds an invitation to one client, email, organization, and intake batch | Owner can create, inspect, and revoke their own requests only |
+| Expiring verification | Bound-email code delivery, code verification, attempt limits, and resend throttling | Wrong, expired, consumed, and superseded codes fail; resend does not reset attempts |
+| Restricted upload session | Verified client can submit files to that request only | Session expiry, revocation, and request completion block further uploads; no case/account access |
+| Validated file intake | Size/count/type checks, generated storage keys, quarantine, safe parsing boundary, and scanning | Invalid or unscanned files cannot become usable evidence |
+| Submission receipt and owner inbox | One finalized submission per request with a receipt and client-labeled intake entry | Duplicate finalization returns the same result; owner can inspect file validation status |
+| Audit and provenance | Record source/client/request identifiers, actor, timestamps, validation, and revocation/submission events | History is traceable without logging invitation secrets or codes |
+| Reconciliation handoff | Owner explicitly starts processing only for validated evidence | Client upload alone neither starts reconciliation nor approves an exception |
+
+### Security reference
+
+Use the [accounts and secure-intake design](../architecture/xSyncrAI-Accounts-and-Intake.md) for control defaults, endpoints, owner policy decisions, and verification requirements. Do not maintain a second copy of numeric limits in this delivery plan.
+
+### Implementation order within Phase 1
+
+1. Define contracts, PostgreSQL migrations, service roles, owner identity, and organization boundaries.
+2. Implement direct intake, staged file storage, validation/quarantine, and audit records.
+3. Implement client-bound invitations, mail delivery adapter, code consumption, throttling, and scoped sessions.
+4. Implement client file staging/finalization, owner inbox, revocation, and receipt views.
+5. Verify abuse cases and the validated-evidence handoff using synthetic records.
+
+Local development uses Mailpit to capture real server-generated verification and recovery messages. Tests use an injected clock to exercise expiry without sleeping. Codes are not hardcoded or returned by runtime debug endpoints. A hosted client flow requires actual controlled delivery and server security; displaying a demo code in the HTML mock does not satisfy the Phase 1 verification requirement.
+
+### Completion gate
+
+Phase 1 is complete when a synthetic client submission can reach the correct owner's intake inbox, invalid access and files fail safely, audit history exists, and only validated evidence can enter reconciliation through an owner action. Test concurrent verification/finalization, code replay, throttling, expired/revoked sessions, cross-client/organization access, and cleanup of abandoned files. No real confidential business data is permitted.
+
+### Following phases and exclusions
+
+The remaining MVP 1 milestones add deterministic reconciliation, durable workflow processing, extraction, reviewer decisions, grounded explanations, and evaluation. Use the [architecture implementation sequence](../architecture/SyncrAI-MVP1-Architecture.md#9-implementation-sequence) for those milestones. Grouping, scoped batch decisions, and CSV export remain stretch. A general client portal, client approval authority, enterprise SSO administration, payment execution, and policy learning are outside Phase 1.
+
+The [HTML prototype](../../mocks/index.html) demonstrates the owner/client experience only. It does not implement this delivery gate.
 
 ## First implementation slice
 
-xSyncrAI-001 is complete. Next foundation candidates are xSyncrAI-002, 003, and 005. Connect the services in 004, establish contracts/migrations/local runtime in 006–008, and settle account policy in 009. The automated connectivity story 060 also depends on the minimal graph in 044, which can run before the full pipeline. Plan capacity and assign owners before estimating dates.
+xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. Next foundation candidates are xSyncrAI-004 and xSyncrAI-005. Connect the services in 004, establish contracts/migrations/local runtime in 006–008, and settle account policy in 009. The automated connectivity story 060 also depends on the minimal graph in 044, which can run before the full pipeline. Plan capacity and assign owners before estimating dates.
 
 ## Story index
 
 | ID | Summary | Epic | Phase | Type | Priority | Scope | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| xSyncrAI-001 | Scaffold the FastAPI application API | Service foundations | Phase 1 | Task | P0 | Core | In Progress |
-| xSyncrAI-002 | Scaffold the bare-bones React UI | Service foundations | Phase 1 | Task | P0 | Core | To Do |
-| xSyncrAI-003 | Scaffold the FastAPI workflow service | Service foundations | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-001 | Scaffold the FastAPI application API | Service foundations | Phase 1 | Task | P0 | Core | Done |
+| xSyncrAI-002 | Scaffold the bare-bones React UI | Service foundations | Phase 1 | Task | P0 | Core | Done |
+| xSyncrAI-003 | Scaffold the FastAPI workflow service | Service foundations | Phase 1 | Task | P0 | Core | Done |
 | xSyncrAI-004 | Connect the three applications | Service foundations | Phase 1 | Task | P0 | Core | To Do |
 | xSyncrAI-005 | Design the DDL and ownership model | Service foundations | Phase 1 | Task | P0 | Core | To Do |
 | xSyncrAI-006 | Create database migrations and service roles | Service foundations | Phase 1 | Task | P0 | Core | To Do |
@@ -105,7 +152,7 @@ xSyncrAI-001 is complete. Next foundation candidates are xSyncrAI-002, 003, and 
 
 ### xSyncrAI-001 — Scaffold the FastAPI application API
 
-Task · Phase 1 · Core · P0 · In Progress
+Task · Phase 1 · Core · P0 · Done
 
 **Acceptance:** Service starts locally with configuration validation, health routes, a test, and an example environment file.
 
@@ -117,7 +164,7 @@ Task · Phase 1 · Core · P0 · In Progress
 
 Task · Phase 1 · Core · P0 · Done
 
-**Acceptance:** React, TypeScript, Vite, and Material UI render a navigation shell with placeholder routes and no mock completion claims.
+**Acceptance:** React, TypeScript, Vite, and Material UI render a navigation shell with placeholder routes and no mock completion claims. We should also implement slices with the redux store.
 
 **Depends on:** None
 
@@ -125,7 +172,7 @@ Task · Phase 1 · Core · P0 · Done
 
 ### xSyncrAI-003 — Scaffold the FastAPI workflow service
 
-Task · Phase 1 · Core · P0 · To Do
+Task · Phase 1 · Core · P0 · Done
 
 **Acceptance:** Separate service starts with health routes, versioned request/result models, and a worker entry point.
 
@@ -795,6 +842,6 @@ Owner registration is app account creation, not a legal account-opening or payme
 
 ## References
 
-[Phase 1](SyncrAI-MVP1-Phase1.md), [architecture](../architecture/SyncrAI-MVP1-Architecture.md), [feature scope](../product/SyncrAI-MVP1-Features.md), [client intake](../architecture/SyncrAI-Client-Intake.md), [canonical roadmap](../product/SyncrAI_Product_Context_and_Roadmap.md).
+[Phase 1](xSyncrAI-MVP1-Backlog.md#phase-1--foundations-and-secure-intake), [architecture](../architecture/SyncrAI-MVP1-Architecture.md), [feature scope](../product/SyncrAI-MVP1-Features.md), [client intake](../architecture/xSyncrAI-Accounts-and-Intake.md#secure-client-intake), [canonical roadmap](../product/SyncrAI_Product_Context_and_Roadmap.md).
 
 Local email implementation reference: [Mailpit Docker setup](https://mailpit.axllent.org/docs/install/docker/). Password-hashing background: [FastAPI security guidance](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/). The proposed cookie/session policy is a project design decision, not a claim that FastAPI supplies an account system automatically.

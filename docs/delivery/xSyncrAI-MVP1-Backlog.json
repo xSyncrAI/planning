@@ -25,11 +25,11 @@
       "type": "Task",
       "scope": "Core",
       "priority": "P0",
-      "status": "To Do",
+      "status": "Done",
       "assignee": "Unassigned",
       "estimate": "Unestimated",
       "depends_on": [],
-      "acceptance_criteria": "React, TypeScript, Vite, and Material UI render a navigation shell with placeholder routes and no mock completion claims."
+      "acceptance_criteria": "React, TypeScript, Vite, and Material UI render a navigation shell with placeholder routes and no mock completion claims. We should also implement slices with the redux store."
     },
     {
       "id": "xSyncrAI-003",
@@ -39,7 +39,7 @@
       "type": "Task",
       "scope": "Core",
       "priority": "P0",
-      "status": "To Do",
+      "status": "Done",
       "assignee": "Unassigned",
       "estimate": "Unestimated",
       "depends_on": [],

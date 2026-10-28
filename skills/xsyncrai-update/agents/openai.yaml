@@ -1,0 +1,4 @@
+interface:
+  display_name: "xSyncrAI Update"
+  short_description: "Project-aware OpenSpec update and task tracking"
+  default_prompt: "Use $xsyncrai-update for xSyncrAI-004, following our project documentation and task-tracking conventions."
