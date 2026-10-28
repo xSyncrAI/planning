@@ -6,6 +6,8 @@ Prepared for Hao and Mike · October 25, 2026 · Draft for team review
 
 Use this document to define synthetic fixtures, expected business outcomes, and acceptance tests for the first procure-to-pay Business Pack. It is a proposed acceptance companion, not an implemented feature list or an approved replacement for repository policy.
 
+**Fixture contract v0.1.** For synthetic fixtures, the [fixture contract v0.1](xSyncrAI-Fixture-Contract-v0.1.md) and its [manifest](xSyncrAI-Fixture-Manifest-v0.1.md) (xSyncrAI-016, draft with interface alignment pending) supersede this draft's proposed currency/unit, tolerance, arithmetic, and receipt conventions, section D, and the B08, B11, and C13 notes below. See contract §18 for the mapping. This document remains the source of scenario examples. Amendment authority, the waiting-status label, and product-wide tolerances remain open here.
+
 Reviewed current default-branch sources:
 
 | Source | File SHA |
@@ -33,6 +35,8 @@ Backlog alignment: 016–020 (scenarios, fixtures, labels), 037–041 (correctio
 ## Proposed fixture conventions — require team confirmation
 
 The following make the examples reproducible; they are not settled production policies.
+
+For fixture v0.1, the currency/unit, tolerance, arithmetic, and receipt rows are superseded by [contract](xSyncrAI-Fixture-Contract-v0.1.md) §3, §11, and §12. Fixtures use zero tolerance as a fixture policy choice, not a product-wide tolerance. The price-amendment and UI waiting-status rows remain open; B04 is deferred from fixture v0.1.
 
 | Topic | Proposed test convention | Decision needed |
 | --- | --- | --- |
@@ -64,6 +68,11 @@ Exception names below are descriptive test labels, not proposed API enum names. 
 | B11 Duplicate pair | Two records share confirmed supplier, invoice number, amount and PO; frozen registry contains both | Both marked possible duplicate; neither auto-clears pending review | Compare both originals; establish retained/rejected record and rationale; update affected analysis as required |
 | B12 Multiple blockers | Invoice 60 × $105 = $6,300; PO price $100; receipts 50 | Both price and quantity exceptions; `awaiting_review` | Resolve each issue separately; price resolution alone cannot close case |
 
+Fixture notes for v0.1:
+
+- **B08** is an injected recovery test using a controlled extractor output. Text-based PDFs do not naturally produce this misread.
+- **B11** remains a valid example. The fixture candidate rule needs only a confirmed supplier and an exact invoice number (contract §13).
+
 ### Amount semantics
 
 - B02: invoice value $4,200; price difference $200. Show them as separate metrics.
@@ -90,6 +99,8 @@ Exception names below are descriptive test labels, not proposed API enum names. 
 | C13 Tolerance boundary | Values just below, exactly at, and just above approved tolerance | Expected pass/review follows documented comparison operator and rounding policy. Block fixture sign-off until these policies are fixed |
 | C14 Persistence and retry | Reload UI; restart API/workers; retry accepted request/result import | Real implementation retains accepted evidence, decisions, requests and history; duplicate import harmless. HTML refresh reset is a prototype limitation, not persistence acceptance evidence |
 
+For fixture v0.1, the C13 sign-off blocker is resolved by zero tolerance and the exact boundaries in contract §11 and §12.4. Product-wide tolerances remain open.
+
 ## C. Secure intake acceptance scenarios
 
 These are backend acceptance requirements. Browser-only prototype behavior does not establish security.
@@ -104,7 +115,7 @@ These are backend acceptance requirements. Browser-only prototype behavior does 
 
 ## D. Minimum fixture and ground-truth contract
 
-Define this with xSyncrAI-016 before generating PDFs or coding outcomes. Field names here are illustrative, not released API schemas.
+Define this with xSyncrAI-016 before generating PDFs or coding outcomes. Field names here are illustrative, not released API schemas. For fixture v0.1 this section is superseded by [contract](xSyncrAI-Fixture-Contract-v0.1.md) §6–§9 and §16, and by the [manifest](xSyncrAI-Fixture-Manifest-v0.1.md).
 
 | Fixture group | Required contents |
 | --- | --- |
