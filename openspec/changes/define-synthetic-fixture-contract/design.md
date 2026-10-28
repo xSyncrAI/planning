@@ -61,7 +61,7 @@ Processing `not_started | queued | running | completed | failed`; business outco
 | Accepted current run | `completed` | current | derived outcome |
 | Input changed after outcome | `queued`/`running` | stale | prior outcome as history only; not closable |
 | Rerun failed after change | `failed` | stale | prior outcome as history only |
-| Unchanged rerun | any | current (not made stale) | accepted outcome remains |
+| Unchanged rerun (including failed) | any; failure visible | current (not made stale) | accepted outcome and closure eligibility remain |
 | Authorized rejection at any point | unchanged | unchanged | `rejected`; late results cannot reopen it |
 
 ### D9. Layouts
@@ -99,7 +99,7 @@ Development planning counts (provisional until the exact manifest):
 | File-level controls | Unsupported TXT | 1 file |
 | Action steps | Duplicate sequence (3), resolve one issue (1), injected correction + rerun (2), unchanged rerun (1) | 7 steps |
 
-These were planning targets. The enumerated [manifest](../../../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md) §3 reconciles them to 68 invoice cases, 1 file control, and 9 action steps, and explains each difference.
+These were planning targets. The enumerated [manifest](../../../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md) §3 reconciles them to 69 invoice cases (68 in initial batch compositions plus one introduced by an action step), 1 file control, and 14 action steps, and explains each difference.
 
 Contract cases are CSV-only unless the rule concerns PDF/EML handling. Each DB15/DB16-style fixture uses its own confirmed supplier and PO so unknown or malformed values block only their own PO lines.
 

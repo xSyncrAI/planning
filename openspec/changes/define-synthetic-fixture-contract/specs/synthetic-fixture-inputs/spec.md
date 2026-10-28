@@ -132,7 +132,7 @@ Invoice, supplier, PO, and receipt CSVs SHALL use UTF-8, comma delimiters, RFC 4
 - **THEN** the CSV contains two rows with identical header values and distinct line numbers
 
 ### Requirement: Invoice PDF layouts
-v0.1 SHALL support two text-based invoice PDF layouts, P1 and P2, each containing one invoice on one page with at most five lines and the invoice CSV fields except the harness-assigned source record ID. P2 SHALL differ from P1 in label wording, header position, and column order. Image-only and multi-page documents SHALL be outside v0.1.
+v0.1 SHALL support two text-based invoice PDF layouts, P1 and P2, each containing one invoice on one page with at most five lines and the invoice CSV fields except the harness-assigned source record ID. P2 SHALL differ from P1 in label wording, header position, and column order. Both layouts SHALL print the source line number; an extractor-generated row position SHALL NOT substitute for it. Image-only and multi-page documents SHALL be outside v0.1.
 
 #### Scenario: Missing field in a negative fixture
 - **WHEN** a fixture intentionally omits tax

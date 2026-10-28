@@ -33,13 +33,14 @@ Companion to the [fixture contract v0.1](xSyncrAI-Fixture-Contract-v0.1.md) · S
 | Coverage/demand contract cases | 27 | 29 (DC17–DC45) | +2 controls (DC42, DC45) prove where duplicate-uncertainty scope ends |
 | Rounding/precision/boundary cases | 13 | 14 (DC46–DC59) | +1: F1 split into a pass variant and a fail variant, as the spec scenario requires |
 | Structural/required-field/value cases | 6 | 9 (DC60–DC68) | +3: malformed, negative credit-note, and non-USD cases cover the value-classification scenarios |
-| **Invoice cases** | **62** | **68** | +6, explained above |
+| Late-ingested case for an action sequence | — | 1 (DC69) | +1: introduced by AS10 to close safety gap 25; not in any initial batch composition |
+| **Invoice cases** | **62** | **69** | +7, explained above |
 | File-level controls | 1 | 1 (FC01) | — |
-| Action steps | 7 | 9 (AS01–AS09) | +2: a development supplier-confirmation sequence, so the rule is not held-out-only |
-| Assertions | — | 32 (AT01–AT32) | Not counted as cases |
+| Action steps | 7 | 14 (AS01–AS14) | +2 (AS08–AS09): supplier-confirmation sequence, so the rule is not held-out-only; +5 (AS10–AS14): sequences closing safety gaps 25 and 26 |
+| Assertions | — | 35 (AT01–AT35) | Not counted as cases |
 | Families | — | 52 | |
 | Batches | — | 20 (DB1–DB20) | |
-| Path runs | — | 83: 65 CSV, 15 PDF with real provider, 3 PDF with controlled extractor | |
+| Path runs | — | 84: 66 CSV, 15 PDF with real provider, 3 PDF with controlled extractor | DC69 runs on the CSV path only |
 
 ### 3.2 Held-out plan
 
@@ -58,7 +59,7 @@ The 18 held-out cases are **15 dependent families across 3 batches**, not 18 ind
 
 | Batch | Purpose | Cases | Paths | Scope notes |
 | --- | --- | --- | --- | --- |
-| DB1 | Business scenarios | DC01–DC13 | CSV run; PDF run (real provider) | Each family has its own supplier and PO except intended pairs; one internal procurement EML for AS04 |
+| DB1 | Business scenarios | DC01–DC13; DC69 added by AS10 | CSV run; PDF run (real provider) | Each family has its own supplier and PO except intended pairs; one internal procurement EML for AS04; DC69 shares only DF07's supplier |
 | DB2 | Missing PO | DC14 | CSV; PDF | Isolated |
 | DB3 | Ambiguous supplier | DC15 | CSV; PDF | Isolated: batch-scope uncertainty |
 | DB4 | Injected recovery | DC16 | PDF (controlled) | Recovery/control suite |
@@ -153,8 +154,9 @@ Layout applies to PDF runs. "—" means CSV only.
 | DC66 | Malformed quantity `1,000` | DF50 | DB20 | CSV | — | Own PO line | `awaiting_review` |
 | DC67 | Negative line amount (credit note) | DF51 | DB20 | CSV | — | | `awaiting_review` |
 | DC68 | Currency `EUR` | DF52 | DB20 | CSV | — | | `awaiting_review` |
+| DC69 | Late record from DC08's supplier with no invoice number | DF07 | DB1 | CSV | — | Introduced by AS10, not in the initial composition; own PO line with known quantity, so no coverage effect; a supporting document shows its invoice number | `awaiting_review` on ingestion |
 
-Development initial outcomes: 13 `auto_cleared` (DC01, DC02, DC17, DC28, DC37, DC42, DC46, DC48, DC49, DC51, DC54, DC56, DC58) and 55 `awaiting_review`.
+Development initial outcomes for the 68 cases in initial batch compositions: 13 `auto_cleared` (DC01, DC02, DC17, DC28, DC37, DC42, DC46, DC48, DC49, DC51, DC54, DC56, DC58) and 55 `awaiting_review`. DC69 enters only through AS10.
 
 ## 6. File-level controls
 
@@ -165,6 +167,8 @@ Development initial outcomes: 13 `auto_cleared` (DC01, DC02, DC17, DC28, DC37, D
 ## 7. Action steps
 
 ### 7.1 Development
+
+Development sequences run on the CSV path, except AS05–AS06, which use the PDF path with a controlled extractor. They are planned verification scenarios. They do not claim that service tests or implementations exist.
 
 | ID | Case | Actor | Action | Evidence | Expected version | Expected state |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -177,6 +181,11 @@ Development initial outcomes: 13 `auto_cleared` (DC01, DC02, DC17, DC28, DC37, D
 | AS07 | DC05 | System | Unchanged rerun (C03) | — | Same input revision | `awaiting_review`; freshness stays current |
 | AS08 | DC15 | Synthetic reviewer | Confirm supplier | Invoice remit-to address and supplier master | Current case version | New input revision; prior analysis stale |
 | AS09 | DC15 | System | Rerun | — | New revision | `auto_cleared` with human-confirmed link provenance |
+| AS10 | DC69 | Harness | Ingest a late record from DC08's supplier with no invoice number into DB1 (new occurrence) | DC69 source record | New snapshot | DC69 `awaiting_review`; DB1 registry gains a record with uncertain duplicate scope |
+| AS11 | DC08 | System | Rerun on the new snapshot | — | New snapshot | `duplicate_detection` `unable_to_evaluate`; AS03 resolution kept in history but cannot close; `awaiting_review` |
+| AS12 | DC69 | Synthetic reviewer | Correct invoice number from DC69's supporting document to a number distinct from DC08/DC09 | DC69 supporting document | Current DC69 version | New DC69 input revision; new snapshot |
+| AS13 | DC08 | System | Rerun | — | New snapshot | Candidate set unchanged (DC09 only); AS03 resolution applies again; `human_resolved` |
+| AS14 | DC68 | Synthetic reviewer | Attempt an exception resolution of the unsupported-currency issue | Invoice record | Current case version | Not accepted as a resolution; issue stays open; `awaiting_review` |
 
 ### 7.2 Held-out plan
 
@@ -227,6 +236,9 @@ Plan steps only. Concrete evidence and versions are in the sealed labels.
 | AT30 | AS08–AS09 | Evidence references recorded; outcome `auto_cleared`, not `human_resolved` |
 | AT31 | DC16 | Reported in the recovery suite; excluded from extraction-accuracy metrics |
 | AT32 | DC06 | Missing quantity never treated as zero; other DB1 cases unaffected |
+| AT33 | AS10–AS11 | Scoped duplicate uncertainty blocks closure by the existing resolution; detection result and resolution history preserved |
+| AT34 | AS12–AS13 | Once the uncertainty clears with the candidate scope unchanged, the resolution applies again without renewed review |
+| AT35 | AS14 | An unsupported-input issue cannot be closed by an exception resolution; no `human_resolved` |
 
 ## 9. Held-out plan
 
@@ -288,8 +300,8 @@ The 5/13 distribution therefore holds under the contract's scoping rules.
 | 22 | Malformed vs unsupported classification | DC66–DC68 | — | Development only |
 | 23 | Unchanged rerun does not stale | AS07 | — | Development only |
 | 24 | Exact zero-tolerance boundaries | DC55–DC59 | — | Development only |
-| 25 | Uncertain duplicate detection blocks closure by an existing resolution | — | — | **Not covered** by a v0.1 fixture; specified in contract §13 |
-| 26 | Input and unsupported issues cannot end in `human_resolved` | DC66–DC68 (initial state only) | — | **Partially covered**; no action step attempts a resolution |
+| 25 | Uncertain duplicate detection blocks closure by an existing resolution | AS10–AS13, AT33–AT34 | — | Development only (planned) |
+| 26 | Input and unsupported issues cannot end in `human_resolved` | DC66–DC68, AS14, AT35 | — | Development only (planned) |
 
 Service-owned mechanisms are listed with their owning stories in contract §17.3. They are not covered by these fixtures and are not claimed as verified: stale-result rejection, late results after rejection, decision concurrency and idempotency, persistence and recovery, label-access isolation, model fallback, and injected email content.
 

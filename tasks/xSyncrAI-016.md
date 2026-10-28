@@ -28,7 +28,7 @@ Confirmed with the story owner during exploration on October 28, 2026. Details a
 ## Deliverables (draft)
 
 - [Fixture contract v0.1](../docs/product/xSyncrAI-Fixture-Contract-v0.1.md): schemas, value rules, identities, layouts, provenance, checks, rounding, receipt coverage, duplicates, decisions and outcomes, exception combinations, label schema, split boundaries, and an acceptance coverage matrix (§2).
-- [Fixture manifest v0.1](../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md): 68 development invoice cases, 1 file control, 9 action steps, and 32 assertions in 52 families and 20 batches (83 path runs); held-out plan of 18 cases, 15 families, 3 batches (5/13), and 6 action steps, structure only.
+- [Fixture manifest v0.1](../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md): 69 development invoice cases (68 initial plus one introduced by an action step), 1 file control, 14 action steps, and 35 assertions in 52 families and 20 batches (84 path runs); held-out plan of 18 cases, 15 families, 3 batches (5/13), and 6 action steps, structure only.
 - The [business-scenario draft](../docs/product/xSyncrAI-MVP1-Business-Scenarios.md) links to the contract for the conventions it supersedes.
 
 Enumerated counts differ from the design's planning targets (62 cases, 7 steps). Manifest §3 explains each difference. Counts stay provisional until review and alignment.
@@ -43,7 +43,7 @@ Decided by the story owner and recorded in the contract (§9, §10.1, §13, §14
 - Provenance support requires cited source text. Bounding boxes are optional, and localization is reported separately.
 - (d) How the current outcome is represented while analysis is stale stays **pending** with 008 (M7).
 
-Coverage gaps noted in manifest §10: (b) has no v0.1 fixture, and (c) is covered only in initial state.
+PR #3 review follow-up (October 28, 2026): P2 now prints the source line number; demand and limits require validated, comparable quantities; outcome precedence is explicit (`rejected`, then `pending`, then accepted-analysis outcomes); price comparison requires both currencies to be known USD; safety gaps 25 and 26 are covered by planned development sequences AS10–AS14.
 
 ## Interface alignment status
 
@@ -75,7 +75,7 @@ Recorded October 28, 2026, for documentation apply:
 | `python3 scripts/render_backlog.py --check` | Markdown matches JSON |
 | `git diff --check`, plus a trailing-whitespace scan of new files | Clean |
 | Local link and anchor check (contract, manifest, scenario draft, task files, change artifacts) | 0 issues |
-| Manifest recount from enumerated rows | 68 cases, 52 families, 20 batches, 13/55 initial outcomes, 83 runs; held-out 18/15/3, 5/13, P1/P2 9/9 |
+| Manifest recount from enumerated rows | 69 cases (68 initial), 52 families, 20 batches, 13/55 initial outcomes, 84 runs, 14 steps, 35 assertions; held-out 18/15/3, 5/13, P1/P2 9/9 |
 | Cross-reference check | All contract § references and manifest IDs resolve; held-out plan contains no concrete identifiers or amounts |
 
 Limitations:

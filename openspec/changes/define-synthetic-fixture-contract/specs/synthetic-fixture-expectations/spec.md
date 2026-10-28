@@ -40,7 +40,11 @@ A failure established by sufficient trustworthy evidence SHALL be reported as `f
 - **THEN** line arithmetic fails while PO-dependent checks are unable to evaluate
 
 ### Requirement: Check dependencies
-Invoice and line arithmetic SHALL run independently of supplier and PO links. PO link SHALL require a confirmed supplier and matching PO supplier. PO-line link SHALL depend on PO, line reference or candidates, and item, not on unit. Unit-price comparison SHALL require a confirmed PO-line link, compatible unit, and USD.
+Invoice and line arithmetic SHALL run independently of supplier and PO links. PO link SHALL require a confirmed supplier and matching PO supplier. PO-line link SHALL depend on PO, line reference or candidates, and item, not on unit. Unit-price comparison SHALL require a confirmed PO-line link, compatible unit, and invoice and PO currencies both known and USD.
+
+#### Scenario: Unsupported PO currency
+- **WHEN** a USD invoice links to a PO whose currency is `EUR`
+- **THEN** the unit-price comparison and price metrics are `unable_to_evaluate` and the PO price is never treated as USD
 
 #### Scenario: Unit mismatch does not disprove the link
 - **WHEN** PO number, PO line, and item match but units differ
@@ -123,7 +127,7 @@ The sum of participating invoice-line quantities on a PO line SHALL NOT exceed i
 - **THEN** the check passes, while 60.001 or 50.001 fails
 
 ### Requirement: Confirmed and potential demand
-Confirmed demand SHALL include active, non-rejected, confirmed invoice lines. Potential demand SHALL include unconfirmed candidate lines and repeated-mapping lines once per candidate PO line, as an upper bound. Both SHALL use validated quantities and compatible units. Evaluation order: confirmed over limit fails; unbounded demand is unable; confirmed plus potential within limit passes; otherwise unable.
+Confirmed demand SHALL include active, non-rejected, confirmed lines. Potential demand SHALL include unconfirmed candidate and repeated-mapping lines once per candidate PO line, as an upper bound. Both SHALL use validated positive quantities in compatible units; others are unbounded and never summed. Order: untrustworthy limit is unable; confirmed over a trustworthy limit fails; unbounded demand is unable; confirmed plus potential within limit passes; otherwise unable.
 
 #### Scenario: Upper bound fits
 - **WHEN** confirmed demand is 40, a candidate line has 30, and 100 are received
@@ -136,6 +140,14 @@ Confirmed demand SHALL include active, non-rejected, confirmed invoice lines. Po
 #### Scenario: Proven shortfall despite uncertainty
 - **WHEN** confirmed demand is 40, a candidate line has 30, and 35 are received
 - **THEN** coverage fails
+
+#### Scenario: Untrustworthy limit
+- **WHEN** a receipt line key on the PO line has conflicting quantities and confirmed demand is 40
+- **THEN** coverage is `unable_to_evaluate`, not a proven failure
+
+#### Scenario: Incompatible unit excluded from the sum
+- **WHEN** a confirmed line bills 40 `BOX` against a PO line in `EA`
+- **THEN** its quantity is not added to confirmed demand and coverage on that PO line is `unable_to_evaluate`
 
 #### Scenario: Repeated mapping as potential demand
 - **WHEN** a repeated-mapping invoice has lines of 20 and 20, another invoice confirms 15, and 60 are received
@@ -221,7 +233,15 @@ A resolution SHALL apply only to its scoped issue. A new duplicate candidate or 
 - **THEN** the resolution no longer supports closure and renewed review is required
 
 ### Requirement: Business outcomes
-Business outcome SHALL start as `pending`. `auto_cleared` SHALL require completed current analysis, all applicable required checks passing, and no open input or unsupported issue. `human_resolved` SHALL require completed current analysis, other required checks satisfied, applicable explicit resolutions, and no open input or unsupported issue. `rejected` SHALL follow an authorized rejection. Otherwise the case SHALL be `awaiting_review`.
+`rejected` SHALL take precedence after an authorized rejection. Before any accepted analysis the outcome SHALL be `pending`, including after failed processing. With accepted current analysis: `auto_cleared` if all required checks pass without any resolution and no input or unsupported issue is open; `human_resolved` if at least one applicable business-exception resolution exists and all else passes; otherwise `awaiting_review`.
+
+#### Scenario: First analysis fails
+- **WHEN** a new case's first analysis fails
+- **THEN** the outcome stays `pending`, not `awaiting_review`
+
+#### Scenario: Correction alone
+- **WHEN** a validated correction is followed by an accepted run in which every check passes and no exception was resolved
+- **THEN** the outcome is `auto_cleared`, not `human_resolved`
 
 #### Scenario: Retained duplicate after resolution
 - **WHEN** the retained case's current analysis passes all other checks and its duplicate resolution applies
@@ -239,7 +259,7 @@ A validated correction or reviewer-confirmed link followed by a current accepted
 - **THEN** the outcome is `auto_cleared` with the reviewer's evidence references recorded
 
 ### Requirement: Processing, freshness, and outcome dimensions
-Processing status, analysis freshness, and business outcome SHALL be separate dimensions. Processing that has not completed SHALL prevent clearance or closure without automatically setting `awaiting_review`. Changed inputs or context SHALL make prior analysis stale; an unchanged rerun SHALL NOT. A historical clearance SHALL NOT be displayed as current.
+Processing status, analysis freshness, and business outcome SHALL be separate dimensions. Clearance and closure SHALL require an accepted current analysis; incomplete processing SHALL NOT itself clear, close, or set `awaiting_review`. Changed inputs or context SHALL make prior analysis stale; an unchanged rerun, including a failed one, SHALL NOT. A historical clearance SHALL NOT be displayed as current.
 
 #### Scenario: Failed rerun after a change
 - **WHEN** an auto-cleared case is corrected and its rerun fails
@@ -249,11 +269,15 @@ Processing status, analysis freshness, and business outcome SHALL be separate di
 - **WHEN** a case is rerun without input or context changes
 - **THEN** the accepted result is not marked stale merely because a rerun occurred
 
+#### Scenario: Unchanged rerun fails
+- **WHEN** an unchanged rerun of a case with an accepted current analysis fails
+- **THEN** the failure is visible, the accepted analysis stays current, and the case's outcome and closure eligibility are unchanged
+
 ### Requirement: Pricing communication is not authorization
 A supplier pricing email SHALL NOT authorize a price change, amend a PO, or clear a price exception.
 
 #### Scenario: Supplier notice only
-- **WHEN** an invoice bills 105.0000 against PO price 100.0000 and only a supplier email announces 105.0000
+- **WHEN** an invoice bills 40 units at 105.0000 against PO price 100.0000 and only a supplier email announces 105.0000
 - **THEN** the price check fails by 200.00, the email is cited as context, and the case is `awaiting_review`
 
 ### Requirement: Fixture price-resolution authority
