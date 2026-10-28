@@ -1,14 +1,41 @@
 """FastAPI application factory."""
 
+from contextlib import asynccontextmanager
+
+import httpx
 from fastapi import FastAPI
 
-from src.apis.health import router
+from src.apis.demo import router as demo_router
+from src.apis.health import router as health_router
 from src.config import Settings
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    workflow_transport: httpx.AsyncBaseTransport | None = None,
+) -> FastAPI:
     settings = settings if settings is not None else Settings()
-    app = FastAPI(title=settings.app_name, version="0.1.0", debug=settings.debug)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        async with httpx.AsyncClient(
+            base_url=settings.workflow_base_url,
+            timeout=settings.workflow_timeout_seconds,
+            follow_redirects=False,
+            trust_env=False,
+            transport=workflow_transport,
+        ) as client:
+            app.state.workflow_client = client
+            yield
+
+    app = FastAPI(
+        title=settings.app_name,
+        version="0.1.0",
+        debug=settings.debug,
+        lifespan=lifespan,
+    )
     app.state.settings = settings
-    app.include_router(router)
+    app.include_router(health_router)
+    app.include_router(demo_router)
     return app

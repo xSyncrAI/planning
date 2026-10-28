@@ -12,9 +12,31 @@ New teammates only need these three documents to get oriented:
 
 ## Current implementation
 
-The [application API](backend/README.md), [React/Material UI navigation shell](frontend/README.md), and [FastAPI/LangGraph demo service](agentic-workflow/README.md) are complete independent scaffolds. See the [task index](tasks/README.md) for verification evidence. Service integration, PostgreSQL persistence, accounts, secure intake, and business reconciliation remain planned. The workflow demo is a credential-free synchronous graph and one-shot CLI, not a durable analysis worker.
+The [application API](backend/README.md), [React/Material UI navigation shell](frontend/README.md), and [FastAPI/LangGraph demo service](agentic-workflow/README.md) are complete independent scaffolds. See the [task index](tasks/README.md) for verification evidence. A local Overview diagnostic now connects React through the application API to the workflow demo; see [xSyncrAI-004](tasks/xSyncrAI-004.md) for verification and review status. PostgreSQL persistence, accounts, secure intake, durable processing, and business reconciliation remain planned. The workflow demo is a credential-free synchronous graph and one-shot CLI, not a durable analysis worker.
 
 The [HTML prototype](mocks/index.html) illustrates the intended experience; its uploads, codes, processing, and access controls are simulations. See [mock usage notes](mocks/README.md). Auto-clearance never authorizes payment.
+
+## Run all three services for manual testing
+
+After the [prerequisites](#install-the-prerequisites) and each service's one-time dependency setup are complete, run this from the repository root:
+
+```bash
+./scripts/dev.sh
+```
+
+Open **http://127.0.0.1:5173/overview**, find **Development connectivity**, and click **Run demo**. Expect `Hello xSyncrAI`, a request UUID, `demo-v1`, and the executed steps. Try a different message and verify its whitespace is normalized. Empty/blank messages should show validation feedback. Other workspace pages remain placeholders.
+
+Keep the terminal open. **Ctrl+C stops all three services together**, including Python reload workers. Source edits reload automatically. The launcher prints API documentation links and a temporary directory containing separate frontend, API, and workflow logs. If a service exits, it stops the others. It does not install dependencies or stop existing processes; occupied ports produce an actionable error.
+
+The shell script selects a supported Node 24 from PATH or Homebrew’s parallel installation (`/opt/homebrew/opt/node@24` or `/usr/local/opt/node@24`). It changes PATH only for the launched processes, not your shell profile. It requires the existing `backend/.venv`, `agentic-workflow/.venv`, and `frontend/node_modules`. You do not need to activate both Python environments: it selects each service's interpreter directly. If no supported Node is found, it prints an installation hint. You can also run `bash scripts/dev.sh`; additional arguments pass through to the Python launcher.
+
+To avoid ports already in use:
+
+```bash
+./scripts/dev.sh --frontend-port 5174 --api-port 8081 --workflow-port 8002
+```
+
+The launcher wires the matching API/workflow targets automatically and prints the correct browser URL. Use macOS/Linux or WSL. It is a local diagnostic convenience, not the future Compose/database environment or story 060's automated acceptance suite. To intentionally stop just one dependency and inspect its error behavior, use the [separate-terminal instructions](frontend/README.md#three-service-connectivity-demo).
 
 ## Read next for your work
 
@@ -123,7 +145,7 @@ openspec list --json
 openspec list --specs
 ```
 
-If you already have a checkout (possibly named `SyncrAI`), open that directory instead of cloning again. This repository already has an OpenSpec project: do not run `openspec init` as a routine onboarding step. Installing the CLI does not register the project-specific wrappers; use the explicit file-reading prompts below.
+If you already have a checkout (possibly named `SyncrAI`), open that directory instead of cloning again. This repository already has an OpenSpec project: do not run `openspec init` as a routine onboarding step. Installing the CLI does not register project-specific wrappers; this checkout supplies their registration links under `.agents/skills/`. Use the explicit file-reading prompts below if skill discovery has not refreshed.
 
 **5. Install application dependencies only for the services you need.** Follow the maintained [frontend](frontend/README.md), [backend](backend/README.md), and [workflow service](agentic-workflow/README.md) READMEs. The frontend uses `npm ci`. Each Python service gets its own Python 3.13 `.venv`; after activating that environment, install Poetry with:
 
@@ -139,7 +161,7 @@ Open this repository in your coding assistant and follow the three **Start here*
 
 > Read `skills/xsyncrai-project-context/SKILL.md` and onboard me to xSyncrAI as a backend developer. Explain what is implemented and what remains planned.
 
-The project-aware wrappers are shared under `skills/`; they are not automatically registered just because you cloned the repository. The “Read … and use it …” prompts below work without registering them. If your assistant has installed or registered a wrapper, you can instead use shorthand such as `$xsyncrai-propose xSyncrAI-004` in assistant chat. Do not enter that shorthand in your terminal.
+The project-aware wrappers are maintained under `skills/` and registered for project discovery through relative symlinks in `.agents/skills/`. Open this checkout in Codex and type `$xsyncrai-` to find them. If they do not appear, start a new session or restart the app so skill discovery can refresh. The “Read … and use it …” prompts below are a fallback. Use shorthand such as `$xsyncrai-propose xSyncrAI-004` in assistant chat, not your terminal. Teammates need the registration links as well as the source folders when pulling these changes.
 
 The existing OpenSpec skills and CLI are dependencies. Ask the assistant to check availability before starting; it should report a missing dependency rather than silently installing tools or initializing another project. From the repository root, `openspec list --json` lists active changes and `openspec list --specs` lists maintained specifications. No active changes can be a normal result.
 

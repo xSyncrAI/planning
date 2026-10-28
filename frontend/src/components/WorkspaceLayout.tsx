@@ -67,7 +67,7 @@ export function WorkspaceLayout() {
         <Box sx={{ maxWidth: 1160, mx: 'auto' }}>
           <Outlet />
           <Box component="footer" sx={{ borderTop: '1px solid #dfe6e2', mt: 5, pt: 2 }}>
-            <Typography variant="caption" color="text.secondary">UI scaffold only. Business features and backend connections are not implemented.</Typography>
+            <Typography variant="caption" color="text.secondary">UI scaffold. Business features remain unimplemented; the Overview diagnostic can verify a local service round trip.</Typography>
           </Box>
         </Box>
       </Box>

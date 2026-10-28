@@ -1,0 +1,81 @@
+# Spec Delta
+
+## Purpose
+
+Let developers verify a real browser-to-application-to-workflow HTTP round trip with a correlated diagnostic result, without implying business reconciliation or persistent processing.
+
+## ADDED Requirements
+
+### Requirement: Validated application diagnostic input
+POST `/api/v1/demo-runs` SHALL require `schema_version: "1.0"`, a UUID `request_id`, and a strict string `message` of 1–1000 characters with non-whitespace content. Missing or unknown fields, unsupported versions, and invalid values SHALL return 422 before a workflow call.
+
+#### Scenario: Reject invalid input without dispatch
+- **WHEN** a request has a missing field, unknown field, unsupported version, malformed UUID, non-string message, blank message, or message over the length limit
+- **THEN** the application returns 422 and makes no workflow request
+
+### Requirement: Real correlated workflow round trip
+A valid diagnostic request SHALL cause one HTTP POST to the configured workflow service's `/internal/v1/demo-runs`, preserving the validated request ID and message. HTTP 200 SHALL be returned only after the result satisfies the existing workflow demo contract, matches the request UUID, and contains the expected normalized message. No mock success or automatic retry SHALL replace a failed call.
+
+#### Scenario: Successful diagnostic execution
+- **WHEN** the workflow returns a valid result for `  Hello   xSyncrAI  ` with the matching request ID
+- **THEN** the application returns the validated result with `Hello xSyncrAI`, `demo: true`, `status: "completed"`, and the ordered executed steps
+
+#### Scenario: Reject incompatible or unrelated result
+- **WHEN** an upstream 200 contains malformed JSON, invalid contract values, an unexpected normalized message, or a different request UUID
+- **THEN** the application returns 502 with `workflow_invalid_response` and the original request ID, without a completed result
+
+### Requirement: Bounded diagnostic failures
+The application SHALL bound workflow calls with a finite timeout and return generic correlated errors: 503 `workflow_unavailable` for connection failure, 504 `workflow_timeout` for timeout, and 502 `workflow_failed` for non-200 workflow responses. These errors SHALL NOT expose upstream bodies, submitted messages, stack traces, or internal service addresses.
+
+#### Scenario: Connection failure
+- **WHEN** the workflow service cannot be reached
+- **THEN** the application returns the defined 503 error with the submitted request ID
+
+#### Scenario: Timeout
+- **WHEN** the workflow call times out
+- **THEN** the application returns the defined 504 error with the submitted request ID
+
+#### Scenario: Upstream failure
+- **WHEN** the workflow responds with a non-200 status
+- **THEN** the application returns the defined 502 workflow failure without relaying the upstream body
+
+### Requirement: Independent startup and configurable workflow target
+The application SHALL support a configured workflow HTTP base URL and finite positive timeout, using loopback port 8001 and five seconds by default. Invalid configured values SHALL prevent startup; an unavailable workflow SHALL NOT prevent valid application startup or change the existing liveness responses.
+
+#### Scenario: Start without the workflow
+- **WHEN** the application starts with valid defaults and the workflow is stopped
+- **THEN** existing health and discovery endpoints remain available, and only a diagnostic request reports workflow unavailability
+
+#### Scenario: Configure a different local target
+- **WHEN** the documented workflow target is changed to a local service on port 8002
+- **THEN** diagnostic requests reach that target without source changes
+
+#### Scenario: Reject invalid integration settings
+- **WHEN** configuration contains a non-HTTP(S) target, target credentials/query/fragment, or a non-finite or non-positive timeout
+- **THEN** application startup fails configuration validation
+
+### Requirement: Truthful diagnostic browser interaction
+Overview SHALL offer a labeled Development connectivity panel with message input and Run demo action. It SHALL send a new UUID per submission through the application API only, show loading, prevent duplicate submissions while pending, and display validated result fields or an accessible error. It SHALL clear previous success on a new attempt and never claim business processing or persistent history.
+
+#### Scenario: Display actual success
+- **WHEN** a valid diagnostic response matches the current submission
+- **THEN** the panel displays its request ID, normalized message, workflow version, and ordered steps as a diagnostic result
+
+#### Scenario: Display failure and allow retry
+- **WHEN** a call fails, times out, or returns an invalid or mismatched response
+- **THEN** no previous success remains presented as current, an accessible error is shown, and the user can explicitly retry
+
+#### Scenario: Do not call services on page load
+- **WHEN** a user opens Overview with no services running
+- **THEN** navigation and placeholders remain usable without an automatic diagnostic request
+
+### Requirement: Reproducible local connectivity verification
+The project SHALL document separate startup commands and the request path for frontend development and built preview through the application API. Focused checks SHALL cover validation, dispatch/correlation, error handling, browser states, and unchanged navigation. Completion evidence SHALL include a real browser-triggered three-service success and visible dependency failure.
+
+#### Scenario: Follow local setup
+- **WHEN** a teammate follows the three-terminal setup with current locked dependencies and no database or model credentials
+- **THEN** submitting the sample message in development and built preview reaches the real graph and displays the correlated result
+
+#### Scenario: Stop a dependency
+- **WHEN** the workflow is stopped and the user submits another message
+- **THEN** the panel shows a failure rather than successful processing, while navigation remains usable

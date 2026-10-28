@@ -40,8 +40,7 @@ Invalid configuration stops application creation before the server starts.
 
 Process environment variables override `.env` values, which override defaults.
 The optional `.env` file is read from the current working directory, so run Make
-commands from `backend`. No database, workflow service, mail service, or model
-provider is needed for this scaffold.
+commands from `backend`. No database, mail service, or model provider is needed. The workflow service is optional for startup and health, and required only when running the diagnostic below.
 
 Keep `poetry.lock` with the project for repeatable dependency installs. Poetry is
 installed as a developer tool inside the activated environment, rather than as an
@@ -74,3 +73,43 @@ curl --fail http://127.0.0.1:8000/openapi.json
 Both health responses are `{"status":"ok"}`. Open `/docs` in a browser for the
 interactive API documentation. For `make start PORT=8081`, use port 8081 in these
 URLs instead. The development server binds to loopback by default.
+
+## Three-service diagnostic
+
+The application now exposes `POST /api/v1/demo-runs`, forwarding one validated request over HTTP to the standalone workflow's real deterministic graph. It is a local diagnostic, not invoice analysis, authentication, a persistent job, or payment approval. Health remains process liveness even when the workflow is stopped.
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `SYNCRAI_WORKFLOW_BASE_URL` | `http://127.0.0.1:8001` | HTTP(S) origin only; no credentials, path, query, or fragment |
+| `SYNCRAI_WORKFLOW_TIMEOUT_SECONDS` | `5.0` | Finite positive HTTP timeout and overall upstream deadline |
+
+Like existing settings, process variables override optional `.env` values. Client creation makes no network connection at startup. Requests have no automatic retries or redirects, ignore proxy environment variables, and read at most 64 KiB of a successful upstream response. The configured target comes from server settings, never browser input.
+
+Start the workflow from a separate terminal using its [README](../agentic-workflow/README.md), then start this API. Try:
+
+```bash
+curl -sS http://127.0.0.1:8000/api/v1/demo-runs \
+  -H 'Content-Type: application/json' \
+  -d '{"schema_version":"1.0","request_id":"526d8384-f5ab-4c27-99d3-e4cdf76cce9b","message":"  Hello   xSyncrAI  "}'
+```
+
+HTTP 200 contains `schema_version: "1.0"`, the original UUID, `workflow_version: "demo-v1"`, `status: "completed"`, `demo: true`, `normalized_message: "Hello xSyncrAI"`, and `steps: ["normalize_message", "build_result"]`. Unknown/missing fields, unsupported versions, invalid UUIDs, and non-string/blank/overlong messages return 422 before dispatch. Message length is 1–1000 Unicode characters.
+
+For valid input, dependency failures return `{"error":{"code":"workflow_unavailable","request_id":"<original UUID>"}}` with these mappings:
+
+| Status | Code | Meaning |
+| --- | --- | --- |
+| 503 | `workflow_unavailable` | Connection/network failure |
+| 504 | `workflow_timeout` | HTTP timeout or total deadline |
+| 502 | `workflow_failed` | Workflow returned a non-200 status |
+| 502 | `workflow_invalid_response` | Oversized/malformed/invalid result, mismatched UUID, or unexpected normalized message |
+
+Failures do not echo messages, upstream bodies, internal addresses, or traces. Request IDs provide correlation, not idempotency; each retry executes again. Client timeout/disconnection does not guarantee cancellation of graph execution already started.
+
+For an alternate workflow port, start it on 8002 and run this API with:
+
+```bash
+SYNCRAI_WORKFLOW_BASE_URL=http://127.0.0.1:8002 make start
+```
+
+The [frontend setup](../frontend/README.md#three-service-connectivity-demo) documents the browser, local proxy, and built-preview path. See [xSyncrAI-004](../tasks/xSyncrAI-004.md) and its [OpenSpec change](../openspec/changes/archive/2026-10-28-connect-three-applications/proposal.md) for scope and verification evidence.

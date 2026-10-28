@@ -2,7 +2,7 @@
 
 React, TypeScript, Vite, and Material UI foundation for **xSyncrAI-002**.
 This application currently provides a responsive navigation shell and placeholder
-pages. Business features and backend connections are not implemented.
+pages. Business features are not implemented. Overview provides a local diagnostic connection through the application API to the workflow demo.
 
 ## Setup
 
@@ -21,7 +21,7 @@ npm run dev
 ```
 
 Open http://127.0.0.1:5173. No backend, database, API keys, or environment file is
-required. Run commands from `frontend/`. If a port is occupied, select one explicitly:
+required for the navigation shell; the optional diagnostic requires both APIs. Run commands from `frontend/`. If a port is occupied, select one explicitly:
 
 ```bash
 npm run dev -- --port 5174 --strictPort
@@ -46,7 +46,7 @@ npm run preview
 
 The scaffold uses the official Vite React TypeScript template's Oxlint setup,
 Material UI with Emotion, and React Router's declarative routing. There are no paid
-MUI components, API clients, authentication guards, or domain state stores.
+MUI components, authentication guards, or domain state stores. A small application API client supports the connectivity diagnostic.
 
 ## Routes and layout
 
@@ -85,3 +85,59 @@ The [task record](../tasks/xSyncrAI-002.md) tracks implementation evidence and t
 [OpenSpec change](../openspec/changes/archive/2026-10-27-scaffold-react-ui/proposal.md) defines scope.
 The separate [HTML mock](../mocks/index.html) remains a design reference and contains
 simulated business interactions that this scaffold does not implement.
+
+## Three-service connectivity demo
+
+**Quick start:** after installing all three services’ dependencies, run `./scripts/dev.sh` from the repository root (or `bash scripts/dev.sh`). Open the printed URL and press Ctrl+C in that terminal to stop everything. See [launcher instructions](../README.md#run-all-three-services-for-manual-testing). The separate-terminal instructions below remain useful when testing individual dependency failures.
+
+Overview retains its business placeholder and adds a **Development connectivity** panel. Click **Run demo** to send a message through the application API to the real LangGraph demo and back. The panel displays only validated diagnostic results; all business features remain unfinished. No request runs on page load and the shell still works with both APIs stopped.
+
+Start each application in a separate terminal. From this repository root, use the Python environments described in the [backend](../backend/README.md) and [workflow](../agentic-workflow/README.md) READMEs (Python 3.13, Poetry 2.x, and locked installs):
+
+```bash
+# Terminal 1
+cd agentic-workflow
+source .venv/bin/activate
+make start
+```
+
+```bash
+# Terminal 2
+cd backend
+source .venv/bin/activate
+make start
+```
+
+```bash
+# Terminal 3 — use the supported Node 24 runtime
+cd frontend
+npm ci
+npm run dev
+```
+
+Open `http://127.0.0.1:5173/overview`. Submit `  Hello   xSyncrAI  ` and expect `Hello xSyncrAI`, a request UUID, workflow version `demo-v1`, and the two executed steps. A new UUID is generated for every submission. The pending state prevents duplicate submission; a retry clears old success. Stop the workflow and submit again to see an error instead of successful processing. Stop the backend to see an application-unavailable error; navigation remains usable.
+
+The browser calls only `/api/v1/demo-runs`. Vite proxies `/api` (without rewriting the prefix) to `http://127.0.0.1:8000` in **both development and built preview**. The application API calls the workflow on 8001; its address is never sent to the browser. No wildcard CORS is required.
+
+For preview, stop the dev server and use:
+
+```bash
+npm run build
+npm run preview
+```
+
+Open `http://127.0.0.1:4173/overview` and repeat the same test. These proxies are local tooling; hosted deployments will need explicit routing.
+
+To use different API ports, start workflow with `make start PORT=8002`, backend with `SYNCRAI_WORKFLOW_BASE_URL=http://127.0.0.1:8002 make start PORT=8081`, and frontend with:
+
+```bash
+SYNCRAI_DEV_API_TARGET=http://127.0.0.1:8081 npm run dev
+# Or, after building:
+SYNCRAI_DEV_API_TARGET=http://127.0.0.1:8081 npm run preview
+```
+
+`SYNCRAI_DEV_API_TARGET` is a Vite-config process variable, not a browser `VITE_*` setting; restart the local server after changing it. Use a loopback HTTP origin for local overrides.
+
+The browser aborts after 10 seconds; the application's default upstream deadline is 5 seconds. Raising the backend timeout beyond 10 seconds can still cause the browser to time out first. Aborting a request does not guarantee stopping graph execution. The demo has no model calls, stored history, database, durable queue, reconciliation, or authentication. It is intended for local loopback use.
+
+Run `npm run check` and `npm run build` for UI checks. The full future environment/database smoke test remains story 060. Scope and evidence: [xSyncrAI-004](../tasks/xSyncrAI-004.md).
