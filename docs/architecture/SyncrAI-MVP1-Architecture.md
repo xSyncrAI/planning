@@ -80,20 +80,22 @@ Define request and response models with Pydantic and export versioned OpenAPI/JS
 
 ### Proposed application tables
 
+The [005 PostgreSQL data model](xSyncrAI-PostgreSQL-Data-Model.md) and its [reference DDL](ddl/README.md) refine this illustrative list with global identities/memberships, forced RLS, raw record occurrences, typed reference versions, immutable case revisions and shared check participation. These are reviewable design deliverables; 006 owns deployed Alembic migrations and service roles. They do not establish runtime persistence in the current scaffolds.
+
 | Table | Purpose |
 | --- | --- |
 | `app.batches` | Upload batch metadata and intake outcomes |
 | `app.documents` | Source type, storage key, content hash, media type, and ingestion metadata |
-| `app.reference_records` | Versioned supplier, PO, receipt, and saved-email records; typed JSONB payloads validated by the Business Pack |
+| `app.source_records` and typed reference-version tables | Raw records/rows retained separately from supplier, PO-line, receipt-line and saved-email interpretations; JSONB supports versioned payloads and snapshots |
 | `app.cases` | Invoice header, batch, Business Pack/version, input revision, active request, outcome, and concurrency version |
-| `app.case_lines` | Invoice line identifiers, quantities, unit prices, and amounts linked to a case |
+| `app.case_lines`, `app.case_revisions`, `app.case_line_revisions` | Stable line identities and immutable typed invoice header/line values linked to a case |
 | `app.evidence_links` | Relationships between cases, source records, and documents, including matching method and confirmation state |
 | `app.field_provenance` | Field/conclusion path, source location, method, relevant uncertainty, and associated run/policy references |
-| `app.analysis_requests` | Immutable input snapshots, request IDs, dispatch state, accepted analysis results, and import/retry metadata |
+| `app.batch_snapshots`, `app.analysis_requests`, `app.analysis_deliveries`, `app.analysis_results` | Frozen context and immutable requests/results separated from mutable dispatch/import/retry state |
 | `app.rule_sets` | Immutable predefined rule/policy versions and tolerances |
 | `app.case_decisions` | Append-only reviewer actions, scoped issue resolutions, rationale, identity, timestamps, and idempotency keys |
 | `app.case_events` | Append-only processing, correction, matching, and outcome history |
-| `app.evaluation_runs` | Dataset versions and expected-versus-actual metrics, restricted to evaluation tooling |
+| Restricted `evaluation` schema | Sealed dataset metadata/labels inaccessible to runtime roles; 019/042 own evaluation tooling and allowlisted published summaries |
 
 ### Proposed workflow tables
 

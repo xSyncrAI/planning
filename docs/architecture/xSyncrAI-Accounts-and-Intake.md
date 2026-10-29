@@ -14,7 +14,9 @@ Status: proposed MVP 1 onboarding design. Confirm the approach in **xSyncrAI-009
 4. Create client upload requests, review submissions, and manage reconciliation within that organization.
 5. Log out or recover a forgotten password through an expiring one-use recovery link in Mailpit.
 
-MVP 1 assumes one initial owner per organization and no team invitation/admin UI. Every record carries organization ownership. A client is a request-scoped uploader, not a registered owner. Client codes must never become owner login credentials.
+MVP 1 assumes one initial owner per organization and no team invitation/admin UI. The [005 data model](xSyncrAI-PostgreSQL-Data-Model.md) supports one global user identity per email and independent organization memberships, so future additional users or workspaces do not require duplicate accounts. Credentials, recovery and owner sessions belong to the global user; roles and revocation belong to memberships. Organization-owned business records carry organization identity; global account records are a deliberate exception. A client is a request-scoped uploader, not a registered owner. Client codes must never become owner login credentials.
+
+Application users do not each receive a PostgreSQL login. Restricted service roles connect to PostgreSQL. Composite organization foreign keys, application authorization and forced row-level security form the proposed database boundary. Backend code sets transaction-local access context after verifying the owner or upload session; separate narrow capabilities cover pre-login lookups and workers. This is reference DDL design, not implemented endpoint security. Email normalization in 005 is a proposed convention for 009 to review; onboarding flow, authentication libraries, lifetimes and local transport remain 009 decisions.
 
 ### Backend and data requirements
 
