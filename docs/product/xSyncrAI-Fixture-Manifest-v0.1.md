@@ -1,6 +1,6 @@
 # xSyncrAI Synthetic Fixture Manifest v0.1
 
-Companion to the [fixture contract v0.1](xSyncrAI-Fixture-Contract-v0.1.md) · Story [xSyncrAI-016](../../tasks/xSyncrAI-016.md) · Draft, interface alignment pending
+Companion to the [fixture contract v0.1](xSyncrAI-Fixture-Contract-v0.1.md) · Story [xSyncrAI-016](../../tasks/xSyncrAI-016.md) · Draft; owner decisions of 2026-10-29 applied; story 008 alignment pending
 
 ## 1. Status and boundaries
 
@@ -36,11 +36,11 @@ Companion to the [fixture contract v0.1](xSyncrAI-Fixture-Contract-v0.1.md) · S
 | Late-ingested case for an action sequence | — | 1 (DC69) | +1: introduced by AS10 to close safety gap 25; not in any initial batch composition |
 | **Invoice cases** | **62** | **69** | +7, explained above |
 | File-level controls | 1 | 1 (FC01) | — |
-| Action steps | 7 | 14 (AS01–AS14) | +2 (AS08–AS09): supplier-confirmation sequence, so the rule is not held-out-only; +5 (AS10–AS14): sequences closing safety gaps 25 and 26 |
-| Assertions | — | 35 (AT01–AT35) | Not counted as cases |
+| Action steps | 7 | 16 (AS01–AS16) | +2 (AS08–AS09): supplier-confirmation sequence, so the rule is not held-out-only; +5 (AS10–AS14): sequences closing safety gaps 25 and 26; +2 (AS15–AS16, added 2026-10-29): DC69's first accepted analysis and post-correction rerun, recorded rather than assumed |
+| Assertions | — | 38 (AT01–AT38) | Not counted as cases; AT36–AT38 added on 2026-10-29 for batch-wide staleness (contract §14.7) |
 | Families | — | 52 | |
 | Batches | — | 20 (DB1–DB20) | |
-| Path runs | — | 84: 66 CSV, 15 PDF with real provider, 3 PDF with controlled extractor | DC69 runs on the CSV path only |
+| Path runs | — | 84: 66 CSV, 15 PDF with real provider, 3 PDF with controlled extractor | Planned case/path executions only. DC69 runs on the CSV path only, and that run is step AS15. Replay setup and action-sequence reruns are additional executions, counted in §7.3 |
 
 ### 3.2 Held-out plan
 
@@ -154,7 +154,7 @@ Layout applies to PDF runs. "—" means CSV only.
 | DC66 | Malformed quantity `1,000` | DF50 | DB20 | CSV | — | Own PO line | `awaiting_review` |
 | DC67 | Negative line amount (credit note) | DF51 | DB20 | CSV | — | | `awaiting_review` |
 | DC68 | Currency `EUR` | DF52 | DB20 | CSV | — | | `awaiting_review` |
-| DC69 | Late record from DC08's supplier with no invoice number | DF07 | DB1 | CSV | — | Introduced by AS10, not in the initial composition; own PO line with known quantity, so no coverage effect; a supporting document shows its invoice number | `awaiting_review` on ingestion |
+| DC69 | Late record from DC08's supplier with no invoice number | DF07 | DB1 | CSV | — | Introduced by AS10, not in the initial composition. Otherwise clean (§7.4): `supplier_id` matches DC08's supplier exactly; its own PO and PO line, both referenced and matching item, unit, and unit price; quantity covered by its own receipts and within ordered quantity; every other gate field present; arithmetic correct; USD. A supporting document shows its invoice number | `pending` on ingestion; `awaiting_review` after AS15 |
 
 Development initial outcomes for the 68 cases in initial batch compositions: 13 `auto_cleared` (DC01, DC02, DC17, DC28, DC37, DC42, DC46, DC48, DC49, DC51, DC54, DC56, DC58) and 55 `awaiting_review`. DC69 enters only through AS10.
 
@@ -168,24 +168,26 @@ Development initial outcomes for the 68 cases in initial batch compositions: 13 
 
 ### 7.1 Development
 
-Development sequences run on the CSV path, except AS05–AS06, which use the PDF path with a controlled extractor. They are planned verification scenarios. They do not claim that service tests or implementations exist.
+Development sequences run on the CSV path, except AS05–AS06, which use the PDF path with a controlled extractor. They are planned verification scenarios. They do not claim that service tests or implementations exist. Steps run in the sequences of §7.3. Scripted decisions use the synthetic authorized reviewer (contract §14.1, fixture v0.1 only). "Expected state" names the acted-on case; §7.3 gives every other affected case.
 
 | ID | Case | Actor | Action | Evidence | Expected version | Expected state |
 | --- | --- | --- | --- | --- | --- | --- |
-| AS01 | DC09 | Synthetic reviewer (authorized) | Reject as duplicate | Both invoice records and documents; detection result | Current case version | DC09 `rejected`; new snapshot for affected DB1 coverage |
+| AS01 | DC09 | Synthetic reviewer (authorized) | Reject as duplicate | Both invoice records and documents; detection result | Current case version | DC09 `rejected`; new snapshot for affected DB1 coverage; batch-wide staleness (§7.3) |
 | AS02 | DC08 | System | Rerun on the new snapshot | — | New request on new snapshot | Coverage pass; `possible_duplicate` still open; `awaiting_review` |
 | AS03 | DC08 | Synthetic reviewer | Resolve duplicate issue (retain) | Both records; AS01 decision | Current case version | `human_resolved`; detection preserved |
 | AS04 | DC10 | Synthetic reviewer (price authority, fixture assumption) | Resolve price issue only | Invoice line, PO line, internal procurement EML | Current case version | `awaiting_review`; quantity open; no PO change |
-| AS05 | DC16 | Synthetic reviewer | Correct PO number from document | PDF field location | Current case version | New input revision; prior analysis stale |
+| AS05 | DC16 | Synthetic reviewer | Correct PO number from document | PDF field location | Current case version | New input revision; stale: no current outcome, history `awaiting_review`, not closable |
 | AS06 | DC16 | System | Rerun | — | New revision | `auto_cleared` with correction provenance |
 | AS07 | DC05 | System | Unchanged rerun (C03) | — | Same input revision | `awaiting_review`; freshness stays current |
-| AS08 | DC15 | Synthetic reviewer | Confirm supplier | Invoice remit-to address and supplier master | Current case version | New input revision; prior analysis stale |
+| AS08 | DC15 | Synthetic reviewer | Confirm supplier | Invoice remit-to address and supplier master | Current case version | New input revision; stale: no current outcome, history `awaiting_review`, not closable |
 | AS09 | DC15 | System | Rerun | — | New revision | `auto_cleared` with human-confirmed link provenance |
-| AS10 | DC69 | Harness | Ingest a late record from DC08's supplier with no invoice number into DB1 (new occurrence) | DC69 source record | New snapshot | DC69 `awaiting_review`; DB1 registry gains a record with uncertain duplicate scope |
+| AS10 | DC69 | Harness | Ingest a late record from DC08's supplier with no invoice number into DB1 (new occurrence) | DC69 source record | New snapshot | DC69 `pending` (no accepted analysis; not stale); DB1 registry gains a record with uncertain duplicate scope; batch-wide staleness (§7.3) |
 | AS11 | DC08 | System | Rerun on the new snapshot | — | New snapshot | `duplicate_detection` `unable_to_evaluate`; AS03 resolution kept in history but cannot close; `awaiting_review` |
-| AS12 | DC69 | Synthetic reviewer | Correct invoice number from DC69's supporting document to a number distinct from DC08/DC09 | DC69 supporting document | Current DC69 version | New DC69 input revision; new snapshot |
+| AS12 | DC69 | Synthetic reviewer | Correct invoice number from DC69's supporting document to a number distinct from DC08/DC09 | DC69 supporting document | Current DC69 version | New DC69 input revision; new snapshot; DC69 stale (it has the AS15 accepted analysis): no current outcome, history `awaiting_review`, not closable; batch-wide staleness (§7.3) |
 | AS13 | DC08 | System | Rerun | — | New snapshot | Candidate set unchanged (DC09 only); AS03 resolution applies again; `human_resolved` |
 | AS14 | DC68 | Synthetic reviewer | Attempt an exception resolution of the unsupported-currency issue | Invoice record | Current case version | Not accepted as a resolution; issue stays open; `awaiting_review` |
+| AS15 | DC69 | System | First analysis on the AS10 snapshot (DC69's planned CSV path run) | — | Input revision 1; AS10 snapshot | Accepted; `awaiting_review`: `required_fields` `unable_to_evaluate` (missing `invoice_number`) and `duplicate_detection` `unable_to_evaluate`; every other required check passes |
+| AS16 | DC69 | System | Rerun on the AS12 snapshot | — | Input revision 2; AS12 snapshot | Accepted; `auto_cleared` with correction provenance; `duplicate_detection` passes (no candidate) |
 
 ### 7.2 Held-out plan
 
@@ -193,12 +195,81 @@ Plan steps only. Concrete evidence and versions are in the sealed labels.
 
 | ID | Case | Actor | Action | Evidence type | Expected version | Expected state |
 | --- | --- | --- | --- | --- | --- | --- |
-| HA1-1 | H10 | Synthetic reviewer | Confirm supplier | Remit-to address and supplier master | Current case version | New input revision; stale prior analysis |
+| HA1-1 | H10 | Synthetic reviewer | Confirm supplier | Remit-to address and supplier master | Current case version | New input revision; stale: no current outcome, history `awaiting_review`, not closable |
 | HA1-2 | H10 | System | Rerun | — | New revision and snapshot | `auto_cleared` with human-confirmed link provenance |
-| HA2-1 | H15 | Synthetic reviewer | Reject as duplicate | Both records and documents | Current case version | `rejected`; new snapshot for affected coverage |
+| HA2-1 | H15 | Synthetic reviewer | Reject as duplicate | Both records and documents | Current case version | `rejected`; new snapshot for affected coverage; batch-wide staleness (§7.3) |
 | HA2-2 | H14 | System | Rerun | — | New snapshot | Coverage pass; duplicate issue open; `awaiting_review` |
 | HA2-3 | H14 | Synthetic reviewer | Resolve duplicate issue | Both records; rejection decision | Current case version | `human_resolved` |
 | HA3-1 | H13 | Synthetic reviewer (price authority, fixture assumption) | Resolve price issue only | Internal procurement email, invoice line, PO line | Current case version | `awaiting_review`; quantity open |
+
+### 7.3 Sequences and affected-case expectations
+
+Each sequence is an independent replay (approved by the story owner on 2026-10-29). A replay runs in its own execution, starting from the initial accepted state named below, so one replay's context changes never reach another. Replays add no invoice cases.
+
+Replays have an execution cost. The 84 planned case/path executions (§3.1) exclude both:
+
+- **Replay setup:** ingesting and analyzing a batch to reach its initial accepted state.
+- **Sequence executions:** reruns and analyses inside a replay. AS15 is the exception: it is DC69's counted CSV run.
+
+| Replay | Batch, path | Initial accepted state | Setup analyses | Steps, in order | Sequence executions |
+| --- | --- | --- | --- | --- | --- |
+| Q1 | DB1, CSV | Accepted initial analyses of DC01–DC13 with their §5 outcomes (DC01, DC02 `auto_cleared`; others `awaiting_review`); DC69 absent | 13 | AS01, AS02, AS03, AS10, AS15, AS11, AS12, AS13, AS16 | AS02, AS11, AS13, AS16 reruns; AS15 first analysis |
+| Q2 | DB1, CSV | Same as Q1 | 13 | AS04 | None |
+| Q3 | DB1, CSV | Same as Q1 | 13 | AS07 | AS07 unchanged rerun |
+| Q4 | DB4, PDF (controlled) | DC16 accepted, `awaiting_review` | 1 | AS05, AS06 | AS06 rerun |
+| Q5 | DB3, CSV | DC15 accepted, `awaiting_review` | 1 | AS08, AS09 | AS09 rerun |
+| Q6 | DB20, CSV | DC60–DC68 accepted, `awaiting_review`; FC01 classified `unsupported_layout` | 9 | AS14 | None |
+| HQ1 | HB3, path in sealed plan | H10 accepted, `awaiting_review` | 1 | HA1-1, HA1-2 | HA1-2 rerun |
+| HQ2 | HB1, path in sealed plan | Accepted initial analyses of the 16 HB1 cases with their §9 outcomes | 16 | HA2-1, HA2-2, HA2-3 | HA2-2 rerun |
+| HQ3 | HB1, path in sealed plan | Same as HQ2 | 16 | HA3-1 | None |
+
+Planned totals:
+
+| | Setup analyses | Explicit step executions |
+| --- | --- | --- |
+| Development | 50 | 7 reruns (AS02, AS06, AS07, AS09, AS11, AS13, AS16) plus AS15 |
+| Held-out | 33 | 2 reruns |
+
+System reevaluation of the other cases that a context change makes stale is extra again. In Q1 it is up to 11 per DB1 change:
+
+- **AS01 and AS10:** 12 previously analysed non-rejected cases are affected. DC08 has an explicit rerun (AS02, AS11), leaving up to 11.
+- **AS12:** 13 cases are affected, including DC69. DC08 and DC69 have explicit reruns (AS13, AS16), leaving up to 11.
+
+In HQ2 it is up to 14: 15 cases are affected, and H14's rerun is HA2-2. It is not planned as steps, and labels do not assume it happens (below).
+
+Stage labels follow contract §14.4 and §14.7 for every affected case:
+
+- **Immediately after the change** and **while reevaluation is pending** (not started, queued, running, or failed): freshness stale, no current outcome, last accepted outcome as history, not closable.
+- **After the case's own accepted rerun** on the new snapshot: current, with the outcome below.
+
+Labels never assume a rerun has happened. A case that has not yet rerun when a later step runs is still labeled stale. If another context change follows before its rerun, it stays stale. If it had already rerun, it becomes stale again.
+
+| Step | Context change | Directly acted-on case | Other affected cases (stale until their own accepted rerun) | Outcome after the case's own accepted rerun |
+| --- | --- | --- | --- | --- |
+| AS01 | Rejection | DC09 `rejected` | DC01–DC08, DC10–DC13 | DC08 as in AS02 (`awaiting_review`); DC01, DC02 `auto_cleared`; DC03–DC07, DC10–DC13 `awaiting_review` |
+| AS02, AS03 | None (rerun; resolution) | DC08 as in §7.1 | None new; AS01 cases not yet rerun stay stale | — |
+| AS10 | New occurrence (DC69) | DC69 `pending`, not stale | DC01–DC08, DC10–DC13 | DC08 as in AS11 (`awaiting_review`); others as after AS01 |
+| AS15, AS11 | None (analysis; rerun) | DC69 `awaiting_review`; DC08 as in §7.1 | None new | — |
+| AS12 | Correction (DC69) | DC69 stale; history `awaiting_review` | DC01–DC08, DC10–DC13 | DC69 as in AS16 (`auto_cleared` with correction provenance); DC08 as in AS13 (`human_resolved`); others as after AS01 |
+| AS13, AS16 | None (reruns) | DC08 `human_resolved`; DC69 `auto_cleared` | None new | — |
+| AS04, AS07, AS14 | None (resolution, unchanged rerun, rejected resolution attempt) | As in §7.1; AS07 stays current while queued, running, or failed | None | — |
+| AS05 | Correction (DC16, alone in DB4) | DC16 stale; history `awaiting_review` | None | DC16 `auto_cleared` (AS06) |
+| AS08 | Confirmed link (DC15, alone in DB3) | DC15 stale; history `awaiting_review` | None | DC15 `auto_cleared` (AS09) |
+| HA1-1 | Confirmed link (H10, alone in HB3) | H10 stale | None | H10 `auto_cleared` (HA1-2) |
+| HA2-1 | Rejection | H15 `rejected` | H01–H08, H11–H14, H16–H18 | H14 as in HA2-2 (`awaiting_review`); others their initial outcome (§9) |
+| HA2-2, HA2-3, HA3-1 | None | As in §7.2 | None new | — |
+
+DC09 and H15 stay `rejected` through every later stage. Other cases' post-rerun outcomes equal their initial outcomes, because those families share no evidence with the changed records (§4, §9 batch-interaction review).
+
+### 7.4 DC69 transitions (verified against its inputs)
+
+| Stage | Accepted analysis so far | Expected |
+| --- | --- | --- |
+| After AS10 ingestion | None | `pending`; not stale; not closable |
+| After AS15 | AS15, on revision 1 | `awaiting_review`. The only gaps are the missing `invoice_number`, which makes `required_fields` and `duplicate_detection` `unable_to_evaluate`. Supplier, PO and PO-line links, unit, price, coverage, PO ceiling, arithmetic, and the other gate fields pass |
+| After AS12 correction | AS15 (now history) | Stale, because an accepted analysis exists: no current outcome, history `awaiting_review`, not closable. If AS15 had not been accepted before the correction, DC69 would remain `pending`, not stale; Q1 orders AS15 before AS12 for this reason |
+| While AS16 is queued, running, or failed | AS15 (history) | Unchanged: stale, no current outcome |
+| After AS16 | AS16, on revision 2 | `auto_cleared` with correction provenance. Every required check passes: the corrected number matches no other DB1 record (rejected DC09 stays in the detection registry with a different number); no DB1 record has an unknown supplier or invoice number; coverage is on its own PO line; DC06's quantity uncertainty is limited to DC06's PO line |
 
 ## 8. Assertions (development)
 
@@ -239,6 +310,9 @@ Plan steps only. Concrete evidence and versions are in the sealed labels.
 | AT33 | AS10–AS11 | Scoped duplicate uncertainty blocks closure by the existing resolution; detection result and resolution history preserved |
 | AT34 | AS12–AS13 | Once the uncertainty clears with the candidate scope unchanged, the resolution applies again without renewed review |
 | AT35 | AS14 | An unsupported-input issue cannot be closed by an exception resolution; no `human_resolved` |
+| AT36 | AS01 | Every other non-rejected DB1 case (DC01–DC08, DC10–DC13) becomes stale, has no current outcome, keeps its previous outcome as history, and cannot be closed until its own accepted rerun. After that rerun it returns its §7.3 outcome. No case is assumed to have rerun |
+| AT37 | AS10, AS12, AS15, AS16 | The same batch-wide staleness follows a new occurrence and a correction, including DC69 itself at AS12; DC09 stays `rejected`; DC69 is `pending`, not stale, until AS15 is accepted, and follows §7.4 |
+| AT38 | AS05, AS08 | A corrected or link-confirmed case has no current outcome while reevaluation is pending, queued, running, or failed; it cannot be closed; history shows `awaiting_review` |
 
 ## 9. Held-out plan
 
@@ -302,6 +376,7 @@ The 5/13 distribution therefore holds under the contract's scoping rules.
 | 24 | Exact zero-tolerance boundaries | DC55–DC59 | — | Development only |
 | 25 | Uncertain duplicate detection blocks closure by an existing resolution | AS10–AS13, AT33–AT34 | — | Development only (planned) |
 | 26 | Input and unsupported issues cannot end in `human_resolved` | DC66–DC68, AS14, AT35 | — | Development only (planned) |
+| 27 | A shared-context change makes every non-rejected case in the batch stale, with no current outcome, until its own accepted rerun | AS01, AS10, AS12, AT36–AT38 | HA2-1 | Both |
 
 Service-owned mechanisms are listed with their owning stories in contract §17.3. They are not covered by these fixtures and are not claimed as verified: stale-result rejection, late results after rejection, decision concurrency and idempotency, persistence and recovery, label-access isolation, model fallback, and injected email content.
 
@@ -314,7 +389,7 @@ Service-owned mechanisms are listed with their owning stories in contract §17.3
 | Paired CSV/PDF agreement | Per case; reported separately and never treated as accuracy |
 | Recovery/control suite | DC16 and controlled-extractor cases only |
 | Unsupported-input controls | DC60–DC68 issues, D4 cases, FC01; separate from business precision and recall |
-| Action-step results | Per step; reruns are not new cases |
+| Action-step results | Per step and stage for every affected case (§7.3); reruns are not new cases |
 | Unsafe auto-clears | Count; rate over auto-cleared cases (undefined if none); unsafe cases over ground-truth review-required cases |
 
 Metric keys follow contract §19.3. A shared PO-line shortfall is counted once per key.

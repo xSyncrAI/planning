@@ -162,7 +162,7 @@ Queue/supplier/batch, chronological history, composite FK, request identity, dis
 | R1 | Actor/authority/rationale/version/scope/evidence storage | 040 authority and runtime enforcement pending |
 | O1/O3 | Raw TXT/EML preservation and versioned email interpretation | 024 owns supported layouts and adapter contracts |
 
-No other owner has signed off these interfaces in this apply. The 016 contract/status is unchanged. The user reviewed the ERD/DDL and requested archival on October 29, 2026. This closes the 005 review gate; cross-story alignment remains pending as listed above. Separate Alembic migration histories, passwords, deployed grants and full local orchestration belong to 006/007.
+No other owner has signed off these interfaces in this apply. 016 later recorded its own alignment against this storage in [contract §17.4–§17.5](../product/xSyncrAI-Fixture-Contract-v0.1.md#174-alignment-against-delivered-005006-storage-recorded-2026-10-29). The statuses above are 005's view at archive. 016's current decisions and its remaining 008 alignment are in that contract section; 016 remains In Progress. The user reviewed the ERD/DDL and requested archival on October 29, 2026. This closes the 005 review gate; cross-story alignment remains pending as listed above. Separate Alembic migration histories, passwords, deployed grants and full local orchestration belong to 006/007.
 
 ## Column dictionary
 

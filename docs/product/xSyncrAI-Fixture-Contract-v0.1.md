@@ -1,13 +1,13 @@
 # xSyncrAI Synthetic Fixture Contract v0.1
 
-Procure-to-pay Business Pack · Story [xSyncrAI-016](../../tasks/xSyncrAI-016.md) · Draft, interface alignment pending
+Procure-to-pay Business Pack · Story [xSyncrAI-016](../../tasks/xSyncrAI-016.md) · Draft; storage alignment with 005/006 and owner decisions recorded (§17.4–§17.5); 008 alignment pending
 
 ## 1. Status and authority
 
 This contract defines the synthetic fixture inputs, expected labels, and evaluation boundaries for fixture version v0.1. Its requirements are specified in the OpenSpec change [`define-synthetic-fixture-contract`](../../openspec/changes/define-synthetic-fixture-contract/proposal.md), and its rationale and rejected alternatives are in the [design](../../openspec/changes/define-synthetic-fixture-contract/design.md). The case inventory is in the [fixture manifest](xSyncrAI-Fixture-Manifest-v0.1.md).
 
 - **Fixture contract, not product policy.** Rules marked *fixture assumption* apply to v0.1 fixtures only. They do not settle product-wide tolerances, amendment authority, review authority, or input support.
-- **Logical, not physical.** This contract defines logical types, keys, and semantics. Physical precision, identifier formats, storage, and API enum names are open interface dependencies (§17). Their alignment is **pending**, and no agreement with the owning stories is implied.
+- **Logical, not physical.** This contract defines logical types, keys, and semantics. Supported capacities for numbers, identifiers, keys, text, and line numbers are adopted from the 005/006 schema as fixture and adapter limits (§5.5). API names and representations remain open with story 008 (§17.5). §17.4 records what the delivered schema supports. Schema support is not owner sign-off, and no agreement with the owning stories is implied.
 - **Not implemented.** No generator, adapter, migration, endpoint, or test harness exists for this contract. Service-owned mechanisms in §17.3 are requirements for other stories, not verified behavior.
 - The [business-scenario draft](xSyncrAI-MVP1-Business-Scenarios.md) remains the example companion. For fixture v0.1 this contract supersedes the draft's proposed fixture conventions as listed in §18.
 
@@ -49,19 +49,20 @@ Declared limitations:
 
 ## 4. Logical types
 
-Physical precision, lengths, and storage types are pending (M1, M2).
+Capacities are supported fixture and adapter limits (§5.5). Lengths count characters (Unicode code points).
 
 | Type | Definition |
 | --- | --- |
-| `id` | Non-empty string; exact, case-sensitive comparison; characters `A–Z a–z 0–9 - _ / .`; leading or trailing whitespace is malformed, never trimmed. Maximum length pending (M2). |
-| `int+` | Integer greater than 0 |
-| `qty` | Decimal, at most 3 meaningful decimal places |
-| `price` | Decimal, at most 4 meaningful decimal places |
-| `money` | Decimal, at most 2 meaningful decimal places, USD |
+| `id` | Business identifier: 1–256 characters; exact, case-sensitive comparison; characters `A–Z a–z 0–9 - _ / .`; leading or trailing whitespace is malformed, never trimmed. Matches the reviewed domain `app.source_id`. |
+| `key` | Raw source or harness key: 1–256 characters of any UTF-8 text; compared exactly; never trimmed, normalized, or case-folded. The `id` character set is **not** applied (§7.6). |
+| `int+` | Integer from 1 to 2,147,483,647. Zero or negative values fail this positive-integer rule (§5.4). |
+| `qty` | Decimal, at most 3 meaningful decimal places; absolute value below 10^12 (§5.5) |
+| `price` | Decimal, at most 4 meaningful decimal places; absolute value below 10^12 (§5.5) |
+| `money` | Decimal, at most 2 meaningful decimal places, USD; absolute value below 10^16 (§5.5) |
 | `date` | `YYYY-MM-DD`, a valid calendar date |
 | `currency` | ISO 4217 code; only `USD` is supported in v0.1 |
 | `unit` | `EA` or `BOX` |
-| `text` | UTF-8 free text; maximum length pending (M2) |
+| `text` | UTF-8 free text, at most 4,096 characters. Every §6 `text` field maps to the reviewed typed-text domain `app.short_text`. Raw source text, citation text, EML headers, and EML bodies are not `text` fields; they are bounded only by intake file limits. |
 
 ## 5. Value rules
 
@@ -105,9 +106,12 @@ Redundant trailing zeros are accepted; meaningful excess precision is not rounde
 | --- | --- | --- | --- | --- |
 | Present | Valid lexical form, scale, and domain | Value | — | — |
 | Missing | Blank CSV cell, field absent in PDF, header absent in EML | unknown | none; required fields are caught by the gate (§10.3) | Dependent checks `unable_to_evaluate` |
-| Malformed | Fails §5.1, invalid date, whitespace-padded `id` | unknown; raw preserved | input validation / `malformed_value` | Dependent checks `unable_to_evaluate`; blocks auto-clear |
+| Malformed | Fails §5.1; invalid date; `id` outside its character set or whitespace-padded; `int+` that is not an integer or is zero or negative | unknown; raw preserved | input validation / `malformed_value` | Dependent checks `unable_to_evaluate`; blocks auto-clear |
 | Excess precision | Valid lexical form, meaningful digits beyond scale | unknown; raw preserved | input validation / `excess_precision` | Same as malformed |
-| Unsupported | Valid form and scale, outside v0.1 domain | Value preserved | unsupported input / code per §5.3 | Dependent checks `unable_to_evaluate`; blocks auto-clear |
+| Out of capacity | Exceeds a supported capacity (§5.5): numeric magnitude, `id`/`key`/`text` length, or `int+` above 2,147,483,647 | unknown; raw preserved | input validation / `out_of_range` | Same as malformed |
+| Unsupported | Valid form, scale, and capacity; outside v0.1 domain | Value preserved | unsupported input / code per §5.3 | Dependent checks `unable_to_evaluate`; blocks auto-clear |
+
+**Overlapping violations.** Every applicable finding is recorded; none hides another. The field takes the first applicable class in the order malformed, excess precision, out of capacity, unsupported, and that class decides whether the value is known. Findings that cannot be evaluated are not invented: a malformed number has no parsed value, so it records `malformed_value` only. A value with valid syntax is checked for scale, capacity, and domain separately. For example, `-10000000000000000.00` as `line_amount` records `out_of_range` and `unsupported_negative_amount`; the field is out of capacity and its value is unknown. An `id` of 300 characters containing a space records `malformed_value` and `out_of_range`.
 
 An absent field is never a precision failure. A missing tax, shipping, or discount is unknown, never zero. No v0.1 layout defines omission as zero.
 
@@ -119,13 +123,76 @@ An absent field is never a precision failure. A missing tax, shipping, or discou
 | `-50.00` as `line_amount` | Unsupported credit note |
 | `EUR` as `currency` | Unsupported currency |
 | Blank `tax` | Missing; tax unknown |
+| `1000000000000` as `quantity` | Out of capacity; quantity unknown |
+| `0` as `line_number` | Malformed (positive-integer rule) |
+| `2147483648` as `po_line_number` | Out of capacity |
+
+### 5.5 Supported capacities
+
+These capacities were adopted for fixture v0.1 by the story owner on 2026-10-29. They are **supported fixture and adapter limits, not new constraints on raw evidence storage.** An offending value keeps its raw text and provenance and is classified as `out_of_range` (§5.4). It is never truncated, rounded, clamped, or coerced into a typed value.
+
+| Fields | Capacity | Storage basis (005/006) |
+| --- | --- | --- |
+| Business identifiers (`id`: `invoice_number`, `supplier_id`, `po_number`, `item_code`, `receipt_id`) | 1–256 characters, `id` character set | Domain `app.source_id` |
+| `source_invoice_record_id` (`key`) | 1–256 characters; no character set | Raw `text` in `app.source_records.source_record_id` |
+| Occurrence key (`key`, §7.5) | 1–256 characters; no character set | Raw `text` in `app.ingestion_occurrences.idempotency_key` |
+| `document_key` (`key`, §7.5) | 1–256 characters; no character set | Fixture-side only; no storage column (the harness maps it to the document UUID) |
+| `text` fields (§6) | At most 4,096 characters | Domain `app.short_text` |
+| `line_number`, `po_line_number`, `receipt_line_id` | 1 to 2,147,483,647 | PostgreSQL `integer` columns; positivity is this contract's rule (§4) |
+
+Numeric capacities come from the domains `app.qty`, `app.price`, and `app.amount` (migration `app_0001`, parity-tested against the 005 reference SQL):
+
+| Type | Scale | Absolute value, exclusive bound | Largest stored magnitude |
+| --- | --- | --- | --- |
+| `qty` | 3 | 10^12 | `999999999999.999` |
+| `price` | 4 | 10^12 | `999999999999.9999` |
+| `money` | 2 | 10^16 | `9999999999999999.99` |
+
+- Capacities are **not business limits**. The field-specific domains in §5.3 still decide what is supported:
+  - quantities and unit prices must be greater than 0, so zero or negative values that fit are preserved and classified `unsupported_input`;
+  - stated money fields (`line_amount`, `tax`, `shipping`, `discount`, `invoice_total`) may be zero, as in DC54's `0.00` line amount and valid zero tax, shipping, or discount;
+  - negative money that fits is preserved and classified `unsupported_negative_amount`.
+- Excess-precision raw text is preserved in the same way as out-of-capacity text (§5.4).
+- Derived values (products, expected line amounts, variances, demand sums) are not limited by these capacities. They are computed exactly (§11) with enough decimal precision for the largest products; sizing the arithmetic context belongs to story 048.
+- Decimals cross HTTP as strings; that handling belongs to story 008 (M7).
+
+### 5.6 Planned capacity-boundary verification
+
+This is **planned contract verification, not executed tests**: no adapter, generator, or harness exists. The rows are not invoice cases and are not in the manifest inventory. Executable fixture coverage remains downstream, with adapters (024), the generator (017), and rules (048). Every out-of-capacity row also requires that the raw text and its provenance are preserved, and that the value is never truncated, rounded, or coerced.
+
+| ID | Field | Raw input | Expected classification | Expected value |
+| --- | --- | --- | --- | --- |
+| CB01 | `quantity` | `999999999999.999` | Present (largest supported) | `999999999999.999` |
+| CB02 | `quantity` | `1000000000000` (exact bound) | `out_of_range` | Unknown; raw preserved |
+| CB03 | `quantity` | `999999999999.9991` | `excess_precision` only (not rounded into capacity) | Unknown; raw preserved |
+| CB04 | `quantity` | `-999999999999.999` | Unsupported (`unsupported_input`, not greater than 0) | Value preserved; never a valid business value |
+| CB05 | `unit_price` | `999999999999.9999` | Present (largest supported) | `999999999999.9999` |
+| CB06 | `unit_price` | `1000000000000.0000` (exact bound) | `out_of_range`; redundant zeros do not change magnitude | Unknown; raw preserved |
+| CB07 | `line_amount` | `9999999999999999.99` | Present (largest supported) | `9999999999999999.99` |
+| CB08 | `invoice_total` | `10000000000000000.00` (exact bound) | `out_of_range` | Unknown; raw preserved |
+| CB09 | `line_amount` | `-10000000000000000.00` | `out_of_range` and `unsupported_negative_amount`; class out of capacity | Unknown; raw preserved |
+| CB10 | `invoice_number` | 256 characters from the `id` set | Present (largest supported) | Exact 256-character value |
+| CB11 | `invoice_number` | 257 characters from the `id` set | `out_of_range` | Unknown; all 257 characters preserved, never cut to 256 |
+| CB12 | `source_invoice_record_id` | 256 characters including a space and `#` | Present (no character set for `key`) | Exact value; groups rows (§7.1) |
+| CB13 | `source_invoice_record_id` | 256 two-byte characters such as `é` (512 bytes) | Present (length counts characters, not bytes) | Exact value |
+| CB14 | `source_invoice_record_id` | 257 characters | `out_of_range`; structural field, so the rows form no usable invoice record | Rows and raw text preserved with findings |
+| CB15 | `supplier_name` (invoice) | 4,096 characters | Present (largest supported) | Exact value |
+| CB16 | `supplier_name` (invoice) | 4,097 characters | `out_of_range`; open input issue blocks auto-clear | Unknown; raw preserved |
+| CB17 | EML body | 10,000 characters | No capacity finding (raw evidence) | Body preserved |
+| CB18 | `line_number` | `1` | Present (smallest supported) | `1` |
+| CB19 | `line_number` | `2147483647` | Present (largest supported) | `2147483647` |
+| CB20 | `po_line_number` | `2147483648` (exact bound plus one) | `out_of_range` | Unknown; raw preserved |
+| CB21 | `receipt_line_id` | `0` | `malformed_value` (positive-integer rule); structural field, so the receipt line is unusable | Unknown; raw preserved |
+| CB22 | `line_number` | `-1` | `malformed_value` (positive-integer rule) | Unknown; raw preserved |
+
+Occurrence and document keys are harness-generated and stay within capacity. A submission with an over-capacity key is not a fixture input; intake behavior for it belongs to 008 and 022.
 
 ## 6. Record schemas
 
 Column conventions:
 
 - **Level** is header (H) or line (L).
-- **S** (structural): if blank, malformed, or excess-precision, the record or line is unusable and a validation issue is recorded.
+- **S** (structural): if blank, malformed, excess-precision, or out of capacity, the record or line is unusable and a validation issue is recorded.
 - **Gate**: required for auto-clearance (§10.3).
 - **Blank** means unknown unless the field is S.
 
@@ -133,7 +200,7 @@ Column conventions:
 
 | Column | Level | Type | S | Gate | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `source_invoice_record_id` | H | `id` | ✓ | — | Groups rows; unique within the declared source or batch scope (§7.1) |
+| `source_invoice_record_id` | H | `key` | ✓ | — | Groups rows within one document (§7.1) |
 | `invoice_number` | H | `id` | | ✓ | Duplicate key (§13) |
 | `supplier_id` | H | `id` | | ✓ (confirmed supplier) | Source-provided; validated before confirmation |
 | `supplier_name` | H | `text` | | | Raw; never confirms or excludes a supplier |
@@ -214,16 +281,17 @@ Examples:
 
 ### 7.1 Invoice records
 
-- Rows are grouped by `source_invoice_record_id`, never by `invoice_number`.
+- **Grouping key:** document identity plus `source_invoice_record_id`. Rows are never grouped by `invoice_number`, and never across documents. This matches the delivered schema: `app.source_records` is unique per `(organization, document, source_record_id)`.
+- Repeating a record ID across rows **within one document** groups those rows into one invoice; it does not create another invoice.
+- The same record ID in **different documents** creates separate invoice records. They may be duplicate candidates under §13; both are preserved.
 - Different record IDs may represent duplicate business invoices; both are preserved.
-- Repeating a record ID in several rows does not create another invoice.
 - Repeated header values must agree. A conflict is a `record_structure_conflict` issue, and no value is chosen silently.
 - A repeated `line_number` within a record is a `repeated_line_number` issue. Lines are not double-counted, and no second record is created.
 - Header amounts are counted once per invoice.
 
 ### 7.2 Reference keys
 
-Supplier, PO-line, and receipt-line keys are **scoped logical identities** within a snapshot. They are not necessarily database constraints on raw intake; physical uniqueness is pending (M2).
+Supplier, PO-line, and receipt-line keys are **scoped logical identities** within a snapshot. They are not database constraints on raw intake: the 005/006 typed reference versions use surrogate UUIDs and have no uniqueness constraint on these keys, so conflicting rows are stored side by side.
 
 - Identical repeated rows count once.
 - Conflicting rows with the same key are all preserved with provenance, raise `reference_key_conflict`, and block the affected checks.
@@ -245,13 +313,28 @@ A present-but-unconfirmed reference keeps its raw value, and its matching state 
 
 ### 7.5 Ingestion occurrences
 
-Each fixture ingestion is an occurrence with its own `occurrence_id`. The harness submits each occurrence idempotently, for example using `occurrence_id` as an idempotency key or an equivalent mechanism agreed under M9. A retry therefore creates no new record. Storage may deduplicate identical bytes, but occurrences, documents, and source records remain distinct.
+Each fixture ingestion is an occurrence with its own `occurrence_id`, a `key` of 1–256 characters (§5.5). The harness generates occurrence keys as opaque values that encode no scenario, family, split, or expected result (§19.1). An occurrence may contain several documents. Each document has a `document_key`: an opaque, harness-generated `key` of 1–256 characters (fixture-only capacity approved by the story owner on 2026-10-29) that is unique within its occurrence and encodes no scenario, family, split, or expected result. The file name is metadata only, so two files with the same name in one occurrence keep different document keys. A content hash is never document identity, so byte-identical files also keep separate keys. The harness submits each occurrence idempotently, for example using `occurrence_id` as an idempotency key or an equivalent mechanism agreed under M9. A retry therefore creates no new record. Storage may deduplicate identical bytes, but occurrences, documents, and source records remain distinct.
 
-Content hashes identify bytes, not business invoices or ingestions. The required intake interface is pending (M9).
+Content hashes identify bytes, not business invoices or ingestions. Storage supports this: `app.ingestion_occurrences` is unique on `(organization, intake_scope, idempotency_key)` and keeps a payload fingerprint; documents are separate rows per occurrence, and content hashes are not unique. The HTTP retry contract and intake-scope naming remain pending with 008, 022, and 027 (M9).
 
 ### 7.6 Application identifiers
 
-Source IDs are distinct from application UUIDs. The mapping is pending (M2).
+Three kinds of identifier stay separate:
+
+- **Application identities** are UUIDs assigned by the application.
+- **Source identifiers** come from the evidence or the harness.
+- **Fixture plan IDs** (`DC`, `DF`, `DB`, `AS`, `AT`, `FC`, `H…`) exist only in the manifest and labels.
+
+No kind substitutes for another, and runtime never receives plan IDs (§19.4). In the 005/006 schema, source identifiers are stored in separate text columns and are never primary or foreign keys. They fall into separate namespaces, which this contract does not treat as one domain:
+
+| Source identifier | Type and capacity (§5.5) | Convention | Storage |
+| --- | --- | --- | --- |
+| Business identifiers: `invoice_number`, `supplier_id`, `po_number`, `item_code`, `receipt_id` | `id`, 1–256, `id` character set | Source values; no uniqueness | Domain `app.source_id` |
+| `source_invoice_record_id` | `key`, 1–256, any characters | Unique within its document; harness-assigned for PDFs (§8.2) | Raw `text`, unique per document |
+| `occurrence_id` | `key`, 1–256, any characters | Opaque, harness-generated (§7.5) | Raw `text` idempotency key, unique per organization and intake scope; the occurrence itself is a UUID |
+| `document_key` | `key`, 1–256, any characters | Opaque, harness-generated, unique within its occurrence (§7.5); never the file name or content hash | No storage column; the harness maps it to the document UUID. The file name is stored separately as display metadata |
+
+The harness records the application UUIDs returned for each occurrence and document, and evaluation translates runtime UUID references through that record. Source-provided references stay raw text; link state and confirmation live in `app.evidence_links` (§7.4). How identifiers and UUIDs are exchanged over HTTP belongs to story 008 (M7).
 
 ## 8. Supported layouts
 
@@ -286,7 +369,7 @@ SIR-0001,INV-2001,SUP-NS1,Northstar Supply Co,"14 Harbor Way, Unit 3",PO-1045,20
 Constraints on both layouts:
 
 - A text layer is required; one invoice per file; one page; at most 5 lines; no rotation; no images.
-- Extraction targets are the invoice fields of §6.1 except `source_invoice_record_id`, which the harness assigns per occurrence. Both layouts print `line_number` (P1 `Line`, P2 `No.`) as an extracted source value. A row position generated by an extractor is not a source line number and never substitutes for it. Descriptions and subtotals are display-only.
+- Extraction targets are the invoice fields of §6.1 except `source_invoice_record_id`, which the harness assigns per document. Both layouts print `line_number` (P1 `Line`, P2 `No.`) as an extracted source value. A row position generated by an extractor is not a source line number and never substitutes for it. Descriptions and subtotals are display-only.
 - In negative fixtures, a missing field is absent from the document even though the standard layout prints it. For example, tax is not printed when the fixture omits it.
 
 ### 8.3 Supplier email (EML)
@@ -305,7 +388,7 @@ Effective October 1, 2026 the unit price for ITM-100 will be $105.00.
 
 ### 8.4 TXT (open item O1)
 
-TXT is an allowed intake file type. For fixture v0.1, a TXT file yields an explicit `unsupported_layout` result and is never parsed evidence. Whether TXT is a supported email layout product-wide is **open** with story 024. Feature 1 mentions "saved email text", so EML-only is not settled for the product.
+TXT is an allowed intake file type. For fixture v0.1 only, a TXT file yields an explicit `unsupported_layout` result and is never parsed evidence; the story owner approved this fixture rule on 2026-10-29. Whether TXT is a supported email layout product-wide remains **open** with story 024. Feature 1 mentions "saved email text", so EML-only is not settled for the product.
 
 ## 9. Provenance
 
@@ -313,10 +396,10 @@ Every reference carries `text_raw` (exact source text) and, where cited, `text_n
 
 | Source | Reference fields | Example |
 | --- | --- | --- |
-| CSV | `occurrence_id`, `record_number` (1-based CSV record count including the header record), `column`, `text_raw` | First data row quantity: `record_number` 2, `column` `quantity`, `text_raw` `40` |
-| PDF | `occurrence_id`, `page` (1-based), `text_raw`; optional `bboxes` when the path produces them, as `[x0, y0, x1, y1]` in PDF points, origin at the top-left of the CropBox, y increasing downward | `Invoice No: INV-2001` gives target `text_raw` `INV-2001` on page 1; if a box is recorded, it surrounds `INV-2001` only |
-| EML header | `occurrence_id`, `header`, `text_raw` | `Date`, `Tue, 22 Sep 2026 09:14:00 -0400` |
-| EML body | `occurrence_id`, `char_start`, `char_end` (code points, 0-based, end exclusive) on the canonical body, plus `text_raw` | `$105.00` in the example body gives offsets 61–68 |
+| CSV | `occurrence_id`, `document_key`, `record_number` (1-based CSV record count including the header record), `column`, `text_raw` | First data row quantity: `record_number` 2, `column` `quantity`, `text_raw` `40` |
+| PDF | `occurrence_id`, `document_key`, `page` (1-based), `text_raw`; optional `bboxes` when the path produces them, as `[x0, y0, x1, y1]` in PDF points, origin at the top-left of the CropBox, y increasing downward | `Invoice No: INV-2001` gives target `text_raw` `INV-2001` on page 1; if a box is recorded, it surrounds `INV-2001` only |
+| EML header | `occurrence_id`, `document_key`, `header`, `text_raw` | `Date`, `Tue, 22 Sep 2026 09:14:00 -0400` |
+| EML body | `occurrence_id`, `document_key`, `char_start`, `char_end` (code points, 0-based, end exclusive) on the canonical body, plus `text_raw` | `$105.00` in the example body gives offsets 61–68 |
 | Derived value | `snapshot_id`, `inputs` (source references), `rule_version` | Coverage cites each contributing receipt line and invoice line |
 
 The canonical EML body is decoded according to `Content-Transfer-Encoding` and charset, with CRLF and lone CR converted to LF and no other normalization. The example body has no line breaks before the amount, so the offsets are unaffected by newline handling.
@@ -329,7 +412,7 @@ Expected-provenance rules:
 - **Negative fixtures:** an intentionally missing field has expected value `unknown` and expected provenance `absent`. Extracting a value for it counts as inventing a value.
 - **Runtime boundary:** runtime receives operational metadata (occurrence and document identities, file locations, snapshot composition) and derives its own provenance. Expected provenance is a label (§19.4).
 
-Provenance storage is pending (M8). Scoring is defined in the [manifest](xSyncrAI-Fixture-Manifest-v0.1.md) §11.
+Source references carry both `occurrence_id` and `document_key`, because one occurrence may contain several documents (§7.5). Storage supports these shapes: `app.field_provenance` references the document by its application UUID, which evaluation translates through the harness record (§7.6, §17.4 M8). Scoring is defined in the [manifest](xSyncrAI-Fixture-Manifest-v0.1.md) §11.
 
 ## 10. Checks
 
@@ -346,7 +429,7 @@ Provenance storage is pending (M8). Scoring is defined in the [manifest](xSyncrA
 - A check that did not complete is never reported as `pass` or as an ordinary `fail`.
 - A failure proven by sufficient trustworthy evidence stays `fail` regardless of uncertainty elsewhere.
 
-API enum names are pending (M7).
+Storage uses these values in `app.check_results` and `app.po_line_check_results`, which require a result exactly when execution is `completed`. API enum names are pending (M7).
 
 ### 10.2 Check catalogue and dependencies
 
@@ -539,7 +622,7 @@ Affected cases receive `unable_to_evaluate`. A case with an already detected can
 - Each decision records actor, authorization, rationale, inspectable evidence references, and the expected case version.
 - Decision, outcome, and history persist atomically.
 
-These are requirements for story 040. They are pending (R1) and not implemented.
+These are requirements for story 040. Storage for them exists (§17.4 R1). For fixture v0.1 only, scripted decisions are made by a **synthetic authorized reviewer** (fixture assumption A3, approved by the story owner on 2026-10-29). Product-wide authority, applicability, and runtime enforcement remain story 040 and are not implemented.
 
 ### 14.2 Rejection
 
@@ -551,7 +634,7 @@ An authorized rejection is permitted while analysis is pending, failed, or stale
 
 Late results cannot reopen or overwrite `rejected`, and rejection does not imply that analysis succeeded.
 
-A rejection creates a new snapshot and request for affected coverage checks, leaving earlier snapshots immutable (M3). Rejected records remain auditable and are excluded from active demand, but stay in duplicate detection (§13). Rejection alone never resolves a retained case.
+A rejection creates a new snapshot and request for affected coverage checks, leaving earlier snapshots immutable (M3). Under batch-context invalidation (§14.7) every other non-rejected case in the batch with an accepted analysis becomes stale until its own accepted rerun. Rejected records remain auditable and are excluded from active demand, but stay in duplicate detection (§13). Rejection alone never resolves a retained case.
 
 ### 14.3 Resolution applicability
 
@@ -568,20 +651,29 @@ A rejection creates a new snapshot and request for affected coverage checks, lea
 | Analysis freshness | current, stale |
 | Business outcome | `pending`, `awaiting_review`, `auto_cleared`, `human_resolved`, `rejected` |
 
-| Situation | Processing | Freshness | Business outcome |
-| --- | --- | --- | --- |
-| New case, not analyzed | `not_started` / `queued` | — | `pending` |
-| First run failed | `failed` (visible) | — | `pending` |
-| Accepted current run | `completed` | current | Derived (§14.5) |
-| Inputs or context changed after an outcome | `queued` / `running` | stale | Prior outcome shown as history only; not closable |
-| Rerun failed after a change | `failed` | stale | Prior outcome shown as history only |
-| Unchanged rerun queued or running | `queued` / `running` | Stays current | Accepted outcome remains; closure eligibility unchanged |
-| Unchanged rerun failed | `failed` (visible) | Stays current | Accepted outcome remains; closure eligibility unchanged |
-| Authorized rejection at any point | Unchanged | Unchanged | `rejected` |
+| Situation | Processing | Freshness | Current business outcome | Last accepted outcome (history) | Closable |
+| --- | --- | --- | --- | --- | --- |
+| New case, not analyzed | `not_started` / `queued` | — | `pending` | none | No |
+| First run failed | `failed` (visible) | — | `pending` | none | No |
+| Accepted current run | `completed` | current | Derived (§14.5) | Same as current | Per §14.5 |
+| Immediately after a change to the case's inputs or its batch context (§14.7) | Unchanged; reevaluation may not have started | stale | **none** (null) | Previous accepted outcome | No |
+| Reevaluation pending after such a change | `queued` / `running` / `failed` (visible) | stale | **none** (null) | Previous accepted outcome | No |
+| After an accepted rerun on the changed inputs and context | `completed` | current | Derived (§14.5) | The new accepted outcome | Per §14.5 |
+| Unchanged rerun queued or running | `queued` / `running` | Stays current | Accepted outcome remains | Unchanged | Unchanged |
+| Unchanged rerun failed | `failed` (visible) | Stays current | Accepted outcome remains | Unchanged | Unchanged |
+| Authorized rejection at any point | Unchanged | Unchanged | `rejected` | Unchanged | Not applicable (`rejected` is final) |
 
 Clearance and closure require an accepted, current analysis. Queued, running, or failed processing never itself clears or closes a case, and never by itself sets `awaiting_review`. Only changed inputs or context make an accepted analysis stale. A rerun with unchanged inputs and context that is queued, running, or failed leaves the accepted analysis current, so the outcome and closure eligibility derived from it are unchanged, and the processing state stays visible. A historical clearance is never displayed as current.
 
-While analysis is stale, the required behavior is that the prior outcome is treated and shown only as history and cannot close the case. Which outcome value the API reports as current during that period is pending (M7, with 039 and 041). So are the final enum names. Check execution state `pending` (§10.1) and business outcome `pending` are different dimensions that share a word; M7 should keep them distinguishable.
+**Stale fixture semantics** (approved by the story owner, 2026-10-29):
+
+- A stale case has **no effective current business outcome**. Labels record this as a null current outcome.
+- The previous accepted outcome is kept as **history**.
+- **Closure is blocked.**
+- There is no business outcome value `stale`; staleness is the freshness dimension.
+- A case that never had an accepted analysis is `pending`, not null, and never becomes stale.
+
+The nullable current outcome is a fixture-level representation. It is not an agreed HTTP contract: how the API reports a stale case's current outcome remains an 008 alignment question (M7, with 039 and 041), and so do the final enum names. Check execution state `pending` (§10.1) and business outcome `pending` are different dimensions that share a word; M7 should keep them distinguishable.
 
 ### 14.5 Outcome derivation
 
@@ -589,7 +681,7 @@ Apply in order:
 
 1. **`rejected`** if an authorized rejection is recorded on this case. This takes precedence regardless of processing or freshness.
 2. **`pending`** if the case has never had an accepted analysis. Queued, running, or failed processing leaves it `pending` and does not make it `awaiting_review`.
-3. If inputs or context changed after the last accepted analysis (stale) and no newer analysis is accepted, whether it is queued, running, or failed, the case cannot be closed. The prior outcome is history only, and its current representation is pending (M7, §14.4).
+3. **No current outcome (null)** if inputs or context changed after the last accepted analysis (stale) and no analysis on the changed inputs and context has been accepted yet, whether reevaluation has not started or is queued, running, or failed. The case cannot be closed, and the prior outcome is history only (§14.4).
 4. With an accepted, current analysis, including while an unchanged rerun is queued, running, or failed:
 
 | Outcome | Condition |
@@ -609,6 +701,17 @@ A validated correction or reviewer-confirmed link, followed by a current accepte
 **A1 review procedure** (fixture assumption): the supplier master is the trusted synthetic reference. A remit-to address on the invoice that matches exactly one candidate's master address is sufficient corroboration. The reviewer records the evidence references used. Neither the reviewer nor runtime obtains the identity from labels.
 
 In automated runs, scripted reviewer steps come from the action-step plan. The requirement is that each scripted decision cites inspectable evidence that supports it on its own, and that runtime components never read the plan or the labels.
+
+### 14.7 Batch-context invalidation
+
+This matches the delivered conservative invalidation (005 data model). The **shared batch context** is the frozen snapshot content: the invoice registry with each case's input revision and rejection state, reference records, receipts, links, and findings.
+
+- A shared-context change makes **every non-rejected case in that batch with an accepted analysis stale**, not only the case acted on. Changes include a correction or confirmed link on any case, an authorized rejection, and a new occurrence ingested into the batch.
+- A decision that changes no snapshot content (an exception resolution, or an attempted resolution that is not accepted) is not a context change.
+- Each affected case stays stale until its **own** accepted rerun on the new snapshot. Labels never assume that any affected case has already rerun.
+- Affected cases are labeled at three stages: immediately after the change, while reevaluation is pending, and after their own accepted rerun (§14.4).
+- Rejected cases keep `rejected`. Cases that never had an accepted analysis stay `pending`.
+- Selective invalidation would change these labels. It would need a new contract version.
 
 ## 15. Exception combinations
 
@@ -640,7 +743,7 @@ Labels are evaluation-only (§19.4). Field names are fixture vocabulary, not API
 | Expected links | Supplier, PO, and PO-line links with expected confirmation basis; expected candidate sets |
 | Expected checks | Per scoped key (§19.3): execution state, result, reason code, compared values (`exact` and `display`), required citation targets |
 | Expected issues | Category (business exception, input/structure, unsupported), code, line ID or null |
-| Expected outcomes | Business outcome at `initial` and after each action step; processing and freshness for the step |
+| Expected outcomes | For every affected case (§14.7), at `initial` and at each action-step stage: current business outcome (null when stale), last accepted outcome, freshness, processing, and closability |
 | Action steps | Actor and role, action, evidence references, expected input revision and snapshot version, expected resulting state |
 
 **Required citation targets:**
@@ -652,13 +755,13 @@ Labels are evaluation-only (§19.4). Field names are fixture vocabulary, not API
 
 ## 17. Open dependencies
 
-### 17.1 Interface alignment (pending; no agreement recorded)
+### 17.1 Interface requirements (no owner agreement recorded)
 
-Each row states the behavior the contract needs. The mechanism, schema, and naming are left to the owning story.
+Each row states the behavior the contract needs. The mechanism, schema, and naming are left to the owning story. §17.4 records what the delivered 005/006 schema supports, and §17.5 lists the decisions still open.
 
 | ID | Required behavior | Owner story | Left to the owner |
 | --- | --- | --- | --- |
-| M1 | Quantity (3 dp), unit price (4 dp), and money (2 dp) are stored and exchanged exactly, without float conversion or rounding | 005 | Total precision, range, column types |
+| M1 | Quantity (3 dp), unit price (4 dp), and money (2 dp) are stored and exchanged exactly, without float conversion or rounding | 005 | Column types (capacities adopted for v0.1, §5.5) |
 | M2 | Source IDs stay distinct from application IDs. Logical keys (§7) remain resolvable. Conflicting occurrences of one key can be preserved for review | 005, 008 | ID formats and lengths, text lengths, whether any logical key becomes a constraint |
 | M3 | Each analysis can be reproduced from an immutable record of what it used: eligible receipts, the invoice registry including rejection state, and candidate links with confirmation state. Later changes create a new record | 005 | Table design, snapshot granularity |
 | M4 | `item_code` is retained on PO lines and invoice lines | 005 | Column placement |
@@ -686,6 +789,61 @@ Each row states the behavior the contract needs. The mechanism, schema, and nami
 | Runtime and role isolation from labels | 006, 019 |
 | Model unavailable and explanation fallback (C10) | Service verification for 049/050 |
 | Conflicting or injected email (C11) | 020 and extraction/explanation tests |
+
+### 17.4 Alignment against delivered 005/006 storage (recorded 2026-10-29)
+
+Evidence is the reviewed [005 data model](../architecture/xSyncrAI-PostgreSQL-Data-Model.md) and the 006 migration assets (`backend/migrations/versions/app_0001`, `app_0002`, and `database/evaluation/migrations/versions/eval_0001`), which are parity-tested against the [005 reference SQL](../architecture/ddl/README.md). Test results are cited from [005](../architecture/ddl/VERIFICATION.md) and [006](../../database/VERIFICATION.md) evidence; this review read them and ran no database or service tests.
+
+Column meanings:
+
+- **Storage** says whether the schema can hold what the requirement needs. It is not owner sign-off; the 005 and 006 owners are unassigned in the backlog, and no owner agreement is recorded.
+- **Interface decision** names any decision still open.
+- **Runtime enforcement** names the service work that must enforce the behavior. None of it is implemented.
+
+| ID | 005/006 evidence | Storage | Interface decision | Runtime enforcement |
+| --- | --- | --- | --- | --- |
+| M1 | Domains `app.qty`, `app.price`, `app.amount`: unconstrained `NUMERIC`, finite, absolute value below 10^12, 10^12, and 10^16, `VALUE = trunc(VALUE, scale)`, signed. 005 `verify.sql` rejects NaN, Infinity, `1e12::app.qty`, and `1e16::app.amount`, and keeps `-50.00` exactly | Compatible; adopted (§5.5) | Settled for fixtures; `out_of_range` approved (§5.4). HTTP decimal strings: pending 008 alignment, blocking (§17.5) | Adapter classification (024); exact decimal context (048); decimal strings over HTTP (008) |
+| M2 | `app.source_id` 1–256, `C` collation, `^[A-Za-z0-9_./-]+$`; `app.source_records.source_record_id` raw `text`, unique per document; `app.ingestion_occurrences.idempotency_key` raw `text`; UUID primary keys; source references are text, not foreign keys; `app.short_text` at most 4,096; line and PO-line numbers and `receipt_line_id` are nullable `integer` without a positivity check; the raw invoice line number is kept as text in `app.source_rows.claimed_line_number`; no uniqueness on logical reference keys (005 `verify.sql`: repeated line numbers stay separate rows, duplicate invoices are not rejected) | Compatible. Every existing fixture value fits the adopted capacities (§17.5) | Settled for fixtures: grouping by document (§7.1), capacities (§5.5), identifier separation (§7.6). Identifier exchange over HTTP: pending 008 alignment, blocking (§17.5) | Adapter validation and raw preservation (024); identifier exchange (008) |
+| M3 | `app.batch_snapshots.composition` must hold arrays `registry`, `reference_records`, `receipts`, `links`, `findings` and object `completeness` (constraint `snapshot_composition_shape`); rows are immutable (trigger `immutable_batch_snapshots`); unique per batch context version; content fingerprint. The data model defines registry entries with case ID, input revision, values, and rejection state, and links with candidates and confirmation basis | Compatible for the required contents; SQL checks top-level shape only | Settled for fixtures: batch-wide invalidation adopted (§14.7) and labeled for every affected case (manifest §7.3) | Full payload validation before freezing (038, 041) |
+| M4 | `item_code app.source_id` on `app.case_line_revisions`, `app.purchase_order_line_versions`, and `app.receipt_line_versions` | Compatible | None | Population by adapters (024) |
+| M5 | `evaluation.sealed_datasets` and `evaluation.labels` (`eval_0001`) are granted only to `xs_evaluator`; labels have no foreign key into `app`. 005 `verify.sql` denies `evaluation.labels` to `xs_app`, `xs_sync`, `xs_client`, and `xs_workflow`; 006 evidence records evaluation denial for every runtime login and the app/workflow migrators | Database role isolation compatible | None for the database boundary | Filesystem, model, and prompt access; seed storage; freezing and the held-out workflow (019); metric publication (042) |
+| M6 | `app.issues` unique on `(case, check_type, subject_key)` with category `business`, `input`, or `unsupported`; immutable `app.issue_observations` with scope fingerprint, version, content, and `uncertain`; `app.decision_scopes` points to one observation; trigger `validate_resolution_scope` allows scopes only for `business` issues and `resolve` decisions. 005 `verify.sql`: temporary uncertainty keeps the same scope | Compatible, including §14.5 (input and unsupported issues cannot be resolved) | None for 016 | Subject-key and scope-content definitions (048); resolution applicability and renewed review (040, 041) |
+| M7 | Stored vocabulary matches §10.1 and §14.4: check `execution_state` and `result`; `app.cases.processing`, `last_accepted_outcome` (no `rejected`), `accepted_is_stale`, and `rejected_at` kept separately; structure issues are stored as `input` on cases and as `structure` in `app.source_findings` | Compatible | Fixture representation approved (null current outcome, §14.4). **Open with 008:** the HTTP representation of a stale case's current outcome, enum and field names, decimal strings | Outcome derivation at import (039); case APIs (041) |
+| M8 | `app.field_provenance` with `location_kind` `csv`, `pdf`, `eml_header`, `eml_body`, or `derived` and conditional checks (CSV `record_number > 0`, column, and `text_raw`; PDF `page > 0` and `text_raw`; EML header and `text_raw`; EML body `char_end > char_start >= 0` and `text_raw`; derived snapshot and rule set), optional `bboxes`, separate `text_normalized`, `app.provenance_inputs`, `app.decision_evidence`. 005 `verify.sql`: a PDF citation is valid without boxes | Compatible for location, raw text, normalized text, and optional boxes | Settled for fixtures: references carry occurrence and document key (§9) | Citation validation (offsets, normalization, text support, box geometry) (024, 026); result validation at import (039) |
+| M9 | `app.ingestion_occurrences` unique on `(organization, intake_scope, idempotency_key)` with payload fingerprint and an immutability trigger; documents are separate per occurrence, and `content_hash` is not unique. 005 `verify.sql` rejects a repeated key | Compatible | Pending, blocking: the HTTP retry interface (idempotency key, intake-scope naming, changed-payload error) needs 008 alignment with 022 and 027 (§17.5). Finished endpoints are not required | Retry handling (022, 027) |
+| R1 | `app.case_decisions`: actor, `kind` (`resolve`, `reject`, `request_more`), non-blank `authority_basis` and `rationale`, `expected_version`, and per-case `idempotency_key` with payload fingerprint; `app.decision_evidence` cites provenance; immutable; `app.cases.rejected_at` independent | Compatible | Fixture-only A3 approved (§14.1); product-wide authority model: 040 | Authorization, expected-version conflict, atomic decisions (040); late results cannot overwrite decisions (039) |
+| O1 | TXT bytes can be stored as a document; `app.email_versions` holds raw headers, a canonical body, and `normalization_version` | Neutral | Fixture-only `unsupported_layout` approved (§8.4); product-wide support: 024 | Adapter (024) |
+| O3 | Raw rows and fields in `app.source_rows`; `schema_version` on source records and typed versions; `app.source_findings` with category `input`, `unsupported`, or `structure` | Compatible | None for 016; adapter contracts follow §6–§8 | CSV and EML adapters (024) |
+
+### 17.5 Owner decisions and remaining alignment
+
+**Decisions recorded by the story owner on 2026-10-29** apply to fixture v0.1 only. They are not agreements by other story owners.
+
+| Item | Decision | Where |
+| --- | --- | --- |
+| Invoice grouping (M2) | Document identity plus `source_invoice_record_id`; the same ID in different documents creates separate, possibly duplicate, records | §7.1 |
+| Provenance identity (M2, M8) | References carry `occurrence_id` and `document_key`; occurrences are not limited to one file; UUIDs, source identifiers, and plan IDs stay separate | §7.5, §7.6, §9 |
+| Capacities (M1, M2) | Numeric (§5.5); identifiers, source invoice record IDs, and occurrence keys 1–256 characters; typed `text` 4,096; line numbers 1–2,147,483,647 | §4, §5.5 |
+| Classification (M1, M2) | `out_of_range` is an input-validation code; overlapping violations record every applicable finding | §5.4 |
+| Freshness (M3, M7) | Batch-wide invalidation; stale means no current outcome, history kept, closure blocked; labels cover every affected case by stage | §14.4, §14.7; manifest §7.3 |
+| Reviewer authority (R1) | Synthetic authorized reviewer, fixture v0.1 only | §14.1 |
+| TXT (O1) | `unsupported_layout`, fixture v0.1 only | §8.4 |
+
+**Existing fixtures reviewed against the adopted capacities.** Every identifier, text value, line number, and numeric value in this contract's examples and in the enumerated manifest is within capacity. The only out-of-capacity values are the intended §5.4 and §5.6 examples. No development invoice case exercises `out_of_range`. §5.6 enumerates the planned boundary verification instead, and executable coverage remains downstream.
+
+**Still unresolved:**
+
+1. **Story 008 alignment (formal dependency).** The backlog lists 016 as depending on 008, which is To Do. Still open with 008:
+   - the HTTP representation of a stale case's current outcome; the fixture's null current outcome is an owner-approved fixture representation, not an agreed HTTP contract;
+   - API enum and field names for the §10.1 and §14.4 dimensions;
+   - decimal strings;
+   - identifier and UUID exchange (§7.6);
+   - the intake retry contract (M9, with 022 and 027).
+
+   016 cannot move to In Review until these are agreed with 008. The dependency stays in the backlog.
+2. **Story owner review** of this contract and the manifest against backlog acceptance, after which checklist task 4.3 can run.
+
+Everything else in §17.3–§17.4 is an implementation obligation already defined for another story. This includes adapters (024), provenance validation (026), snapshot validation (038, 041), import (039), decisions (040), Decimal context (048), and held-out isolation (019). None of it blocks 016, and no agreement by those owners is claimed.
 
 ## 18. Relationship to the business-scenario draft
 
@@ -746,10 +904,12 @@ Per-case requests reference shared PO-line results; they do not multiply them.
 - **Evaluation independence:** held-out fixtures, values, labels, seeds, and evaluation settings are frozen before evaluation and kept out of development and tuning. Folder separation alone is not isolation. If held-out data informs debugging or tuning, that use is recorded, the cohort is retired to development, and a fresh version is used for the next independent evaluation.
 - **Public documentation:** documents scenario types, structure, and aggregate counts only. Held-out values, inputs, answer labels, and the mapping from sealed case IDs to plan entries are not published here.
 
-The storage boundary is pending (M5).
+Database storage: the `evaluation` schema is reachable only by the evaluator role, and runtime database roles are denied (§17.4 M5). Filesystem, model, and held-out workflow isolation remain with story 019 (M5).
 
 ## 20. Change log
 
 | Version | Date | Change |
 | --- | --- | --- |
 | v0.1 draft | 2026-10-28 | Initial contract from the xSyncrAI-016 exploration; interface alignment pending |
+| v0.1 draft | 2026-10-29 | Aligned with delivered 005/006 storage: numeric capacities adopted (§5.5) with out-of-capacity classification (§5.4); storage facts for identifiers, text, and integers (§4, §7.6); evidence table (§17.4) and remaining decisions (§17.5) |
+| v0.1 draft | 2026-10-29 | Owner decisions: document-scoped grouping, document keys in provenance, identifier/key/text/line-number capacities, `out_of_range` with overlapping findings, batch-wide stale semantics (§14.7), fixture-only A3 and TXT rules (§17.5) |

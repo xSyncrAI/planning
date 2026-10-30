@@ -273,6 +273,28 @@ Processing status, analysis freshness, and business outcome SHALL be separate di
 - **WHEN** an unchanged rerun of a case with an accepted current analysis fails
 - **THEN** the failure is visible, the accepted analysis stays current, and the case's outcome and closure eligibility are unchanged
 
+### Requirement: Stale case outcome
+A stale case SHALL have no effective current business outcome, recorded in fixture labels as a null current outcome. Its previous accepted outcome SHALL be kept as history, and closure SHALL be blocked until an analysis on the changed inputs and context is accepted. No business outcome value `stale` SHALL exist. The null current outcome SHALL be a fixture representation only; the HTTP representation SHALL remain an alignment item with xSyncrAI-008.
+
+#### Scenario: Corrected case awaiting rerun
+- **WHEN** a case with accepted outcome `awaiting_review` is corrected and its rerun is queued
+- **THEN** its current outcome is null, `awaiting_review` is shown as history, and the case cannot be closed
+
+#### Scenario: Never-analyzed case
+- **WHEN** a case that has never had an accepted analysis is in a batch whose context changes
+- **THEN** its outcome stays `pending` and it is not stale
+
+### Requirement: Batch-context invalidation
+A shared-context change SHALL make every non-rejected case in that batch with an accepted analysis stale, not only the case acted on. Shared-context changes SHALL include a correction or confirmed link on any case, an authorized rejection, and a new occurrence in the batch. Each affected case SHALL stay stale until its own accepted rerun on the new snapshot. Labels SHALL cover every affected case immediately after the change, while reevaluation is pending, and after its own accepted rerun.
+
+#### Scenario: Rejection in a shared batch
+- **WHEN** one duplicate in a twelve-case batch is rejected and only the retained case is rerun
+- **THEN** the retained case becomes current again, every other non-rejected case remains stale with no current outcome, and none is assumed to have rerun
+
+#### Scenario: Resolution is not a context change
+- **WHEN** a reviewer resolves a price issue on one case
+- **THEN** no other case in the batch becomes stale
+
 ### Requirement: Pricing communication is not authorization
 A supplier pricing email SHALL NOT authorize a price change, amend a PO, or clear a price exception.
 

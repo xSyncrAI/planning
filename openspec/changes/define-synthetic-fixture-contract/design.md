@@ -4,7 +4,7 @@
 
 See proposal.md for motivation. The repository has three independent scaffolds and no persistence, intake adapters, generator, or reconciliation rules. Relevant constraints come from the [architecture](../../../docs/architecture/SyncrAI-MVP1-Architecture.md) (decimal strings/`NUMERIC`, frozen batch snapshot and invoice registry, separate processing/outcome/freshness dimensions in §7, labels outside workflow access), the [feature table](../../../docs/product/SyncrAI-MVP1-Features.md) (predefined formats, a few known PDF layouts), the [roadmap](../../../docs/product/SyncrAI_Product_Context_and_Roadmap.md) (one currency, one PO per invoice, multi-PO allocation deferred), the [intake design](../../../docs/architecture/xSyncrAI-Accounts-and-Intake.md) (PDF, CSV, TXT, EML), and the [scenario draft](../../../docs/product/xSyncrAI-MVP1-Business-Scenarios.md).
 
-xSyncrAI-016 depends on xSyncrAI-005 (DDL) and xSyncrAI-008 (HTTP contracts), both To Do and owned elsewhere. This design therefore fixes logical semantics and states physical/interface assumptions as alignment dependencies rather than guesses.
+xSyncrAI-016 depends on xSyncrAI-005 (DDL) and xSyncrAI-008 (HTTP contracts). This design was drafted while both were To Do, so it fixes logical semantics and states physical/interface assumptions as alignment dependencies rather than guesses. 005 (reviewed data model and reference SQL) and 006 (migrations and service roles) are now Done; 008 remains To Do. D13 records the alignment against the delivered storage.
 
 ## Goals / Non-Goals
 
@@ -44,7 +44,7 @@ Completeness rests on declared fixture assumptions (all relevant PO lines presen
 
 ### D6. Identity
 
-Source invoice record ID groups invoice rows and is distinct from UUIDs, document identity, and content hash. Reference keys are logical identities; whether they become physical constraints is a 005 decision. Each ingestion is an occurrence with an idempotency identifier so retries differ from new ingestions.
+Source invoice record ID groups invoice rows within one document (D14) and is distinct from UUIDs, document identity, and content hash. Reference keys are logical identities; whether they become physical constraints is a 005 decision. Each ingestion is an occurrence with an idempotency identifier so retries differ from new ingestions.
 
 ### D7. Duplicate rule and disposition
 
@@ -59,8 +59,7 @@ Processing `not_started | queued | running | completed | failed`; business outco
 | New case, not analyzed | `not_started`/`queued` | — | `pending` |
 | First run failed | `failed` | — | `pending` (failure visible) |
 | Accepted current run | `completed` | current | derived outcome |
-| Input changed after outcome | `queued`/`running` | stale | prior outcome as history only; not closable |
-| Rerun failed after change | `failed` | stale | prior outcome as history only |
+| Input or batch context changed after outcome (D14) | any, until an accepted rerun | stale | no current outcome; prior outcome as history only; not closable |
 | Unchanged rerun (including failed) | any; failure visible | current (not made stale) | accepted outcome and closure eligibility remain |
 | Authorized rejection at any point | unchanged | unchanged | `rejected`; late results cannot reopen it |
 
@@ -99,7 +98,7 @@ Development planning counts (provisional until the exact manifest):
 | File-level controls | Unsupported TXT | 1 file |
 | Action steps | Duplicate sequence (3), resolve one issue (1), injected correction + rerun (2), unchanged rerun (1) | 7 steps |
 
-These were planning targets. The enumerated [manifest](../../../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md) §3 reconciles them to 69 invoice cases (68 in initial batch compositions plus one introduced by an action step), 1 file control, and 14 action steps, and explains each difference.
+These were planning targets. The enumerated [manifest](../../../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md) §3 reconciles them to 69 invoice cases (68 in initial batch compositions plus one introduced by an action step), 1 file control, and 16 action steps, and explains each difference.
 
 Contract cases are CSV-only unless the rule concerns PDF/EML handling. Each DB15/DB16-style fixture uses its own confirmed supplier and PO so unknown or malformed values block only their own PO lines.
 
@@ -107,7 +106,7 @@ Metric keys, reporting sections, and isolation follow the evaluation spec. Share
 
 ### D11. Fixture-only assumptions recorded as such
 
-B04 and amendment authority are deferred from fixture v0.1 (not from MVP). B03 is mandatory. A3 uses a declared synthetic reviewer role for price resolution, pending alignment with the reviewer-decision implementation (040). A1 treats the supplier master as trusted synthetic reference and remit-to address as sufficient corroboration under a declared review procedure.
+B04 and amendment authority are deferred from fixture v0.1 (not from MVP). B03 is mandatory. A3 uses a declared synthetic reviewer role for price resolution. The story owner approved it, and TXT as an unsupported layout, for fixture v0.1 only on October 29, 2026; product-wide authority stays with 040 and TXT support with 024. A1 treats the supplier master as trusted synthetic reference and remit-to address as sufficient corroboration under a declared review procedure.
 
 ### D12. Reviewer clarifications (October 28, 2026)
 
@@ -117,13 +116,29 @@ B04 and amendment authority are deferred from fixture v0.1 (not from MVP). B03 i
 - Provenance support requires cited source text; bounding boxes are optional and localization is reported separately.
 - The current-outcome representation while analysis is stale stays pending with story 008 (M7).
 
+### D13. Alignment against delivered 005/006 storage (October 29, 2026)
+
+- **Numeric capacity adopted.** Absolute quantity and unit price below 10^12, money below 10^16, with scales 3/4/2, matching domains `app.qty`, `app.price`, and `app.amount`. These are storage capacities, not business limits: the field-specific domains still decide support. Quantities and unit prices must be positive, so zero or negative values that fit are preserved and classified unsupported. Stated money may be zero, and negative money that fits is preserved and classified unsupported. Out-of-capacity and excess-precision raw text is preserved and never truncated, rounded, or coerced. Out-of-capacity values are input validation issues (fixture code `out_of_range`, approved in D14), ordered after malformed and excess precision and before unsupported. Alternative: treat them as unsupported — rejected because unsupported values are preserved as typed values, which these cannot be. Derived values are exact and not capped; arithmetic-context sizing belongs to 048, and HTTP decimal strings to 008.
+- **Storage evidence recorded, not owner sign-off.** Contract §17.4 cites the tables, constraints, and recorded test evidence for M1–M9, R1, O1, and O3, and separates storage support, open interface decisions, and runtime enforcement. Unchanged-rerun behavior (D8) and the business rules above are unchanged.
+- **Mismatches reported, not narrowed.** Source identifiers occupy three storage namespaces (business IDs in `app.source_id`, source-record IDs per document, occurrence idempotency keys per intake scope). Source-invoice grouping is per document, provenance is keyed by document rather than occurrence, typed integers are 32-bit, and shared-context changes invalidate the whole batch. These were reported for owner decision rather than silently changing the contract; D14 records the decisions.
+
+### D14. Owner decisions on alignment (October 29, 2026)
+
+Recorded by the story owner for fixture v0.1; not agreements by other story owners.
+
+- **Grouping:** document identity plus `source_invoice_record_id`, never across documents. The same ID in different documents creates separate, possibly duplicate, records, matching `app.source_records` uniqueness. Alternative: batch-wide grouping, rejected because it would need a 005 schema change and could merge unrelated files.
+- **Provenance identity:** references carry `occurrence_id` and an opaque, harness-generated `document_key` (1–256 characters, fixture-only) unique within the occurrence. The file name is metadata only and a content hash is never identity, so same-named or byte-identical files stay distinct. Occurrences may contain several files. Application UUIDs, source identifiers, and fixture plan IDs stay separate, and the harness maps UUIDs. Alternative: one file per occurrence, rejected as an artificial intake restriction.
+- **Capacities:** business identifiers, source invoice record IDs, and occurrence keys are 1–256 characters. Only business identifiers use the reviewed character set; the raw keys use the new `key` type. Typed `text` is at most 4,096 characters; raw evidence, email bodies, and citation text are not limited. Line numbers are 1–2,147,483,647. Numeric capacities are unchanged (D13). These are fixture and adapter limits, not raw-storage constraints.
+- **Classification:** `out_of_range` approved. Every applicable finding is recorded, and the field class follows the fixed order. A malformed number records only the malformed finding, since nothing else can be evaluated. Nonpositive line numbers stay malformed under the positive-integer rule.
+- **Freshness:** delivered conservative invalidation is adopted. A shared-context change makes every non-rejected case in the batch with an accepted analysis stale until its own accepted rerun. A stale case has no current outcome (null in labels), keeps its previous outcome as history, and cannot be closed; there is no `stale` outcome value. Action sequences are independent, identified replays with declared initial accepted states, labeled for every affected case at each stage. Replay setup and step reruns are executions additional to the 84 planned case/path runs. DC69's first accepted analysis and post-correction rerun are recorded as steps AS15–AS16 rather than assumed. Unchanged reruns are unchanged (D8). The null current outcome is a fixture representation; the HTTP representation stays open with 008.
+
 ## Alignment dependencies (contract level, not implementation)
 
-016 needs these interfaces documented and agreed; it does not wait for the stories to be implemented.
+016 needs these interfaces documented and agreed; it does not wait for the stories to be implemented. Status against delivered storage is in contract §17.4; open decisions are in §17.5.
 
 | ID | Interface to agree | Owner story |
 | --- | --- | --- |
-| M1 | Total precision/range for quantity, price, money | 005 |
+| M1 | Total precision/range for quantity, price, money (adopted, D13) | 005 |
 | M2 | ID formats/lengths; source ID vs UUID; physical uniqueness for logical keys | 005, 008 |
 | M3 | Immutable snapshot contents: receipts, invoice registry with rejection state, candidate links | 005 |
 | M4 | `item_code` retained on PO lines and invoice lines | 005 |
@@ -139,7 +154,7 @@ B04 and amendment authority are deferred from fixture v0.1 (not from MVP). B03 i
 
 ## Risks / Trade-offs
 
-- [016 drafted before 005/008] → logical contract only; alignment tasks gate Done; mismatches revise this change, not silently the DDL.
+- [016 drafted before 005/008] → logical contract only; alignment tasks gate Done; mismatches revise this change, not silently the DDL. 005/006 storage has since been checked (D13); 008 is still To Do.
 - [Conservative blocking lowers auto-clear rates] → intended for a safety-first demo; reported with denominators.
 - [Closed-world candidate assumption may not hold for real uploads] → declared as fixture limitation, not product behavior.
 - [No cross-batch invoice history] → declared limitation; no global availability claims.
@@ -154,4 +169,4 @@ B04 and amendment authority are deferred from fixture v0.1 (not from MVP). B03 i
 - The scenario draft's B08 assumes an OCR-style misread, which text-based PDFs do not naturally produce; B08 becomes an injected recovery test.
 - The scenario draft's C13 blocked sign-off until tolerance/rounding existed; v0.1 resolves this for fixtures only.
 - Roadmap open decisions on review authority and business rules remain open product-wide; v0.1 answers them only as fixture assumptions.
-- The backlog lists 016 as depending on unfinished 005/008; this change proceeds at the logical level.
+- The backlog lists 016 as depending on 005 (now Done) and 008 (To Do); this change proceeds at the logical level and records storage alignment in D13.

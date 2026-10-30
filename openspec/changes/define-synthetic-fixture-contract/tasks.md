@@ -23,7 +23,10 @@
 
 ## 4. Alignment and reconciliation
 
-- [ ] 4.1 Review M1–M9 with the owners of 005/006/008/019/022/027, R1 with 040, and O1/O3 with 024; record each outcome or remaining blocker in the task file and update the contract only within agreed decisions, verifying no Mike-owned value is stated as settled without a recorded agreement.
+- [ ] 4.1 Review M1–M9 with the owners of 005/006/008/019/022/027, R1 with 040, and O1/O3 with 024; record each outcome or remaining blocker in the task file and update the contract only within agreed decisions, verifying no value owned by another story is stated as settled without a recorded agreement.
+  - [x] 4.1.1 Record storage alignment for M1–M9, R1, O1, and O3 against delivered 005/006 in contract §17.4, separating storage support, interface decisions, and runtime enforcement; verify each row cites tables, constraints, or recorded evidence.
+  - [x] 4.1.2 Apply the story owner's October 29 decisions (design D13–D14). These cover capacities, `out_of_range`, grouping, provenance identity, batch-wide staleness with per-stage labels for every affected case (manifest §7.3), fixture-only A3, and fixture-only TXT. Verify existing fixtures against the capacities and that no external owner agreement is claimed.
+  - [ ] 4.1.3 Agree the remaining items with 008 (contract §17.5): the HTTP representation of a stale case's current outcome, API enum and field names, decimal strings, identifier/UUID exchange, and the intake retry contract with 022/027. The backlog dependency on 008 stays in place.
 - [x] 4.2 Update `docs/product/xSyncrAI-MVP1-Business-Scenarios.md` so its proposed conventions, section D, and B08/B11/C13 notes link to the contract without duplicating it; verify links resolve and the draft still states its example role.
 - [ ] 4.3 Run `openspec validate define-synthetic-fixture-contract --strict`, local link checks for changed documents, `git diff --check`, and `python3 scripts/render_backlog.py --check`; record results in `tasks/xSyncrAI-016.md` and move status to In Review only if every alignment dependency required for acceptance is agreed, otherwise keep In Progress or Blocked with the blocker recorded.
 
