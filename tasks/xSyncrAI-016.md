@@ -72,7 +72,7 @@ Checked against the delivered 005 data model and 006 migration assets after PR #
 | M6 | Compatible | — | 048, 040, 041 |
 | M7 | Stored vocabulary compatible | Fixture null current outcome approved; **HTTP representation and enum names open with 008** | 039, 041 |
 | M8 | Compatible | Occurrence and document key in references adopted | 024, 026, 039 |
-| M9 | Compatible | HTTP retry contract open with 008/022/027 | 022, 027 |
+| M9 | Compatible | HTTP retry interface pending 008 alignment with 022/027, blocking (contract §17.5) | 022, 027 |
 | R1 | Compatible | Fixture-only A3 approved; product-wide authority 040 | 040, 039 |
 | O1 | Neutral | Fixture-only TXT rule approved; product-wide support 024 | 024 |
 | O3 | Compatible | — (adapter contracts are 024 work) | 024 |
@@ -133,6 +133,10 @@ Recorded October 29, 2026, after the correction pass (opaque document keys, iden
 | Local link and anchor check | 14 files, 0 issues |
 | Cross-reference and recount | All § references and cited manifest IDs resolve. Counts: 69 cases, 16 development steps (AS15–AS16 added), 6 held-out steps, 38 assertions. Every development step is in exactly one replay, and Q1 orders AS15 before AS12. Setup totals recomputed: 50 development, 33 held-out |
 | Boundary table sanity | CB numeric rows re-derived from the §5.1 lexical rule, scale, and exclusive bounds; character-versus-byte length and the 2³¹−1 bound checked. These are documentation checks only; no adapter test exists or was run |
+
+Recorded October 29, 2026, for the PR #4 review corrections:
+- Fixed three inconsistencies: §5.5 domain wording now follows the field-specific domains (DC54 and zero tax, shipping, and discount stay valid); the M9 HTTP retry interface is consistently pending and blocking; the manifest §7.3 reevaluation explanation is corrected.
+- Checks: strict change and all-item validation (10/10), backlog check, `git diff --check`, and the link/anchor check (14 files) all pass. Counts are unchanged.
 
 Limitations:
 

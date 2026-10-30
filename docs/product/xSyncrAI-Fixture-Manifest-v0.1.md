@@ -230,7 +230,12 @@ Planned totals:
 | Development | 50 | 7 reruns (AS02, AS06, AS07, AS09, AS11, AS13, AS16) plus AS15 |
 | Held-out | 33 | 2 reruns |
 
-System reevaluation of the other cases that a context change makes stale is extra again. In Q1 this is up to 11 per DB1 change (AS01, AS10, AS12): 12 cases are affected, and DC08's reruns are already steps AS02, AS11, and AS13. In HQ2 it is up to 14, since H14's rerun is HA2-2. It is not planned as steps, and labels do not assume it happens (below).
+System reevaluation of the other cases that a context change makes stale is extra again. In Q1 it is up to 11 per DB1 change:
+
+- **AS01 and AS10:** 12 previously analysed non-rejected cases are affected. DC08 has an explicit rerun (AS02, AS11), leaving up to 11.
+- **AS12:** 13 cases are affected, including DC69. DC08 and DC69 have explicit reruns (AS13, AS16), leaving up to 11.
+
+In HQ2 it is up to 14: 15 cases are affected, and H14's rerun is HA2-2. It is not planned as steps, and labels do not assume it happens (below).
 
 Stage labels follow contract §14.4 and §14.7 for every affected case:
 
