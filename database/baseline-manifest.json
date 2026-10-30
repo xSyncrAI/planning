@@ -1,0 +1,61 @@
+{
+  "reference_sha256": {
+    "001-ownership.sql": "881a9f053cb05a97f9301225fb8eb9c19390e402f75141759e8d50dbe65d20cb",
+    "002-app.sql": "5639ef5e27a4e37c61301fed0a7bdc83e96600c0dfbac3a901460fb9c1b26627",
+    "003-workflow.sql": "52a9de88fd42db23fb9d3a439957f3fa6857eb5fab424a25c4aa8b9fb23d770d",
+    "004-access.sql": "36d31424e74beccc54c2101a5cc9a173640af62556177cf867eea0f9476db59b"
+  },
+  "assets": {
+    "backend/migrations/versions/app_0001/upgrade.sql": {
+      "sha256": "00cd28697b1663852b621f9019802d9e012b5ac0969ef61874080b7dbb5faeef",
+      "statements": 176
+    },
+    "backend/migrations/versions/app_0002/upgrade.sql": {
+      "sha256": "7b2debb7ab648bfe1da84c1bd4a58156b11d7e3bf7593e3f43f1ee4afe55377d",
+      "statements": 299
+    },
+    "agentic-workflow/migrations/versions/wf_0001/upgrade.sql": {
+      "sha256": "5b675931931e99a12ad83304d4f89bfa58f55a2038ce96b2b5969e5526ad72eb",
+      "statements": 23
+    },
+    "database/evaluation/migrations/versions/eval_0001/upgrade.sql": {
+      "sha256": "1371e410dad110d4fe03c12c405cf7d5aafa1e1433b196a1a9d471e25dd86d13",
+      "statements": 4
+    },
+    "backend/migrations/versions/app_0001/downgrade.sql": {
+      "sha256": "923e76b8cd37e83dd95ad30d75d6f399cc067ba17c177c49be06bbfd28b79296",
+      "statements": 57
+    },
+    "backend/migrations/versions/app_0002/downgrade.sql": {
+      "sha256": "f77fc57df1bbcc955b73357684c8c8a63f424bef9d63aa82fd1b4324ee8a0a68",
+      "statements": 217
+    },
+    "agentic-workflow/migrations/versions/wf_0001/downgrade.sql": {
+      "sha256": "c8dba4c18594c768f48859436d37aa5fe60cb35ddad9bc348d39a3394106af9b",
+      "statements": 7
+    },
+    "database/evaluation/migrations/versions/eval_0001/downgrade.sql": {
+      "sha256": "c81ed2cc47346b2d7879481f943944f02cc8702ae6903eac736195e824e19fb2",
+      "statements": 2
+    },
+    "backend/migrations/versions/app_0001/catalog.json": {
+      "sha256": "50540079beed8df7f75553e0fdc9517924e9eb2dde758ec32441b68a22e51d04"
+    },
+    "backend/migrations/versions/app_0002/catalog.json": {
+      "sha256": "6725fa108e6804a38c39c1fa7fe196c304617f0d9a1be6fbda63c27481cde8cf"
+    },
+    "agentic-workflow/migrations/versions/wf_0001/catalog.json": {
+      "sha256": "3cbe46be42d869b9a35e3e16b5a7b515d0ade6739ea4494d6709d111675ca07f"
+    },
+    "database/evaluation/migrations/versions/eval_0001/catalog.json": {
+      "sha256": "e4af6e84dac321af449064873457e48a14c8aee6912c12fb0cdaae57cd61c345"
+    }
+  },
+  "partition": {
+    "app_0001": "002-app.sql excluding role controls",
+    "app_0002": "app-only statements from 004-access.sql plus gate schema CREATE",
+    "wf_0001": "003-workflow.sql excluding role controls",
+    "eval_0001": "evaluation-only statements from 004-access.sql",
+    "bootstrap": "role creation, explicit target logins/memberships and temporary initialization authority; no mutable documentation SQL execution"
+  }
+}

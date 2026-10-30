@@ -113,6 +113,8 @@ Use relational columns for identities, relationships, statuses, versions, search
 - Add primary keys, within-schema foreign keys, required-field/check constraints, unique request IDs, and scoped decision idempotency keys. Reusing a key with a different payload is a conflict. Preserve suspected duplicate business invoices for review rather than forbidding them with a supplier/invoice-number unique constraint.
 - Manage the two schemas through separate Alembic migration histories owned by their respective repositories. Run migrations as a controlled setup step with schema-scoped migration credentials; application roles do not need DDL privileges. Verify fresh setup and forward upgrades against PostgreSQL. See [Alembic documentation](https://alembic.sqlalchemy.org/en/latest/).
 
+The [006 tooling](../../database/README.md) supplies these independent app/workflow histories and a small separately privileged evaluation history. It installs 005's reviewed SQL through immutable revision assets, separates administrative bootstrap from ordinary upgrades, and tests actual restricted logins. Database-free diagnostic startup is preserved; existing APIs do not auto-migrate or thereby implement business persistence.
+
 ### Data and runtime conventions
 
 - Use decimal strings at HTTP boundaries, Python `Decimal` for calculations, and PostgreSQL `NUMERIC` columns for money, unit prices, and fractional quantities. Define precision, scale, and rounding per field before implementation; unit prices may require more precision than final totals. PostgreSQL documents `NUMERIC` as an exact type in its [numeric-type reference](https://www.postgresql.org/docs/current/datatype-numeric.html).

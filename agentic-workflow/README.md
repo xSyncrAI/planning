@@ -142,3 +142,17 @@ there are no public debug/failure/bypass request fields.
 See the [task record](../tasks/xSyncrAI-003.md),
 [OpenSpec proposal](../openspec/changes/archive/2026-10-27-scaffold-agentic-workflow/proposal.md), and
 [architecture](../docs/architecture/SyncrAI-MVP1-Architecture.md).
+
+## PostgreSQL migrations (explicit opt-in)
+
+[Database setup and verification](../database/README.md) documents bootstrap, restricted logins and independent histories. The workflow history owns only `workflow`; it has no SQL access to `app` or evaluation labels. PostgreSQL tables/functions do not turn the existing synchronous graph or one-shot demo CLI into a durable worker.
+
+After explicit initialization of a named database, from `agentic-workflow`:
+
+```bash
+make db-current DB_CONFIG=/absolute/private/.env.database-local.json
+make db-upgrade DB_CONFIG=/absolute/private/.env.database-local.json
+make db-check
+```
+
+The first two commands use only workflow migration credentials. `db-check` requires Docker and creates/removes its own disposable instances; it cannot reset a supplied development target. Existing `make check`, startup, health and demos need no database. The opt-in `src.database` helper assumes only the workflow capability per transaction. Keep admin/migration credentials separate from runtime credentials and outside tracked files.

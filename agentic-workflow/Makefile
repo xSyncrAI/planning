@@ -40,3 +40,18 @@ check:
 
 worker:
 	@$(POETRY) run python -m src.worker
+
+# Explicit opt-in database tooling. DB_CONFIG is a private target profile path.
+.PHONY: db-upgrade db-current db-check
+DB_CONFIG ?=
+
+db-upgrade:
+	@test -n "$(DB_CONFIG)" || (echo "DB_CONFIG is required"; exit 1)
+	cd .. && "$(CURDIR)/.venv/bin/python" -m database.manage upgrade --config "$(abspath $(DB_CONFIG))" --history workflow
+
+db-current:
+	@test -n "$(DB_CONFIG)" || (echo "DB_CONFIG is required"; exit 1)
+	cd .. && "$(CURDIR)/.venv/bin/python" -m database.manage current --config "$(abspath $(DB_CONFIG))" --history workflow
+
+db-check:
+	cd .. && "$(CURDIR)/.venv/bin/python" -m database.verify

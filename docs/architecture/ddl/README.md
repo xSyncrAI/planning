@@ -2,6 +2,8 @@
 
 This is executable **design/reference SQL**, not Alembic migrations or a deployed application database. Read the [data model and dictionary](../xSyncrAI-PostgreSQL-Data-Model.md) and [task evidence](../../../tasks/xSyncrAI-005.md). Story 006 owns migration histories, login credentials and deployed grants; 008/009 own interface/account policy choices. No application user gets a PostgreSQL login.
 
+The [006 migration tooling](../../../database/README.md) now vendors these definitions into immutable revision assets with independently privileged app/workflow/evaluation histories. Use that tooling for explicit database initialization/upgrades. The SQL here remains the 005 parity reference; normal migrations do not read these mutable documentation files. Verification does not initialize the persistent developer database.
+
 ## File order
 
 | File | Purpose |

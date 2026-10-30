@@ -2,7 +2,7 @@
 
 Story data is maintained in [the JSON source](xSyncrAI-MVP1-Backlog.json). The story index, details, progress, and totals below are generated; edit JSON and run `python3 scripts/render_backlog.py` from the repository root. Milestone guidance outside generated sections remains editable here. The PowerPoint is a presentation snapshot. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
 
-Current progress: **5 of 68 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
+Current progress: **6 of 68 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
 
 ## Tracking conventions
 
@@ -17,12 +17,12 @@ Current progress: **5 of 68 stories Done**. See the [task index](../../tasks/REA
 
 | Delivery group | Items | Done |
 | --- | --- | --- |
-| Phase 1 | 42 | 5 |
+| Phase 1 | 42 | 6 |
 | Phase 2 | 21 | 0 |
 | Phase 3 | 2 | 0 |
 | After core | 3 | 0 |
-| Total core | 65 | 5 |
-| Total including stretch | 68 | 5 |
+| Total core | 65 | 6 |
+| Total including stretch | 68 | 6 |
 
 ## Phase 1 — Foundations and Secure Intake
 
@@ -84,7 +84,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-003 | Scaffold the FastAPI workflow service | Service foundations | Phase 1 | Task | P0 | Core | Done |
 | xSyncrAI-004 | Connect the three applications | Service foundations | Phase 1 | Task | P0 | Core | Done |
 | xSyncrAI-005 | Design the DDL and ownership model | Service foundations | Phase 1 | Task | P0 | Core | Done |
-| xSyncrAI-006 | Create database migrations and service roles | Service foundations | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-006 | Create database migrations and service roles | Service foundations | Phase 1 | Task | P0 | Core | Done |
 | xSyncrAI-007 | Assemble the local development environment | Service foundations | Phase 1 | Task | P0 | Core | To Do |
 | xSyncrAI-008 | Define shared HTTP contracts and errors | Service foundations | Phase 1 | Task | P0 | Core | To Do |
 | xSyncrAI-009 | Decide owner onboarding and session policy | Accounts and authorization | Phase 1 | Spike | P0 | Core | To Do |
@@ -202,7 +202,7 @@ Task · Phase 1 · Core · P0 · Done
 
 ### xSyncrAI-006 — Create database migrations and service roles
 
-Task · Phase 1 · Core · P0 · To Do
+Task · Phase 1 · Core · P0 · Done
 
 **Acceptance:** Alembic creates separate app/workflow schemas from empty PostgreSQL; roles cannot access the other service or evaluation labels.
 

@@ -1,0 +1,69 @@
+{
+  "tables": [
+    "[\"evaluation\", \"labels\", \"xs_eval_owner\", false, false]",
+    "[\"evaluation\", \"sealed_datasets\", \"xs_eval_owner\", false, false]"
+  ],
+  "columns": [
+    "[\"evaluation\", \"labels\", \"case_ref\", \"uuid\", true, null, null]",
+    "[\"evaluation\", \"labels\", \"dataset_id\", \"uuid\", true, null, null]",
+    "[\"evaluation\", \"labels\", \"expected\", \"jsonb\", true, null, null]",
+    "[\"evaluation\", \"labels\", \"id\", \"uuid\", true, null, null]",
+    "[\"evaluation\", \"sealed_datasets\", \"frozen_at\", \"timestamp with time zone\", true, null, null]",
+    "[\"evaluation\", \"sealed_datasets\", \"id\", \"uuid\", true, null, null]",
+    "[\"evaluation\", \"sealed_datasets\", \"manifest\", \"jsonb\", true, null, null]",
+    "[\"evaluation\", \"sealed_datasets\", \"seed_digest\", \"bytea\", true, null, null]",
+    "[\"evaluation\", \"sealed_datasets\", \"version\", \"text\", true, null, \"default\"]"
+  ],
+  "constraints": [
+    "[\"evaluation\", \"labels\", \"labels_case_ref_not_null\", \"n\", \"NOT NULL case_ref\"]",
+    "[\"evaluation\", \"labels\", \"labels_dataset_id_fkey\", \"f\", \"FOREIGN KEY (dataset_id) REFERENCES evaluation.sealed_datasets(id)\"]",
+    "[\"evaluation\", \"labels\", \"labels_dataset_id_not_null\", \"n\", \"NOT NULL dataset_id\"]",
+    "[\"evaluation\", \"labels\", \"labels_expected_not_null\", \"n\", \"NOT NULL expected\"]",
+    "[\"evaluation\", \"labels\", \"labels_id_not_null\", \"n\", \"NOT NULL id\"]",
+    "[\"evaluation\", \"labels\", \"labels_pkey\", \"p\", \"PRIMARY KEY (id)\"]",
+    "[\"evaluation\", \"sealed_datasets\", \"sealed_datasets_frozen_at_not_null\", \"n\", \"NOT NULL frozen_at\"]",
+    "[\"evaluation\", \"sealed_datasets\", \"sealed_datasets_id_not_null\", \"n\", \"NOT NULL id\"]",
+    "[\"evaluation\", \"sealed_datasets\", \"sealed_datasets_manifest_not_null\", \"n\", \"NOT NULL manifest\"]",
+    "[\"evaluation\", \"sealed_datasets\", \"sealed_datasets_pkey\", \"p\", \"PRIMARY KEY (id)\"]",
+    "[\"evaluation\", \"sealed_datasets\", \"sealed_datasets_seed_digest_not_null\", \"n\", \"NOT NULL seed_digest\"]",
+    "[\"evaluation\", \"sealed_datasets\", \"sealed_datasets_version_key\", \"u\", \"UNIQUE (version)\"]",
+    "[\"evaluation\", \"sealed_datasets\", \"sealed_datasets_version_not_null\", \"n\", \"NOT NULL version\"]"
+  ],
+  "domains": [],
+  "indexes": [
+    "[\"evaluation\", \"labels\", \"labels_pkey\", \"CREATE UNIQUE INDEX labels_pkey ON evaluation.labels USING btree (id)\"]",
+    "[\"evaluation\", \"sealed_datasets\", \"sealed_datasets_pkey\", \"CREATE UNIQUE INDEX sealed_datasets_pkey ON evaluation.sealed_datasets USING btree (id)\"]",
+    "[\"evaluation\", \"sealed_datasets\", \"sealed_datasets_version_key\", \"CREATE UNIQUE INDEX sealed_datasets_version_key ON evaluation.sealed_datasets USING btree (version)\"]"
+  ],
+  "triggers": [],
+  "functions": [],
+  "policies": [],
+  "table_acl": [
+    "[\"evaluation\", \"labels\", \"xs_eval_owner\", \"DELETE\", false]",
+    "[\"evaluation\", \"labels\", \"xs_eval_owner\", \"INSERT\", false]",
+    "[\"evaluation\", \"labels\", \"xs_eval_owner\", \"MAINTAIN\", false]",
+    "[\"evaluation\", \"labels\", \"xs_eval_owner\", \"REFERENCES\", false]",
+    "[\"evaluation\", \"labels\", \"xs_eval_owner\", \"SELECT\", false]",
+    "[\"evaluation\", \"labels\", \"xs_eval_owner\", \"TRIGGER\", false]",
+    "[\"evaluation\", \"labels\", \"xs_eval_owner\", \"TRUNCATE\", false]",
+    "[\"evaluation\", \"labels\", \"xs_eval_owner\", \"UPDATE\", false]",
+    "[\"evaluation\", \"labels\", \"xs_evaluator\", \"INSERT\", false]",
+    "[\"evaluation\", \"labels\", \"xs_evaluator\", \"SELECT\", false]",
+    "[\"evaluation\", \"sealed_datasets\", \"xs_eval_owner\", \"DELETE\", false]",
+    "[\"evaluation\", \"sealed_datasets\", \"xs_eval_owner\", \"INSERT\", false]",
+    "[\"evaluation\", \"sealed_datasets\", \"xs_eval_owner\", \"MAINTAIN\", false]",
+    "[\"evaluation\", \"sealed_datasets\", \"xs_eval_owner\", \"REFERENCES\", false]",
+    "[\"evaluation\", \"sealed_datasets\", \"xs_eval_owner\", \"SELECT\", false]",
+    "[\"evaluation\", \"sealed_datasets\", \"xs_eval_owner\", \"TRIGGER\", false]",
+    "[\"evaluation\", \"sealed_datasets\", \"xs_eval_owner\", \"TRUNCATE\", false]",
+    "[\"evaluation\", \"sealed_datasets\", \"xs_eval_owner\", \"UPDATE\", false]",
+    "[\"evaluation\", \"sealed_datasets\", \"xs_evaluator\", \"INSERT\", false]",
+    "[\"evaluation\", \"sealed_datasets\", \"xs_evaluator\", \"SELECT\", false]"
+  ],
+  "function_acl": [],
+  "schema_acl": [
+    "[\"evaluation\", \"xs_eval_owner\", \"CREATE\", false]",
+    "[\"evaluation\", \"xs_eval_owner\", \"USAGE\", false]",
+    "[\"evaluation\", \"xs_evaluator\", \"USAGE\", false]"
+  ]
+}

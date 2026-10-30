@@ -1,0 +1,81 @@
+# PostgreSQL migrations and service roles
+
+Story [006](../tasks/xSyncrAI-006.md) implements the [reviewed 005 model](../docs/architecture/xSyncrAI-PostgreSQL-Data-Model.md). The migration baseline contains 47 application, 2 workflow and 2 restricted evaluation tables, plus three Alembic version tables. Table installation does not implement authentication, intake, reconciliation, reviewer APIs or worker processes.
+
+## Environments and ownership
+
+| History | Location | Migration owner | Revision table |
+| --- | --- | --- | --- |
+| App | [backend migrations](../backend/migrations/) | `xs_app_owner`, with app-local helper ownership capability | `app.alembic_version` |
+| Workflow | [workflow migrations](../agentic-workflow/migrations/) | `xs_workflow_owner` | `workflow.alembic_version` |
+| Evaluation | [evaluation migrations](evaluation/migrations/) | `xs_eval_owner` | `evaluation.alembic_version` |
+
+Evaluation is administrative tooling using the backend Python environment, not another service. It installs empty sealed-data tables; 019 still owns dataset generation, storage workflows and held-out isolation. App/workflow migrators cannot access these tables. No migration depends on another service's SQL objects.
+
+Revision-owned SQL assets have their own [source/hash manifest](baseline-manifest.json). They do not read mutable documentation SQL at upgrade time. Change published definitions through new revisions. Each revision also carries a frozen expected catalog, checked before and after migration operations. A future revision must include its reviewed own-schema expectation, derived in an isolated reference environment; do not capture an unexpectedly drifted live database as a way to bless it. The [005 SQL](../docs/architecture/ddl/README.md) remains the independently loaded reference for parity testing.
+
+## One-time explicit local initialization
+
+Use Python 3.13 and the existing service Poetry environments; `make install` in each service installs its locked Alembic, SQLAlchemy and Psycopg dependencies. The backend environment runs administrative commands below from the repository root. Docker PostgreSQL must already be running, and the named target database must exist. These commands are explicit deployment operations, not part of API startup or the test suite.
+
+Create a private target profile without connecting to PostgreSQL:
+
+```bash
+backend/.venv/bin/python -m database.manage credentials \
+  --host 127.0.0.1 --port 5432 --database xsyncrai \
+  --output .env.database-local.json
+```
+
+The file is created exclusively with mode 600 and is Git-ignored. It contains separate generated passwords for five runtime capabilities, evaluator tooling and three migrators. Keep it private; do not paste it into messages, command lines or tracked configuration. Existing files/passwords are not overwritten. Existing `.env.postgres` is not changed. The credential-free `.env.database.example` files describe opt-in settings; they are not valid credentials.
+
+Supply `SYNCRAI_DB_ADMIN_URL` through a secure process environment for **the same host, port and database**, using an administrative account authorized for bootstrap. Its value is a Psycopg connection string or PostgreSQL URI; it is deliberately not printed or accepted as a CLI argument. Do not reuse it as a migration or runtime URL. The existing local container's administrative password is in your private `.env.postgres`; this tooling does not read it automatically.
+
+```bash
+backend/.venv/bin/python -m database.manage initialize --config .env.database-local.json
+```
+
+Initialization validates or creates the non-login owners/capabilities and target-specific login identities. Existing incompatible attributes/memberships fail rather than being silently weakened or accepted. It temporarily grants database CREATE to schema owners, runs each independent Alembic history through its **non-superuser migration login**, and revokes temporary CREATE on both success and failure. Alembic creates the private schemas and version tables. The coordinator reports each reached history; these are separate transactions, not an atomic cross-history release.
+
+The app schema owner has a narrowly scoped membership in non-login `xs_gate` for migration/helper ownership; no runtime reaches either owner. Capabilities remain NOLOGIN. Login memberships explicitly use INHERIT FALSE, SET TRUE, ADMIN FALSE. PUBLIC CONNECT/CREATE is revoked only on the selected project database, with CONNECT granted to its intended logins. Public schema CREATE is also revoked. Ordinary runtime credentials never get DDL or ownership privileges.
+
+On failure, fix the reported target/ownership/credential issue, then rerun the same initialization command/profile. Completed histories remain at their head, transactional failed changes roll back, passwords are preserved and initialization authority is removed. Do not automatically stamp raw-DDL or unknown-ownership databases; use a separately reviewed adoption plan or a fresh disposable database. Credential rotation is a separate administrative operation; repeating bootstrap does not rotate credentials.
+
+## Ordinary upgrades and current versions
+
+After initialization, remove the administrative URL from the process environment used for ordinary work. No administrator is needed for these commands:
+
+```bash
+backend/.venv/bin/python -m database.manage current --config .env.database-local.json --history app
+backend/.venv/bin/python -m database.manage upgrade --config .env.database-local.json --history app
+backend/.venv/bin/python -m database.manage upgrade --config .env.database-local.json --history workflow
+backend/.venv/bin/python -m database.manage upgrade --config .env.database-local.json --history evaluation
+```
+
+For app/workflow, `make db-current DB_CONFIG=/absolute/private/profile.json` and `make db-upgrade DB_CONFIG=/absolute/private/profile.json` run the fixed service history from its service directory. Each history has a transaction-scoped advisory lock. Ordinary commands refuse missing schemas, incorrect owners and unversioned populated schemas. For direct Alembic use, provide the explicit service-specific `SYNCRAI_APP_MIGRATION_URL`, `SYNCRAI_WORKFLOW_MIGRATION_URL` or `SYNCRAI_EVALUATION_MIGRATION_URL` with the `postgresql+psycopg` dialect and the corresponding INI. The explicit initialization coordinator is required for first schema creation.
+
+Baseline downgrade destroys data and is refused for ordinary targets. Only harness-created disposable targets with a matching database provenance marker can exercise downgrade/re-upgrade. It removes revision-owned objects in dependency order without DROP SCHEMA CASCADE or deleting cluster roles. On an ordinary populated database, use a reviewed forward correction or backup/restore rather than assuming a lossless downgrade.
+
+## Optional runtime connections
+
+Neither FastAPI diagnostic imports database settings or connects/migrates at startup. The per-service `src.database` helper is opt-in: create `DatabaseSettings` with an explicit secret URL and a fixed supported capability, then use `transaction(...)` for one unit of work. Backend supports app/auth/client/sync; workflow supports workflow only. Configuration and errors redact credentials.
+
+Each unit of work assumes its capability using SET LOCAL ROLE before setting transaction-local validated user/organization or upload-session context. Logins without this step have no inherited data access. This is necessary for the client CHECK that tests `current_user=xs_client`: a client cannot insert validated evidence under a different inherited login name. Do not choose capability/context from untrusted browser fields. Services must implement authentication, authority and validated context in their own stories. Commit, rollback and exceptions clear the role/context before pool reuse. Credentials for these capabilities remain separate even if future processes share a container image.
+
+## Verification
+
+From repository root with Docker running:
+
+```bash
+backend/.venv/bin/python -m pytest database/tests -q
+backend/.venv/bin/ruff check database
+backend/.venv/bin/ruff format --check database
+backend/.venv/bin/python -m database.verify
+```
+
+`make db-check` in either service runs the integrated suite with that service's Python. The explicit suite fails when Docker/dependencies are unavailable; it does not silently skip acceptance. It accepts **no external target**. It creates labeled disposable PostgreSQL 18.6 containers with tmpfs storage, generated passwords and random loopback-only ports, records their exact IDs, and removes only those matching IDs/labels in cleanup. No persistent developer database or volume is reset, migrated or used for fixtures.
+
+The suite compares a separately loaded 005 reference with actual non-superuser migrations; replays the 75 reference SQL and 5 concurrency checks; verifies populated forward/repeat/failure/downgrade paths, initialization cleanup, locks, raw-DDL rejection, and authenticates actual runtime/migrator logins over password-protected TCP. It tests the same transaction helpers used for future connections, cross-schema/evaluation denial, role escalation, client staged-file restrictions and pooled context clearing. Wrong-password rejection establishes that the checks are not trust-authenticated sessions merely bearing a runtime username.
+
+Parity normalization is explicit: three migration metadata tables are excluded from business object/RLS comparisons; necessary app-local helper CREATE is accounted for; `app.context_uuid` changes from provisioning `postgres` ownership to `xs_app_owner` with the identical non-SECURITY-DEFINER body; catalog OIDs, result ordering and ACL grantor identity are not compared. All grantees/privileges/grant options and other object owners/functions/constraints/policies are compared. No general permission or business-rule differences are ignored.
+
+Real service authorization, Mailpit/code delivery and throttling, scanning, reviewer applicability, model access and recovery remain later acceptance work. See the [006 task record](../tasks/xSyncrAI-006.md) for executed results and limitations.

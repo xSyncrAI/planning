@@ -4,6 +4,8 @@ Story [005](../../tasks/xSyncrAI-005.md) · reviewed reference design · user re
 
 This model covers accounts and organization access, secure client requests/codes/sessions/submissions, evidence and cases, durable analysis/jobs, and audit. [Reference SQL](ddl/README.md) is the executable column/constraint source. Story 006 owns Alembic and deployed service roles; this design does not migrate the existing development database or implement service endpoints.
 
+The [006 migration tooling](../../database/README.md) implements this baseline through separate app/workflow and restricted evaluation histories. Its three Alembic revision tables are metadata in addition to the 51 tables/488 columns catalogued below. Initialization is explicit; migration verification uses disposable instances and does not deploy to the persistent developer database. The tooling preserves the reviewed semantics while replacing provisioning-only ownership with tested non-superuser migration ownership.
+
 ## Sources and decision authority
 
 Use the [architecture](SyncrAI-MVP1-Architecture.md), [accounts/intake](xSyncrAI-Accounts-and-Intake.md), [product scope](../product/SyncrAI-MVP1-Features.md), [fixture contract](../product/xSyncrAI-Fixture-Contract-v0.1.md) and [manifest](../product/xSyncrAI-Fixture-Manifest-v0.1.md). The [OpenSpec design](../../openspec/changes/archive/2026-10-29-design-postgresql-ownership-model/design.md) owns rationale and alternatives.

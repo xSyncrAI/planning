@@ -113,3 +113,17 @@ SYNCRAI_WORKFLOW_BASE_URL=http://127.0.0.1:8002 make start
 ```
 
 The [frontend setup](../frontend/README.md#three-service-connectivity-demo) documents the browser, local proxy, and built-preview path. See [xSyncrAI-004](../tasks/xSyncrAI-004.md) and its [OpenSpec change](../openspec/changes/archive/2026-10-28-connect-three-applications/proposal.md) for scope and verification evidence.
+
+## PostgreSQL migrations (explicit opt-in)
+
+[Database setup and verification](../database/README.md) covers the complete reviewed baseline, separate service/evaluation histories, private target profiles and restricted credentials. Run administrative initialization from the repository root only when explicitly deploying to a named database; it is separate from API startup and never a default test side effect.
+
+After initialization, from `backend`:
+
+```bash
+make db-current DB_CONFIG=/absolute/private/.env.database-local.json
+make db-upgrade DB_CONFIG=/absolute/private/.env.database-local.json
+make db-check
+```
+
+`db-current`/`db-upgrade` use only the application migration identity. `db-check` runs the complete disposable PostgreSQL migration/parity/login suite and requires Docker; it does not target the persistent developer database. `make check`, startup, health and demo endpoints remain database-independent. `src.database` provides an optional explicit synchronous transaction helper for later database-dependent features; it is not an implemented account/intake API. Never use the provisioning account as a runtime connection or put its secrets in `alembic.ini`.
