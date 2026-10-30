@@ -53,11 +53,19 @@ The held-out split SHALL be a small synthetic acceptance cohort of known scenari
 - **THEN** the report states case, family, and batch counts and does not describe the 18 cases as independent observations
 
 ### Requirement: Action sequences
-Each action step SHALL declare actor, evidence references, expected input and snapshot version, and expected resulting state. Held-out SHALL include fresh sequences for correction or link confirmation followed by rerun, duplicate rejection followed by rerun and explicit retained-case resolution, and resolution of one issue while another remains open.
+Each action step SHALL declare actor, evidence references, expected input and snapshot version, and expected resulting state for every case it affects, by stage. Sequences in one batch SHALL be independent, identified replays, each from a declared initial accepted state. Held-out SHALL include fresh sequences for correction or link confirmation followed by rerun, duplicate rejection followed by rerun and explicit retained-case resolution, and resolution of one issue while another remains open.
 
 #### Scenario: Post-action results
 - **WHEN** an action sequence is evaluated
 - **THEN** initial outcomes and each step's result are reported separately and reruns are not counted as new cases
+
+#### Scenario: Replay execution counting
+- **WHEN** a sequence is replayed from its declared initial accepted state
+- **THEN** its setup analyses and step reruns are reported as executions separate from the planned case/path runs
+
+#### Scenario: Affected case not yet rerun
+- **WHEN** a step changes batch context and a later step runs before an affected case's own rerun is accepted
+- **THEN** that case is evaluated against its stale-stage expectation, not its post-rerun outcome
 
 ### Requirement: Injected recovery suite
 The injected extraction-error fixture SHALL be labeled as an injected recovery test, reported in a separate recovery/control suite, and excluded from real-provider extraction-accuracy metrics.

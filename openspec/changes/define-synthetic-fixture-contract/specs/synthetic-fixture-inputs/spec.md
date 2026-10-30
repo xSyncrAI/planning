@@ -40,14 +40,18 @@ Supplier records SHALL contain `supplier_id`, `supplier_name`, optional `email_d
 - **THEN** that receipt line is not usable evidence, a validation issue is recorded, and its quantity is never treated as zero
 
 ### Requirement: Source record identity
-Invoice rows SHALL be grouped by `source_invoice_record_id`, unique within the declared source or batch scope and distinct from application UUIDs, document identities, and content hashes. Distinct record IDs MAY represent duplicate business invoices. Reference keys SHALL be scoped logical identities: supplier ID, PO number plus PO line number, and receipt ID plus receipt line ID.
+Invoice rows SHALL be grouped by document identity plus `source_invoice_record_id`, never across documents; the ID SHALL be distinct from UUIDs, content hashes, and fixture plan IDs. The same ID in different documents SHALL create separate records; these, like distinct IDs, MAY be duplicate business invoices. Reference keys SHALL be scoped logical identities: supplier ID, PO number plus PO line number, and receipt ID plus receipt line ID.
 
 #### Scenario: Duplicate business invoices remain separate records
 - **WHEN** two records have different source record IDs but the same supplier, invoice number, amount, and PO
 - **THEN** both records are preserved as separate invoice records
 
+#### Scenario: Same record ID in two documents
+- **WHEN** two documents each contain rows with source invoice record ID `SIR-0001`
+- **THEN** two separate invoice records exist, both are preserved, and they are evaluated as possible duplicate candidates under the duplicate rule
+
 #### Scenario: Repeated rows of the same record
-- **WHEN** several rows share one source invoice record ID with distinct line numbers
+- **WHEN** several rows in one document share one source invoice record ID with distinct line numbers
 - **THEN** they form one invoice and header totals are counted once
 
 #### Scenario: Identical reference rows
@@ -88,7 +92,7 @@ Structured CSV numeric values and normalized extraction output SHALL match an un
 - **THEN** the raw text is preserved and the normalized output is the unambiguous decimal `4000.00`, or the field is unknown if normalization is ambiguous
 
 ### Requirement: Field scale and domain
-Quantities SHALL allow at most 3 meaningful decimal places, unit prices 4, and monetary amounts 2, validated by value so redundant trailing zeros are accepted. Quantities and unit prices SHALL be greater than zero, stated line amounts and header amounts greater than or equal to zero. Total precision and range SHALL be agreed with xSyncrAI-005.
+Quantities SHALL allow at most 3 meaningful decimal places, unit prices 4, and monetary amounts 2, validated by value so redundant trailing zeros are accepted. Quantities and unit prices SHALL be greater than zero, stated line amounts and header amounts greater than or equal to zero.
 
 #### Scenario: Redundant trailing zeros
 - **WHEN** a quantity is `40.0000`
@@ -102,8 +106,38 @@ Quantities SHALL allow at most 3 meaningful decimal places, unit prices 4, and m
 - **WHEN** quantity `0.001` and unit price `1.0000` produce a stated line amount of `0.00`
 - **THEN** the amount is within the supported domain
 
+### Requirement: Numeric storage capacity
+Absolute values SHALL be below 10^12 for quantities and unit prices and below 10^16 for monetary amounts, matching the xSyncrAI-005/006 storage domains. These bounds SHALL be storage capacities, not business limits, and SHALL NOT make a value outside the supported domain acceptable. Out-of-capacity raw text SHALL be preserved and never truncated, rounded, clamped, or coerced into a typed value.
+
+#### Scenario: Value beyond storage capacity
+- **WHEN** a quantity is `1000000000000` or a line amount is `10000000000000000.00`
+- **THEN** an out-of-capacity validation issue is recorded, the raw value is preserved, and the value is unknown
+
+#### Scenario: Negative value within capacity
+- **WHEN** a quantity is `-5`
+- **THEN** the value is preserved and classified as unsupported input, not accepted as a valid business value
+
+### Requirement: Identifier, key, text, and line-number capacity
+Business identifiers SHALL be 1–256 characters of the declared identifier character set. Source invoice record IDs and occurrence keys SHALL be 1–256 characters without that character set. Fields mapped to the typed text domain SHALL be at most 4,096 characters. Invoice, PO, and receipt line numbers SHALL be positive integers up to 2147483647. These SHALL be fixture and adapter limits, not constraints on raw evidence, email bodies, or citation text.
+
+#### Scenario: Largest supported values
+- **WHEN** an invoice number has exactly 256 characters, a typed text field 4,096, and a line number is `2147483647`
+- **THEN** each value is present and valid
+
+#### Scenario: Over-capacity identifier
+- **WHEN** an invoice number has 257 characters
+- **THEN** an `out_of_range` input validation issue is recorded and the raw value and its provenance are preserved without truncation
+
+#### Scenario: Line number above capacity
+- **WHEN** a PO line number is `2147483648`
+- **THEN** an `out_of_range` issue is recorded, the raw value is preserved, and the value is unknown
+
+#### Scenario: Long email body
+- **WHEN** an EML body exceeds 4,096 characters
+- **THEN** no capacity issue is recorded, because the body is raw evidence bounded only by intake file limits
+
 ### Requirement: Value classification
-Every input value SHALL be classified as present, missing, malformed, excess precision, or unsupported. Missing values SHALL be unknown. Malformed and excess-precision values SHALL be input validation issues with raw values preserved. Valid values outside the v0.1 domain SHALL be unsupported input. An absent field SHALL NOT be classified as a precision failure.
+Every input value SHALL be classified as present, missing, malformed, excess precision, out of capacity, or unsupported. Missing values SHALL be unknown. Malformed, excess-precision, and out-of-capacity values SHALL be input validation issues with raw values preserved. Valid in-capacity values outside the v0.1 domain SHALL be unsupported input. An absent field SHALL NOT be classified as a precision failure.
 
 #### Scenario: Missing tax amount
 - **WHEN** an invoice omits tax and its layout does not define omission as zero
@@ -112,6 +146,18 @@ Every input value SHALL be classified as present, missing, malformed, excess pre
 #### Scenario: Negative credit-note amount
 - **WHEN** a line amount is `-50.00`
 - **THEN** the value is syntactically valid, preserved, and classified as unsupported credit-note input
+
+#### Scenario: Several violations apply
+- **WHEN** a line amount is `-10000000000000000.00`
+- **THEN** both `out_of_range` and the unsupported negative-amount finding are recorded, the field takes the first applicable class in the order malformed, excess precision, out of capacity, unsupported, and its value is unknown
+
+#### Scenario: Malformed number
+- **WHEN** a quantity is `1,000`
+- **THEN** only the malformed finding is recorded, because scale, capacity, and domain cannot be evaluated without a parsed value
+
+#### Scenario: Nonpositive line number
+- **WHEN** an invoice line number is `0` or `-1`
+- **THEN** it fails the positive-integer rule as a malformed input validation issue and its raw value is preserved
 
 ### Requirement: Source-provided references
 `supplier_id`, `supplier_name`, `remit_to_address`, `po_number`, `po_line_number`, and `item_code` from a source SHALL be raw references until runtime validation confirms links against reference evidence. Confirmation state SHALL NOT come from evaluation labels. Blank references SHALL mean missing source values.
@@ -139,18 +185,18 @@ v0.1 SHALL support two text-based invoice PDF layouts, P1 and P2, each containin
 - **THEN** the PDF does not print a tax value, overriding the normal practice of printing tax explicitly
 
 ### Requirement: Supplier email format
-v0.1 SHALL support RFC 5322 single-part `text/plain` UTF-8 EML messages with `From`, `Date`, and `Message-ID`, and optional `To` and `Subject`, without HTML or attachments. Header metadata SHALL be unauthenticated and SHALL NOT confer identity or authority. Whether TXT is also a supported email layout SHALL remain open pending story 024.
+v0.1 SHALL support RFC 5322 single-part `text/plain` UTF-8 EML messages with `From`, `Date`, and `Message-ID`, and optional `To` and `Subject`, without HTML or attachments. Header metadata SHALL be unauthenticated and SHALL NOT confer identity or authority. For fixture v0.1 only, TXT SHALL be an unsupported layout; whether TXT is a supported email layout product-wide SHALL remain open with story 024.
 
 #### Scenario: Supplier pricing email
 - **WHEN** an EML from a supplier domain announces a new unit price
 - **THEN** it is linkable context evidence but does not authorize a price change
 
-#### Scenario: TXT before resolution of the open item
-- **WHEN** a TXT file is uploaded while TXT email support is undecided
+#### Scenario: TXT in fixture v0.1
+- **WHEN** a TXT file is uploaded in a fixture batch
 - **THEN** fixture v0.1 records an explicit unsupported-layout result rather than parsed evidence, and the product-wide decision remains open
 
 ### Requirement: Source occurrence identity
-Each fixture ingestion SHALL be a distinct occurrence with its own identifier. Retrying the same occurrence SHALL NOT create another source record. Storage deduplication of identical bytes SHALL NOT merge distinct occurrences or source records.
+Each fixture ingestion SHALL be a distinct occurrence with its own identifier, and an occurrence MAY contain several documents. Retrying the same occurrence SHALL NOT create another source record. Storage deduplication of identical bytes SHALL NOT merge distinct occurrences or source records.
 
 #### Scenario: Byte-identical duplicate PDFs
 - **WHEN** two development occurrences upload identical PDF bytes
@@ -165,7 +211,7 @@ Provenance SHALL distinguish raw source text from normalized citation text. CSV 
 
 #### Scenario: CSV cell reference
 - **WHEN** the first data row's quantity is cited
-- **THEN** the reference names record number 2, column `quantity`, and the raw cell text
+- **THEN** the reference names the occurrence, the document key, record number 2, column `quantity`, and the raw cell text
 
 #### Scenario: PDF reference without boxes
 - **WHEN** an extraction path returns a value with its page but no bounding box
@@ -174,6 +220,17 @@ Provenance SHALL distinguish raw source text from normalized citation text. CSV 
 #### Scenario: EML body offsets
 - **WHEN** an email body containing CRLF line endings is cited
 - **THEN** offsets are computed on the decoded body with CRLF and CR converted to LF and no other normalization
+
+### Requirement: Provenance source identity
+Fixture source references SHALL carry the occurrence identifier and an opaque, harness-generated document key unique within that occurrence, because an occurrence MAY contain several documents. The file name SHALL be metadata only, and a content hash SHALL NOT be document identity. Fixture references SHALL NOT use application UUIDs or fixture plan IDs; evaluation SHALL translate runtime UUID references through the harness's record of the identities it submitted.
+
+#### Scenario: Two files in one occurrence
+- **WHEN** one occurrence contains an invoice CSV and a receipt CSV
+- **THEN** a reference to record number 2 names the document key, so the two files' second records are not confused
+
+#### Scenario: Two files with the same name
+- **WHEN** one occurrence contains two files both named `invoices.csv`, with identical or different bytes
+- **THEN** each has its own document key and their references remain separately identifiable
 
 ### Requirement: Value-only provenance targets
 Expected provenance targets SHALL cover the field value only, not its label. Where boxes are recorded, a value spanning several lines SHALL have one box per line. Label locations MAY be recorded for diagnostics but SHALL NOT be scored. Intentionally missing fields SHALL record expected value unknown and expected provenance absent.
