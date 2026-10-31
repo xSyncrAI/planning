@@ -1,0 +1,96 @@
+name: xsyncrai-local
+
+x-python-health: &python-health
+  interval: 5s
+  timeout: 3s
+  retries: 12
+  start_period: 10s
+
+services:
+  frontend:
+    build: ./frontend
+    environment:
+      SYNCRAI_DEV_API_TARGET: http://api:8000
+    ports:
+      - "127.0.0.1:${SYNCRAI_UI_PORT:-5173}:5173"
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:5173/overview').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      <<: *python-health
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: runtime
+    environment:
+      SYNCRAI_WORKFLOW_BASE_URL: http://workflow:8001
+    ports:
+      - "127.0.0.1:${SYNCRAI_API_PORT:-8000}:8000"
+    volumes:
+      - quarantine:/data/quarantine
+      - evidence:/data/evidence
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live',timeout=2)"]
+      <<: *python-health
+  workflow:
+    build: ./agentic-workflow
+    ports:
+      - "127.0.0.1:${SYNCRAI_WORKFLOW_PORT:-8001}:8001"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/live',timeout=2)"]
+      <<: *python-health
+  postgres:
+    image: postgres:18.6@sha256:3a4264520e121176619f54ff867d12774bc81e95e7b84db58d63bccdb6144b81
+    environment:
+      POSTGRES_DB: xsyncrai
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    secrets:
+      - postgres_password
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:${SYNCRAI_DB_PORT:-5433}:5432"
+    healthcheck:
+      test: [CMD, pg_isready, -U, postgres, -d, xsyncrai]
+      <<: *python-health
+  mailpit:
+    image: axllent/mailpit:v1.32.0@sha256:0790692be935ea4420d085694f7985b1f692ca6a8771ab0e0bd8ba75ac180498
+    ports:
+      - "127.0.0.1:${SYNCRAI_MAIL_PORT:-8025}:8025"
+    healthcheck:
+      test: [CMD, /mailpit, readyz]
+      <<: *python-health
+  scanner:
+    image: clamav/clamav-debian:1.5.4@sha256:cce3e1a43ae2bb40e11335c52c0e1e98273b12fa3d587e617f63a6907cc4b70b
+    volumes:
+      - scanner_signatures:/var/lib/clamav
+    healthcheck:
+      test: [CMD, clamdcheck.sh]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 60s
+  admin:
+    profiles: [tools]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: admin
+    volumes:
+      - type: bind
+        source: ${SYNCRAI_CONFIG_DIR:-./.env.compose}
+        target: /private
+        bind:
+          create_host_path: false
+    environment:
+      SYNCRAI_SCANNER_TIMEOUT: ${SYNCRAI_SCANNER_TIMEOUT:-600}
+
+secrets:
+  postgres_password:
+    file: ${SYNCRAI_CONFIG_DIR:-./.env.compose}/postgres-password
+
+volumes:
+  postgres_data:
+  quarantine:
+  evidence:
+  scanner_signatures:

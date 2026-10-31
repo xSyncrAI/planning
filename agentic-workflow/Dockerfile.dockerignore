@@ -1,0 +1,10 @@
+**
+!pyproject.toml
+!poetry.lock
+!README.md
+!application.py
+!src/
+!src/**
+**/__pycache__
+**/*.pyc
+**/.env*

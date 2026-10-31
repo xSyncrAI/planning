@@ -2,7 +2,9 @@
 .presentation-build/
 output/
 .env
+# Includes private .env.compose/ and old .env.compose-check.* directories.
 .env.*
+!.env.compose.example
 !.env.example
 !.env.database.example
 __pycache__/

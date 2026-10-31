@@ -26,7 +26,7 @@ Start with the root README, canonical product brief, and feature table. Then rea
 | Presentation or speaking material | `presentations/SyncrAI-MVP1-POC.pptx`, `SyncrAI-Presentation-Script.txt`; delivery snapshot: `xSyncrAI-MVP1-Task-Tracker.pptx` |
 | Why plans changed | `docs/history/SyncrAI-Roadmap-Alignment.md` (historical context) |
 
-The product brief governs product direction; the feature table governs release classification; the architecture and focused access specifications supply implementation detail. Backlog records define planned delivery and acceptance. Presentations are summaries and the mock is an illustration. When sources disagree, name the conflict and the governing document rather than silently blending incompatible claims.
+The product brief governs product direction; the feature table governs release classification; the architecture and focused access specifications supply implementation detail. Backlog records define planned delivery and acceptance. Presentations are summaries. The mock governs expected appearance, navigation, interactions and user-visible functionality within agreed MVP scope; follow the backlog’s Expected product experience guidance and distinguish prototype simulation limits from required service behavior. When sources disagree, name the conflict and the governing document rather than silently blending incompatible claims.
 
 ## Explain how the product works
 

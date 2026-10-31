@@ -2,6 +2,14 @@
   "project": "xSyncrAI",
   "release": "MVP 1 local POC",
   "status_note": "Statuses reflect recorded implementation evidence; planning and HTML mocks alone do not establish completion.",
+  "experience_reference": {
+    "mock_path": "../../mocks/index.html",
+    "walkthrough_path": "../../mocks/README.md",
+    "authority": "The mock is the source of truth for the expected final MVP 1 appearance, navigation, user interactions and user-visible functionality within the agreed MVP 1 scope.",
+    "story_grooming": "Review the applicable mock screens and flows when grooming, proposing, implementing and reviewing each user-facing story. Record the relevant screen or flow in the story plan and acceptance evidence; completion requires the implemented experience to match it.",
+    "conflict_resolution": "If the mock, story acceptance or maintained product/security specifications disagree, surface the discrepancy and agree an update before implementing the affected behavior. Do not silently omit a mock interaction or expand MVP scope.",
+    "implementation_boundary": "Mock data, fixed sample outcomes, browser-only authentication, refresh resets and other documented simulation limits are prototype mechanics. Implement real persistence, authorization, validation and processing according to maintained specifications; the mock alone is not completion evidence."
+  },
   "stories": [
     {
       "id": "xSyncrAI-001",
@@ -103,7 +111,7 @@
       "type": "Task",
       "scope": "Core",
       "priority": "P0",
-      "status": "To Do",
+      "status": "Done",
       "assignee": "Unassigned",
       "estimate": "Unestimated",
       "depends_on": [
@@ -112,7 +120,7 @@
         "xSyncrAI-003",
         "xSyncrAI-006"
       ],
-      "acceptance_criteria": "Compose starts APIs, UI, workers, PostgreSQL, Mailpit, and scanning/file storage dependencies with persistent volumes and loopback-only host exposure."
+      "acceptance_criteria": "Compose starts APIs, UI, PostgreSQL, Mailpit, and scanning/file storage dependencies with persistent volumes and loopback-only host exposure. Preserve the current synchronous diagnostic; application sync-worker and durable workflow-worker activation belong to xSyncrAI-039 and xSyncrAI-045 respectively."
     },
     {
       "id": "xSyncrAI-008",

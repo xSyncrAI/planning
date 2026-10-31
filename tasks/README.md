@@ -14,6 +14,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-004](xSyncrAI-004.md) | Connect the three applications | Done | Unassigned |
 | [xSyncrAI-005](xSyncrAI-005.md) | Design the DDL and ownership model | Done | Unassigned |
 | [xSyncrAI-006](xSyncrAI-006.md) | Create database migrations and service roles | Done | Unassigned |
+| [xSyncrAI-007](xSyncrAI-007.md) | Assemble the local development environment | Done | Unassigned |
 | [xSyncrAI-016](xSyncrAI-016.md) | Define the synthetic scenario and label contract | In Progress | Hao Huynh |
 
 For work planned through OpenSpec, link the corresponding change from the task file. OpenSpec proposals, specifications, designs, and implementation checklists remain under `openspec/`; link to those artifacts rather than duplicating their checklists here.

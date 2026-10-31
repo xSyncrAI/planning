@@ -1,0 +1,25 @@
+FROM python:3.13-slim-bookworm@sha256:281d39ff02e3b389401586134ff9e6572954687822a58055ec07a60ded4e0b7f AS dependencies
+ENV POETRY_VIRTUALENVS_CREATE=false PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN pip install --no-cache-dir poetry==2.2.1
+WORKDIR /app
+COPY backend/pyproject.toml backend/poetry.lock backend/README.md ./
+RUN poetry install --only main --no-root --no-interaction
+
+FROM dependencies AS runtime
+RUN useradd --uid 10001 --create-home app && mkdir -p /data/quarantine /data/evidence && chown -R app:app /data
+COPY backend/application.py ./
+COPY backend/src ./src
+USER app
+CMD ["uvicorn", "application:application", "--host", "0.0.0.0", "--port", "8000"]
+
+FROM dependencies AS admin
+WORKDIR /workspace
+COPY backend/alembic.ini ./backend/
+COPY backend/migrations ./backend/migrations
+COPY agentic-workflow/alembic.ini ./agentic-workflow/
+COPY agentic-workflow/migrations ./agentic-workflow/migrations
+COPY database/__init__.py database/manage.py database/settings.py database/provision.py ./database/
+COPY database/evaluation ./database/evaluation
+COPY localdev ./localdev
+ENTRYPOINT ["python", "-m", "localdev.manage"]
+CMD ["--help"]

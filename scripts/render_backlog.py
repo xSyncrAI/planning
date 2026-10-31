@@ -31,6 +31,20 @@ def render():
     done = [s['id'] for s in stories if s['status'] == 'Done']
     progress = 'Current progress: **' + str(len(done)) + ' of ' + str(len(stories)) + ' stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.\n'
     text = text[:start] + progress + text[end:]
+    reference = data['experience_reference']
+    reference_section = (
+        '## Expected product experience\n\n'
+        f"Use the [interactive mock]({reference['mock_path']}) and its "
+        f"[walkthrough]({reference['walkthrough_path']}) when planning and reviewing delivery.\n\n"
+        + '\n\n'.join(reference[key] for key in (
+            'authority', 'story_grooming', 'conflict_resolution', 'implementation_boundary'
+        )) + '\n\n'
+    )
+    reference_start = text.find('## Expected product experience')
+    reference_end = text.index('## Scope totals')
+    if reference_start == -1:
+        reference_start = reference_end
+    text = text[:reference_start] + reference_section + text[reference_end:]
     start = text.index('## Scope totals')
     end = text.index('## Phase 1 —', start)
     groups = [(phase, [s for s in stories if s['phase'] == phase]) for phase in ['Phase 1', 'Phase 2', 'Phase 3', 'After core']]

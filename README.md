@@ -38,6 +38,12 @@ To avoid ports already in use:
 
 The launcher wires the matching API/workflow targets automatically and prints the correct browser URL. Use macOS/Linux or WSL. It is a local diagnostic convenience, not the future Compose/database environment or story 060's automated acceptance suite. To intentionally stop just one dependency and inspect its error behavior, use the [separate-terminal instructions](frontend/README.md#three-service-connectivity-demo).
 
+## Run with persistent local dependencies
+
+Run `./scripts/compose.sh` to build, start, explicitly initialize, and check the whole local environment. Open the printed UI URL and click **Run demo**; use `./scripts/compose.sh down` to stop while retaining data.
+
+The [Compose setup guide](localdev/README.md) runs built UI/API/workflow images alongside PostgreSQL, Mailpit, ClamAV, and private evidence volumes. It requires Docker/Compose rather than host Node/Python environments. Database initialization is explicit; ordinary startup never migrates. The current diagnostic remains synchronous; worker activation belongs to 039/045. Use the host launcher above for source hot reload.
+
 ## Read next for your work
 
 | Need | Reference |

@@ -4,6 +4,12 @@ Open `index.html` directly in a browser. It is a self-contained, offline HTML/CS
 
 The visual direction follows Material UI conventions. This standalone mock does **not** load React or the Material UI packages; the production frontend can translate these layouts into the selected React/Material UI stack.
 
+## Delivery reference
+
+This mock is the source of truth for the expected final MVP 1 appearance, navigation, interactions and user-visible functionality within the agreed MVP scope. The [delivery backlog](../docs/delivery/xSyncrAI-MVP1-Backlog.md#expected-product-experience) records how stories must use it during grooming, implementation and review. Surface disagreements with story acceptance or maintained product/security specifications before implementing the affected behavior.
+
+The simulation limits below describe prototype mechanics; real services must implement the specified persistence, authorization, validation and processing.
+
 ## Review-workflow update walkthrough
 
 This update incorporates teammate feedback and the new business-scenario draft. To review the changes:

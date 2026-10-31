@@ -25,6 +25,8 @@ Start with the root README and the selected backlog story, not every document.
 | Existing behavior | Relevant source/tests and service README in `backend/`, `frontend/`, or `agentic-workflow/`; relevant maintained specs in `openspec/specs/` |
 | Proposed UI | `mocks/README.md` and `mocks/index.html`; simulated behavior is not implementation evidence |
 
+For user-facing stories, read the backlog JSON `experience_reference` and the Markdown backlog’s **Expected product experience** section, then inspect the linked `mocks/index.html` and `mocks/README.md` screens/flows. Use the mock as the source of truth for expected appearance and user-visible functionality within agreed MVP scope; resolve conflicts with acceptance or maintained product/security specifications before implementing affected behavior. Record relevant screens/flows in the story plan and review evidence.
+
 Read historical records and presentations only when relevant. The onboarding skill supplies deeper project orientation if needed, not a second specification. Surface disagreement between acceptance, implementation, and task status rather than silently changing scope or claiming completion.
 
 ## Separate task tracking from specification artifacts

@@ -2,9 +2,11 @@
 
 Story data is maintained in [the JSON source](xSyncrAI-MVP1-Backlog.json). The story index, details, progress, and totals below are generated; edit JSON and run `python3 scripts/render_backlog.py` from the repository root. Milestone guidance outside generated sections remains editable here. The PowerPoint is a presentation snapshot. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
 
-Current progress: **6 of 68 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
+Current progress: **7 of 68 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
 
 ## Tracking conventions
+
+Design reference: [interactive mock](../../mocks/index.html) · [mock walkthrough](../../mocks/README.md). See [Expected product experience](#expected-product-experience) for how these guide implementation. xSyncrAI skills use JSON for story records and this Markdown for delivery guidance.
 
 - Issue IDs use `xSyncrAI-001` onward and remain stable. Dependencies use complete IDs.
 - Types distinguish implementation tasks, user-facing stories, and design spikes. P0 means dependency/security/acceptance critical; P1 is still required core work; P2 is stretch.
@@ -13,16 +15,28 @@ Current progress: **6 of 68 stories Done**. See the [task index](../../tasks/REA
 - Proposed owner onboarding is email/password registration and one organization per owner, verified through Mailpit. Clients have no accounts and use request-scoped verification. This assumption awaits product confirmation in xSyncrAI-009.
 - Local mail uses Mailpit and real randomly generated server codes. Tests use a controlled clock and captured inbox, never a fixed public code or a production bypass. Local services bind to loopback; no public email infrastructure or SMTP server development is required.
 
+## Expected product experience
+
+Use the [interactive mock](../../mocks/index.html) and its [walkthrough](../../mocks/README.md) when planning and reviewing delivery.
+
+The mock is the source of truth for the expected final MVP 1 appearance, navigation, user interactions and user-visible functionality within the agreed MVP 1 scope.
+
+Review the applicable mock screens and flows when grooming, proposing, implementing and reviewing each user-facing story. Record the relevant screen or flow in the story plan and acceptance evidence; completion requires the implemented experience to match it.
+
+If the mock, story acceptance or maintained product/security specifications disagree, surface the discrepancy and agree an update before implementing the affected behavior. Do not silently omit a mock interaction or expand MVP scope.
+
+Mock data, fixed sample outcomes, browser-only authentication, refresh resets and other documented simulation limits are prototype mechanics. Implement real persistence, authorization, validation and processing according to maintained specifications; the mock alone is not completion evidence.
+
 ## Scope totals
 
 | Delivery group | Items | Done |
 | --- | --- | --- |
-| Phase 1 | 42 | 6 |
+| Phase 1 | 42 | 7 |
 | Phase 2 | 21 | 0 |
 | Phase 3 | 2 | 0 |
 | After core | 3 | 0 |
-| Total core | 65 | 6 |
-| Total including stretch | 68 | 6 |
+| Total core | 65 | 7 |
+| Total including stretch | 68 | 7 |
 
 ## Phase 1 — Foundations and Secure Intake
 
@@ -85,7 +99,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-004 | Connect the three applications | Service foundations | Phase 1 | Task | P0 | Core | Done |
 | xSyncrAI-005 | Design the DDL and ownership model | Service foundations | Phase 1 | Task | P0 | Core | Done |
 | xSyncrAI-006 | Create database migrations and service roles | Service foundations | Phase 1 | Task | P0 | Core | Done |
-| xSyncrAI-007 | Assemble the local development environment | Service foundations | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-007 | Assemble the local development environment | Service foundations | Phase 1 | Task | P0 | Core | Done |
 | xSyncrAI-008 | Define shared HTTP contracts and errors | Service foundations | Phase 1 | Task | P0 | Core | To Do |
 | xSyncrAI-009 | Decide owner onboarding and session policy | Accounts and authorization | Phase 1 | Spike | P0 | Core | To Do |
 | xSyncrAI-010 | Implement owner registration and organization creation | Accounts and authorization | Phase 1 | Story | P0 | Core | To Do |
@@ -212,9 +226,9 @@ Task · Phase 1 · Core · P0 · Done
 
 ### xSyncrAI-007 — Assemble the local development environment
 
-Task · Phase 1 · Core · P0 · To Do
+Task · Phase 1 · Core · P0 · Done
 
-**Acceptance:** Compose starts APIs, UI, workers, PostgreSQL, Mailpit, and scanning/file storage dependencies with persistent volumes and loopback-only host exposure.
+**Acceptance:** Compose starts APIs, UI, PostgreSQL, Mailpit, and scanning/file storage dependencies with persistent volumes and loopback-only host exposure. Preserve the current synchronous diagnostic; application sync-worker and durable workflow-worker activation belong to xSyncrAI-039 and xSyncrAI-045 respectively.
 
 **Depends on:** xSyncrAI-001, xSyncrAI-002, xSyncrAI-003, xSyncrAI-006
 

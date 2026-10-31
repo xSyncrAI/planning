@@ -79,3 +79,7 @@ The suite compares a separately loaded 005 reference with actual non-superuser m
 Parity normalization is explicit: three migration metadata tables are excluded from business object/RLS comparisons; necessary app-local helper CREATE is accounted for; `app.context_uuid` changes from provisioning `postgres` ownership to `xs_app_owner` with the identical non-SECURITY-DEFINER body; catalog OIDs, result ordering and ACL grantor identity are not compared. All grantees/privileges/grant options and other object owners/functions/constraints/policies are compared. No general permission or business-rule differences are ignored.
 
 Real service authorization, Mailpit/code delivery and throttling, scanning, reviewer applicability, model access and recovery remain later acceptance work. See the [006 task record](../tasks/xSyncrAI-006.md) for executed results and limitations.
+
+## Compose target
+
+The [local Compose guide](../localdev/README.md) packages these existing operations in an explicit one-shot administrative container. It creates a separate project-owned PostgreSQL volume and private profile; it does not adopt an existing developer database. Ordinary API startup still performs no migration. Use the disposable environment harness for resettable acceptance runs.

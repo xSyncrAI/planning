@@ -141,3 +141,7 @@ SYNCRAI_DEV_API_TARGET=http://127.0.0.1:8081 npm run preview
 The browser aborts after 10 seconds; the application's default upstream deadline is 5 seconds. Raising the backend timeout beyond 10 seconds can still cause the browser to time out first. Aborting a request does not guarantee stopping graph execution. The demo has no model calls, stored history, database, durable queue, reconciliation, or authentication. It is intended for local loopback use.
 
 Run `npm run check` and `npm run build` for UI checks. The full future environment/database smoke test remains story 060. Scope and evidence: [xSyncrAI-004](../tasks/xSyncrAI-004.md).
+
+## Compose environment
+
+See the [local Compose guide](../localdev/README.md) for container builds, persistent dependencies, private configuration, explicit initialization, and disposable verification. Compose runs built images; rebuild after source changes. The existing host setup remains available for development with hot reload.

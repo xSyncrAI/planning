@@ -1,0 +1,97 @@
+# local-development-environment Specification
+
+## Purpose
+
+Provide a reproducible local xSyncrAI environment with persistent dependencies, controlled access, and verifiable synchronous diagnostic connectivity before background processing is implemented.
+
+## Requirements
+
+### Requirement: Reproducible environment startup
+The project SHALL provide documented Docker Compose build and startup commands for the UI, application API, workflow API, PostgreSQL, Mailpit, and scanning dependency using the checkout's locked application dependencies. Setup SHALL require no host Node or Python installation for the Compose path.
+
+#### Scenario: Fresh developer setup
+- **WHEN** a developer with the documented Docker/Compose prerequisites follows local configuration, build, initialization, and startup instructions
+- **THEN** all six services become available with documented local URLs and dependency status
+- **AND** no model credentials or external email account are required
+
+### Requirement: Synchronous diagnostic compatibility
+The environment SHALL preserve the current browser-to-application-to-workflow synchronous diagnostic and its correlated errors. It SHALL NOT claim durable processing, business reconciliation, or worker execution. The existing host launcher and independent database-free service startup SHALL remain supported.
+
+#### Scenario: Browser diagnostic succeeds
+- **WHEN** the developer submits a message through Overview in the Compose environment
+- **THEN** the UI receives the real normalized diagnostic result with the submitted request UUID and ordered graph steps
+
+#### Scenario: Workflow dependency stops
+- **WHEN** the workflow API is stopped and the developer submits a diagnostic
+- **THEN** the UI displays a correlated failure with no fabricated success while the application liveness route remains available
+
+### Requirement: Controlled local exposure
+All published ports SHALL bind to loopback. SMTP and scanner ports SHALL remain unpublished. The UI SHALL reach the application through its same-origin proxy; the workflow service SHALL be called by the application. Evidence and private configuration SHALL NOT be publicly served or exposed to the workflow container through shared mounts.
+
+#### Scenario: Inspect network and mounts
+- **WHEN** the effective Compose configuration and running containers are inspected
+- **THEN** every published port binds to loopback and neither SMTP nor scanning is published
+- **AND** frontend and workflow containers have no evidence or administrative credential mounts
+
+### Requirement: Persistent local state
+Database records, staged evidence, accepted evidence, and scanner signatures SHALL use persistent project-scoped volumes. Ordinary stop/start and container recreation SHALL preserve them. Verification SHALL operate on an isolated project and SHALL NOT adopt or reset existing developer resources.
+
+#### Scenario: Restart with sentinel data
+- **WHEN** verification writes synthetic database and file sentinels, recreates containers without removing volumes, and reads them back
+- **THEN** the sentinels remain intact in their original locations
+
+### Requirement: Explicit database administration
+The environment SHALL expose explicit initialization and upgrade commands that reuse 006 tooling with an explicit target. Ordinary API startup SHALL NOT bootstrap or migrate schemas. Administrative and migration credentials SHALL be absent from long-running application containers; private generated credentials SHALL remain untracked and redacted from normal output.
+
+#### Scenario: Initialize and repeat
+- **WHEN** the developer explicitly initializes a fresh Compose database and repeats initialization with the same private profile
+- **THEN** all three histories reach head without changing existing credentials or losing records
+- **AND** subsequent ordinary startup performs no migration
+
+### Requirement: Truthful dependency readiness
+Environment verification SHALL separately report API liveness and database, mail, storage, and scanner readiness. A running process or open port alone SHALL NOT establish full dependency readiness. Missing scanner signatures, failed initialization, or dependency timeouts SHALL produce an actionable nonzero verification result.
+
+#### Scenario: Scanner is not ready
+- **WHEN** signatures cannot be loaded within the documented readiness timeout
+- **THEN** verification fails with a scanner-specific explanation rather than reporting the environment ready
+
+### Requirement: Local mail and scanning verification
+The environment SHALL support a synthetic SMTP delivery check visible in Mailpit and a scanner check distinguishing a clean file from a standard harmless antivirus test fixture. These checks SHALL NOT implement account messages, upload authorization, or file-promotion policy.
+
+#### Scenario: Verify dependency behavior
+- **WHEN** isolated verification submits a message to a synthetic .test recipient and scans the two test files
+- **THEN** the captured message can be inspected in Mailpit and the scanner reports the expected distinct results
+
+### Requirement: Safe documented lifecycle
+Documentation SHALL cover prerequisites, private configuration, build/start/stop, explicit initialization and upgrade, logs, port overrides, readiness troubleshooting, and data retention. Destructive verification cleanup SHALL be limited to resources created by its isolated project; ordinary shutdown SHALL retain volumes.
+
+#### Scenario: Port conflict and cleanup
+- **WHEN** a required published port is occupied
+- **THEN** startup reports the conflict without stopping unrelated processes and documentation provides an override
+- **AND** subsequent verification cleanup removes only its own labeled resources
+
+### Requirement: Deferred background processing
+The default environment SHALL run without background workers. Documentation SHALL identify application sync-worker activation as story 039 and durable workflow-worker activation as story 045. No sleeping placeholder or restarting one-shot diagnostic SHALL be presented as a working background consumer.
+
+#### Scenario: Inspect initial process topology
+- **WHEN** the developer inspects the default environment and its guide
+- **THEN** it runs the synchronous diagnostic without worker services and explains where later worker processes will attach
+
+### Requirement: One-command developer startup
+The project SHALL provide one documented developer command that builds, prepares private configuration, starts services, explicitly initializes the selected Compose database, checks dependencies, and prints UI/inbox URLs. Repeating it SHALL preserve credentials and data. A companion stop command SHALL retain volumes.
+
+#### Scenario: Start for manual review
+- **WHEN** a developer runs the launcher with Docker available
+- **THEN** the environment is initialized and functionally checked before ready URLs are printed
+- **AND** a repeated launch preserves existing credentials and a normal stop retains volumes
+
+### Requirement: Safe legacy test-profile cleanup
+Developer startup SHALL remove only recognizable unused legacy test-profile directories in the checkout. It SHALL preserve persistent and selected configuration, mounted profiles, symlinks and unexpected contents. If Docker inventory is unavailable or verification volumes remain, cleanup SHALL preserve test profiles.
+
+#### Scenario: Clean obsolete verification credentials
+- **WHEN** startup finds a recognized legacy test profile with no Docker usage or retained verification volumes
+- **THEN** it removes that test profile while preserving persistent configuration
+
+#### Scenario: Preserve potentially needed credentials
+- **WHEN** a profile is selected, mounted, unrecognized, or its usage cannot be established
+- **THEN** cleanup leaves it untouched

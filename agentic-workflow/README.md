@@ -156,3 +156,7 @@ make db-check
 ```
 
 The first two commands use only workflow migration credentials. `db-check` requires Docker and creates/removes its own disposable instances; it cannot reset a supplied development target. Existing `make check`, startup, health and demos need no database. The opt-in `src.database` helper assumes only the workflow capability per transaction. Keep admin/migration credentials separate from runtime credentials and outside tracked files.
+
+## Compose environment
+
+See the [local Compose guide](../localdev/README.md) for container builds, persistent dependencies, private configuration, explicit initialization, and disposable verification. Compose runs built images; rebuild after source changes. The existing host setup remains available for development with hot reload.

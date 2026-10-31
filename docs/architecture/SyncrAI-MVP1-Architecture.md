@@ -38,6 +38,8 @@ flowchart LR
     APPWORKER --> ADB
 ```
 
+**007 local environment boundary:** The [Compose setup](../../localdev/README.md) packages the existing synchronous diagnostic with persistent dependencies. Worker activation is deferred to 039 (application sync) and 045 (durable workflow); the diagram above remains the target business topology. No synchronous business reconciliation is introduced by 007.
+
 The application sync worker belongs to the application API repository and can use the same image with a different startup command. It keeps submission and result import reliable even when the browser is closed. These workers are processes, not additional repositories or independently designed products.
 
 ### Frontend component system

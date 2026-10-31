@@ -127,3 +127,7 @@ make db-check
 ```
 
 `db-current`/`db-upgrade` use only the application migration identity. `db-check` runs the complete disposable PostgreSQL migration/parity/login suite and requires Docker; it does not target the persistent developer database. `make check`, startup, health and demo endpoints remain database-independent. `src.database` provides an optional explicit synchronous transaction helper for later database-dependent features; it is not an implemented account/intake API. Never use the provisioning account as a runtime connection or put its secrets in `alembic.ini`.
+
+## Compose environment
+
+See the [local Compose guide](../localdev/README.md) for container builds, persistent dependencies, private configuration, explicit initialization, and disposable verification. Compose runs built images; rebuild after source changes. The existing host setup remains available for development with hot reload.
