@@ -6,7 +6,7 @@
 | Phase / scope | Phase 1 / MVP 1 core |
 | Type / priority | Spike / P0 |
 | Owner / estimate | Hao Huynh / Unestimated |
-| Dependencies | xSyncrAI-005 (Done), xSyncrAI-008 (In Review); contract-level alignment required, not implementation. 006 (Done) supplies the migrated storage checked here. |
+| Dependencies | xSyncrAI-005 (Done), xSyncrAI-008 (Done); contract-level alignment required, not implementation. 006 (Done) supplies the migrated storage checked here. |
 | OpenSpec change | [`define-synthetic-fixture-contract`](../openspec/changes/define-synthetic-fixture-contract/proposal.md) (active) |
 
 ## Objective

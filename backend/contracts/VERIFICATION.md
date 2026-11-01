@@ -26,3 +26,7 @@ Browser evidence: [application Swagger](../../tasks/evidence/xSyncrAI-008/applic
 The business foundation is component-only and explicitly planned. JSON Schema validation checks wire structure; backend model validators additionally check revision capacity and cross-field semantics. Future endpoint implementations must enforce the same semantic rules. Retry examples assert the contract, not implemented authorization, idempotency persistence, concurrency or exactly-once processing. Session policy remains 009, full graph payloads 043, runtime enforcement with the owning stories, and 016 agreement with its owner.
 
 Python and Node development validators are locked independently. The frontend build retains its existing bundle-size advisory. Verification did not migrate or reset a developer database. The isolated Compose project, network and two evidence volumes were removed after evidence capture. Host processes stopped cleanly. Strict OpenSpec validation, local Markdown targets, generated backlog consistency and whitespace checks passed; the task record links the review handoff. No archive, commit or push occurred.
+
+## Review and archive
+
+User review and archival were authorized November 1, 2026. Aggregate contract checks passed again; both maintained specifications passed strict validation. See the [archive record](../../tasks/xSyncrAI-008.md#review-and-archive). Immutable release manifests retain their original candidate publication state.

@@ -4,44 +4,74 @@ This is the maintained design for owner access and restricted external submissio
 
 ## Owner accounts
 
-Status: proposed MVP 1 onboarding design. Confirm the approach in **xSyncrAI-009** before implementation. This is separate from client upload-code verification.
+Status: owner policy adopted through [xSyncrAI-009](../../tasks/xSyncrAI-009.md) on November 1, 2026 after the user requested apply of the plan. The user authorized archival after confirming its documentation-only scope; the policy spike is complete. Runtime account behavior remains unimplemented; this is separate from client upload-code verification.
 
-### Proposed owner experience
+### Owner experience and identity
 
-1. Register using a name, email, password, and organization name.
-2. Verify the owner email through a single-use message captured by local Mailpit.
-3. Log in to a server-managed session and access the organization's workspace.
+1. Self-register using a name, email, password, and organization name. Create the global user, credential, organization and initial owner membership in one transaction; any partial failure rolls back all four.
+2. Verify the owner email through a single-use link captured by local Mailpit. Unverified users have no workspace authority.
+3. Log in to a server-managed owner session and access only organizations with active membership.
 4. Create client upload requests, review submissions, and manage reconciliation within that organization.
-5. Log out or recover a forgotten password through an expiring one-use recovery link in Mailpit.
+5. Log out or recover a forgotten password through an expiring one-use recovery link in Mailpit. Verification and reset do not automatically log the owner in.
 
-MVP 1 assumes one initial owner per organization and no team invitation/admin UI. The [005 data model](xSyncrAI-PostgreSQL-Data-Model.md) supports one global user identity per email and independent organization memberships, so future additional users or workspaces do not require duplicate accounts. Credentials, recovery and owner sessions belong to the global user; roles and revocation belong to memberships. Organization-owned business records carry organization identity; global account records are a deliberate exception. A client is a request-scoped uploader, not a registered owner. Client codes must never become owner login credentials.
+MVP 1 uses one initial owner per organization, without a team invitation/admin UI or external identity provider. Seeded accounts are test fixtures, not the required onboarding route. The [005 data model](xSyncrAI-PostgreSQL-Data-Model.md) supports one global identity per email and independent organization memberships. Preserve the display email; derive the unique identity key by trimming surrounding whitespace and lowercasing the complete address. Do not strip dots or plus tags. This deliberately merges case variants even in the local part. Duplicate registration neither creates another organization nor adds a membership to an existing account.
 
-Application users do not each receive a PostgreSQL login. Restricted service roles connect to PostgreSQL. Composite organization foreign keys, application authorization and forced row-level security form the proposed database boundary. Backend code sets transaction-local access context after verifying the owner or upload session; separate narrow capabilities cover pre-login lookups and workers. This is reference DDL design, not implemented endpoint security. Email normalization in 005 is a proposed convention for 009 to review; onboarding flow, authentication libraries, lifetimes and local transport remain 009 decisions.
+Credentials, recovery and sessions belong to the global user; roles and revocation belong to memberships. Recovery preserves identity and memberships. Organization business records carry organization identity. A client is a request-scoped uploader, not a registered owner, and client codes never become owner credentials.
 
-### Backend and data requirements
+Application users do not each receive a PostgreSQL login. Restricted service roles, composite organization foreign keys and forced row-level security support the database boundary. The backend must authenticate and check active membership before selecting transaction-local user/organization context. A cookie or submitted organization identifier alone never authorizes access. Workflow cannot grant authority or read account secrets.
 
-Extend the application schema with users, organizations, memberships, owner sessions, email-verification tokens, and password-reset tokens. Use maintained password hashing and verification libraries, protected secret verifiers, transactional user/organization creation, session revocation, throttling, and audit events without passwords/tokens. Keep owner sessions separate from client-upload sessions and enforce organization scope on every protected endpoint. Invalid account/recovery attempts use generic responses where needed to avoid enumeration.
+### Password, verification and session policy
 
-Proposed endpoint families are registration, email-verification request/confirmation, login, logout, current-account context, and password-recovery request/confirmation. The application API owns these functions; neither the browser nor the LangGraph service controls authorization.
+| Concern | Adopted owner policy |
+| --- | --- |
+| Password input | 15–128 Unicode characters; allow spaces and paste, preserve the full value without trimming. Reject common/compromised passwords using a versioned offline blocklist. No composition rules or routine expiry. |
+| Password hashing | Use `pwdlib[argon2]` with Argon2id. Story 010 pins compatible dependencies, benchmarks hashing settings and records blocklist provenance. No passwords in logs, responses or audit. |
+| Secret generation/storage | Python `secrets` generates 32 random bytes per session or account token, encoded URL-safely. Store only SHA-256 digests and use constant-time comparison. Tokens are purpose-bound and single-use where applicable. |
+| Email verification | Single-use link expires after 24 hours. Resend invalidates prior verification tokens; reject expired, consumed, replaced and wrong-purpose tokens. |
+| Password recovery | Single-use link expires after 30 minutes. Resend invalidates prior reset tokens. Consume reset token, advance credential version and revoke every owner session atomically under locks. Require a fresh login afterward. |
+| Session lifetime | Fresh opaque token at successful login; eight-hour absolute server-enforced expiry. No automatic renewal, idle renewal, refresh token or remember-me. No idle timeout is introduced by 009; reconsider this before hosted use. |
+| Request validation | Check session expiry/revocation, user disabled/verified status and credential version on protected requests; additionally check active membership for organization access. Reject expired credentials even when a cookie remains. |
+| Logout | Revoke the current server session and clear its cookie using matching attributes. Owner and client upload sessions remain separate authorities. |
+| Enumeration resistance | Registration, verification requests and recovery requests use generic account-existence-neutral responses. Invalid logins use generic credential errors and dummy hash verification for unknown users. Only correct credentials can yield a limited verification-required response; no workspace session for unverified or disabled users. |
+| Send limits | 60-second cooldown and five sends/hour for each normalized-email and source-IP bucket. Enforce limits without exposing whether an account exists. |
+| Login limits | Ten failures per 15 minutes for each normalized-email and source-IP bucket; no permanent lockout. |
 
-### Local-first setup
+The existing [application DDL](ddl/002-app.sql) already contains `users` with verified/disabled state and credential version, `user_credentials`, `owner_sessions` with 32-byte digests/expiry/revocation/version, and `account_tokens` with purpose/digest/expiry/consumption. Fixed session expiry fits these fields; idle expiry would require a separate design. Durable shared throttle counters are absent: 011/012/014 must add the required storage/migrations and trusted source-IP handling so limits survive multiple processes and restarts. They cannot use process memory as the authority. 009 installs no dependencies and changes no schema.
 
-Run the real authentication and code-validation logic locally. Deliver verification/recovery/client-code emails to Mailpit on the private Compose network, with its inbox exposed only on loopback for developers. Use a local same-origin gateway and locally trusted HTTPS for secure-cookie flows, or document a loopback-only development transport exception that cannot activate in a hosted profile. Test CSRF/origin handling and session expiration; local deployment does not justify omitting access checks.
+Use PostgreSQL/server time for expiry and lock/consume tokens atomically. Commit registration before email delivery; delivery failure leaves a recoverable pending account with resend support. Do not pass secrets to workflow, logs or audit. Endpoint families remain planned: registration, verification request/confirmation, login/logout/current account and recovery request/confirmation. The application API owns them; 008's immutable HTTP releases do not claim these routes are live.
 
-Test accounts use synthetic names and `.test` addresses. The generator may create reproducible business fixtures, but production-style secrets and user verification codes must use secure runtime generation. Tests control time through dependency injection, never a runtime endpoint that returns codes or bypasses verification. Mailpit access itself is a local developer capability, not a client feature.
+### Browser session and local transport
 
-### Decisions still required
+Owner session secrets travel only in host-only HttpOnly SameSite=Lax cookies, Path=/, without Domain. HTTPS uses Secure and cookie name `__Host-xs_owner`; the explicit local HTTP exception uses a distinct `xs_owner_local` cookie without Secure. Browser web storage must not retain tokens. Use Starlette cookie helpers for the opaque identifier; signed client-side SessionMiddleware does not replace the revocable PostgreSQL session.
 
-- Confirm self-registration versus pre-created owner accounts or an external identity provider.
-- Select maintained authentication/password/session libraries and password/session lifetimes.
-- Confirm local HTTPS/gateway tooling and account-verification/reset token lifetimes.
-- Keep any external email-provider/domain setup outside the required local acceptance run.
+Unsafe browser requests, including registration, login, logout and token confirmations, require exact configured Origin validation plus synchronizer CSRF proof in a custom header. Provide a short-lived pre-login CSRF context, rotate it at login and bind authenticated proof to the session. Reject absent/mismatched proof before mutations. SameSite alone is insufficient; safe GETs never verify accounts, consume tokens or reset passwords. Any credentialed CORS configuration must allow exact trusted origins only.
 
-### Acceptance
+The required local acceptance path uses the existing same-origin frontend `/api` proxy with an explicit loopback HTTP opt-in. This is an account transport policy, not a setting already implemented in the diagnostic. The future account configuration must enforce all of these guards:
 
-Stories **xSyncrAI-009–015** and **xSyncrAI-052** cover design, implementation, and UI. Validate registration rollback, duplicate emails, email verification, invalid credentials, logout/recovery revocation, throttling, CSRF, and attempts to read or mutate another organization's records. Seed two synthetic organizations to verify boundaries, even if each demonstration account uses only one.
+- Enable insecure owner cookies only through explicit opt-in in `local` or `test`; reject the opt-in in `development`, `staging` or `production`.
+- Validate the complete configured browser origin (scheme, host and port); permit HTTP only for explicitly listed `localhost` or loopback IP origins, never wildcard or non-loopback origins. Bind published host ports to loopback; trust proxy forwarding only from configured trusted proxies.
+- Outside this exception, require HTTPS browser account traffic and Secure cookies; reject insecure settings at startup. Internal container HTTP behind a trusted TLS terminator does not authorize insecure browser traffic.
+- Keep the current database-free health/demo behavior intact. No local CA, HTTPS gateway or hosted TLS deployment is added by 009. Hosted deployment must supply TLS termination separately.
 
-See the [delivery backlog](../delivery/xSyncrAI-MVP1-Backlog.md), [Phase 1 plan](../delivery/xSyncrAI-MVP1-Backlog.md#phase-1--foundations-and-secure-intake), and [client-intake specification](xSyncrAI-Accounts-and-Intake.md#secure-client-intake).
+Email links use the configured allowlisted public origin, never a request Host header. Carry account tokens in URL fragments; the future owner page removes the fragment promptly and submits the token with explicit user action using POST and CSRF proof. Do not put tokens in query strings/access logs or load third-party resources on token pages. Use `Referrer-Policy: no-referrer`.
+
+Deliver actual server-generated verification/recovery messages through Mailpit on the private Compose network, with the developer inbox exposed only on loopback. External email-provider/domain setup is outside required local acceptance. Test identities use synthetic names and `.test` addresses. Runtime secrets remain securely generated; tests inject clocks without code-disclosure or verification-bypass endpoints. Mailpit access is a developer capability, not a client feature. Client intake retains its separate session policy below; this owner exception does not silently change upload-cookie requirements.
+
+### Downstream acceptance and ownership
+
+The [009 design](../../openspec/changes/archive/2026-11-01-decide-owner-onboarding-session-policy/design.md) records alternatives and trade-offs; the policy is a target contract, not evidence of runtime enforcement.
+
+| Story | Required future evidence |
+| --- | --- |
+| [010 registration](../delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-010--implement-owner-registration-and-organization-creation) | Atomic creation/rollback, normalized duplicate identities, adaptive hashes, dependency pins and blocklist provenance. |
+| [011 verification](../delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-011--verify-owner-email-through-the-local-inbox) | Real Mailpit links, expiry/reuse/wrong-purpose/replacement rejection and durable send limits. |
+| [012 sessions](../delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-012--implement-owner-login-logout-and-sessions) | Cookie login/logout/current account, CSRF bootstrap/rotation, fixed expiry, credential fencing, durable login limits and rejected unsafe transport settings. |
+| [013 authorization](../delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-013--enforce-organization-and-role-authorization) | Active membership checks, revoked-membership denial and cross-organization read/write rejection. |
+| [014 recovery](../delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-014--implement-local-password-recovery) | Generic recovery, Mailpit delivery, one-use reset and atomic invalidation of all prior sessions. |
+| [015 lifecycle](../delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-015--test-the-complete-owner-account-lifecycle) | Two synthetic organizations: register/verify/login/recover/logout; controlled-clock expiry, concurrent token use, CSRF/Origin failures and cross-organization denial. |
+| [051 shell](../delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-051--build-the-authenticated-material-ui-shell) / [052 account UI](../delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-052--build-account-and-organization-onboarding-pages) | Accessible account validation and expiry states, safe token pages and API integration. The mock covers workspace/client intake but lacks owner signup/login/recovery screens; explicitly resolve that UI reference gap in 052 planning. |
+
+Policy checks cover the seven [owner requirements](../../openspec/changes/archive/2026-11-01-decide-owner-onboarding-session-policy/specs/owner-account-policy/spec.md): identity, verification/recovery, password handling, revocable sessions, browser/CSRF, local transport and abuse resistance. All runtime checks in this matrix remain pending in their owning stories. Story 009 records these decisions without marking those stories delivered.
 
 ## Secure client intake
 

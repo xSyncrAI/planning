@@ -26,7 +26,7 @@ Create canonical releases at `backend/contracts/releases/1.0.0/` containing:
 
 Use service-local Pydantic declarations for implemented routes and backend-owned foundation models/schema export for planned components. Existing service Python environments export through separate subprocesses; never import both `src` packages into one interpreter. Use fixed export settings and deterministic JSON serialization so local application titles/environment paths do not create snapshot noise. Exporting requires no running server, database, or credentials.
 
-This follows [the architecture's contract ownership](../../../docs/architecture/SyncrAI-MVP1-Architecture.md). A full catalogue of proposed endpoint paths was considered but would either invent endpoint details or imply routes exist. A component-only foundation is sufficient for the unresolved cross-story representation decisions. OpenAPI permits components without implemented paths; see [official structure guidance](https://learn.openapis.org/specification/structure.html).
+This follows [the architecture's contract ownership](../../../../docs/architecture/SyncrAI-MVP1-Architecture.md). A full catalogue of proposed endpoint paths was considered but would either invent endpoint details or imply routes exist. A component-only foundation is sufficient for the unresolved cross-story representation decisions. OpenAPI permits components without implemented paths; see [official structure guidance](https://learn.openapis.org/specification/structure.html).
 
 ### D2. Local consumer artifacts and explicit release lifecycle
 
