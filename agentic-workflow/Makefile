@@ -37,6 +37,7 @@ check:
 	$(POETRY) run ruff format --check .
 	$(POETRY) run ruff check .
 	$(POETRY) run pytest
+	$(POETRY) run python -m src.contracts.check
 
 worker:
 	@$(POETRY) run python -m src.worker

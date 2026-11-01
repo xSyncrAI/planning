@@ -52,7 +52,7 @@ export async function runDemo(payload: DemoRequest, signal: AbortSignal): Promis
   let response: Response
   try {
     response = await fetch('/api/v1/demo-runs', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Correlation-ID': crypto.randomUUID() },
       body: JSON.stringify(payload), signal,
     })
   } catch {

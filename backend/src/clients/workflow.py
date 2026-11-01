@@ -25,11 +25,18 @@ async def execute_demo(
     client: httpx.AsyncClient,
     timeout: float,
     deadline: Deadline = asyncio.timeout,
+    *,
+    correlation_id: str | None = None,
 ) -> DemoResult:
     try:
         async with deadline(timeout):
             async with client.stream(
-                "POST", "/internal/v1/demo-runs", json=payload.model_dump(mode="json")
+                "POST",
+                "/internal/v1/demo-runs",
+                json=payload.model_dump(mode="json"),
+                headers={"X-Correlation-ID": correlation_id}
+                if correlation_id
+                else None,
             ) as response:
                 if response.status_code != 200:
                     raise WorkflowFailure(502, "workflow_failed")

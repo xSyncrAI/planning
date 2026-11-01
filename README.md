@@ -56,6 +56,10 @@ The [Compose setup guide](localdev/README.md) runs built UI/API/workflow images 
 | Present the project | [Overview PowerPoint](presentations/SyncrAI-MVP1-POC.pptx), [Keynote](presentations/SyncrAI-MVP1-POC.key), [speaking script](presentations/SyncrAI-Presentation-Script.txt) |
 | Understand earlier planning changes | [Historical alignment record](docs/history/SyncrAI-Roadmap-Alignment.md); optional background, not onboarding reading |
 
+## HTTP contracts
+
+Inspect delivered endpoints in each API’s `/docs`. The [HTTP contract guide](docs/architecture/xSyncrAI-HTTP-Contracts.md) distinguishes live OpenAPI snapshots from planned business components and documents the aggregate check: `backend/.venv/bin/python scripts/contracts.py check`.
+
 ## Maintaining documentation
 
 Product direction lives in the product overview; release classification lives in the feature table. Architecture owns technical boundaries; accounts/intake owns detailed access controls and numeric defaults. Link to these sources instead of copying their requirements into milestone plans or task notes.

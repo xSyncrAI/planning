@@ -6,7 +6,7 @@
 | Phase / scope | Phase 1 / MVP 1 core |
 | Type / priority | Spike / P0 |
 | Owner / estimate | Hao Huynh / Unestimated |
-| Dependencies | xSyncrAI-005 (Done), xSyncrAI-008 (To Do); contract-level alignment required, not implementation. 006 (Done) supplies the migrated storage checked here. |
+| Dependencies | xSyncrAI-005 (Done), xSyncrAI-008 (In Review); contract-level alignment required, not implementation. 006 (Done) supplies the migrated storage checked here. |
 | OpenSpec change | [`define-synthetic-fixture-contract`](../openspec/changes/define-synthetic-fixture-contract/proposal.md) (active) |
 
 ## Objective
@@ -143,3 +143,7 @@ Limitations:
 - This is a documentation contract only; no generator, adapter, or harness exists.
 - Remaining OpenSpec tasks 4.1 (alignment) and 4.3 (final gate) are open.
 - Status stays In Progress until the contract §17.5 decisions are recorded, and must not move to Done before owner review.
+
+## 008 interface handoff for owner review
+
+Story 008 supplies a [concrete M2/M7/M9 mapping](../docs/architecture/xSyncrAI-HTTP-Contracts.md#016-alignment-handoff) with candidate schemas and executable examples. This is a delivered interface reference, not recorded owner agreement. Existing status, fixture decisions and alignment checkboxes remain unchanged.

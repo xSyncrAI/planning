@@ -1,0 +1,125 @@
+# xSyncrAI HTTP contracts
+
+Story [008](../../tasks/xSyncrAI-008.md) publishes the HTTP foundation. The current release is **1.0.1, candidate pending user review**. Version 1.0.0 remains immutable; 1.0.1 adds explicit valid Swagger response examples without changing wire shapes. It introduces no account, upload, case, analysis-job or decision endpoint. The live diagnostic stays synchronous and database/model independent.
+
+## Inspect the contracts
+
+Start the environment with `./scripts/compose.sh`. Open:
+
+- Application Swagger: http://127.0.0.1:8000/docs
+- Workflow Swagger: http://127.0.0.1:8001/docs
+- Their generated schemas: `/openapi.json` on the same ports.
+
+Swagger describes delivered health/demo endpoints, response bodies, handled failures and correlation headers. Use **Try it out** with a canonical UUID in optional `X-Correlation-ID`, or leave it unset for server generation. Today the demo retains its existing operation `request_id` in request/result/error bodies. The existing 422 FastAPI validation body is documented as diagnostic-only legacy behavior.
+
+Canonical release files are under [backend/contracts/releases/1.0.1](../../backend/contracts/releases/1.0.1/). `application.openapi.json` and `workflow.openapi.json` are live snapshots. `business-foundation.openapi.json` contains **planned components only**, `paths: {}` and an explicit planned-status marker. It can be imported into OpenAPI tooling to inspect schemas; it is not a set of working Swagger operations. It defines reusable types rather than a complete business graph payload.
+
+## Check and publish
+
+From repository root:
+
+```sh
+backend/.venv/bin/python scripts/contracts.py check
+```
+
+The aggregate command independently exports each service, compares snapshots, checks hashes/references and examples, and compares local consumer copies with canonical releases. It never writes a snapshot. Normal `make check` in either Python service and `npm run check` in the frontend also check their own local contracts. Export/check requires neither Docker nor a database/model provider.
+
+To export a live service independently, use its own virtual environment from that service's directory:
+
+```sh
+.venv/bin/python -m src.contracts.export
+```
+
+Explicit publication creates a **new** release and copies consumer artifacts:
+
+```sh
+backend/.venv/bin/python scripts/contracts.py publish --version 1.1.0
+backend/.venv/bin/python scripts/contracts.py sync-consumers --version 1.1.0
+```
+
+Do not run publication simply to suppress a failing check. Existing release directories cannot be overwritten. Candidate publication is not user review or approval. A new minor may add independent operations/components without changing old wire shapes. A breaking change requires a higher major plus `--migration-plan <file>`; its plan is preserved with the release. API path major versions, application build versions, payload `schema_version` and release versions are distinct.
+
+The comparator resolves local references and conservatively checks existing operations, types, statuses, media types, headers, enums and object shapes. Closed response additions can break strict clients and are rejected as compatible changes. Unsupported/reference-recursive schema comparisons require review. This does not prove arbitrary JSON Schema semantic equivalence. Semantic model validators additionally enforce decimal/revision limits and cross-field state rules; schema-only consumers must implement the same invariants before using future business endpoints.
+
+Consumer copies live in each application's `contracts/releases/<version>/` with local CURRENT and digest manifests. Workflow consumes both live snapshots and the foundation; frontend consumes the application snapshot and foundation. Each can check its own copy without importing another application's Python source. After eventual repository extraction, copy the canonical release subset/manifests through the same explicit update process; independent copies do not silently track another checkout.
+
+## Correlation and bounded calls
+
+`X-Correlation-ID` is a transport trace UUID, distinct from logical analysis `request_id` and `idempotency_key`. A single canonical lowercase UUID is preserved. Missing, malformed or duplicate headers generate a safe new UUID. It confers no authority. Both APIs return it on health/demo responses including validation and handled failures. The frontend creates a new trace per HTTP attempt; the application forwards it to the workflow. Safe service logs contain only the valid trace and status, not the submitted message or invalid header contents.
+
+For manual verification, open Overview, click **Run demo**, and inspect the request/response `X-Correlation-ID` in browser Network tools. Correlated API/workflow entries can also be found in `docker compose logs api workflow`. The UI body still displays the separate diagnostic operation UUID. Stop the workflow and repeat to verify an error with a correlation header; API liveness stays available.
+
+The browser's current deadline is 10 seconds, with a configurable positive finite application-to-workflow deadline defaulting to 5 seconds. The diagnostic has a 64 KiB upstream response bound and no automatic retry. These are not analysis-job execution deadlines. A future mutation timeout does not establish whether a write committed; recover using its durable retry identity or status. Owning endpoints must declare bounded backoff/retry behavior; authentication and revocation still apply during retries.
+
+## Planned scalar representations
+
+| Component | Wire rule |
+| --- | --- |
+| ApplicationId | Canonical lowercase hyphenated UUID, separate from source IDs |
+| SourceIdentifier | Exact case-sensitive `[A-Za-z0-9_./-]`, 1–256 characters |
+| OpaqueKey | Exact Unicode string, 1–256 characters, excluding NUL; no trim/folding |
+| Revision | Positive decimal integer string up to 9223372036854775807; never a JavaScript number |
+| Quantity | Signed plain decimal string, meaningful scale ≤3, absolute value <10^12 |
+| UnitPrice | Signed plain decimal string, meaningful scale ≤4, absolute value <10^12 |
+| StatedAmount | Signed plain decimal string, meaningful scale ≤2, absolute value <10^16 |
+| DerivedDecimal | Exact finite plain decimal string without the stored-input range caps |
+| CalendarDate / UtcTimestamp | Valid YYYY-MM-DD / timezone-aware UTC timestamp ending Z |
+
+No numeric JSON amount, exponent, plus sign, whitespace, grouping/currency marks, NaN or Infinity is accepted as a usable decimal. `40.0000` is valid quantity and canonicalizes to `"40"`; `40.0001` is rejected rather than rounded. Zero emits `"0"`, including negative zero. Unknown is null rather than zero. Rendering currency with two decimal places is a UI choice, separate from the value representation. Negative values fitting these domains can be preserved as typed but unsupported business input; transport validity is not business approval. Raw invalid values and findings remain separate evidence.
+
+## Planned case, check and evidence components
+
+CaseState separates `processing`, `analysis_freshness`, `current_outcome`, `last_accepted_outcome`, and `can_close`, alongside distinct case/input/context revisions. Processing uses not_started/queued/running/completed/failed. Current outcome uses pending/awaiting_review/auto_cleared/human_resolved/rejected, with null reserved for stale non-rejected accepted analysis.
+
+| Situation | Freshness | Current outcome | History / closure |
+| --- | --- | --- | --- |
+| New or first failed run | null | pending | No accepted outcome; cannot close |
+| Accepted current analysis | current | Last accepted outcome | Closure still requires applicable current clearance/resolution |
+| Changed inputs/context | stale | null | Last outcome retained; cannot close |
+| Failed unchanged rerun | current | Last accepted outcome retained | Failed attempt visible; prior eligibility unchanged |
+| Rejected at any point | Unchanged | rejected | History retained; rejection final |
+
+CheckObservation keeps execution_state (not_run/pending/processing_failed/completed) separate from result (pass/fail/unable_to_evaluate/not_applicable). Result exists exactly when completed. Issue category is business/input/unsupported; processing failure is a separate execution/failure dimension. Structural source findings become input issues at the case boundary. Completed unsupported compatibility may fail while dependent checks are unable_to_evaluate.
+
+EvidenceReference uses application occurrence/document/source-record UUIDs and distinct source keys, optional typed source identity, hash and CSV/PDF/EML locations. Raw citation text and optional normalized text are separate. Fixture occurrence/document keys map through the harness's recorded runtime UUIDs; fixture IDs, answer labels, family/split metadata and seeds are forbidden runtime fields. Identical hashes in separate ingestions retain separate identities.
+
+AnalysisMetadata carries immutable logical request identity, case/input/context/concurrency dimensions and schema/Business Pack/rule/graph/model/prompt version references. It is not a full snapshot, submission/result envelope, graph state or implemented durable endpoint. Those remain 038/043 and other owning stories.
+
+## Planned errors and retry identity
+
+Future business error shape is `{"error":{"code":"...","correlation_id":"<UUID>","details":[]}}`. Optional details contain only a field path and stable code. No raw source text, account secrets, exception internals or account-existence disclosure is allowed. Diagnostic errors remain their existing body shape.
+
+| Status | Stable codes |
+| --- | --- |
+| 400 | invalid_request |
+| 401 | unauthenticated |
+| 403 | forbidden |
+| 404 | not_found; same generic result for inaccessible organization resources |
+| 409 | idempotency_conflict, version_conflict |
+| 422 | validation_error |
+| 429 | rate_limited; owning endpoints define bounded Retry-After behavior |
+| 500 | internal_error |
+| 502 / 503 / 504 | upstream_failed / dependency_unavailable / dependency_timeout |
+
+009 still chooses session transport, expiry, CSRF policy and any applicable authentication challenge scheme. This catalogue does not implement those routes.
+
+Planned intake uses body `idempotency_key: OpaqueKey`, scoped by authorized organization plus server-derived intake scope: `owner-batch:<batch UUID>` or `client-request:<upload request UUID>`. RetryIdentity represents authorized server context; callers cannot acquire authority by posting these IDs. Same scope/key/payload returns the original occurrence; changed payload returns 409 idempotency_conflict. A new key makes a separate occurrence even for identical bytes.
+
+Payload equality includes the ordered file list, server-computed SHA-256/byte length and validated filename/type metadata; changing order/name/type/content changes equality. Computed fingerprints are never trusted from caller claims. Exact serialization and real file/staging enforcement remain 022/023/027. Client finalization also retains the single-submission and revocation rules from the accounts/intake design.
+
+For decisions, reauthorize before replay. A same-key/same-command replay returns the original outcome even if its own prior action incremented the version. Same key with changed command is idempotency_conflict; a new key with a stale expected_case_version is version_conflict. Workflow retries preserve logical request UUID and immutable input, while new revisions/reruns use new UUIDs. These agreements do not implement exactly-once processing or make the synchronous diagnostic idempotent.
+
+## 016 alignment handoff
+
+These are **008's delivered contract choices for review**, not another owner's recorded agreement. 016 remains In Progress and keeps its own approval checklist.
+
+| Open item | Concrete component / examples | Runtime enforcement owner |
+| --- | --- | --- |
+| M2: source IDs vs runtime UUIDs | ApplicationId, SourceIdentifier, OpaqueKey, EvidenceReference; CSV/identical-hash examples | 022/024/026 |
+| M7: stale outcome representation | CaseState null current_outcome plus last_accepted_outcome; stale/unchanged-failed/rejected examples | 036/039/041 |
+| M7: dimension and field names | CaseState and CheckObservation; incomplete/unsupported checks | 036/039/043/048 |
+| M7: decimal strings and capacity | Quantity, UnitPrice, StatedAmount, DerivedDecimal; exact/excess/range/unknown examples | 024/048 |
+| M7: distinct versions/identity | AnalysisMetadata and Revision; old-input versus new-request examples | 038/039/041/043 |
+| M9: intake retries | RetryIdentity, IntakeOccurrence and retry truth-table examples | 022/027 |
+
+The [fixture contract's open alignment](../product/xSyncrAI-Fixture-Contract-v0.1.md#175-owner-decisions-and-remaining-alignment) remains the source of its owner-review state. Publishing examples is not verification of the later runtime enforcement mechanisms.

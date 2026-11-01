@@ -100,7 +100,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-005 | Design the DDL and ownership model | Service foundations | Phase 1 | Task | P0 | Core | Done |
 | xSyncrAI-006 | Create database migrations and service roles | Service foundations | Phase 1 | Task | P0 | Core | Done |
 | xSyncrAI-007 | Assemble the local development environment | Service foundations | Phase 1 | Task | P0 | Core | Done |
-| xSyncrAI-008 | Define shared HTTP contracts and errors | Service foundations | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-008 | Define shared HTTP contracts and errors | Service foundations | Phase 1 | Task | P0 | Core | In Review |
 | xSyncrAI-009 | Decide owner onboarding and session policy | Accounts and authorization | Phase 1 | Spike | P0 | Core | To Do |
 | xSyncrAI-010 | Implement owner registration and organization creation | Accounts and authorization | Phase 1 | Story | P0 | Core | To Do |
 | xSyncrAI-011 | Verify owner email through the local inbox | Accounts and authorization | Phase 1 | Story | P0 | Core | To Do |
@@ -236,7 +236,7 @@ Task · Phase 1 · Core · P0 · Done
 
 ### xSyncrAI-008 — Define shared HTTP contracts and errors
 
-Task · Phase 1 · Core · P0 · To Do
+Task · Phase 1 · Core · P0 · In Review
 
 **Acceptance:** Versioned OpenAPI snapshots define IDs, decimal strings, auth errors, idempotency, timeouts, request correlation, and compatibility checks.
 

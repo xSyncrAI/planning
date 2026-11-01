@@ -831,9 +831,11 @@ Column meanings:
 
 **Existing fixtures reviewed against the adopted capacities.** Every identifier, text value, line number, and numeric value in this contract's examples and in the enumerated manifest is within capacity. The only out-of-capacity values are the intended §5.4 and §5.6 examples. No development invoice case exercises `out_of_range`. §5.6 enumerates the planned boundary verification instead, and executable coverage remains downstream.
 
+Story 008 supplies a [candidate HTTP mapping and examples](../architecture/xSyncrAI-HTTP-Contracts.md#016-alignment-handoff) for owner review. This link does not assert alignment approval or change the fixture decisions below.
+
 **Still unresolved:**
 
-1. **Story 008 alignment (formal dependency).** The backlog lists 016 as depending on 008, which is To Do. Still open with 008:
+1. **Story 008 alignment (formal dependency).** The backlog lists 016 as depending on 008. Its candidate HTTP foundation is now available; owner alignment is still required for:
    - the HTTP representation of a stale case's current outcome; the fixture's null current outcome is an owner-approved fixture representation, not an agreed HTTP contract;
    - API enum and field names for the §10.1 and §14.4 dimensions;
    - decimal strings;

@@ -1,0 +1,679 @@
+[
+  {
+    "name": "exact-scalars",
+    "component": "ScalarValues",
+    "value": {
+      "application_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "source_identifier": "SUP-007",
+      "opaque_key": "source-\u03ba",
+      "revision": "9007199254740993",
+      "quantity": "40.0000",
+      "unit_price": "0.0001",
+      "stated_amount": null,
+      "derived_decimal": "100000000000000000000000000000000.123456789",
+      "date": "2026-10-31",
+      "timestamp": "2026-10-31T12:00:00Z"
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "numeric-money",
+    "component": "ScalarValues",
+    "value": {
+      "application_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "source_identifier": "SUP-007",
+      "opaque_key": "source-\u03ba",
+      "revision": "9007199254740993",
+      "quantity": "40.0000",
+      "unit_price": "0.0001",
+      "stated_amount": 125.5,
+      "derived_decimal": "100000000000000000000000000000000.123456789",
+      "date": "2026-10-31",
+      "timestamp": "2026-10-31T12:00:00Z"
+    },
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "excess-quantity",
+    "component": "ScalarValues",
+    "value": {
+      "application_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "source_identifier": "SUP-007",
+      "opaque_key": "source-\u03ba",
+      "revision": "9007199254740993",
+      "quantity": "40.0001",
+      "unit_price": "0.0001",
+      "stated_amount": null,
+      "derived_decimal": "100000000000000000000000000000000.123456789",
+      "date": "2026-10-31",
+      "timestamp": "2026-10-31T12:00:00Z"
+    },
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "out-of-range",
+    "component": "ScalarValues",
+    "value": {
+      "application_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "source_identifier": "SUP-007",
+      "opaque_key": "source-\u03ba",
+      "revision": "9007199254740993",
+      "quantity": "1000000000000",
+      "unit_price": "0.0001",
+      "stated_amount": null,
+      "derived_decimal": "100000000000000000000000000000000.123456789",
+      "date": "2026-10-31",
+      "timestamp": "2026-10-31T12:00:00Z"
+    },
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "exponent",
+    "component": "ScalarValues",
+    "value": {
+      "application_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "source_identifier": "SUP-007",
+      "opaque_key": "source-\u03ba",
+      "revision": "9007199254740993",
+      "quantity": "40.0000",
+      "unit_price": "1e2",
+      "stated_amount": null,
+      "derived_decimal": "100000000000000000000000000000000.123456789",
+      "date": "2026-10-31",
+      "timestamp": "2026-10-31T12:00:00Z"
+    },
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "nonfinite",
+    "component": "ScalarValues",
+    "value": {
+      "application_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "source_identifier": "SUP-007",
+      "opaque_key": "source-\u03ba",
+      "revision": "9007199254740993",
+      "quantity": "40.0000",
+      "unit_price": "0.0001",
+      "stated_amount": null,
+      "derived_decimal": "NaN",
+      "date": "2026-10-31",
+      "timestamp": "2026-10-31T12:00:00Z"
+    },
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "bigint-overflow",
+    "component": "ScalarValues",
+    "value": {
+      "application_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "source_identifier": "SUP-007",
+      "opaque_key": "source-\u03ba",
+      "revision": "9223372036854775808",
+      "quantity": "40.0000",
+      "unit_price": "0.0001",
+      "stated_amount": null,
+      "derived_decimal": "100000000000000000000000000000000.123456789",
+      "date": "2026-10-31",
+      "timestamp": "2026-10-31T12:00:00Z"
+    },
+    "valid": false,
+    "schema_valid": true
+  },
+  {
+    "name": "invalid-date",
+    "component": "ScalarValues",
+    "value": {
+      "application_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "source_identifier": "SUP-007",
+      "opaque_key": "source-\u03ba",
+      "revision": "9007199254740993",
+      "quantity": "40.0000",
+      "unit_price": "0.0001",
+      "stated_amount": null,
+      "derived_decimal": "100000000000000000000000000000000.123456789",
+      "date": "2026-02-30",
+      "timestamp": "2026-10-31T12:00:00Z"
+    },
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "invalid-source",
+    "component": "ScalarValues",
+    "value": {
+      "application_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "source_identifier": "supplier name",
+      "opaque_key": "source-\u03ba",
+      "revision": "9007199254740993",
+      "quantity": "40.0000",
+      "unit_price": "0.0001",
+      "stated_amount": null,
+      "derived_decimal": "100000000000000000000000000000000.123456789",
+      "date": "2026-10-31",
+      "timestamp": "2026-10-31T12:00:00Z"
+    },
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "number-revision",
+    "component": "ScalarValues",
+    "value": {
+      "application_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "source_identifier": "SUP-007",
+      "opaque_key": "source-\u03ba",
+      "revision": 1,
+      "quantity": "40.0000",
+      "unit_price": "0.0001",
+      "stated_amount": null,
+      "derived_decimal": "100000000000000000000000000000000.123456789",
+      "date": "2026-10-31",
+      "timestamp": "2026-10-31T12:00:00Z"
+    },
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "signed-preserved-not-business-approved",
+    "component": "ScalarValues",
+    "value": {
+      "application_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "source_identifier": "SUP-007",
+      "opaque_key": "source-\u03ba",
+      "revision": "9007199254740993",
+      "quantity": "-1.000",
+      "unit_price": "0.0001",
+      "stated_amount": "-0.00",
+      "derived_decimal": "100000000000000000000000000000000.123456789",
+      "date": "2026-10-31",
+      "timestamp": "2026-10-31T12:00:00Z"
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "current-clearance",
+    "component": "CaseState",
+    "value": {
+      "case_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "case_version": "2",
+      "input_revision": "1",
+      "batch_context_version": "1",
+      "processing": "completed",
+      "analysis_freshness": "current",
+      "current_outcome": "auto_cleared",
+      "last_accepted_outcome": "auto_cleared",
+      "can_close": true
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "stale-after-change",
+    "component": "CaseState",
+    "value": {
+      "case_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "case_version": "2",
+      "input_revision": "2",
+      "batch_context_version": "1",
+      "processing": "completed",
+      "analysis_freshness": "stale",
+      "current_outcome": null,
+      "last_accepted_outcome": "auto_cleared",
+      "can_close": false
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "unchanged-failed-rerun",
+    "component": "CaseState",
+    "value": {
+      "case_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "case_version": "2",
+      "input_revision": "1",
+      "batch_context_version": "1",
+      "processing": "failed",
+      "analysis_freshness": "current",
+      "current_outcome": "auto_cleared",
+      "last_accepted_outcome": "auto_cleared",
+      "can_close": true
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "first-failed-pending",
+    "component": "CaseState",
+    "value": {
+      "case_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "case_version": "2",
+      "input_revision": "1",
+      "batch_context_version": "1",
+      "processing": "failed",
+      "analysis_freshness": null,
+      "current_outcome": "pending",
+      "last_accepted_outcome": null,
+      "can_close": false
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "rejection-wins",
+    "component": "CaseState",
+    "value": {
+      "case_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "case_version": "2",
+      "input_revision": "1",
+      "batch_context_version": "1",
+      "processing": "failed",
+      "analysis_freshness": "stale",
+      "current_outcome": "rejected",
+      "last_accepted_outcome": "auto_cleared",
+      "can_close": false
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "stale-cannot-clear",
+    "component": "CaseState",
+    "value": {
+      "case_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "case_version": "2",
+      "input_revision": "1",
+      "batch_context_version": "1",
+      "processing": "completed",
+      "analysis_freshness": "stale",
+      "current_outcome": "auto_cleared",
+      "last_accepted_outcome": "auto_cleared",
+      "can_close": true
+    },
+    "valid": false,
+    "schema_valid": true
+  },
+  {
+    "name": "not-analyzed-not-null-outcome",
+    "component": "CaseState",
+    "value": {
+      "case_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "case_version": "2",
+      "input_revision": "1",
+      "batch_context_version": "1",
+      "processing": "completed",
+      "analysis_freshness": null,
+      "current_outcome": null,
+      "last_accepted_outcome": null,
+      "can_close": false
+    },
+    "valid": false,
+    "schema_valid": true
+  },
+  {
+    "name": "unsupported-compatibility",
+    "component": "CheckObservation",
+    "value": {
+      "check_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "execution_state": "completed",
+      "result": "fail",
+      "issue_category": "unsupported",
+      "failure_code": "unit_mismatch"
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "incomplete-check",
+    "component": "CheckObservation",
+    "value": {
+      "check_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "execution_state": "processing_failed",
+      "result": null,
+      "issue_category": null,
+      "failure_code": "extractor_failed"
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "incomplete-cannot-pass",
+    "component": "CheckObservation",
+    "value": {
+      "check_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "execution_state": "processing_failed",
+      "result": "pass",
+      "issue_category": "unsupported",
+      "failure_code": "unit_mismatch"
+    },
+    "valid": false,
+    "schema_valid": true
+  },
+  {
+    "name": "completed-needs-result",
+    "component": "CheckObservation",
+    "value": {
+      "check_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "execution_state": "completed",
+      "result": null,
+      "issue_category": "unsupported",
+      "failure_code": "unit_mismatch"
+    },
+    "valid": false,
+    "schema_valid": true
+  },
+  {
+    "name": "csv-evidence",
+    "component": "EvidenceReference",
+    "value": {
+      "occurrence_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "document_id": "a9776561-8274-4df5-9118-932b1181ad10",
+      "source_record_id": null,
+      "source_record_key": "invoice-1",
+      "source_identifier": "INV-007",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "location": {
+        "kind": "csv",
+        "record": 1,
+        "column": "invoice_number"
+      },
+      "text_raw": "INV-007",
+      "text_normalized": null
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "pdf-evidence",
+    "component": "EvidenceReference",
+    "value": {
+      "occurrence_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "document_id": "a9776561-8274-4df5-9118-932b1181ad10",
+      "source_record_id": null,
+      "source_record_key": "invoice-1",
+      "source_identifier": "INV-007",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "location": {
+        "kind": "pdf",
+        "page": 1,
+        "bboxes": [
+          [
+            10.0,
+            20.0,
+            30.0,
+            40.0
+          ]
+        ]
+      },
+      "text_raw": "INV-007",
+      "text_normalized": null
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "eml-evidence",
+    "component": "EvidenceReference",
+    "value": {
+      "occurrence_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "document_id": "a9776561-8274-4df5-9118-932b1181ad10",
+      "source_record_id": null,
+      "source_record_key": "invoice-1",
+      "source_identifier": "INV-007",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "location": {
+        "kind": "eml",
+        "part": "body",
+        "header_name": null,
+        "start": 0,
+        "end": 7
+      },
+      "text_raw": "INV-007",
+      "text_normalized": null
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "same-hash-new-occurrence",
+    "component": "EvidenceReference",
+    "value": {
+      "occurrence_id": "a9776561-8274-4df5-9118-932b1181ad10",
+      "document_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "source_record_id": null,
+      "source_record_key": "invoice-1",
+      "source_identifier": "INV-007",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "location": {
+        "kind": "csv",
+        "record": 1,
+        "column": "invoice_number"
+      },
+      "text_raw": "INV-007",
+      "text_normalized": null
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "no-label-leak",
+    "component": "EvidenceReference",
+    "value": {
+      "occurrence_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "document_id": "a9776561-8274-4df5-9118-932b1181ad10",
+      "source_record_id": null,
+      "source_record_key": "invoice-1",
+      "source_identifier": "INV-007",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "location": {
+        "kind": "csv",
+        "record": 1,
+        "column": "invoice_number"
+      },
+      "text_raw": "INV-007",
+      "text_normalized": null,
+      "expected_outcome": "auto_cleared"
+    },
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "bad-eml-offsets",
+    "component": "EvidenceReference",
+    "value": {
+      "occurrence_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "document_id": "a9776561-8274-4df5-9118-932b1181ad10",
+      "source_record_id": null,
+      "source_record_key": "invoice-1",
+      "source_identifier": "INV-007",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "location": {
+        "kind": "eml",
+        "part": "body",
+        "header_name": null,
+        "start": 7,
+        "end": 0
+      },
+      "text_raw": "INV-007",
+      "text_normalized": null
+    },
+    "valid": false,
+    "schema_valid": true
+  },
+  {
+    "name": "analysis-metadata-only",
+    "component": "AnalysisMetadata",
+    "value": {
+      "schema_version": "1.0",
+      "request_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "organization_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "batch_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "case_id": "a9776561-8274-4df5-9118-932b1181ad10",
+      "input_revision": "1",
+      "batch_context_version": "2",
+      "expected_case_version": "3",
+      "business_pack_id": "procure-to-pay",
+      "pack_version": "1.0",
+      "rule_version": "1.0",
+      "graph_version": "minimal-1",
+      "model_version": null,
+      "prompt_version": null
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "distinct-old-input",
+    "component": "AnalysisMetadata",
+    "value": {
+      "schema_version": "1.0",
+      "request_id": "a9776561-8274-4df5-9118-932b1181ad10",
+      "organization_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "batch_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "case_id": "a9776561-8274-4df5-9118-932b1181ad10",
+      "input_revision": "2",
+      "batch_context_version": "2",
+      "expected_case_version": "4",
+      "business_pack_id": "procure-to-pay",
+      "pack_version": "1.0",
+      "rule_version": "1.0",
+      "graph_version": "minimal-1",
+      "model_version": null,
+      "prompt_version": null
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "error-unauthenticated",
+    "component": "ErrorEnvelope",
+    "value": {
+      "error": {
+        "code": "unauthenticated",
+        "correlation_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+        "details": []
+      }
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "error-forbidden",
+    "component": "ErrorEnvelope",
+    "value": {
+      "error": {
+        "code": "forbidden",
+        "correlation_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+        "details": []
+      }
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "error-idempotency_conflict",
+    "component": "ErrorEnvelope",
+    "value": {
+      "error": {
+        "code": "idempotency_conflict",
+        "correlation_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+        "details": []
+      }
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "error-version_conflict",
+    "component": "ErrorEnvelope",
+    "value": {
+      "error": {
+        "code": "version_conflict",
+        "correlation_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+        "details": []
+      }
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "error-validation_error",
+    "component": "ErrorEnvelope",
+    "value": {
+      "error": {
+        "code": "validation_error",
+        "correlation_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+        "details": []
+      }
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "error-dependency_timeout",
+    "component": "ErrorEnvelope",
+    "value": {
+      "error": {
+        "code": "dependency_timeout",
+        "correlation_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+        "details": []
+      }
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "error-no-raw-input",
+    "component": "ErrorEnvelope",
+    "value": {
+      "error": {
+        "code": "validation_error",
+        "correlation_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+        "details": [],
+        "input": "secret"
+      }
+    },
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "owner-retry",
+    "component": "RetryIdentity",
+    "value": {
+      "organization_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "intake_scope": "owner-batch:a9776561-8274-4df5-9118-932b1181ad10",
+      "idempotency_key": "source-\u03ba"
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "client-retry",
+    "component": "RetryIdentity",
+    "value": {
+      "organization_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "intake_scope": "client-request:a9776561-8274-4df5-9118-932b1181ad10",
+      "idempotency_key": "source-\u03ba"
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "occurrence-response",
+    "component": "IntakeOccurrence",
+    "value": {
+      "occurrence_id": "526d8384-f5ab-4c27-99d3-e4cdf76cce9b",
+      "document_ids": [
+        "a9776561-8274-4df5-9118-932b1181ad10"
+      ]
+    },
+    "valid": true,
+    "schema_valid": true
+  }
+]

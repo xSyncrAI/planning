@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from src.apis.demo import router as demo_router
 from src.apis.health import router as health_router
 from src.config import Settings
+from src.http_contracts import install_http_contracts
 from src.workflows.demo import DemoRunner, Runner
 
 
@@ -17,4 +18,5 @@ def create_app(
     app.state.demo_runner = runner if runner is not None else DemoRunner()
     app.include_router(health_router)
     app.include_router(demo_router)
+    install_http_contracts(app)
     return app

@@ -36,6 +36,7 @@ check:
 	$(POETRY) run ruff format --check .
 	$(POETRY) run ruff check .
 	$(POETRY) run pytest
+	$(POETRY) run python -m src.contracts.check
 
 # Explicit opt-in database tooling. DB_CONFIG is a private target profile path.
 .PHONY: db-upgrade db-current db-check

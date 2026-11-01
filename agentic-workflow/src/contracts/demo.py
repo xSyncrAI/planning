@@ -1,6 +1,6 @@
 """Explicit v1 contracts for the local workflow smoke test."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Generic, Literal, TypeVar
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
@@ -40,3 +40,28 @@ class DemoResult(BaseModel):
         if not value or value != " ".join(value.split()):
             raise ValueError("Result message must contain normalized content")
         return value
+
+
+Code = TypeVar("Code")
+
+
+class FailureDetail(BaseModel, Generic[Code]):
+    model_config = ConfigDict(extra="forbid")
+    code: Code
+    request_id: UUID
+
+
+class FailureResponse(BaseModel, Generic[Code]):
+    model_config = ConfigDict(extra="forbid")
+    error: FailureDetail[Code]
+
+
+DEMO_RESULT_EXAMPLE = {
+    "schema_version": "1.0",
+    "request_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "workflow_version": "demo-v1",
+    "status": "completed",
+    "demo": True,
+    "normalized_message": "Hello xSyncrAI",
+    "steps": ["normalize_message", "build_result"],
+}
