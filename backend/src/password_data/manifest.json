@@ -1,0 +1,12 @@
+{
+  "version": "seclists-c3d4b28-1",
+  "source": "https://github.com/danielmiessler/SecLists/blob/c3d4b28d6ab746de98fa21fe419d0de9036a05c6/Passwords/Common-Credentials/xato-net-10-million-passwords-1000000.txt",
+  "license": "MIT; see LICENSE.txt",
+  "retrieved": "2026-11-01",
+  "source_sha256": "424a3e03a17df0a2bc2b3ca749d81b04e79d59cb7aeec8876a5a3f308d0caf51",
+  "source_entries": 1000000,
+  "entries": 10908,
+  "sha256": "9ca0e5f990c9f7c4786085c5887148a6aae15ed1cabc278925105118b4b7b287",
+  "matching": "SHA-256 of exact UTF-8 password, no normalization; only policy-eligible lengths 15-128 retained; other lengths rejected independently",
+  "coverage": "All eligible values from the pinned million-common-password corpus; not an exhaustive breach corpus."
+}

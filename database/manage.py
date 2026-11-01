@@ -35,11 +35,13 @@ def migrate(target, history, revision="head", *, initialize=False):
     command.upgrade(configuration(target, history, initialize=initialize), revision)
 
 
-def initialize(target, admin_url):
+def initialize(target, admin_url, *, revisions=None):
     bootstrap(target, admin_url)
     with initialization_authority(target, admin_url):
         for history in HISTORIES:
-            migrate(target, history, initialize=True)
+            migrate(
+                target, history, (revisions or {}).get(history, "head"), initialize=True
+            )
             print(f"{history}: upgraded to head")
 
 

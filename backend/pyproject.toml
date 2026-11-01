@@ -15,6 +15,8 @@ httpx = ">=0.28,<1.0"
 alembic = ">=1.16,<2"
 sqlalchemy = ">=2.0,<3"
 psycopg = {version = ">=3.2,<4", extras = ["binary"]}
+pwdlib = {version = "0.3.0", extras = ["argon2"]}
+email-validator = "2.3.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = ">=8.3,<10.0"

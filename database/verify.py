@@ -16,8 +16,21 @@ from sqlalchemy.exc import DBAPIError
 
 from database.catalog import compare
 from database.cluster import DisposableCluster
-from database.manage import ROOT, configuration, initialize, migrate
+from database.manage import ROOT, configuration
+from database.manage import initialize as initialize_current
+from database.manage import migrate as migrate_current
 from database.provision import bootstrap
+
+
+def initialize(target, admin_url):
+    return initialize_current(target, admin_url, revisions={"app": "app_0002"})
+
+
+def migrate(target, history, revision="head", **kwargs):
+    if history == "app" and revision == "head":
+        revision = "app_0002"
+    return migrate_current(target, history, revision, **kwargs)
+
 
 CHECKS = []
 
@@ -157,7 +170,7 @@ def lifecycle(cluster, temp):
         before = c.execute("SELECT id,version FROM app.cases ORDER BY id").fetchall()
         decisions = c.execute("SELECT count(*) FROM app.case_decisions").fetchone()[0]
         assert decisions > 0
-    command.upgrade(cfg, "head")
+    command.upgrade(cfg, "app_0002")
     with cluster.admin() as c:
         assert (
             before
@@ -184,7 +197,7 @@ def lifecycle(cluster, temp):
     # Full destructive reconstruction is allowed only in this recorded cluster.
     command.downgrade(cfg, "base")
     command.upgrade(cfg, "app_0001")
-    command.upgrade(cfg, "head")
+    command.upgrade(cfg, "app_0002")
     passed("disposable baseline downgrade/re-upgrade reconstructs application")
     with cluster.admin() as c:
         before = c.execute(
@@ -564,9 +577,30 @@ def run():
         with tempfile.TemporaryDirectory(prefix="xsyncrai006-") as temp:
             lifecycle(migrated, temp)
         with reference.admin() as a, migrated.admin() as b:
-            assert not compare(a, b)
-        passed("post-upgrade catalog remains identical to reviewed baseline")
+            for difference in compare(a, b).values():
+                for rows in difference.values():
+                    assert all(json.loads(row)[0] == "app" for row in rows)
+        # Make's real upgrade command above advances app to current head.
+        # Baseline parity was proved before that forward upgrade.
+        from runpy import run_path
+
+        validate_current = run_path(str(ROOT / "backend/migrations/catalog_check.py"))[
+            "validate"
+        ]
+        engine = create_engine(
+            migrated.target.url("app_migration"), hide_parameters=True
+        )
+        with engine.begin() as connection:
+            connection.exec_driver_sql("SET LOCAL ROLE xs_app_owner")
+            validate_current(connection, "app")
+        engine.dispose()
+        passed(
+            "post-upgrade application catalog matches its revision-owned expectation"
+        )
         real_logins(migrated)
+        from database.verify_registration import run as verify_registration
+
+        verify_registration(migrated, passed)
         print(
             json.dumps(
                 {
@@ -574,6 +608,7 @@ def run():
                     "postgres": "18.6",
                     "reviewed_tables": 51,
                     "migration_tables": 3,
+                    "current_business_tables": 52,
                     "result": "passed",
                 }
             )

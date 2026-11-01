@@ -5,6 +5,8 @@ from contextlib import asynccontextmanager
 import httpx
 from fastapi import FastAPI
 
+from src.apis.accounts import AccountRuntime
+from src.apis.accounts import router as account_router
 from src.apis.demo import router as demo_router
 from src.apis.health import router as health_router
 from src.config import Settings
@@ -28,7 +30,10 @@ def create_app(
             transport=workflow_transport,
         ) as client:
             app.state.workflow_client = client
-            yield
+            try:
+                yield
+            finally:
+                app.state.accounts.close()
 
     app = FastAPI(
         title=settings.app_name,
@@ -37,6 +42,8 @@ def create_app(
         lifespan=lifespan,
     )
     app.state.settings = settings
+    app.state.accounts = AccountRuntime(settings)
+    app.include_router(account_router)
     app.include_router(health_router)
     app.include_router(demo_router)
     install_http_contracts(app)

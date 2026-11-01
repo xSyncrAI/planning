@@ -21,7 +21,11 @@ def test_prepare_is_private_repeatable_and_separates_capabilities(
     original = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
     manage.prepare()
     assert original == {p.name: p.read_bytes() for p in tmp_path.iterdir()}
-    assert all(stat.S_IMODE(p.stat().st_mode) == 0o600 for p in tmp_path.iterdir())
+    assert all(
+        stat.S_IMODE(p.stat().st_mode)
+        == (0o644 if p.name == "api-auth.json" else 0o600)
+        for p in tmp_path.iterdir()
+    )
     profile = manage.target()
     for purpose in manage.CAPABILITIES:
         value = json.loads((tmp_path / f"{purpose}.json").read_text())

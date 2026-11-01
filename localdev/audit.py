@@ -23,7 +23,14 @@ def audit(containers):
             assert {m["Destination"] for m in container["Mounts"]} == {
                 "/data/quarantine",
                 "/data/evidence",
+                "/run/secrets/account_auth",
             }
+            auth = next(
+                m
+                for m in container["Mounts"]
+                if m["Destination"] == "/run/secrets/account_auth"
+            )
+            assert not auth["RW"], "Auth capability mount must be read-only"
         assert not any(
             "PASSWORD=" in v or "ADMIN_URL=" in v
             for v in container["Config"].get("Env", [])

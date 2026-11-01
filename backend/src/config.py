@@ -4,7 +4,7 @@ import math
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -53,3 +53,15 @@ class Settings(BaseSettings):
         if not math.isfinite(value) or value <= 0:
             raise ValueError("Workflow timeout must be finite and positive")
         return value
+
+    account_database_file: str | None = None
+    account_public_origin: str = "https://localhost"
+    account_trusted_origins: list[str] = ["https://localhost"]
+    account_local_http: bool = False
+
+    @model_validator(mode="after")
+    def account_transport(self):
+        from src.account_config import validate_transport
+
+        validate_transport(self)
+        return self

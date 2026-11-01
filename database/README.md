@@ -83,3 +83,17 @@ Real service authorization, Mailpit/code delivery and throttling, scanning, revi
 ## Compose target
 
 The [local Compose guide](../localdev/README.md) packages these existing operations in an explicit one-shot administrative container. It creates a separate project-owned PostgreSQL volume and private profile; it does not adopt an existing developer database. Ordinary API startup still performs no migration. Use the disposable environment harness for resettable acceptance runs.
+
+## Registration forward revision
+
+The reviewed 005/006 reference remains the immutable 51-table baseline at
+`app_0002`. Revision `app_0003` adds restricted registration helpers and one
+pre-login CSRF table (52 business/evaluation tables, 55 including three revision
+tables at current head). Its SQL/catalog footprint is version-owned under
+`backend/migrations/versions/app_0003/`; existing migrations are unchanged.
+`database.verify` first checks baseline parity, then current catalog expectations
+and the registration forward acceptance suite. Runtime receives EXECUTE grants
+only; the non-login helper owner gains necessary INSERT and CSRF row-lock rights.
+See [registration maintenance](../backend/REGISTRATION.md). Application rollback
+preserves accounts; this revision requires a reviewed forward fix for schema
+rollback rather than deleting developer identities.

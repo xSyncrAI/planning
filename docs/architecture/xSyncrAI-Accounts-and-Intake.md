@@ -1,10 +1,10 @@
 # xSyncrAI — Accounts and Secure Intake
 
-This is the maintained design for owner access and restricted external submissions. Owner authentication and client upload verification are separate security boundaries. Neither is implemented by the current service scaffolds.
+This is the maintained design for owner access and restricted external submissions. Owner authentication and client upload verification are separate security boundaries. Owner registration and pre-login CSRF are implemented in 010; owner authentication sessions and client upload verification remain downstream.
 
 ## Owner accounts
 
-Status: owner policy adopted through [xSyncrAI-009](../../tasks/xSyncrAI-009.md) on November 1, 2026 after the user requested apply of the plan. The user authorized archival after confirming its documentation-only scope; the policy spike is complete. Runtime account behavior remains unimplemented; this is separate from client upload-code verification.
+Status: owner policy adopted through [xSyncrAI-009](../../tasks/xSyncrAI-009.md) on November 1, 2026 after the user requested apply of the plan. The user authorized archival after confirming its documentation-only scope; the policy spike is complete. Registration now persists pending accounts through [xSyncrAI-010](../../tasks/xSyncrAI-010.md); verification email, login sessions and recovery remain downstream. This is separate from client upload-code verification.
 
 ### Owner experience and identity
 
@@ -144,3 +144,7 @@ Test wrong/expired/reused codes, attempts across resends, send throttling, simul
 This is a new core feature, #21, retaining the existing feature IDs. Core scope is now 1–16 plus 21. Features 17–19 remain stretch and 20 remains MVP 3. Revisit effort and timeline because external intake requires more than a public upload form. Synthetic-only data remains mandatory for the POC.
 
 The HTML mock demonstrates only the interaction. A displayed demo code and browser-only expiry are intentionally inspectable and provide no real security. No email sends, server authentication, file scanning, or file uploads occur there.
+
+## Registration implementation reference
+
+Story 010 implementation and verification are tracked in [its task record](../../tasks/xSyncrAI-010.md). The [backend registration guide](../../backend/REGISTRATION.md) documents the pending-account API, pre-login CSRF, restricted persistence, hashing/blocklist evidence and cleanup. Verification email, login sessions and account pages remain separate work.

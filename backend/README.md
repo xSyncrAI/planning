@@ -126,7 +126,7 @@ make db-upgrade DB_CONFIG=/absolute/private/.env.database-local.json
 make db-check
 ```
 
-`db-current`/`db-upgrade` use only the application migration identity. `db-check` runs the complete disposable PostgreSQL migration/parity/login suite and requires Docker; it does not target the persistent developer database. `make check`, startup, health and demo endpoints remain database-independent. `src.database` provides an optional explicit synchronous transaction helper for later database-dependent features; it is not an implemented account/intake API. Never use the provisioning account as a runtime connection or put its secrets in `alembic.ini`.
+`db-current`/`db-upgrade` use only the application migration identity. `db-check` runs the complete disposable PostgreSQL migration/parity/login suite and requires Docker; it does not target the persistent developer database. `make check`, startup, health and demo endpoints remain database-independent. `src.database` provides an optional explicit synchronous transaction helper for later database-dependent features; registration uses its restricted auth capability; intake APIs remain downstream. Never use the provisioning account as a runtime connection or put its secrets in `alembic.ini`.
 
 ## Compose environment
 
@@ -135,3 +135,7 @@ See the [local Compose guide](../localdev/README.md) for container builds, persi
 ## HTTP contracts
 
 See the [HTTP contract guide](../docs/architecture/xSyncrAI-HTTP-Contracts.md) for live Swagger schemas, reviewed contract release 1.0.1, transport correlation, planned business components, and independent/aggregate contract checks. Normal checks verify local released artifacts; checking never rewrites a snapshot.
+
+## Owner registration
+
+See [registration setup, policy, maintenance and checks](REGISTRATION.md) for xSyncrAI-010. Registration persists pending accounts; verification and login remain downstream.

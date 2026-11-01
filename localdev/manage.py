@@ -60,6 +60,13 @@ def prepare(verification=False):
             exclusive(path, json.dumps(payload) + "\n")
         elif json.loads(path.read_text()) != payload:
             raise ValueError("Existing capability file does not match profile")
+    api_auth = PRIVATE / "api-auth.json"
+    auth_data = (PRIVATE / "auth.json").read_bytes()
+    if not api_auth.exists():
+        exclusive(api_auth, auth_data.decode())
+    elif api_auth.read_bytes() != auth_data:
+        raise ValueError("API capability export does not match auth profile")
+    os.chmod(api_auth, 0o644)
     if verification and not (PRIVATE / "verification").exists():
         exclusive(PRIVATE / "verification", str(uuid.uuid4()))
     print("Private Compose profile ready; no database connection or password rotation")
