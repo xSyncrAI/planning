@@ -4,7 +4,7 @@ This is the maintained design for owner access and restricted external submissio
 
 ## Owner accounts
 
-Status: owner policy adopted through [xSyncrAI-009](../../tasks/xSyncrAI-009.md) on November 1, 2026 after the user requested apply of the plan. The user authorized archival after confirming its documentation-only scope; the policy spike is complete. Registration now persists pending accounts through [xSyncrAI-010](../../tasks/xSyncrAI-010.md); verification email, login sessions and recovery remain downstream. This is separate from client upload-code verification.
+Status: owner policy adopted through [xSyncrAI-009](../../tasks/xSyncrAI-009.md) on November 1, 2026 after the user requested apply of the plan. The user authorized archival after confirming its documentation-only scope; the policy spike is complete. Registration now persists pending accounts through [xSyncrAI-010](../../tasks/xSyncrAI-010.md); verification API/email is implemented in [011](../../tasks/xSyncrAI-011.md); login sessions and recovery remain downstream. This is separate from client upload-code verification.
 
 ### Owner experience and identity
 
@@ -36,9 +36,9 @@ Application users do not each receive a PostgreSQL login. Restricted service rol
 | Send limits | 60-second cooldown and five sends/hour for each normalized-email and source-IP bucket. Enforce limits without exposing whether an account exists. |
 | Login limits | Ten failures per 15 minutes for each normalized-email and source-IP bucket; no permanent lockout. |
 
-The existing [application DDL](ddl/002-app.sql) already contains `users` with verified/disabled state and credential version, `user_credentials`, `owner_sessions` with 32-byte digests/expiry/revocation/version, and `account_tokens` with purpose/digest/expiry/consumption. Fixed session expiry fits these fields; idle expiry would require a separate design. Durable shared throttle counters are absent: 011/012/014 must add the required storage/migrations and trusted source-IP handling so limits survive multiple processes and restarts. They cannot use process memory as the authority. 009 installs no dependencies and changes no schema.
+The existing [application DDL](ddl/002-app.sql) already contains `users` with verified/disabled state and credential version, `user_credentials`, `owner_sessions` with 32-byte digests/expiry/revocation/version, and `account_tokens` with purpose/digest/expiry/consumption. Fixed session expiry fits these fields; idle expiry would require a separate design. 011 adds durable owner verification send events and restricted lifecycle helpers in app_0004, with socket-peer IP by default and explicit trusted proxy handling. 012/014 must extend the required durable limits for login and recovery. They cannot use process memory as the authority. 009 installs no dependencies and changes no schema.
 
-Use PostgreSQL/server time for expiry and lock/consume tokens atomically. Commit registration before email delivery; delivery failure leaves a recoverable pending account with resend support. Do not pass secrets to workflow, logs or audit. Endpoint families remain planned: registration, verification request/confirmation, login/logout/current account and recovery request/confirmation. The application API owns them; 008's immutable HTTP releases do not claim these routes are live.
+Use PostgreSQL/server time for expiry and lock/consume tokens atomically. Commit registration before email delivery; delivery failure leaves a recoverable pending account with resend support. Do not pass secrets to workflow, logs or audit. Registration and verification request/confirmation are live APIs; login/logout/current account and recovery request/confirmation remain planned. The application API owns them; 008's immutable HTTP releases do not claim these routes are live.
 
 ### Browser session and local transport
 
@@ -147,4 +147,4 @@ The HTML mock demonstrates only the interaction. A displayed demo code and brows
 
 ## Registration implementation reference
 
-Story 010 implementation and verification are tracked in [its task record](../../tasks/xSyncrAI-010.md). The [backend registration guide](../../backend/REGISTRATION.md) documents the pending-account API, pre-login CSRF, restricted persistence, hashing/blocklist evidence and cleanup. Verification email, login sessions and account pages remain separate work.
+Story 010 implementation and verification are tracked in [its task record](../../tasks/xSyncrAI-010.md). The [backend registration guide](../../backend/REGISTRATION.md) documents the pending-account API, pre-login CSRF, restricted persistence, hashing/blocklist evidence and cleanup. Verification API/email is documented in the [011 guide](../../backend/VERIFICATION.md); login sessions and account pages remain separate work.

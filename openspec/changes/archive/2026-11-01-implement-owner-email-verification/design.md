@@ -1,0 +1,40 @@
+# Design
+
+## Context
+
+See [proposal](proposal.md) for motivation and scope. The backend's `src/apis/accounts.py`, `src/accounts.py` and `src/account_config.py` supply registration, persisted pre-login proof and transport validation. Migration app_0003 is the current registration migration; app_0001 already defines account_tokens. No owner-verification routes, mail adapter or durable owner send counters exist. Private Mailpit is available at mailpit:1025; its UI is loopback-only. Existing account-token storage is reusable but requires narrowly granted issuance/consumption helpers.
+
+## Goals / Non-Goals
+
+**Goals:** Deliver the [API behavior](specs/owner-account-policy/spec.md), preserve restricted runtime access and make mail failure recoverable without storing plaintext tokens.
+
+**Non-Goals:** Browser pages, automatic registration email, automatic login, password recovery, client invitation codes, workflow processing and hosted mail. Story 052 integrates the request/confirmation APIs into account screens. Existing mock client-upload code screens describe a separate boundary and must not be reused as owner-authentication evidence; the mock has no owner verification page.
+
+## Decisions
+
+1. **Explicit send after registration.** Keep POST /api/v1/auth/register and its 202 response unchanged. A separate POST /api/v1/auth/verification/request accepts `{email}` for initial delivery and resend. This avoids changing the maintained registration requirement that it does not issue email. Story 052 orchestrates register then request and offers resend. An implicit send inside registration was rejected because it couples registration outcome to delivery and changes the existing contract.
+
+2. **Reuse protection and contracts.** Both new POSTs reuse pre-login cookie/proof validation before side effects, bounded request parsing and redacted validation. Confirmation accepts `{token}`. Invalid token submissions use 400 invalid_verification_token, including malformed values; malformed outer JSON uses 422 validation_error. Successful confirmation gives 200 email_verified. Publish an additive candidate HTTP release using existing tooling, preserve historical releases, and export the live routes. Responses carry correlation and no-store headers. GET routes never mutate verification state.
+
+3. **Serialize at the account boundary.** Generate secrets with secrets.token_urlsafe(32), hash before persistence, and never return them in API bodies. Add an explicit additive migration after app_0003, preserving prior SQL/catalog snapshots. Restricted SECURITY DEFINER helpers owned by the established gate role lock the user row for issuance/confirmation, recheck disabled/verified state, invalidate prior verify_email tokens, and use database time for expiry. Replacement can mark previous tokens consumed; no new token-state column is required. Consumption locks/rechecks the same user and token, compares the stored digest safely, and commits consumed_at plus verified_at atomically. Wrong-purpose tokens are excluded. Runtime auth receives only necessary helper execution, not broad table writes. Serialize resend versus confirm through the user lock; do not rely on application locks.
+
+4. **Durable request admission.** Add a dedicated indexed owner-send bucket/event store rather than adapting the unrelated client-code throttle events. Use normalized-email and canonical source-IP keys, database time and transaction-scoped serialization of both keys in deterministic order. Enforce the rolling hour cap plus email cooldown atomically for all valid protected requests, including unknown/verified/disabled accounts. Record admitted attempts even when SMTP later fails; suppressed attempts do not consume additional quota or replace tokens. Expose only neutral 202 responses. Bound retention with explicit cleanup of expired throttle history and consumed/expired tokens while preserving required audit. Tests cover exact cooldown/hour boundaries and parallel email/IP cases.
+
+5. **Trusted client IP.** Default to the socket peer. Configure explicit trusted proxy CIDRs and select the originating peer by traversing forwarded hops from the trusted side, rejecting malformed/ambiguous chains. Configure the ASGI/proxy boundary so arbitrary headers cannot rewrite the peer before this check. Same-origin frontend proxy deployment must be tested with its actual forwarding behavior; if it supplies no trusted client information, requests conservatively share its IP bucket. Never trust client-supplied X-Forwarded-For without a trusted immediate peer. No broad public proxy trust is introduced.
+
+6. **Commit, then send synchronously with a bounded timeout.** Request admission and token issuance commit before SMTP. Use a small server-side adapter (standard-library SMTP is sufficient) with injectable transport for tests, explicit host/port/sender and finite timeout; Compose selects private Mailpit. Validate mail configuration independently of account existence before admission. All admitted requests perform the same database admission path. Eligible SMTP failures are caught, counted without recipient/token disclosure and still return neutral 202. A later resend after cooldown replaces the token. No durable automatic retry or plaintext-token outbox is introduced: a crash can lose a delivery, with user-requested resend as recovery. An outbox was rejected for this local scope because secure token-payload storage and a worker would add a separate lifecycle. Bounded SMTP timing can vary by account; status/body neutrality is guaranteed, constant-time delivery is not.
+
+7. **Define the future page contract without building it.** Construct `account_public_origin + /verify-email#token=<secret>`; never derive origin from Host or forwarding headers. The email states expiry, resend guidance and that verification does not log in. The 052 page promptly removes the fragment, retains the token only in memory, loads no third-party resources, sets no-referrer, bootstraps CSRF and submits only after explicit confirmation. It owns success, invalid/expired/replaced/replayed-link, missing-token and dependency-error states plus resend UI. Until 052, clicking the link does not complete verification; the API acceptance harness extracts the token from Mailpit privately and submits it through real protected HTTP. This limitation must be documented in the backend guide and acceptance evidence.
+
+## Risks / Trade-offs
+
+- Delivery after commit can fail or be interrupted -> neutral responses, secret-free diagnostics and resend recovery; no promised automatic retry.
+- Later resend can overtake an older email -> replacement is authoritative even if inbox ordering differs; 052 explains stale links and offers resend.
+- No browser page in 011 -> record the explicit handoff in task 052 and its JSON-backed backlog note; do not claim browser completion.
+- Client-request HTTP routes and login sessions are absent -> prove current database denial for unverified users and no session issuance; later stories must verify their actual HTTP authorization gates.
+- Shared proxy IP can limit multiple users -> verify trusted forwarding configuration in Compose and document the conservative fallback.
+- Dependency failures can regress diagnostics -> preserve optional initialization and test no-DB/no-mail startup plus dependency outage behavior.
+
+## Migration Plan
+
+Apply the new migration only through explicit existing database commands, never startup. Verify clean install, upgrade from app_0003, expected catalog/grants and restricted real-login access in disposable databases. Configure API SMTP/public origin/trusted proxies explicitly and rebuild local images. Run real Mailpit capture and protected HTTP confirmation using synthetic .test identities. Rollback disables the verification routes/config first and downgrades only the new migration in a disposable verification target; never rewrite historical migrations or delete developer accounts. Production-data rollback requires preserving verification state and is outside this local delivery.

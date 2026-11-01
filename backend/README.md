@@ -138,4 +138,6 @@ See the [HTTP contract guide](../docs/architecture/xSyncrAI-HTTP-Contracts.md) f
 
 ## Owner registration
 
-See [registration setup, policy, maintenance and checks](REGISTRATION.md) for xSyncrAI-010. Registration persists pending accounts; verification and login remain downstream.
+See [registration setup, policy, maintenance and checks](REGISTRATION.md) for xSyncrAI-010. Registration persists pending accounts; the separate verification API/email is available below, while login remains downstream.
+
+Owner verification API/email and its disposable checks: [verification guide](VERIFICATION.md). Account pages remain story 052.

@@ -15,6 +15,10 @@ def main():
         print(
             f"Removed {store.cleanup()} expired pre-login contexts (batch limit 1000)"
         )
+        print(
+            f"Removed {store.cleanup_verification()} old verification records "
+            "(up to 1000 per table)"
+        )
     except Exception:
         raise SystemExit(
             "Account cleanup failed; verify capability and database"

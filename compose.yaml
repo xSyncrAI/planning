@@ -23,6 +23,7 @@ services:
       target: runtime
     environment:
       SYNCRAI_WORKFLOW_BASE_URL: http://workflow:8001
+      SYNCRAI_ACCOUNT_SMTP_HOST: mailpit
       SYNCRAI_ACCOUNT_DATABASE_FILE: /run/secrets/account_auth
       SYNCRAI_ACCOUNT_LOCAL_HTTP: "true"
       SYNCRAI_ACCOUNT_PUBLIC_ORIGIN: http://127.0.0.1:${SYNCRAI_UI_PORT:-5173}

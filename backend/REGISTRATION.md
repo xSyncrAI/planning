@@ -2,7 +2,7 @@
 
 The API now accepts registration into PostgreSQL. It creates a pending, unverified
 user, password credential, organization and owner membership atomically. No email,
-verification token or owner session is issued here: those are stories 011/012.
+verification token or owner session is issued by registration. The separate [011 verification API](VERIFICATION.md) sends email; sessions remain 012.
 Account pages remain 052; the mock has no owner signup screen.
 
 ## Configure and exercise

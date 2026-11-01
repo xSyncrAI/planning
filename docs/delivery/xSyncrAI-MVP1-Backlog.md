@@ -2,7 +2,7 @@
 
 Story data is maintained in [the JSON source](xSyncrAI-MVP1-Backlog.json). The story index, details, progress, and totals below are generated; edit JSON and run `python3 scripts/render_backlog.py` from the repository root. Milestone guidance outside generated sections remains editable here. The PowerPoint is a presentation snapshot. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
 
-Current progress: **10 of 68 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
+Current progress: **11 of 68 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
 
 ## Tracking conventions
 
@@ -31,12 +31,12 @@ Mock data, fixed sample outcomes, browser-only authentication, refresh resets an
 
 | Delivery group | Items | Done |
 | --- | --- | --- |
-| Phase 1 | 42 | 10 |
+| Phase 1 | 42 | 11 |
 | Phase 2 | 21 | 0 |
 | Phase 3 | 2 | 0 |
 | After core | 3 | 0 |
-| Total core | 65 | 10 |
-| Total including stretch | 68 | 10 |
+| Total core | 65 | 11 |
+| Total including stretch | 68 | 11 |
 
 ## Phase 1 — Foundations and Secure Intake
 
@@ -117,7 +117,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-008 | Define shared HTTP contracts and errors | Service foundations | Phase 1 | Task | P0 | Core | Done |
 | xSyncrAI-009 | Decide owner onboarding and session policy | Accounts and authorization | Phase 1 | Spike | P0 | Core | Done |
 | xSyncrAI-010 | Implement owner registration and organization creation | Accounts and authorization | Phase 1 | Story | P0 | Core | Done |
-| xSyncrAI-011 | Verify owner email through the local inbox | Accounts and authorization | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-011 | Verify owner email through the local inbox | Accounts and authorization | Phase 1 | Story | P0 | Core | Done |
 | xSyncrAI-012 | Implement owner login, logout, and sessions | Accounts and authorization | Phase 1 | Story | P0 | Core | To Do |
 | xSyncrAI-013 | Enforce organization and role authorization | Accounts and authorization | Phase 1 | Story | P0 | Core | To Do |
 | xSyncrAI-015 | Test the complete owner account lifecycle | Accounts and authorization | Phase 1 | Task | P0 | Core | To Do |
@@ -280,7 +280,7 @@ Story · Phase 1 · Core · P0 · Done
 
 ### xSyncrAI-011 — Verify owner email through the local inbox
 
-Story · Phase 1 · Core · P0 · To Do
+Story · Phase 1 · Core · P0 · Done
 
 **Acceptance:** Single-use expiring verification messages reach Mailpit; wrong or replayed tokens fail and unverified owners cannot issue client requests.
 
@@ -682,7 +682,7 @@ Story · Phase 1 · Core · P0 · To Do
 
 Story · Phase 1 · Core · P0 · To Do
 
-**Acceptance:** Register, verify email, login, logout, and password-recovery pages connect to real local APIs with accessible validation and no embedded secrets.
+**Acceptance:** Register, verify email, login, logout, and password-recovery pages connect to real local APIs with accessible validation and no embedded secrets. Story 011 delivers API/email only; 052 retains the verification landing page, fragment removal, explicit CSRF-protected confirmation, initial send/resend interactions, and accessible success/error states.
 
 **Depends on:** xSyncrAI-010, xSyncrAI-011, xSyncrAI-012, xSyncrAI-014, xSyncrAI-051
 

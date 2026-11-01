@@ -18,7 +18,9 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-008](xSyncrAI-008.md) | Define shared HTTP contracts and errors | Done | Unassigned |
 | [xSyncrAI-009](xSyncrAI-009.md) | Decide owner onboarding and session policy | Done | Unassigned |
 | [xSyncrAI-010](xSyncrAI-010.md) | Implement owner registration and organization creation | Done | Unassigned |
+| [xSyncrAI-011](xSyncrAI-011.md) | Verify owner email through the local inbox | Done | Unassigned |
 | [xSyncrAI-016](xSyncrAI-016.md) | Define the synthetic scenario and label contract | In Progress | Hao Huynh |
+| [xSyncrAI-052](xSyncrAI-052.md) | Build account and organization onboarding pages | To Do | Unassigned |
 
 For work planned through OpenSpec, link the corresponding change from the task file. OpenSpec proposals, specifications, designs, and implementation checklists remain under `openspec/`; link to those artifacts rather than duplicating their checklists here.
 

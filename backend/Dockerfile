@@ -10,7 +10,7 @@ RUN useradd --uid 10001 --create-home app && mkdir -p /data/quarantine /data/evi
 COPY backend/application.py ./
 COPY backend/src ./src
 USER app
-CMD ["uvicorn", "application:application", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "application:application", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers"]
 
 FROM dependencies AS admin
 WORKDIR /workspace

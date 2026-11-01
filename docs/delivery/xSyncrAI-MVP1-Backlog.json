@@ -181,7 +181,7 @@
       "type": "Story",
       "scope": "Core",
       "priority": "P0",
-      "status": "To Do",
+      "status": "Done",
       "assignee": "Unassigned",
       "estimate": "Unestimated",
       "depends_on": [
@@ -900,7 +900,7 @@
         "xSyncrAI-014",
         "xSyncrAI-051"
       ],
-      "acceptance_criteria": "Register, verify email, login, logout, and password-recovery pages connect to real local APIs with accessible validation and no embedded secrets."
+      "acceptance_criteria": "Register, verify email, login, logout, and password-recovery pages connect to real local APIs with accessible validation and no embedded secrets. Story 011 delivers API/email only; 052 retains the verification landing page, fragment removal, explicit CSRF-protected confirmation, initial send/resend interactions, and accessible success/error states."
     },
     {
       "id": "xSyncrAI-053",

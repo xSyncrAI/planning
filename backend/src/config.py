@@ -54,6 +54,30 @@ class Settings(BaseSettings):
             raise ValueError("Workflow timeout must be finite and positive")
         return value
 
+    account_smtp_host: str | None = None
+    account_smtp_port: int = Field(default=1025, ge=1, le=65535)
+    account_smtp_sender: str = "no-reply@xsyncrai.test"
+    account_smtp_timeout: float = Field(default=5.0, gt=0, le=30)
+    account_trusted_proxies: list[str] = []
+
+    @field_validator("account_smtp_host", "account_smtp_sender")
+    @classmethod
+    def safe_mail_setting(cls, value):
+        if value is not None and (not value or any(c.isspace() for c in value)):
+            raise ValueError("Invalid mail configuration")
+        return value
+
+    @field_validator("account_trusted_proxies")
+    @classmethod
+    def proxy_networks(cls, values):
+        import ipaddress
+
+        for value in values:
+            network = ipaddress.ip_network(value)
+            if network.prefixlen == 0:
+                raise ValueError("Explicit proxy networks required")
+        return values
+
     account_database_file: str | None = None
     account_public_origin: str = "https://localhost"
     account_trusted_origins: list[str] = ["https://localhost"]

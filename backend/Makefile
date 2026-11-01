@@ -21,7 +21,7 @@ build: install
 start: dev
 
 dev:
-	$(POETRY) run uvicorn application:application --reload --host $(HOST) --port $(PORT)
+	$(POETRY) run uvicorn application:application --reload --host $(HOST) --port $(PORT) --no-proxy-headers
 
 test:
 	$(POETRY) run pytest

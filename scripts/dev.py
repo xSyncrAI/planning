@@ -167,6 +167,7 @@ def main():
                         "uvicorn",
                         "application:application",
                         "--reload",
+                        "--no-proxy-headers",
                         "--host",
                         "127.0.0.1",
                         "--port",

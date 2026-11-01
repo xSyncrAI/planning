@@ -57,3 +57,23 @@ class AccountStore:
     def cleanup(self):
         with transaction(self.engine, self.settings) as c:
             return c.scalar(text("SELECT app.cleanup_prelogin()"))
+
+    def request_verification(self, email, source_ip, token):
+        with transaction(self.engine, self.settings) as c:
+            return c.scalar(
+                text(
+                    "SELECT app.request_verification(:email,CAST(:ip AS inet),:digest)"
+                ),
+                {"email": email, "ip": source_ip, "digest": digest(token)},
+            )
+
+    def confirm_verification(self, token):
+        with transaction(self.engine, self.settings) as c:
+            return c.scalar(
+                text("SELECT app.confirm_verification(:digest)"),
+                {"digest": digest(token)},
+            )
+
+    def cleanup_verification(self):
+        with transaction(self.engine, self.settings) as c:
+            return c.scalar(text("SELECT app.cleanup_verification()"))

@@ -123,3 +123,7 @@ These are **008's delivered contract choices for review**, not another owner's r
 | M9: intake retries | RetryIdentity, IntakeOccurrence and retry truth-table examples | 022/027 |
 
 The [fixture contract's open alignment](../product/xSyncrAI-Fixture-Contract-v0.1.md#175-owner-decisions-and-remaining-alignment) remains the source of its owner-review state. Publishing examples is not verification of the later runtime enforcement mechanisms.
+
+## Owner verification candidate 1.2.0
+
+Candidate 1.2.0 adds POST `/api/v1/auth/verification/request` and POST `/api/v1/auth/verification/confirm`, preserving registration and prior immutable releases. Request acceptance is neutral; invalid links use a route-specific `invalid_verification_token` code in the shared envelope shape. See the [verification guide](../../backend/VERIFICATION.md) for browser protections, delivery/retry behavior and the 052 UI handoff. Candidate publication awaits review and does not deliver account pages.

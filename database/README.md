@@ -97,3 +97,5 @@ only; the non-login helper owner gains necessary INSERT and CSRF row-lock rights
 See [registration maintenance](../backend/REGISTRATION.md). Application rollback
 preserves accounts; this revision requires a reviewed forward fix for schema
 rollback rather than deleting developer identities.
+
+Owner verification adds `app_0004` after registration, with durable send admission and restricted token lifecycle helpers. See the [verification guide](../backend/VERIFICATION.md) for explicit upgrade/cleanup and disposable acceptance commands.

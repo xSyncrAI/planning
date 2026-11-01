@@ -21,8 +21,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 
 from src.accounts import AccountStore
-from src.contracts.foundation import ErrorEnvelope
+from src.contracts.foundation import BusinessError, ErrorEnvelope
 from src.passwords import PasswordRejected, PasswordService, PasswordUnavailable
+from src.verification import VerificationMail, source_ip
 
 router = APIRouter(prefix="/api/v1/auth", tags=["Owner registration"])
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
@@ -72,6 +73,7 @@ class AccountRuntime:
         self.lock = threading.Lock()
         self.store = None
         self.passwords = PasswordService()
+        self.mail = VerificationMail(settings)
 
     def get_store(self):
         if not self.settings.account_database_file:
@@ -223,6 +225,132 @@ async def register(request: Request):
         )
     except PasswordRejected:
         return error(request, 422, "validation_error", "password")
+    except (SQLAlchemyError, PasswordUnavailable):
+        return error(request, 503, "dependency_unavailable")
+    except Exception:
+        return error(request, 500, "internal_error")
+
+
+class VerificationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+    email: str = Field(min_length=3, max_length=320, strict=True)
+    email_syntax = field_validator("email")(Registration.email_syntax.__func__)
+
+
+class VerificationConfirmation(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+    token: SecretStr
+
+
+class VerificationRequested(BaseModel):
+    status: Literal["verification_requested"] = "verification_requested"
+
+
+class VerificationTokenError(BusinessError):
+    code: Literal["invalid_verification_token"]
+
+
+class VerificationTokenErrorEnvelope(BaseModel):
+    error: VerificationTokenError
+
+
+class EmailVerified(BaseModel):
+    status: Literal["email_verified"] = "email_verified"
+
+
+async def verification_input(request, model):
+    runtime = request.app.state.accounts
+    store = await run_in_threadpool(runtime.get_store)
+    proof, secret = single(request, "x-csrf-token"), cookie(request)
+    if not trusted(request) or not secret or not proof or not TOKEN.fullmatch(proof):
+        return None, None, error(request, 403, "forbidden")
+    if not await run_in_threadpool(store.valid, secret, proof):
+        return None, None, error(request, 403, "forbidden")
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(raw) + len(chunk) > 65536:
+            return None, None, error(request, 422, "validation_error")
+        raw.extend(chunk)
+    try:
+        data = model.model_validate_json(raw)
+    except ValidationError:
+        return None, None, error(request, 422, "validation_error")
+    return store, data, None
+
+
+@router.post(
+    "/verification/request",
+    status_code=202,
+    response_model=VerificationRequested,
+    responses=ERRORS,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {"schema": VerificationRequest.model_json_schema()}
+            },
+        }
+    },
+)
+async def request_verification(request: Request):
+    try:
+        store, data, failure = await verification_input(request, VerificationRequest)
+        if failure is not None:
+            return failure
+        runtime = request.app.state.accounts
+        if not runtime.mail.configured():
+            return error(request, 503, "dependency_unavailable")
+        try:
+            ip = source_ip(request)
+        except ValueError:
+            return error(request, 403, "forbidden")
+        token = secrets.token_urlsafe(32)
+        recipient = await run_in_threadpool(
+            store.request_verification, data.email.lower(), ip, token
+        )
+        if recipient:
+            await run_in_threadpool(runtime.mail.send, recipient, token)
+        return JSONResponse(
+            {"status": "verification_requested"},
+            status_code=202,
+            headers={"Cache-Control": "no-store"},
+        )
+    except (SQLAlchemyError, PasswordUnavailable):
+        return error(request, 503, "dependency_unavailable")
+    except Exception:
+        return error(request, 500, "internal_error")
+
+
+@router.post(
+    "/verification/confirm",
+    response_model=EmailVerified,
+    responses={**ERRORS, 400: {"model": VerificationTokenErrorEnvelope}},
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {
+                    "schema": VerificationConfirmation.model_json_schema()
+                }
+            },
+        }
+    },
+)
+async def confirm_verification(request: Request):
+    try:
+        store, data, failure = await verification_input(
+            request, VerificationConfirmation
+        )
+        if failure is not None:
+            return failure
+        token = data.token.get_secret_value()
+        if not TOKEN.fullmatch(token) or not await run_in_threadpool(
+            store.confirm_verification, token
+        ):
+            return error(request, 400, "invalid_verification_token")
+        return JSONResponse(
+            {"status": "email_verified"}, headers={"Cache-Control": "no-store"}
+        )
     except (SQLAlchemyError, PasswordUnavailable):
         return error(request, 503, "dependency_unavailable")
     except Exception:
