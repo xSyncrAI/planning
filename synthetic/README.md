@@ -83,7 +83,7 @@ evaluation/         labels/<case>.json, batches/<batch>.json, plan-map.json, reg
 
 `synthetic/render/` turns verified 017 output into the documents the PDF and email paths ingest.
 
-- **Plan:** OpenSpec change [`render-fixture-documents`](../openspec/changes/render-fixture-documents/design.md).
+- **Plan:** OpenSpec change [`render-fixture-documents`](../openspec/changes/archive/2026-11-03-render-fixture-documents/design.md).
 - **Story record:** [xSyncrAI-018](../tasks/xSyncrAI-018.md).
 - **Scope:** development only. No held-out material, live extraction provider, adapter, rule engine, or replay execution.
 

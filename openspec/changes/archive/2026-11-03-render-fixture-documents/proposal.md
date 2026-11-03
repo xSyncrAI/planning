@@ -2,7 +2,7 @@
 
 ## Why
 
-[xSyncrAI-018](../../../tasks/xSyncrAI-018.md) must turn the structured sources that [xSyncrAI-017](../../../tasks/xSyncrAI-017.md) left under `render/` into the documents the PDF and email paths ingest. Today no invoice PDF, EML, supporting document, or FC01 file exists. The 017 labels mark every PDF location, email offset, and controlled-extractor-dependent result `pending_render`, so the 15 real-provider PDF runs, the 3 controlled runs, the DC04 notice citation, and replays Q1, Q2, Q4, and Q6 have no inputs or complete expectations. Backlog acceptance: *"Render supported synthetic invoice layouts and dated emails from structured fixtures with source locations and known extraction targets."*
+[xSyncrAI-018](../../../../tasks/xSyncrAI-018.md) must turn the structured sources that [xSyncrAI-017](../../../../tasks/xSyncrAI-017.md) left under `render/` into the documents the PDF and email paths ingest. Today no invoice PDF, EML, supporting document, or FC01 file exists. The 017 labels mark every PDF location, email offset, and controlled-extractor-dependent result `pending_render`, so the 15 real-provider PDF runs, the 3 controlled runs, the DC04 notice citation, and replays Q1, Q2, Q4, and Q6 have no inputs or complete expectations. Backlog acceptance: *"Render supported synthetic invoice layouts and dated emails from structured fixtures with source locations and known extraction targets."*
 
 ## What Changes
 

@@ -2,12 +2,12 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Progress (implemented and prepared for independent review November 3, 2026; human visual review pending) |
+| Status | Done (development renderer; independent review and human visual review passed November 3, 2026 at commit `2a7490c`) |
 | Phase / scope | Phase 2 / MVP 1 core |
 | Type / priority | Task / P0 |
 | Owner / estimate | Unassigned / Unestimated |
 | Dependencies | xSyncrAI-017 (Done; `main` at `a9df0c0`) |
-| OpenSpec change | [`render-fixture-documents`](../openspec/changes/render-fixture-documents/proposal.md) (active, 23/23 tasks) |
+| OpenSpec change | [`render-fixture-documents`](../openspec/changes/archive/2026-11-03-render-fixture-documents/proposal.md) (archived November 3, 2026; 23/23 tasks) |
 
 ## Objective
 
@@ -15,7 +15,7 @@ Render the 017 development sources into the supported invoice PDFs, dated EML me
 
 ## Approved decisions (November 3, 2026)
 
-The user approved the plan with revisions. Details are in the [design](../openspec/changes/render-fixture-documents/design.md) and [requirements](../openspec/changes/render-fixture-documents/specs/synthetic-fixture-rendering/spec.md), which were updated before coding.
+The user approved the plan with revisions. Details are in the [design](../openspec/changes/archive/2026-11-03-render-fixture-documents/design.md) and [requirements](../openspec/changes/archive/2026-11-03-render-fixture-documents/specs/synthetic-fixture-rendering/spec.md), which were updated before coding.
 
 - **Dependencies (R1):** ReportLab and pdfplumber run in a separate locked synthetic environment. The 017 generator stays standard-library only, and no service lock changes.
 - **Ingestion timing (R4).** Existing replay semantics are preserved:
@@ -55,7 +55,7 @@ The user approved the plan with revisions. Details are in the [design](../opensp
 
 ## Visual inspection (November 3, 2026): agent inspection only
 
-This is agent visual inspection, not human visual review. It was performed by the implementing assistant (Claude), who viewed images from `python -m synthetic.render inspect` (pypdfium2 at 144 dpi). The automated ink, margin, and overlap checks run separately and are not counted as this review. **Independent human review of the same images is still required at the review gate.**
+This is agent visual inspection, not human visual review. It was performed by the implementing assistant (Claude), who viewed images from `python -m synthetic.render inspect` (pypdfium2 at 144 dpi). The automated ink, margin, and overlap checks run separately and are not counted as this review. Human visual review followed separately and was approved (see [Review and archive](#review-and-archive)).
 
 | Image viewed | Size | Observed |
 | --- | --- | --- |
@@ -98,11 +98,23 @@ Recorded November 3, 2026 (uncommitted, branch `plan/xsyncrai-018-render-documen
 - **017 preservation:** the 017 generator, catalogue, tests, and golden digests are identical to `main`, and 017 `verify` matches all 200 files.
 - **Reproduced from scratch:** 017 `generate` and `verify`, then render `generate` and `verify` into fresh directories. The result is byte-identical to the default output; the suites (186 passed), ruff, OpenSpec, the backlog check, and the diff check all pass.
 - **Review bundle (outside Git):** `output/review/xsyncrai-018/`, Git-ignored. It holds the 19-page contact sheet, representative full-page images, and a manifest with image digests and the reviewed commit.
-- **Pending at the review gate:** independent human visual review of the bundle, and review of the authored controlled-path expectations.
+- **Review gate:** resolved by the independent review below.
 
 Limitations:
 
-- The visual review above is an assistant's inspection, not a human's.
+- The visual inspection section is the assistant's own inspection; the human visual review is recorded separately below.
 - PDF byte reproducibility is guaranteed only on the recorded fingerprint.
 - The citation tests need `backend/.venv`.
 - Pillow 13.0.0 and pypdfium2 5.14.0 resolved as recent transitive releases (October 2026), and are pinned by the lock.
+
+## Review and archive
+
+- **Human visual review (November 3, 2026):** the user inspected the contact sheet and the individual page images of the review bundle and approved the human visual review at commit [`2a7490c`](https://github.com/xSyncrAI/planning/commit/2a7490c8b5825f5e460b7329ce0c0390a2402372).
+- **Independent review evidence (reviewer's environment, commit `2a7490c`):**
+  - Independent generation and verification passed.
+  - 901 source-citation comparisons had zero mismatches.
+  - 181 tests passed, 3 toolchain-dependent assertions failed because the review environment differs from the recorded toolchain, and 2 backend-dependent tests were not run. **This is not an independent 186/186 pass.**
+- **Implementer's evidence, kept separate:** 186 tests passed in the locked synthetic environment on the recorded fingerprint (Python 3.13.18, reportlab 4.4.10), as recorded under Verification. The reviewer identified the three failures as toolchain-dependent. The tier-2 boundary (design R13) pins PDF bytes only to the recorded fingerprint.
+- **Not separately itemized:** the review evidence above does not separately itemize the authored controlled-path expectations (DC16, DC38, DC39, DB4, DB16). They remain as authored in `pdf_controlled.json` with their recorded rationale.
+- **Scope of Done:** the development renderer and its documents, plans, controlled-extractor test inputs, targets, completed labels, and checks, meeting the backlog acceptance for 018. Not implemented: held-out material (019), adapters and intake classification (022/024), rule execution (048), live extraction providers, and replay execution. 017's generator, catalogue, generated bytes, and golden digests are unchanged.
+- **Archive:** [`2026-11-03-render-fixture-documents`](../openspec/changes/archive/2026-11-03-render-fixture-documents/proposal.md), with 23/23 tasks. Its delta spec was synced as the new maintained [synthetic-fixture-rendering](../openspec/specs/synthetic-fixture-rendering/spec.md) specification (25 requirements, strict validation passing). Archived artifact links were deepened by one level to resolve from the archive. No merge into `main` occurred, and 019 was not started.
