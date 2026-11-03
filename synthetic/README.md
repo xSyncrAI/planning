@@ -147,3 +147,74 @@ synthetic/.venv/bin/ruff check synthetic && synthetic/.venv/bin/ruff format --ch
 
 - **Drift versus defects:** on another fingerprint, `verify` reports tier-2 differences as `toolchain_drift`. Semantic checks still run: geometry, metadata, text-layer targets, omissions, plan digests, and DC08/DC09 equality. Their failures are reported as defects, never as drift.
 - **Determinism:** render order is fixed. PDF metadata is fixed: invariant dates, content-derived `/ID`, empty Author, Subject, and Keywords. A rerun on the same toolchain is byte-identical.
+
+## Held-out sealing (xSyncrAI-019)
+
+`synthetic/heldout/` generates and seals the held-out acceptance cohort planned in manifest §7.2, §7.3, and §9.
+
+- **Plan:** OpenSpec change [`seal-heldout-fixtures`](../openspec/changes/seal-heldout-fixtures/design.md).
+- **Story record:** [xSyncrAI-019](../tasks/xSyncrAI-019.md).
+- **What is public:** the structure plan (read from the manifest at run time), scenario-type templates with value ranges, the tooling, and a commitment per sealed version.
+- **What is private:** the seed, concrete inputs, labels, and the sealed-ID mapping. They exist only in an owner-only directory outside the checkout.
+
+### Owner-run sealing
+
+The story owner runs these commands in the locked synthetic environment from the repository root. Nobody in development reads the resulting directory.
+
+```sh
+synthetic/.venv/bin/python -m synthetic.heldout init   --version v0.1-heldout-1
+synthetic/.venv/bin/python -m synthetic.heldout seal   --version v0.1-heldout-1 --publish
+synthetic/.venv/bin/python -m synthetic.heldout verify --version v0.1-heldout-1
+git add synthetic/heldout/commitments/v0.1-heldout-1.json   # the only file to commit
+```
+
+- **Private root:** the default is `~/.xsyncrai/private/heldout/<version>/`; `--private-root DIR` overrides it.
+- **Placement guard:** the tool refuses a root inside the repository (including `output/`), inside a Compose build context or bind source such as `SYNCRAI_CONFIG_DIR`, or one containing the repository.
+- **Permissions:** directories are `0700` and files `0600`; looser permissions are refused.
+- **Output:** counts, the commitment, and status only. No seed, value, label, mapping, or path is printed.
+- **Backup:** keep an encrypted backup of the private root. That is the owner's responsibility; the tool adds no encryption. A lost root cannot be recovered from the commitment.
+
+### Private root layout
+
+```
+<root>/evaluator/       seed (32 random bytes), seal.json, sealed-ids.json,
+                        structured/ (017-format tree with labels), rendered/ (018-format tree with targets)
+<root>/runtime-inputs/  <batch token>/plans/{csv,pdf}.json and <occurrence key>/<file>: submittable documents only
+<root>/commitment.json  copy of the public record
+```
+
+`runtime-inputs/` is all a harness may submit: CSV, PDF, and EML files and ordered plans with opaque keys. It is scanned for plan IDs, internal IDs, label vocabulary, layout names, the seed and its ID, and evaluator references.
+
+### Commitment and verification
+
+- **`evaluator/seal.json`** records:
+  - dataset, generator, renderer, and tool versions;
+  - the toolchain fingerprint;
+  - SHA-256 of the templates, the manifest, and the development and held-out catalogues;
+  - plan counts;
+  - `[bytes, sha256]` for every file under `evaluator/` and `runtime-inputs/` except `seed` and `seal.json`.
+- **Commitment:** `HMAC-SHA256(key = HMAC-SHA256(seed, "xsyncrai/heldout/commitment/v1"), message = seal.json bytes)`.
+- **Public record** (`synthetic/heldout/commitments/<version>.json`): format, versions, toolchain fingerprint, plan counts, the algorithm, and the commitment. It carries no seed, seed digest, path, or per-file digest.
+- **`verify` detects** a changed, missing, or extra file (named by relative path), an edited seal, a substituted seed, or an edited public record.
+- **Limit:** anyone holding the seed can reseal new content under a new commitment. The commitment's Git history dates the version actually evaluated.
+
+### Values, oracle, and separation
+
+- **Values:** templates draw new quantities, unit prices, price increases, receipt compositions, shortfalls, total discrepancies, and dates (December 2026 invoices) under the seed. A held-out case may not repeat a development case's (quantities, prices, received quantities) signature.
+- **Oracle:** expected results are written literally per template from the contract. Arithmetic only fills compared values and metrics. Tests re-derive them from the generated rows under several disposable seeds.
+- **Families** are computed from business references: shared PO lines, duplicate candidacy, pricing events, steps of one replay, and supplier base names. Sharing a CSV or batch does not join families. The families must equal the plan.
+- **Overlap:** development and held-out share no supplier IDs, names, base names, addresses, email domains, item codes, PO, receipt, or invoice numbers, record IDs, keys, Message-IDs, or (supplier, item) pricing events. Schema vocabulary, USD, EA, layouts, file names, and display words may be shared.
+- **Reuse:** the 017 and 018 engines are called through injection points with development defaults. The public CLIs keep no held-out option, and the development goldens are unchanged.
+
+### Evidence and its bounds
+
+```sh
+synthetic/.venv/bin/python -m pytest synthetic/heldout/tests                 # disposable seeds only
+synthetic/.venv/bin/python -m pytest synthetic/heldout/tests -m containers   # Docker gate
+backend/.venv/bin/python -m database.verify_evaluation                       # disposable PostgreSQL
+```
+
+- **Docker gate:** `api` and `workflow` built from the project Compose file cannot see a canary in a private root, its path, or `XSYNCRAI_HELDOUT_ROOT`, while a deliberately mounted control is detected. Without Docker the gate is unverified.
+- **Database:** the disposable-database check loads disposable rows as `xs_evaluator`. It uses the existing grants without broadening them and shows every runtime login and the app/workflow migrators are denied.
+- **Bounds:** all of this covers today's images, Compose file, grants, and service source. It does not prove isolation of future model prompts (043/049).
+- **Scope:** 019 seals only the planned 18-case cohort, its six steps, and its replay rows. 020 adds repeated or adversarial families and seals any held-out additions as a new version with this tool after a manifest revision. Real label loading waits for runtime case UUIDs (064).

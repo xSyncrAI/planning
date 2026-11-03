@@ -1,0 +1,115 @@
+# xSyncrAI-019 — Separate development and held-out labels
+
+| Field | Value |
+| --- | --- |
+| Status | In Progress (tooling implemented and prepared for independent code review November 3, 2026; owner-run sealing pending) |
+| Phase / scope | Phase 2 / MVP 1 core |
+| Type / priority | Task / P0 |
+| Owner / estimate | Unassigned / Unestimated |
+| Dependencies | xSyncrAI-006 (Done), xSyncrAI-016 (Done), xSyncrAI-017 (Done); reuses xSyncrAI-018 (Done) |
+| OpenSpec change | [`seal-heldout-fixtures`](../openspec/changes/seal-heldout-fixtures/proposal.md) (active, 15/15 tasks) |
+
+## Objective
+
+Generate and seal the held-out acceptance cohort planned in [manifest](../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md) §7.2, §7.3, and §9. Keep its ground truth inaccessible to runtime roles, containers, and model inputs, and keep related pricing events and scenario families within one split. [Backlog acceptance](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-019--separate-development-and-held-out-labels) is maintained from JSON.
+
+## Approved decisions (November 3, 2026)
+
+Details are in the [design](../openspec/changes/seal-heldout-fixtures/design.md) and [requirements](../openspec/changes/seal-heldout-fixtures/specs/synthetic-heldout-sealing/spec.md). They were updated before coding.
+
+1. Public scenario templates with private generation. The agent uses disposable seeds only; the owner runs the real seal. No real sealed directory was read or created.
+2. Genuinely new business values (quantities, prices, increases, receipt compositions, shortfalls, discrepancies, dates), with a novelty check against development signatures and an independently authored oracle.
+3. An owner-only root outside the checkout; encrypted backup is the owner's responsibility. The commitment is exactly defined and exposes no seed, seed digest, path, or per-file digest.
+4. Narrow 017/018 injection points. Development commands, catalogues, bytes, and goldens are preserved, and the public CLIs have no held-out mode.
+5. Minimal database support on the existing grants (inspected; not broadened), tested only in a disposable database.
+6. Precise overlap classes and permitted shared vocabulary. Families come from business references, not shared files or batches.
+7. Container and static checks as bounded evidence, with a required Docker gate.
+
+## Implementation (November 3, 2026)
+
+- **`synthetic/heldout/`** (locked synthetic environment):
+  - `plan.py` reads manifest §9, §7.2, and §7.3 at run time; no held-out ID is written in code.
+  - `templates.py` holds 13 family builders with public value ranges and December 2026 windows, and writes results literally.
+  - `catalogue.py` assigns seeded internal IDs, redraws on development signatures, and builds steps and transcriptions.
+  - `checks.py` covers conformance, families, overlap, leakage, and PDFs.
+  - `seal.py` implements guards, `init`, `seal`, the commitment, and `verify`; `__main__.py` is the CLI.
+  - 46 tests, including 4 under `-m containers`.
+- **017 injection points** (`synthetic/build.py`):
+  - `Generator(..., split, reserved, windows, case_pattern)`, with development defaults.
+  - Identifier, address, and name draws skip reserved development values and redraw on an internal collision.
+  - The 017 output is still byte-identical to its 200 golden digests.
+- **018 injection point** (`synthetic/render/build.py`): `Profile` (name, verifier, overlay, placement, spans, notice, step evidence, generator arguments), with development defaults. Render goldens are unchanged.
+- **Database:**
+  - `database/evaluation_store.py` provides `register_sealed_dataset` (seed digest only, 32-byte check) and `insert_labels`, after `SET LOCAL ROLE xs_evaluator`.
+  - `database/verify_evaluation.py` provides disposable-database evidence.
+  - `database/tests/test_evaluation_store.py` tests the digest guard.
+  - There is no CLI: real loading waits for runtime UUIDs (064).
+- **Documentation:**
+  - `synthetic/README.md` "Held-out sealing" covers commands, layout, commitment, verification, backup, retirement, bounds, and 019/020.
+  - `synthetic/heldout/commitments/README.md`.
+  - The manifest §1 status line.
+
+### Findings
+
+- **Pre-existing evaluator grant (not changed).** `xs_evaluator` holds `SELECT, INSERT` on `evaluation.alembic_version` as well as on `labels` and `sealed_datasets`, because 006's `GRANT ... ON ALL TABLES IN SCHEMA evaluation` runs after Alembic creates its version table. 019 neither adds nor uses it. Narrowing it would be a new evaluation migration, outside this story. It is pinned and labelled in `database.verify_evaluation`.
+- **017 identifier draws could collide internally under other seeds.** Two held-out POs drew one number in a test seed. `_id` and `_address` now redraw on a collision with another owner. Development output is unchanged, since its seed had no collision; the golden is re-verified.
+
+## Proposed follow-up (not assigned)
+
+**Narrow the evaluator grant on `evaluation.alembic_version`.** `xs_evaluator` can `SELECT` and `INSERT` on the evaluation migration version table (see Findings).
+
+- **Fix:** a reviewed evaluation migration should revoke it and update the frozen catalog expectation and `database.verify_evaluation`.
+- **Scope:** this is outside 019, which uses only the label and dataset grants and leaves this one unchanged.
+- **Status:** no backlog story owns it yet; create and assign one when the team decides.
+
+## Verification
+
+Recorded November 3, 2026 (uncommitted, branch `plan/xsyncrai-019-heldout-separation`). Every seed was disposable and every root temporary.
+
+| Check | Result |
+| --- | --- |
+| 017 preservation | `generate` and `verify`: 200 files match the golden; `backend/.venv/bin/python -m pytest synthetic/tests`: 113 passed |
+| 018 preservation | Render `generate` and `verify`: tier 1 exact, semantic checks passed; goldens unchanged |
+| `synthetic/.venv/bin/python -m pytest synthetic/tests synthetic/render/tests synthetic/heldout/tests` | 228 passed, 4 container tests deselected (113 + 73 + 42) |
+| Oracle | Under 4 seeds, price, total, coverage, ceiling, shortfall, unsupported-value, and variance results are re-derived from the generated CSV rows. Partial receipts sum to the quantity, the missing quantity is blank, the missing-PO candidate set is empty, duplicates differ in date, and the notice date precedes the effective date, which precedes the invoice date |
+| Novelty | No held-out signature equals a development signature under several seeds. A poisoned development catalogue forces a redraw, and with one attempt allowed it refuses |
+| Families and overlap | 15 components from business references equal the plan; 16 cases share one CSV without merging. A planted shared PO line fails. No overlap by class; a forced collision is redrawn, and an unrecoverable one names only its class |
+| Sealing | Placement refused inside the repository, under `output/`, under `SYNCRAI_CONFIG_DIR`, and for a root containing the repository; loose permissions refused; `init` does not overwrite a seed; the tree is `0700`/`0600` |
+| Commitment and tamper | The same seed reseals byte-identically; different seeds differ. Changed, missing, and extra files are named; an edited seal, substituted seed, and edited record are rejected. The public record holds only versions, toolchain, plan counts, algorithm, and commitment |
+| Output and leakage | CLI output carries no seed, root path, internal or plan IDs, or identifiers. The runtime-input scan passes, and a planted internal ID is caught. The public CLIs refuse held-out material and expose no held-out option |
+| Documented owner commands | `init`, `seal --publish`, and `verify` succeed with a disposable root and a throwaway version; a tampered PDF makes `verify` exit 1. The throwaway public record was deleted |
+| `backend/.venv/bin/python -m database.verify_evaluation` (Docker) | 12/12 checks passed (summarized after this table) |
+| `backend/.venv/bin/python -m pytest database/tests` | 11 passed |
+| `synthetic/.venv/bin/python -m pytest synthetic/heldout/tests -m containers` (Docker 24.0.2) | 4 passed: `compose config` shows no held-out mount or variable; `api` and `workflow` see no private root, canary, or variable; a control mount is detected. Probe containers, volumes, and images removed |
+| Static isolation | Compose mounts are only the config directory or named volumes; Dockerfiles copy no `synthetic`, `output`, or private material; service sources name no held-out location; planted violations are detected |
+| `ruff check` / `ruff format --check` | Clean for `synthetic/` and the new `database/` files |
+| `openspec validate seal-heldout-fixtures --strict`, `scripts/render_backlog.py --check`, `git diff --check`, link check | Valid; matches; clean; 0 link issues |
+| Private-material scan | No seed, seal, sealed-ID, or commitment artifact in the repository; no `~/.xsyncrai` directory created by this work |
+
+The 12 disposable-database checks:
+
+- the evaluator holds exactly the eval_0001 grants, with nothing broadened;
+- the evaluator login without `SET ROLE` is denied;
+- disposable rows insert, and the seed digest (never the seed) is stored;
+- `UPDATE`, `DELETE`, and `TRUNCATE` are denied;
+- the app, auth, client, sync, and workflow logins and capability roles are denied, and cannot `SET ROLE xs_evaluator`;
+- the app and workflow migrators are denied;
+- no app or workflow dependency on `evaluation` exists.
+
+## Remaining limits
+
+- **Owner sealing not done.** The real cohort has not been generated. 019 cannot be Done until the owner seals, commits the public record, and `verify` passes. Run this from the repository root:
+
+  ```sh
+  synthetic/.venv/bin/python -m synthetic.heldout init   --version v0.1-heldout-1
+  synthetic/.venv/bin/python -m synthetic.heldout seal   --version v0.1-heldout-1 --publish
+  synthetic/.venv/bin/python -m synthetic.heldout verify --version v0.1-heldout-1
+  git add synthetic/heldout/commitments/v0.1-heldout-1.json
+  ```
+
+- **Bounded isolation evidence.** It covers today's images, Compose file, grants, and service source. It does not prove isolation of future model prompts (043/049), and it does not cover hosts or deployments other than local Compose.
+- **Seed holder can reseal.** Anyone with the seed can reseal under a new commitment; Git history of the commitment dates the evaluated version.
+- **Tier-2 bytes are toolchain-bound.** PDF and plan bytes depend on the toolchain, so a reseal on a different fingerprint gives a different commitment. The record shows the fingerprint used.
+- **Templates mirror development semantics.** The cohort is a known-scenario acceptance set with new values, not an unseen-scenario test.
+- **Pre-existing grant.** The `evaluation.alembic_version` evaluator grant (Findings) is unchanged.
+- **Database support is minimal.** Registration and label loading have no CLI; real loading waits for runtime UUIDs (064).

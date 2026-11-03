@@ -218,8 +218,15 @@ class Cell:
 
 
 class Generator:
-    def __init__(self, catalogue, seed=None):
+    def __init__(self, catalogue, seed=None, split="development", reserved=None, windows=None, case_pattern=r"DC\d{2}"):
+        """Defaults generate the development dataset. Only the xSyncrAI-019 sealing tool passes the
+        other arguments: a private split name, development identities to avoid (`reserved`, by class),
+        its own public date windows, and its internal case-ID pattern."""
         self.catalogue = catalogue
+        self.split = split
+        self.reserved = {kind: set(values) for kind, values in (reserved or {}).items()}
+        self.windows = WINDOWS if windows is None else windows
+        self.case_pattern = case_pattern
         seed_hex = catalogue["seed"]["seed_hex"]
         self.seed = bytes.fromhex(seed_hex) if seed is None else seed
         self.stream = Stream(self.seed)
@@ -247,8 +254,8 @@ class Generator:
                     where,
                     ("plan_id", "family", "paths", "initial_outcome", "invoice"),
                 )
-                if not re.fullmatch(r"DC\d{2}", case["plan_id"]):
-                    _fail(f"{where}: plan_id must be a development case")
+                if not re.fullmatch(self.case_pattern, case["plan_id"]):
+                    _fail(f"{where}: plan_id does not match this generator's case pattern")
                 if case["plan_id"] in seen_cases:
                     _fail(f"{where}: duplicate case")
                 seen_cases.add(case["plan_id"])
@@ -272,6 +279,7 @@ class Generator:
         if len(combos) < len(groups):
             _fail("Name vocabulary too small")
         order = self.stream.permutation("names/permutation", combos)
+        order = [name for name in order if name not in self.reserved.get("supplier_base", ())]
         self.base_names = {group: order[i] for i, group in enumerate(sorted(groups))}
 
     def _unique(self, kind, value, owner):
@@ -283,21 +291,29 @@ class Generator:
 
     def _id(self, kind, prefix, path, digits, owner, contains=None):
         attempt = 0
+        reserved = self.reserved.get(kind, ())
         while True:
             value = prefix + self.stream.digits(f"{path}/{attempt}", digits)
-            if contains is None or contains in value[len(prefix) :]:
+            taken = self.registry.get(kind, {}).get(value, owner) != owner
+            if (contains is None or contains in value[len(prefix) :]) and value not in reserved and not taken:
                 return self._unique(kind, value, owner)
             attempt += 1
 
     def _address(self, path, owner):
-        number = 1 + self.stream.integer(f"{path}/number", 989)
-        street = self.stream.choice(f"{path}/street", self.vocab["streets"])
-        city = self.stream.choice(f"{path}/city", self.vocab["cities"])
-        value = f"{number} {street}, {city}"
-        return self._unique("address", value, owner)
+        attempt = 0
+        while True:
+            draw = path if attempt == 0 else f"{path}#{attempt}"
+            number = 1 + self.stream.integer(f"{draw}/number", 989)
+            street = self.stream.choice(f"{draw}/street", self.vocab["streets"])
+            city = self.stream.choice(f"{draw}/city", self.vocab["cities"])
+            value = f"{number} {street}, {city}"
+            taken = self.registry.get("address", {}).get(value, owner) != owner
+            if value not in self.reserved.get("address", ()) and not taken:
+                return self._unique("address", value, owner)
+            attempt += 1
 
     def _date(self, window, path):
-        start, days = WINDOWS[window]
+        start, days = self.windows[window]
         return start + datetime.timedelta(days=self.stream.integer(path, days))
 
     def _assign_identities(self):
@@ -795,7 +811,7 @@ class Generator:
                 "scenario": case.get("scenario"),
                 "family": case["family"],
                 "batch": b,
-                "split": "development",
+                "split": self.split,
                 "paths": case["paths"],
                 "layout": case.get("layout"),
                 "dataset_version": DATASET_VERSION,
@@ -1338,7 +1354,7 @@ class Generator:
             "generator_version": GENERATOR_VERSION,
             "catalogue_digest": self.catalogue["digest"],
             "seed_id": hashlib.sha256(self.seed).hexdigest()[:16],
-            "split": "development",
+            "split": self.split,
             "counts": {
                 "cases": len(cases),
                 "families": len({c["identity"]["family"] for c in cases}),
