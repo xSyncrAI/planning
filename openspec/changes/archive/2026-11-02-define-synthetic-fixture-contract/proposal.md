@@ -2,7 +2,7 @@
 
 ## Why
 
-xSyncrAI-016 must define the synthetic scenario and label contract before the generator (017), adapters (024), pipeline design (043), split enforcement (019), and deterministic rules (048) can proceed without guessing. The [business-scenario draft](../../../docs/product/xSyncrAI-MVP1-Business-Scenarios.md) supplies example outcomes, but its record fields are illustrative and its receipt, rounding, duplicate, layout, and split conventions were unconfirmed. Exploration with the story owner settled those fixture-level policies; this change records them as a reviewable contract and identifies the interface decisions still owned by xSyncrAI-005/008 and related stories.
+xSyncrAI-016 must define the synthetic scenario and label contract before the generator (017), adapters (024), pipeline design (043), split enforcement (019), and deterministic rules (048) can proceed without guessing. The [business-scenario draft](../../../../docs/product/xSyncrAI-MVP1-Business-Scenarios.md) supplies example outcomes, but its record fields are illustrative and its receipt, rounding, duplicate, layout, and split conventions were unconfirmed. Exploration with the story owner settled those fixture-level policies; this change records them as a reviewable contract and identifies the interface decisions still owned by xSyncrAI-005/008 and related stories.
 
 ## What Changes
 

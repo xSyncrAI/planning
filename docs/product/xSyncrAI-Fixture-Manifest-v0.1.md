@@ -1,6 +1,6 @@
 # xSyncrAI Synthetic Fixture Manifest v0.1
 
-Companion to the [fixture contract v0.1](xSyncrAI-Fixture-Contract-v0.1.md) · Story [xSyncrAI-016](../../tasks/xSyncrAI-016.md) · Draft in owner review; owner decisions of 2026-10-29 applied; 008 HTTP foundation 2.0.0 accepted on 2026-11-02 (contract §17.6)
+Companion to the [fixture contract v0.1](xSyncrAI-Fixture-Contract-v0.1.md) · Story [xSyncrAI-016](../../tasks/xSyncrAI-016.md) · v0.1, reviewed November 2, 2026 (plan only; no fixtures generated); owner decisions of 2026-10-29 applied; 008 HTTP foundation 2.0.0 accepted on 2026-11-02 (contract §17.6)
 
 ## 1. Status and boundaries
 
@@ -8,7 +8,7 @@ Companion to the [fixture contract v0.1](xSyncrAI-Fixture-Contract-v0.1.md) · S
 - **Development** entries are enumerated individually with their expected initial outcomes.
 - **Held-out** entries are a public *scenario and structure plan* only: scenario type, family, batch, path, layout, expected initial outcome, and action steps. Held-out values, inputs, seeds, concrete answer labels, and the mapping from sealed case IDs to plan entries are generated and frozen outside this repository (contract §19.4; storage pending M5).
 - Expected outcomes assume correct processing of the declared batch composition. On the PDF path, real extraction errors that change links or values are counted as end-to-end errors, not as label changes.
-- Counts here are reconciled against the [design planning targets](../../openspec/changes/define-synthetic-fixture-contract/design.md) in §3. They remain provisional until contract review and interface alignment are complete.
+- Counts here are reconciled against the [design planning targets](../../openspec/changes/archive/2026-11-02-define-synthetic-fixture-contract/design.md) in §3. They remain provisional until contract review and interface alignment are complete.
 
 ## 2. Counting units
 

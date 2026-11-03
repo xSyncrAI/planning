@@ -2,7 +2,7 @@
 
 ## Why
 
-Story [xSyncrAI-016](../../../tasks/xSyncrAI-016.md) cannot translate runtime document UUIDs back to the files it submitted. Business foundation releases 1.0.1–1.2.0 define `IntakeOccurrence.document_ids` only as an array: no release states which ID belongs to which submitted file, and same-named or byte-identical files make file name and hash unusable. The same review found that the released CSV evidence examples cite the header record for a data value, and that EML header offsets are undefined. This follow-up to [xSyncrAI-008](../../../tasks/xSyncrAI-008.md) states those semantics before intake (022, 027) and adapters (024, 026) implement them.
+Story [xSyncrAI-016](../../../../tasks/xSyncrAI-016.md) cannot translate runtime document UUIDs back to the files it submitted. Business foundation releases 1.0.1–1.2.0 define `IntakeOccurrence.document_ids` only as an array: no release states which ID belongs to which submitted file, and same-named or byte-identical files make file name and hash unusable. The same review found that the released CSV evidence examples cite the header record for a data value, and that EML header offsets are undefined. This follow-up to [xSyncrAI-008](../../../../tasks/xSyncrAI-008.md) states those semantics before intake (022, 027) and adapters (024, 026) implement them.
 
 ## What Changes
 
@@ -30,6 +30,6 @@ None.
 
 - **Contract sources:** `backend/src/contracts/foundation.py` (component descriptions and semantic validators), `backend/src/contracts/check.py` (mapping and citation checks), `backend/contracts/examples/` (corrected and new examples), and the backend contract tests.
 - **Release:** new `backend/contracts/releases/2.0.0/` with its migration plan and consumer copies under `agentic-workflow/` and `frontend/`, plus the `CURRENT` pointers. The application and workflow snapshots must stay identical to 1.2.0. Publication tooling gains consumer sync of the migration plan and the workflow consumer's 2.0.0 example requirement (design D11).
-- **Documentation:** the [HTTP contract guide](../../../docs/architecture/xSyncrAI-HTTP-Contracts.md), [contract verification](../../../backend/contracts/VERIFICATION.md), and the task record of xSyncrAI-008.
+- **Documentation:** the [HTTP contract guide](../../../../docs/architecture/xSyncrAI-HTTP-Contracts.md), [contract verification](../../../../backend/contracts/VERIFICATION.md), and the task record of xSyncrAI-008.
 - **Downstream:** 022 and 027 implement and persist the mapping. 024 and 026 produce conformant CSV and EML citations. 016 rechecks and accepts the release; 016 stays In Progress until then.
 - **Not changed:** intake endpoints, migrations, services, and existing releases.

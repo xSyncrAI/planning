@@ -2,12 +2,12 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review (008 alignment complete on November 2, 2026 with release 2.0.0; awaiting the story owner's final review before Done) |
+| Status | Done (documentation deliverable; final review passed November 2, 2026 at commit `201ade6`) |
 | Phase / scope | Phase 1 / MVP 1 core |
 | Type / priority | Spike / P0 |
 | Owner / estimate | Hao Huynh / Unestimated |
 | Dependencies | xSyncrAI-005 (Done), xSyncrAI-008 (Done); contract-level alignment, not implementation. Storage checked against 005/006; the delivered 008 interface was accepted November 2, 2026, and release 2.0.0 the same day ([contract §17.6](../docs/product/xSyncrAI-Fixture-Contract-v0.1.md#176-acceptance-of-the-delivered-008-http-foundation-recorded-2026-11-02)). |
-| OpenSpec change | [`define-synthetic-fixture-contract`](../openspec/changes/define-synthetic-fixture-contract/proposal.md) (active) |
+| OpenSpec change | [`define-synthetic-fixture-contract`](../openspec/changes/archive/2026-11-02-define-synthetic-fixture-contract/proposal.md) (archived November 2, 2026) |
 
 ## Objective
 
@@ -15,7 +15,7 @@ Produce fixture contract v0.1 and its manifest so stories 017, 018, 019, 024, 04
 
 ## Confirmed decisions
 
-Confirmed with the story owner during exploration on October 28, 2026. Details and alternatives are in the [design](../openspec/changes/define-synthetic-fixture-contract/design.md); requirements are in the change's [specs](../openspec/changes/define-synthetic-fixture-contract/specs/).
+Confirmed with the story owner during exploration on October 28, 2026. Details and alternatives are in the [design](../openspec/changes/archive/2026-11-02-define-synthetic-fixture-contract/design.md); requirements are in the change's [specs](../openspec/changes/archive/2026-11-02-define-synthetic-fixture-contract/specs/).
 
 - Multi-line invoices, at most one PO, one PO line per confirmed invoice line; repeated PO-line mappings are unsupported structure routed to review.
 - Zero tolerance; scale 3/4/2; per-line `ROUND_HALF_UP`; no input rounding; strict canonical CSV numerics.
@@ -41,13 +41,13 @@ Confirmed with the story owner during exploration on October 28, 2026. Details a
 - November 2, 2026 follow-up (story owner): no delivered contract guarantees how `IntakeOccurrence.document_ids` corresponds to submitted files. This is recorded as the blocking gap B1 rather than a note, and the harness must not assume order ([contract §17.6](../docs/product/xSyncrAI-Fixture-Contract-v0.1.md#gap-b1-document-identity-mapping-closed-2026-11-02)). OpenSpec tasks 4.1, 4.1.3, and 4.3 are reopened.
 - November 2, 2026, later (story owner): the reviewed 008 release 2.0.0 is accepted for its document mapping and citation interface, delivered on `main` in commit `7ce65d1fcfe974084cea2a2fdf6257c10d63054f`. B1 is closed by ordered, replay-stable `document_ids`, and CSV record and EML offset conventions are reconciled ([contract §17.6](../docs/product/xSyncrAI-Fixture-Contract-v0.1.md#176-acceptance-of-the-delivered-008-http-foundation-recorded-2026-11-02)). This does not approve inherited registration or verification functionality, or claim that runtime intake, persistence, or retries are implemented.
 
-## Deliverables (draft)
+## Deliverables
 
 - [Fixture contract v0.1](../docs/product/xSyncrAI-Fixture-Contract-v0.1.md): schemas, value rules, identities, layouts, provenance, checks, rounding, receipt coverage, duplicates, decisions and outcomes, exception combinations, label schema, split boundaries, and an acceptance coverage matrix (§2).
 - [Fixture manifest v0.1](../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md): 69 development invoice cases (68 initial plus one introduced by an action step), 1 file control, 16 action steps, and 38 assertions in 52 families and 20 batches (84 path runs); held-out plan of 18 cases, 15 families, 3 batches (5/13), and 6 action steps, structure only.
 - The [business-scenario draft](../docs/product/xSyncrAI-MVP1-Business-Scenarios.md) links to the contract for the conventions it supersedes.
 
-Enumerated counts differ from the design's planning targets (62 cases, 7 steps). Manifest §3 explains each difference. Counts stay provisional until the story owner's final review.
+Enumerated counts differ from the design's planning targets (62 cases, 7 steps). Manifest §3 explains each difference. These counts are the reviewed v0.1 inventory.
 
 ## Reviewer decisions (October 28, 2026)
 
@@ -183,8 +183,8 @@ Recorded November 2, 2026, for the 2.0.0 alignment. The branch was fast-forwarde
 Limitations:
 
 - This is a documentation contract only; no generator, adapter, or harness exists.
-- OpenSpec checklist 18/18. The change stays active; archive only after the story owner's final review.
-- Status is In Review. Done needs the story owner's final review of the contract and manifest.
+- OpenSpec checklist 18/18; the change is archived.
+- Done covers the documentation deliverable only, the contract and manifest. No datasets, generator, adapters, intake persistence, retries, or reconciliation features are implemented by this story.
 - Accepting the 008 interface verifies no runtime behavior. Retry handling, UUID mapping at intake, state derivation, and provenance validation remain with 022/023/027, 036/039/041, 024/026, and 043/048.
 
 ## 008 interface acceptance (November 2, 2026)
@@ -204,3 +204,9 @@ Hao Huynh, as story owner, accepted the interface choices delivered in [008 busi
   - Repeated headers are reported as ambiguous.
 
   These are checked by 16 `citations.json` cases; 016's own numbering is unchanged.
+
+## Review and archive
+
+- **Final review (November 2, 2026):** the story owner's final documentation review of the contract, manifest, specs, and task record passed at commit [`201ade6`](https://github.com/xSyncrAI/planning/commit/201ade67fc1717a683c2917871848fc4d0704572). The review was code and artifact inspection. The reviewer did not independently rerun service suites; the executed checks above are the recorded evidence.
+- **Scope of Done:** fixture contract v0.1 and its manifest, the backlog acceptance for 016. No datasets, generator, adapters, intake persistence, retries, or reconciliation features are implemented by this story. Those remain with 017–019, 022–027, 038–043, and 048. Accepting 008 release 2.0.0 does not approve its inherited registration or verification functionality.
+- **Archive:** [`2026-11-02-define-synthetic-fixture-contract`](../openspec/changes/archive/2026-11-02-define-synthetic-fixture-contract/proposal.md), with 18/18 tasks. Its three delta specs were synced as new maintained specifications, all passing strict validation: [synthetic-fixture-inputs](../openspec/specs/synthetic-fixture-inputs/spec.md) (22 requirements), [synthetic-fixture-expectations](../openspec/specs/synthetic-fixture-expectations/spec.md) (32), and [synthetic-dataset-evaluation](../openspec/specs/synthetic-dataset-evaluation/spec.md) (15). Archived artifact links were deepened by one level to resolve from the archive. No merge into `main` or branch deletion occurred.

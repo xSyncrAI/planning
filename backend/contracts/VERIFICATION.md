@@ -33,7 +33,7 @@ User review and archival were authorized November 1, 2026. Aggregate contract ch
 
 ## Follow-up: intake mapping and citation semantics (unpublished, November 2, 2026)
 
-Executed in an isolated worktree for change [`clarify-intake-document-mapping`](../../openspec/changes/clarify-intake-document-mapping/proposal.md). Each service environment was created by its documented locked install. Nothing was published. All existing releases, consumer copies, and `CURRENT` pointers are byte-identical to `origin/main`, and no lockfile changed.
+Executed in an isolated worktree for change [`clarify-intake-document-mapping`](../../openspec/changes/archive/2026-11-02-clarify-intake-document-mapping/proposal.md). Each service environment was created by its documented locked install. Nothing was published. All existing releases, consumer copies, and `CURRENT` pointers are byte-identical to `origin/main`, and no lockfile changed.
 
 | Check | Result |
 | --- | --- |

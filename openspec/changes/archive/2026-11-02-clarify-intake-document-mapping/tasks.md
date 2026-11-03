@@ -46,7 +46,7 @@
   - the 2.0.0 foundation differs from 1.2.0 only in descriptions, `uniqueItems` on `document_ids`, and `info.version`;
   - the agentic-workflow and frontend `CURRENT` files name 2.0.0;
   - the 1.0.0–1.2.0 release bytes are unchanged.
-- [x] 4.2 Update the [HTTP contract guide](../../../docs/architecture/xSyncrAI-HTTP-Contracts.md):
+- [x] 4.2 Update the [HTTP contract guide](../../../../docs/architecture/xSyncrAI-HTTP-Contracts.md):
   - the current release, the follow-up's status, and its version decision;
   - the ordered mapping and full-acceptance scope;
   - the CSV and EML citation rules, including that the 1.0.1–1.2.0 CSV examples are schema-valid but semantically incorrect;

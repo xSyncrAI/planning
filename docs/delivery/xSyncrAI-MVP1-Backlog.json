@@ -252,7 +252,7 @@
       "type": "Spike",
       "scope": "Core",
       "priority": "P0",
-      "status": "In Review",
+      "status": "Done",
       "assignee": "Hao Huynh",
       "estimate": "Unestimated",
       "depends_on": [

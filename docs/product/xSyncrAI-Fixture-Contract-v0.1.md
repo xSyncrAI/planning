@@ -1,10 +1,10 @@
 # xSyncrAI Synthetic Fixture Contract v0.1
 
-Procure-to-pay Business Pack · Story [xSyncrAI-016](../../tasks/xSyncrAI-016.md) · Draft in owner review; storage alignment with 005/006, owner decisions, and acceptance of the 008 HTTP foundation 2.0.0 recorded (§17.4–§17.6)
+Procure-to-pay Business Pack · Story [xSyncrAI-016](../../tasks/xSyncrAI-016.md) · v0.1, reviewed November 2, 2026 (documentation deliverable); storage alignment with 005/006, owner decisions, and acceptance of the 008 HTTP foundation 2.0.0 recorded (§17.4–§17.6)
 
 ## 1. Status and authority
 
-This contract defines the synthetic fixture inputs, expected labels, and evaluation boundaries for fixture version v0.1. Its requirements are specified in the OpenSpec change [`define-synthetic-fixture-contract`](../../openspec/changes/define-synthetic-fixture-contract/proposal.md), and its rationale and rejected alternatives are in the [design](../../openspec/changes/define-synthetic-fixture-contract/design.md). The case inventory is in the [fixture manifest](xSyncrAI-Fixture-Manifest-v0.1.md).
+This contract defines the synthetic fixture inputs, expected labels, and evaluation boundaries for fixture version v0.1. Its requirements are specified in the OpenSpec change [`define-synthetic-fixture-contract`](../../openspec/changes/archive/2026-11-02-define-synthetic-fixture-contract/proposal.md), and its rationale and rejected alternatives are in the [design](../../openspec/changes/archive/2026-11-02-define-synthetic-fixture-contract/design.md). The case inventory is in the [fixture manifest](xSyncrAI-Fixture-Manifest-v0.1.md).
 
 - **Fixture contract, not product policy.** Rules marked *fixture assumption* apply to v0.1 fixtures only. They do not settle product-wide tolerances, amendment authority, review authority, or input support.
 - **Logical, not physical.** This contract defines logical types, keys, and semantics. Supported capacities for numbers, identifiers, keys, text, and line numbers are adopted from the 005/006 schema as fixture and adapter limits (§5.5). API names and representations follow the story 008 business foundation 2.0.0, which the story owner accepted on 2026-11-02 (§17.6). §17.4 records what the delivered schema supports. Schema support is not owner sign-off, and no agreement with the owning stories is implied.
@@ -838,7 +838,7 @@ Column meanings:
 
 Story 008's [HTTP mapping and examples](../architecture/xSyncrAI-HTTP-Contracts.md#016-alignment-handoff) were cross-checked and accepted by the story owner on 2026-11-02 (§17.6). The same day, the story owner accepted the reviewed release 2.0.0, which states the ordered document mapping and citation conventions. All 008 alignment items are closed for fixture v0.1: the stale current outcome over HTTP, enum and field names, decimal strings, identifier exchange including document identity mapping, and the intake retry contract. The backlog dependency on 008, which is Done, stays in place.
 
-**Remaining before Done:** the story owner's final review of this contract and the manifest against backlog acceptance, while 016 is In Review.
+**Final review:** the story owner's final documentation review of this contract and the manifest passed on 2026-11-02 at commit `201ade6`, by artifact inspection. No generator, adapter, or harness exists (§1).
 
 Everything else in §17.3–§17.4, and the runtime enforcement listed in §17.6, is an implementation obligation already defined for another story. This includes adapters (024), provenance validation (026), snapshot validation (038, 041), import (039), decisions (040), Decimal context (048), and held-out isolation (019). None of it blocks 016, and no agreement by those owners is claimed.
 

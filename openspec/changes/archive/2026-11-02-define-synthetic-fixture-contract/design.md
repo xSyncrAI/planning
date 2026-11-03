@@ -2,7 +2,7 @@
 
 ## Context
 
-See proposal.md for motivation. The repository has three independent scaffolds and no persistence, intake adapters, generator, or reconciliation rules. Relevant constraints come from the [architecture](../../../docs/architecture/SyncrAI-MVP1-Architecture.md) (decimal strings/`NUMERIC`, frozen batch snapshot and invoice registry, separate processing/outcome/freshness dimensions in §7, labels outside workflow access), the [feature table](../../../docs/product/SyncrAI-MVP1-Features.md) (predefined formats, a few known PDF layouts), the [roadmap](../../../docs/product/SyncrAI_Product_Context_and_Roadmap.md) (one currency, one PO per invoice, multi-PO allocation deferred), the [intake design](../../../docs/architecture/xSyncrAI-Accounts-and-Intake.md) (PDF, CSV, TXT, EML), and the [scenario draft](../../../docs/product/xSyncrAI-MVP1-Business-Scenarios.md).
+See proposal.md for motivation. The repository has three independent scaffolds and no persistence, intake adapters, generator, or reconciliation rules. Relevant constraints come from the [architecture](../../../../docs/architecture/SyncrAI-MVP1-Architecture.md) (decimal strings/`NUMERIC`, frozen batch snapshot and invoice registry, separate processing/outcome/freshness dimensions in §7, labels outside workflow access), the [feature table](../../../../docs/product/SyncrAI-MVP1-Features.md) (predefined formats, a few known PDF layouts), the [roadmap](../../../../docs/product/SyncrAI_Product_Context_and_Roadmap.md) (one currency, one PO per invoice, multi-PO allocation deferred), the [intake design](../../../../docs/architecture/xSyncrAI-Accounts-and-Intake.md) (PDF, CSV, TXT, EML), and the [scenario draft](../../../../docs/product/xSyncrAI-MVP1-Business-Scenarios.md).
 
 xSyncrAI-016 depends on xSyncrAI-005 (DDL) and xSyncrAI-008 (HTTP contracts). This design was drafted while both were To Do, so it fixes logical semantics and states physical/interface assumptions as alignment dependencies rather than guesses. 005 (reviewed data model and reference SQL), 006 (migrations and service roles), and 008 (HTTP contract foundation) are now Done. D13 records the alignment against the delivered storage, and D15 records the story owner's acceptance of the delivered 008 interface.
 
@@ -98,7 +98,7 @@ Development planning counts (provisional until the exact manifest):
 | File-level controls | Unsupported TXT | 1 file |
 | Action steps | Duplicate sequence (3), resolve one issue (1), injected correction + rerun (2), unchanged rerun (1) | 7 steps |
 
-These were planning targets. The enumerated [manifest](../../../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md) §3 reconciles them to 69 invoice cases (68 in initial batch compositions plus one introduced by an action step), 1 file control, and 16 action steps, and explains each difference.
+These were planning targets. The enumerated [manifest](../../../../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md) §3 reconciles them to 69 invoice cases (68 in initial batch compositions plus one introduced by an action step), 1 file control, and 16 action steps, and explains each difference.
 
 Contract cases are CSV-only unless the rule concerns PDF/EML handling. Each DB15/DB16-style fixture uses its own confirmed supplier and PO so unknown or malformed values block only their own PO lines.
 
