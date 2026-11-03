@@ -58,6 +58,9 @@ def sync_consumers(version):
         for name in names:
             (target / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source / name, target / name)
+        if manifest.get("migration_plan_sha256"):
+            # The subset keeps the plan digest, so the plan itself must travel too.
+            shutil.copyfile(source / "migration-plan.md", target / "migration-plan.md")
         (target / "manifest.json").write_bytes(canonical(subset))
         (ROOT / folder / "contracts/CURRENT").write_text(version + "\n")
 

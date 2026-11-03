@@ -26,3 +26,27 @@ All 12 tasks are complete. Isolated containers, network and two evidence volumes
 ## Review and archive
 
 Archived November 1, 2026 as [2026-11-01-define-shared-http-contracts](../openspec/changes/archive/2026-11-01-define-shared-http-contracts/proposal.md), with all 12 tasks complete. Maintained [shared HTTP](../openspec/specs/shared-http-contracts/spec.md) and [business API](../openspec/specs/business-api-contracts/spec.md) specifications contain all 16 requirements. Aggregate contract checks and strict change/spec validation passed again during archival. Release artifacts remain immutable; 016 owner agreement remains pending.
+
+## Follow-up: intake document mapping and citation semantics (proposed November 2, 2026)
+
+OpenSpec change [`clarify-intake-document-mapping`](../openspec/changes/clarify-intake-document-mapping/proposal.md) (active; candidate 2.0.0 published November 2, 2026, **not reviewed**). It resolves 016 gap B1: no earlier release states how `IntakeOccurrence.document_ids` corresponds to submitted files.
+
+- **Approved direction:**
+  - one distinct document ID per admitted submitted file, in the order of the payload-equality file list;
+  - admission establishes identity and mapping only, not scanning, validation, or permission to parse; partial admission is outside the guarantee;
+  - identical ordered mapping on replay;
+  - distinct entries for same-named or byte-identical files;
+  - persistence mechanism left to 022 and 027.
+- **Also clarified:** CSV `record` counts the header as record 1, so `INV-007` in the first data row is record 2. EML header and body offsets are code points into the exact stored value, and `text_raw` equals the slice. A repeated header is not cited by location and never silently selected.
+- **User decisions (November 2):** 008 stays Done, with this tracked as a follow-up pending review; 016 stays In Progress until its separate alignment review; version 2.0.0 with a migration plan; publish as an unreviewed candidate.
+- **1.2.0 review evidence, reported and not approved:** the 1.2.0 manifest state is `candidate`. The 011 task records "candidate 1.2.0 awaits review", and its archive entry records only the user's choice to sync and archive the story. No release review is recorded for 1.2.0 or 1.1.0; only 1.0.1 has a recorded review (HTTP guide).
+- **Implemented (working sources only):**
+  - descriptions on `IntakeOccurrence`, `CsvLocation`, `EmlLocation`, and `EvidenceReference`;
+  - `uniqueItems` on `document_ids`;
+  - validators for distinct document IDs and the EML code-point slice length;
+  - three CSV examples corrected to record 2;
+  - new `intake-mapping.json` (10 cases) and `citations.json` (16 cases) with `check.py` checkers, required for releases after 1.2.0;
+  - 31 new backend tests.
+- **Compatibility:** the comparator flags `IntakeOccurrence` (`uniqueItems`) as breaking, and validators narrow `EvidenceReference` without changing its shape. This is safe for receivers and incompatible for senders and producers ([assessment](../openspec/changes/clarify-intake-document-mapping/design.md#compatibility-assessment-implementation-november-2-2026)). The release is a major with a [migration plan](../backend/contracts/migration-plans/2.0.0.md). No delivered business-component user exists, and 2.0.0 introduces no `/api/v2`.
+- **Verification after publication:** aggregate contracts, backend (184 tests), workflow (65 tests), and frontend (28 tests plus the consumer check) all PASS. 1.0.0–1.2.0 bytes and earlier consumer copies are unchanged, and the 2.0.0 application and workflow snapshots are byte-identical to 1.2.0. Two publication-tooling defects were found before publishing and fixed with tests: consumer sync of the migration plan, and the workflow consumer's example requirement ([details](../backend/contracts/VERIFICATION.md)).
+- **Remaining:** user review of candidate 2.0.0. It carries the unreviewed 1.1.0 and 1.2.0 application operations without approving them. Then the archive workflow for this change. 016 rechecks 2.0.0 in its own alignment review; B1 closes only on its owner's acceptance.

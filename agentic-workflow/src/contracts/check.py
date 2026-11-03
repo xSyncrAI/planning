@@ -9,6 +9,9 @@ from jsonschema import Draft202012Validator, FormatChecker
 from src.contracts.export import export
 
 SERVICE = Path(__file__).resolve().parents[2]
+# Releases from 2.0.0 carry intake-mapping and citation examples.
+SEMANTIC_EXAMPLES = {"examples/intake-mapping.json", "examples/citations.json"}
+SEMANTIC_EXAMPLES_SINCE = (2, 0, 0)
 
 
 def main():
@@ -22,8 +25,15 @@ def main():
         "examples/components.json",
         "examples/retries.json",
     }
+    if tuple(map(int, version.split("."))) >= SEMANTIC_EXAMPLES_SINCE:
+        required |= SEMANTIC_EXAMPLES
     if set(manifest["artifacts"]) != required or manifest["version"] != version:
         raise ValueError("Incomplete workflow release manifest")
+    if manifest.get("migration_plan_sha256") and (
+        hashlib.sha256((path / "migration-plan.md").read_bytes()).hexdigest()
+        != manifest["migration_plan_sha256"]
+    ):
+        raise ValueError("Consumer migration plan drift")
     for filename, record in manifest["artifacts"].items():
         if Path(filename).is_absolute() or ".." in Path(filename).parts:
             raise ValueError("Invalid artifact path")

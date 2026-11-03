@@ -1,13 +1,23 @@
 """Local release validation; check mode never modifies artifacts."""
 
+import csv
 import hashlib
+import io
 import json
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
 from src.contracts.export import export
-from src.contracts.foundation import MODEL_MAP, export_foundation
+from src.contracts.foundation import (
+    MODEL_MAP,
+    EvidenceReference,
+    IntakeOccurrence,
+    export_foundation,
+)
+
+SEMANTIC_EXAMPLES = ("examples/intake-mapping.json", "examples/citations.json")
+SEMANTIC_EXAMPLES_SINCE = (2, 0, 0)
 
 SERVICE = Path(__file__).resolve().parents[2]
 
@@ -37,6 +47,83 @@ def retry_outcome(case):
     return "new_decision" if case["expected_version_matches"] else "version_conflict"
 
 
+def mapping_outcome(case):
+    """Ordered intake mapping assertions; no persistence or upload service."""
+    response = case["response"]
+    ids = response["document_ids"]
+    if len(set(ids)) != len(ids):
+        return "duplicate_document_ids"
+    IntakeOccurrence.model_validate(response)
+    if len(ids) != len(case["submitted"]):
+        return "length_mismatch"
+    retry = case.get("retry")
+    if retry is None:
+        return "mapped"
+    if retry["submitted"] != case["submitted"]:
+        return (
+            "idempotency_conflict" if retry["response"] is None else "replay_mismatch"
+        )
+    return "replay" if retry["response"] == response else "replay_mismatch"
+
+
+def citation_outcome(case):
+    """Resolve a citation against its synthetic source and compare cited text."""
+    location, source = case["location"], case["source"]
+    reference = {
+        "occurrence_id": "00000000-0000-4000-8000-000000000001",
+        "document_id": "00000000-0000-4000-8000-000000000002",
+        "source_record_id": None,
+        "source_record_key": None,
+        "source_identifier": None,
+        "content_hash": "0" * 64,
+        "location": location,
+        "text_raw": case["text_raw"],
+        "text_normalized": None,
+    }
+    try:
+        EvidenceReference.model_validate(reference)
+    except ValueError:
+        return "invalid_reference"
+    if source["kind"] != location["kind"]:
+        return "invalid_reference"
+    if location["kind"] == "csv":
+        records = list(csv.reader(io.StringIO(source["text"], newline="")))
+        if location["record"] > len(records):
+            return "record_not_found"
+        header, row = records[0], records[location["record"] - 1]
+        if header.count(location["column"]) != 1:
+            return "column_not_found"
+        index = header.index(location["column"])
+        if index >= len(row):
+            return "column_not_found"
+        cited = row[index]
+    else:
+        if location["part"] == "header":
+            name = location["header_name"].lower()
+            values = [v for n, v in source["headers"] if n.lower() == name]
+            if not values:
+                return "header_not_found"
+            if len(values) > 1:
+                return "repeated_header_ambiguous"
+            value = values[0]
+        else:
+            value = source["body"].replace("\r\n", "\n").replace("\r", "\n")
+        if location["end"] > len(value):
+            return "offset_out_of_range"
+        cited = value[location["start"] : location["end"]]
+    return "supported" if cited == case["text_raw"] else "text_mismatch"
+
+
+def check_semantic_examples(path):
+    mapping = json.loads((path / "examples/intake-mapping.json").read_text())
+    for case in mapping["cases"]:
+        if mapping_outcome(case) != case["expected"]:
+            raise ValueError("Intake mapping assertion mismatch: " + case["name"])
+    for case in json.loads((path / "examples/citations.json").read_text())["cases"]:
+        if citation_outcome(case) != case["expected"]:
+            raise ValueError("Citation assertion mismatch: " + case["name"])
+
+
 def check_release(path, *, semantic=True, require_workflow=True):
     manifest = json.loads((path / "manifest.json").read_text())
     required = {
@@ -47,6 +134,10 @@ def check_release(path, *, semantic=True, require_workflow=True):
     }
     if require_workflow:
         required.add("workflow.openapi.json")
+    from src.contracts.compatibility import version_tuple
+
+    if version_tuple(manifest["version"]) >= SEMANTIC_EXAMPLES_SINCE:
+        required.update(SEMANTIC_EXAMPLES)
     if not required.issubset(manifest["artifacts"]):
         raise ValueError("Incomplete contract manifest")
     if manifest["version"] != path.name:
@@ -102,6 +193,8 @@ def check_release(path, *, semantic=True, require_workflow=True):
     for case in json.loads((path / "examples/retries.json").read_text()):
         if retry_outcome(case) != case["expected"]:
             raise ValueError("Retry assertion mismatch: " + case["name"])
+    if set(SEMANTIC_EXAMPLES).issubset(manifest["artifacts"]):
+        check_semantic_examples(path)
     return manifest
 
 

@@ -380,7 +380,7 @@
       "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "location": {
         "kind": "csv",
-        "record": 1,
+        "record": 2,
         "column": "invoice_number"
       },
       "text_raw": "INV-007",
@@ -452,7 +452,7 @@
       "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "location": {
         "kind": "csv",
-        "record": 1,
+        "record": 2,
         "column": "invoice_number"
       },
       "text_raw": "INV-007",
@@ -473,7 +473,7 @@
       "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "location": {
         "kind": "csv",
-        "record": 1,
+        "record": 2,
         "column": "invoice_number"
       },
       "text_raw": "INV-007",

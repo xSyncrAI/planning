@@ -178,9 +178,22 @@ Offset = Annotated[int, Field(strict=True, ge=0)]
 
 
 class CsvLocation(Closed):
+    """CSV citation; the header is record 1, so the first data row is record 2."""
+
     kind: Literal["csv"]
-    record: PositiveInt
-    column: SourceIdentifier
+    record: Annotated[
+        PositiveInt,
+        Field(
+            description=(
+                "1-based physical CSV record number counting the header as record 1;"
+                " a quoted field containing line breaks stays in one record."
+            )
+        ),
+    ]
+    column: Annotated[
+        SourceIdentifier,
+        Field(description="Header field name of the cited column."),
+    ]
 
 
 class PdfLocation(Closed):
@@ -198,11 +211,28 @@ class PdfLocation(Closed):
 
 
 class EmlLocation(Closed):
+    """EML citation using 0-based code-point offsets, start inclusive, end exclusive.
+
+    Body offsets index the decoded body with CRLF and lone CR converted to LF.
+    Header offsets index that field's raw value exactly as the email version
+    stores it under its normalization version, excluding the name and colon.
+    A name-only header location is valid only for a field occurring once
+    (case-insensitive); a repeated field is not cited and is reported as
+    ambiguous rather than resolved by choosing an occurrence.
+    """
+
     kind: Literal["eml"]
     part: Literal["header", "body"]
-    header_name: SourceIdentifier | None
-    start: Offset
-    end: Offset
+    header_name: Annotated[
+        SourceIdentifier | None,
+        Field(description="Field name for a header citation; null for the body."),
+    ]
+    start: Annotated[
+        Offset, Field(description="Inclusive code-point offset into the cited value.")
+    ]
+    end: Annotated[
+        Offset, Field(description="Exclusive code-point offset into the cited value.")
+    ]
 
     @model_validator(mode="after")
     def consistent(self):
@@ -214,6 +244,8 @@ class EmlLocation(Closed):
 
 
 class EvidenceReference(Closed):
+    """Evidence citation; text_raw is the exact cited source text."""
+
     occurrence_id: ApplicationId
     document_id: ApplicationId
     source_record_id: ApplicationId | None
@@ -223,8 +255,25 @@ class EvidenceReference(Closed):
     location: Annotated[
         CsvLocation | PdfLocation | EmlLocation, Field(discriminator="kind")
     ]
-    text_raw: StrictStr
+    text_raw: Annotated[
+        StrictStr,
+        Field(
+            description=(
+                "Exact cited text: the RFC 4180-parsed CSV field value, or the EML"
+                " slice from start to end of the canonical body or stored header value."
+            )
+        ),
+    ]
     text_normalized: StrictStr | None
+
+    @model_validator(mode="after")
+    def cited_span(self):
+        location = self.location
+        if isinstance(location, EmlLocation) and (
+            len(self.text_raw) != location.end - location.start
+        ):
+            raise ValueError("EML text_raw must be the cited code-point slice")
+        return self
 
 
 class AnalysisMetadata(Closed):
@@ -300,8 +349,31 @@ class RetryIdentity(Closed):
 
 
 class IntakeOccurrence(Closed):
+    """Fully admitted intake: one document per listed file, in submitted order.
+
+    Position i identifies the document admitted for position i of the payload's
+    ordered file list, the list used for payload equality. A replay with the same
+    retry identity and payload returns the same occurrence and identical list.
+    Same-named or byte-identical files keep distinct entries. Admission
+    establishes identity and mapping only, not scanning, validation or
+    permission to parse; later quarantine or failure keeps the ID and position.
+    Partial admission is outside this component's guarantee.
+    """
+
     occurrence_id: ApplicationId
-    document_ids: list[ApplicationId]
+    document_ids: Annotated[
+        list[ApplicationId],
+        Field(
+            description="Distinct document UUIDs in submitted file order.",
+            json_schema_extra={"uniqueItems": True},
+        ),
+    ]
+
+    @model_validator(mode="after")
+    def distinct_documents(self):
+        if len(set(self.document_ids)) != len(self.document_ids):
+            raise ValueError("Each admitted file has a distinct document ID")
+        return self
 
 
 MODELS = [

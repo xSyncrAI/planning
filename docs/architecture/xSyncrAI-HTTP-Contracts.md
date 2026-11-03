@@ -1,6 +1,6 @@
 # xSyncrAI HTTP contracts
 
-Story [008](../../tasks/xSyncrAI-008.md) publishes the HTTP foundation. The current release is **1.0.1, reviewed November 1, 2026**. Its immutable manifest retains the original candidate publication state; review is recorded in the task archive. Version 1.0.0 remains immutable; 1.0.1 adds explicit valid Swagger response examples without changing wire shapes. It introduces no account, upload, case, analysis-job or decision endpoint. The live diagnostic stays synchronous and database/model independent.
+Story [008](../../tasks/xSyncrAI-008.md) publishes the HTTP foundation. The `CURRENT` pointer names **2.0.0, an unreviewed candidate** (see the follow-up section below). Candidates 1.1.0 and 1.2.0 also have no recorded review. The last reviewed release is **1.0.1, reviewed November 1, 2026**. Its immutable manifest retains the original candidate publication state; review is recorded in the task archive. Version 1.0.0 remains immutable; 1.0.1 adds explicit valid Swagger response examples without changing wire shapes. It introduces no account, upload, case, analysis-job or decision endpoint. The live diagnostic stays synchronous and database/model independent.
 
 ## Inspect the contracts
 
@@ -127,3 +127,19 @@ The [fixture contract's open alignment](../product/xSyncrAI-Fixture-Contract-v0.
 ## Owner verification candidate 1.2.0
 
 Candidate 1.2.0 adds POST `/api/v1/auth/verification/request` and POST `/api/v1/auth/verification/confirm`, preserving registration and prior immutable releases. Request acceptance is neutral; invalid links use a route-specific `invalid_verification_token` code in the shared envelope shape. See the [verification guide](../../backend/VERIFICATION.md) for browser protections, delivery/retry behavior and the 052 UI handoff. Candidate publication awaits review and does not deliver account pages.
+
+## Intake mapping and citation follow-up: candidate 2.0.0
+
+Active change [`clarify-intake-document-mapping`](../../openspec/changes/clarify-intake-document-mapping/proposal.md) published these rules as **candidate 2.0.0 on November 2, 2026; it is not reviewed**. The release is a major with a [migration plan](../../backend/contracts/migration-plans/2.0.0.md), preserved in the release. The comparator classifies the `document_ids` `uniqueItems` constraint as breaking, and validators narrow `EvidenceReference` without changing its shape ([compatibility assessment](../../openspec/changes/clarify-intake-document-mapping/design.md#compatibility-assessment-implementation-november-2-2026)). Contract release 2.0.0 introduces no `/api/v2`: live routes stay under `/api/v1`, `/internal/v1`, and health. Its application and workflow snapshots are byte-identical to 1.2.0's. It therefore carries the owner registration (1.1.0) and verification (1.2.0) operations unchanged, and publishing it approves neither those candidates nor their functionality.
+
+- **Ordered mapping:**
+  - An `IntakeOccurrence` lists exactly one distinct document UUID per admitted file, in the order of the payload's ordered file list, the list used for payload equality.
+  - A replay with the same retry identity and payload returns the same occurrence and identical list.
+  - Same-named and byte-identical files keep distinct entries.
+  - Admission establishes identity and mapping only. It does not establish scanning, validation, or permission to parse, and later quarantine or failure keeps the ID and position.
+  - Partial admission is outside the component's guarantee.
+  - Intake (022, 027) persists enough to reproduce the mapping, by a mechanism it chooses, and defines the ordered file list for staged flows.
+- **CSV citations:** `record` is 1-based and counts the header as record 1, so the first data row is record 2. `text_raw` is the RFC 4180-parsed field value. The 1.0.1–1.2.0 `csv-evidence`, `same-hash-new-occurrence`, and `no-label-leak` examples are schema-valid but semantically incorrect: they cite record 1 for a data value. Their working copies now use record 2, and released copies stay unchanged.
+- **EML citations:** offsets are 0-based code points, start inclusive and end exclusive. Body offsets index the LF-canonical decoded body. Header offsets index the field's raw value exactly as the email version stores it under its normalization version, excluding the name and colon. `text_raw` equals the slice.
+- **Repeated headers:** a name-only header location is valid only for a field that occurs once, compared case-insensitively. A repeated field is not cited, is reported explicitly as ambiguous, and is never resolved by choosing an occurrence.
+- **Checks:** `examples/intake-mapping.json` and `examples/citations.json` are required for 2.0.0 and later releases, including by the workflow consumer. `check.py` evaluates them against synthetic sources. Schema-only consumers cannot enforce slice equality.
