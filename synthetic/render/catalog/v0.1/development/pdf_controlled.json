@@ -1,0 +1,150 @@
+{
+  "description": "Authored expectations for the controlled-extractor cases DC16, DC38, DC39 and the DB4/DB16 PO lines (xSyncrAI-018 design R9). Derived from fixture contract v0.1 sections 10.2, 12.3-12.6 and 13 alone; no rule engine or 048 output. Expected fields describe the printed document; these links, checks, issues and PO-line labels describe correct processing of the declared controlled-extractor output.",
+  "batches": {
+    "DB04": {
+      "po_lines": {
+        "P16/1": {
+          "participants": [
+            {
+              "case": "DC16",
+              "line": "1",
+              "class": "potential",
+              "results": {
+                "receipt_coverage": {
+                  "result": "unable_to_evaluate",
+                  "code": null,
+                  "because": ["unconfirmed_link"]
+                },
+                "po_quantity_ceiling": {
+                  "result": "unable_to_evaluate",
+                  "code": null,
+                  "because": ["unconfirmed_link"]
+                }
+              }
+            }
+          ],
+          "contributing_receipts": ["R16/1"],
+          "receipt_coverage": {
+            "result": "pass",
+            "confirmed_demand": "0",
+            "potential_demand": "12",
+            "limit": "12"
+          },
+          "po_quantity_ceiling": {
+            "result": "pass",
+            "confirmed_demand": "0",
+            "potential_demand": "12",
+            "limit": "12"
+          }
+        }
+      },
+      "cases": {
+        "DC16": {
+          "rationale": "The injected PO value is not in the snapshot: po_link unable_to_evaluate (missing_po), as for DC18. The extracted item code is unverified (contract 12.5 C3), so the trustworthy candidate set is all of the confirmed supplier's PO lines (P16/1); 12 units are potential demand there.",
+          "links": {
+            "supplier": {"expected": "S16", "basis": "exact_supplier_id"},
+            "po": {"expected": null, "basis": "not_found"},
+            "lines": {"1": {"expected": null, "basis": "unconfirmed", "candidates": ["P16/1"]}}
+          },
+          "checks": {
+            "invoice": {
+              "template": "invoice_no_po",
+              "set": {
+                "po_link": {"result": "unable_to_evaluate", "code": "missing_po", "because": ["po_number_not_found"]}
+              }
+            },
+            "lines": {"1": {"template": "line_link_unavailable"}}
+          },
+          "issues": []
+        }
+      }
+    },
+    "DB16": {
+      "po_lines": {
+        "P39/1": {
+          "participants": [
+            {
+              "case": "DC38",
+              "line": "1",
+              "class": "potential",
+              "results": {
+                "receipt_coverage": {
+                  "result": "unable_to_evaluate",
+                  "code": null,
+                  "because": ["unconfirmed_link"]
+                },
+                "po_quantity_ceiling": {
+                  "result": "unable_to_evaluate",
+                  "code": null,
+                  "because": ["unconfirmed_link"]
+                }
+              }
+            },
+            {
+              "case": "DC39",
+              "line": "1",
+              "class": "confirmed",
+              "results": {
+                "receipt_coverage": {
+                  "result": "unable_to_evaluate",
+                  "code": null,
+                  "because": ["potential_demand_exceeds_limit"]
+                },
+                "po_quantity_ceiling": {
+                  "result": "unable_to_evaluate",
+                  "code": null,
+                  "because": ["potential_demand_exceeds_limit"]
+                }
+              }
+            }
+          ],
+          "contributing_receipts": ["R39/1"],
+          "receipt_coverage": {
+            "result": "unable_to_evaluate",
+            "code": null,
+            "because": ["potential_demand_exceeds_limit"],
+            "confirmed_demand": "10",
+            "potential_demand": "8",
+            "limit": "10"
+          },
+          "po_quantity_ceiling": {
+            "result": "unable_to_evaluate",
+            "code": null,
+            "because": ["potential_demand_exceeds_limit"],
+            "confirmed_demand": "10",
+            "potential_demand": "8",
+            "limit": "10"
+          }
+        }
+      },
+      "cases": {
+        "DC38": {
+          "rationale": "No PO is printed: po_link unable_to_evaluate (missing_po). The item code is extracted from a PDF and unverified (contract 12.5 C3), so it cannot narrow the set: the candidate set is all of supplier S38's PO lines (P39/1), unlike the CSV-verified E1 case DC36 whose set is empty. 8 units are potential demand on P39/1.",
+          "links": {
+            "supplier": {"expected": "S38", "basis": "exact_supplier_id"},
+            "po": {"expected": null, "basis": "missing"},
+            "lines": {"1": {"expected": null, "basis": "unconfirmed", "candidates": ["P39/1"]}}
+          },
+          "checks": {
+            "invoice": {"template": "invoice_no_po"},
+            "lines": {"1": {"template": "line_link_unavailable"}}
+          },
+          "issues": []
+        },
+        "DC39": {
+          "rationale": "Confirmed link to P39/1. Confirmed 10 does not exceed the limit 10 (no proven failure), no unbounded line, but 10 + 8 potential exceeds both received 10 and ordered 10: contract 12.4 step 4, unable_to_evaluate for coverage and ceiling (manifest AT18). Every other check passes.",
+          "links": {
+            "supplier": {"expected": "S38", "basis": "exact_supplier_id"},
+            "po": {"expected": "P39", "basis": "exact_po_number"},
+            "lines": {"1": {"expected": "P39/1", "basis": "exact_po_line_number"}}
+          },
+          "checks": {
+            "invoice": {"template": "invoice_pass"},
+            "lines": {"1": {"template": "line_pass"}}
+          },
+          "issues": []
+        }
+      }
+    }
+  }
+}

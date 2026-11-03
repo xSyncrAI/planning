@@ -6,7 +6,7 @@ Seeded, reproducible generator for the **development** fixtures of [fixture cont
 - Design and requirements: OpenSpec change [`generate-structured-fixture-records`](../openspec/changes/archive/2026-11-03-generate-structured-fixture-records/design.md).
 - Story record: [xSyncrAI-017](../tasks/xSyncrAI-017.md).
 
-It generates no held-out material, renders no PDFs or emails, and runs no reconciliation rule.
+The generator produces no held-out material, renders no PDFs or emails, and runs no reconciliation rule. The [document renderer](#document-renderer-xsyncrai-018) (xSyncrAI-018) renders them from its verified output.
 
 ## Commands
 
@@ -16,7 +16,7 @@ From the repository root, with any Python 3.13 (the backend environment is used 
 backend/.venv/bin/python -m synthetic generate          # writes output/synthetic/v0.1/development/
 backend/.venv/bin/python -m synthetic verify            # read-only comparison with golden digests
 backend/.venv/bin/python -m synthetic describe          # versions and aggregate counts, no labels
-backend/.venv/bin/python -m pytest synthetic/tests      # 88 tests
+backend/.venv/bin/python -m pytest synthetic/tests      # 113 tests
 backend/.venv/bin/ruff check synthetic && backend/.venv/bin/ruff format --check synthetic
 ```
 
@@ -74,7 +74,76 @@ evaluation/         labels/<case>.json, batches/<batch>.json, plan-map.json, reg
 
 ## Boundaries
 
-- **018** renders from `render/` under `handoff-018.json`, including FC01 and controlled-extractor outputs. It must never submit render files themselves to runtime services or model inputs.
+- **018** renders from `render/` under `handoff-018.json`, including FC01 and controlled-extractor outputs. It never submits the render source files to runtime services or model inputs. See [Document renderer](#document-renderer-xsyncrai-018).
   - `pending_render` provenance on an intentionally absent field (for example DC38's `po_number`) is provisional. Once rendered, that field's expected value is `unknown` and its provenance `absent`. Rendering does not reopen settled business rules, check results, issues, or outcomes.
 - **019** owns held-out generation, sealing, and deployment-level label isolation. This package proves only build and payload isolation: the root build context's Docker ignore allowlist, COPY lines, and Compose mounts exclude `synthetic/` and `output/`, and payload trees are scanned.
 - **Replays.** AS01–AS16 and Q1–Q6 are transcribed with their inputs and are not executed. A replay-evaluation harness is a proposed, unassigned follow-up.
+
+## Document renderer (xSyncrAI-018)
+
+`synthetic/render/` turns verified 017 output into the documents the PDF and email paths ingest.
+
+- **Plan:** OpenSpec change [`render-fixture-documents`](../openspec/changes/render-fixture-documents/design.md).
+- **Story record:** [xSyncrAI-018](../tasks/xSyncrAI-018.md).
+- **Scope:** development only. No held-out material, live extraction provider, adapter, rule engine, or replay execution.
+
+### Environment
+
+The renderer has its own locked Poetry environment. The 017 generator above still needs only the standard library, and no service lock is affected.
+
+```sh
+cd synthetic && ../backend/.venv/bin/poetry env use python3.13 && ../backend/.venv/bin/poetry install --no-root && cd ..
+```
+
+Pins (`poetry.lock`): `reportlab==4.4.10` (writer) and `pdfplumber==0.11.10` (independent verifier), which brings `pdfminer.six==20260107`, `pypdfium2` (the rasterizer), and Pillow. `toolchain.json` records the exact resolved versions.
+
+### Commands
+
+From the repository root, after `python -m synthetic generate` has produced the 017 output:
+
+```sh
+synthetic/.venv/bin/python -m synthetic.render generate   # verifies 017 first; writes output/synthetic/v0.1/development-render/
+synthetic/.venv/bin/python -m synthetic.render verify     # tier 1 exact, tier 2 on the recorded fingerprint, semantic checks
+synthetic/.venv/bin/python -m synthetic.render describe   # versions, toolchain, counts; no labels
+synthetic/.venv/bin/python -m synthetic.render inspect --out DIR   # PNG pages and a contact sheet for visual review
+synthetic/.venv/bin/python -m pytest synthetic/tests synthetic/render/tests   # 113 + 73 tests
+synthetic/.venv/bin/ruff check synthetic && synthetic/.venv/bin/ruff format --check synthetic
+```
+
+- `generate` refuses a non-empty directory, and refuses any 017 output that does not match the 017 golden digests.
+- The citation tests run the 008 2.0.0 checker in `backend/.venv` through a subprocess; that environment must exist.
+- `golden --write` rewrites `golden/v0.1-development-render.json`. Like the 017 command, it is a reviewed maintainer step and must never be used to hide a failing check.
+
+### What it produces
+
+| Output | Content |
+| --- | --- |
+| Invoice PDFs | 18 one-page, US Letter, text-layer PDFs in layouts P1/P2 (contract §8.2): 15 for real-provider runs, 3 for controlled runs. Values print as their 017 source text. A missing header field omits its label and value; a missing line field leaves its cell empty. DC09 is DC08's bytes. |
+| Supporting PDF | DC69's evidence document (layout S1, not an invoice), ingested with DC69's invoice in the AS10 occurrence |
+| EML | The DC04 supplier notice and the AS04 internal email: RFC 5322, single-part `text/plain` UTF-8, CRLF, in DB1's initial evidence |
+| TXT | FC01, in DB20's initial occurrence; an unsupported layout with no targets |
+| Plans | `runtime/<token>/plans/csv.json` supplements a 017 plan: 017 keys and file entries in order, evidence appended. `pdf.json` holds one occurrence per invoice PDF. Use exactly one plan per runtime batch. |
+| Controlled outputs | `controlled/<token>/<document-key>.json` for DC16, DC38, and DC39: value, page, and boxes only, never cited text or expected answers |
+| Labels | PDF-path labels equal to 017's except for provenance and citations. DC16/DC38/DC39 and DB4/DB16 are authored in `render/catalog/v0.1/development/pdf_controlled.json`. Also the completed DC04 CSV label, `ledger.json`, `targets.json`, `injected.json`, and `step-evidence.json`. |
+
+### Conventions
+
+- **Three truths for controlled cases.**
+  - Source truth: field labels and source targets cite what the PDF prints; DC16's PO number is the printed value.
+  - Injected extractor output: `injected.json`, which for DC16 holds the `0`→`O` misread of that value.
+  - Expected downstream checks, links, issues, and outcomes, which follow the injected value.
+
+  A source target is never rewritten to support an injected value. The seeded values replace the contract's illustrative `PO-1045` / `PO-1O45`.
+- **Boxes:** value-only, in PDF points from the top-left of the CropBox with y downward. They are computed from `assets/core-font-metrics.json` (standard-14 Helvetica, not embedded), not read back from a parser.
+- **Tolerances:** an independent pdfplumber check allows 0.5 pt horizontally and 1.0 pt vertically. In the calibration, x edges and bottoms matched exactly, and tops were 0.675–0.825 pt higher (pdfminer's em box).
+- **Document roles** stay in the evaluation plan map; only invoice documents expect invoice cases. `handoff-intake.json` states the intake classification requirement for 022/024 without naming documents.
+
+### Reproducibility boundary
+
+| Tier | Files | Guarantee |
+| --- | --- | --- |
+| 1 | Labels, targets, ledger, plan map, EML, TXT, CSV copies, controlled outputs, CSV-only plans | Byte-identical on any Python 3.13 toolchain |
+| 2 | PDFs, plans that list a PDF, `toolchain.json` | Byte-identical for the recorded fingerprint: Python minor, ReportLab version, renderer version, and font-metric digest |
+
+- **Drift versus defects:** on another fingerprint, `verify` reports tier-2 differences as `toolchain_drift`. Semantic checks still run: geometry, metadata, text-layer targets, omissions, plan digests, and DC08/DC09 equality. Their failures are reported as defects, never as drift.
+- **Determinism:** render order is fixed. PDF metadata is fixed: invariant dates, content-derived `/ID`, empty Author, Subject, and Keywords. A rerun on the same toolchain is byte-identical.

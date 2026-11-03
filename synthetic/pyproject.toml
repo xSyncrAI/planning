@@ -1,3 +1,26 @@
+# Synthetic fixture tooling (xSyncrAI-017 generator, xSyncrAI-018 renderer).
+# The 017 generator (synthetic/*.py) needs only the Python 3.13 standard library and runs
+# without this environment. The locked groups below serve the 018 renderer and its verifiers.
+[tool.poetry]
+name = "syncrai-synthetic"
+version = "0.1.0"
+description = "xSyncrAI synthetic development fixtures: generator (017) and document renderer (018)"
+authors = ["Hao Huynh"]
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.13,<3.14"
+
+[tool.poetry.group.render.dependencies]
+reportlab = "4.4.10"
+
+[tool.poetry.group.verify.dependencies]
+pdfplumber = "0.11.10"
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.3,<10.0"
+ruff = ">=0.11,<1.0"
+
 [tool.ruff]
 target-version = "py313"
 line-length = 120
@@ -8,3 +31,7 @@ select = ["E", "F", "I", "B"]
 [tool.pytest.ini_options]
 pythonpath = [".."]
 testpaths = ["tests"]
+
+[build-system]
+requires = ["poetry-core>=2.0,<3.0"]
+build-backend = "poetry.core.masonry.api"

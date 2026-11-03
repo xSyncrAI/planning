@@ -123,7 +123,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-015 | Test the complete owner account lifecycle | Accounts and authorization | Phase 1 | Task | P0 | Core | To Do |
 | xSyncrAI-016 | Define the synthetic scenario and label contract | Synthetic data | Phase 1 | Spike | P0 | Core | Done |
 | xSyncrAI-017 | Generate deterministic structured records | Synthetic data | Phase 1 | Task | P0 | Core | Done |
-| xSyncrAI-018 | Generate invoice PDFs and supplier emails | Synthetic data | Phase 2 | Task | P0 | Core | To Do |
+| xSyncrAI-018 | Generate invoice PDFs and supplier emails | Synthetic data | Phase 2 | Task | P0 | Core | In Progress |
 | xSyncrAI-019 | Separate development and held-out labels | Synthetic data | Phase 2 | Task | P0 | Core | To Do |
 | xSyncrAI-020 | Generate repeated and adversarial exceptions | Synthetic data | Phase 2 | Task | P0 | Core | To Do |
 | xSyncrAI-021 | Provide seed, reset, and demo fixtures | Synthetic data | Phase 1 | Task | P0 | Core | To Do |
@@ -340,7 +340,7 @@ Task · Phase 1 · Core · P0 · Done
 
 ### xSyncrAI-018 — Generate invoice PDFs and supplier emails
 
-Task · Phase 2 · Core · P0 · To Do
+Task · Phase 2 · Core · P0 · In Progress
 
 **Acceptance:** Render supported synthetic invoice layouts and dated emails from structured fixtures with source locations and known extraction targets.
 
