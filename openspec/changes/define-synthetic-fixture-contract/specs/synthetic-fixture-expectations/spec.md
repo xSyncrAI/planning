@@ -274,7 +274,7 @@ Processing status, analysis freshness, and business outcome SHALL be separate di
 - **THEN** the failure is visible, the accepted analysis stays current, and the case's outcome and closure eligibility are unchanged
 
 ### Requirement: Stale case outcome
-A stale case SHALL have no effective current business outcome, recorded in fixture labels as a null current outcome. Its previous accepted outcome SHALL be kept as history, and closure SHALL be blocked until an analysis on the changed inputs and context is accepted. No business outcome value `stale` SHALL exist. The null current outcome SHALL be a fixture representation only; the HTTP representation SHALL remain an alignment item with xSyncrAI-008.
+A stale case SHALL have no effective current business outcome, recorded in fixture labels as a null current outcome. Its previous accepted outcome SHALL be kept as history, and closure SHALL be blocked until an analysis on the changed inputs and context is accepted. No business outcome value `stale` SHALL exist. The fixture null current outcome SHALL correspond to the HTTP representation below.
 
 #### Scenario: Corrected case awaiting rerun
 - **WHEN** a case with accepted outcome `awaiting_review` is corrected and its rerun is queued
@@ -283,6 +283,17 @@ A stale case SHALL have no effective current business outcome, recorded in fixtu
 #### Scenario: Never-analyzed case
 - **WHEN** a case that has never had an accepted analysis is in a batch whose context changes
 - **THEN** its outcome stays `pending` and it is not stale
+
+### Requirement: HTTP case-state representation
+Over HTTP the case state SHALL follow the accepted xSyncrAI-008 `CaseState`. A stale non-rejected case SHALL have `analysis_freshness` `stale`, a null `current_outcome`, the preserved `last_accepted_outcome`, and `can_close` false. A never-analyzed case SHALL have null freshness and current outcome `pending`. No accepted analysis SHALL yield `pending` as its accepted outcome.
+
+#### Scenario: Stale case over HTTP
+- **WHEN** a case with accepted outcome `auto_cleared` receives a correction
+- **THEN** its `CaseState` has freshness `stale`, `current_outcome` null, `last_accepted_outcome` `auto_cleared`, and `can_close` false
+
+#### Scenario: First analysis failed over HTTP
+- **WHEN** a case's first analysis fails
+- **THEN** its `CaseState` has processing `failed`, freshness null, `current_outcome` `pending`, and no last accepted outcome
 
 ### Requirement: Batch-context invalidation
 A shared-context change SHALL make every non-rejected case in that batch with an accepted analysis stale, not only the case acted on. Shared-context changes SHALL include a correction or confirmed link on any case, an authorized rejection, and a new occurrence in the batch. Each affected case SHALL stay stale until its own accepted rerun on the new snapshot. Labels SHALL cover every affected case immediately after the change, while reevaluation is pending, and after its own accepted rerun.

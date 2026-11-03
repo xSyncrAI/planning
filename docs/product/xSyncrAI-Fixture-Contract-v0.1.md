@@ -1,13 +1,13 @@
 # xSyncrAI Synthetic Fixture Contract v0.1
 
-Procure-to-pay Business Pack · Story [xSyncrAI-016](../../tasks/xSyncrAI-016.md) · Draft; storage alignment with 005/006 and owner decisions recorded (§17.4–§17.5); 008 alignment pending
+Procure-to-pay Business Pack · Story [xSyncrAI-016](../../tasks/xSyncrAI-016.md) · Draft in owner review; storage alignment with 005/006, owner decisions, and acceptance of the 008 HTTP foundation 2.0.0 recorded (§17.4–§17.6)
 
 ## 1. Status and authority
 
 This contract defines the synthetic fixture inputs, expected labels, and evaluation boundaries for fixture version v0.1. Its requirements are specified in the OpenSpec change [`define-synthetic-fixture-contract`](../../openspec/changes/define-synthetic-fixture-contract/proposal.md), and its rationale and rejected alternatives are in the [design](../../openspec/changes/define-synthetic-fixture-contract/design.md). The case inventory is in the [fixture manifest](xSyncrAI-Fixture-Manifest-v0.1.md).
 
 - **Fixture contract, not product policy.** Rules marked *fixture assumption* apply to v0.1 fixtures only. They do not settle product-wide tolerances, amendment authority, review authority, or input support.
-- **Logical, not physical.** This contract defines logical types, keys, and semantics. Supported capacities for numbers, identifiers, keys, text, and line numbers are adopted from the 005/006 schema as fixture and adapter limits (§5.5). API names and representations remain open with story 008 (§17.5). §17.4 records what the delivered schema supports. Schema support is not owner sign-off, and no agreement with the owning stories is implied.
+- **Logical, not physical.** This contract defines logical types, keys, and semantics. Supported capacities for numbers, identifiers, keys, text, and line numbers are adopted from the 005/006 schema as fixture and adapter limits (§5.5). API names and representations follow the story 008 business foundation 2.0.0, which the story owner accepted on 2026-11-02 (§17.6). §17.4 records what the delivered schema supports. Schema support is not owner sign-off, and no agreement with the owning stories is implied.
 - **Not implemented.** No generator, adapter, migration, endpoint, or test harness exists for this contract. Service-owned mechanisms in §17.3 are requirements for other stories, not verified behavior.
 - The [business-scenario draft](xSyncrAI-MVP1-Business-Scenarios.md) remains the example companion. For fixture v0.1 this contract supersedes the draft's proposed fixture conventions as listed in §18.
 
@@ -54,7 +54,7 @@ Capacities are supported fixture and adapter limits (§5.5). Lengths count chara
 | Type | Definition |
 | --- | --- |
 | `id` | Business identifier: 1–256 characters; exact, case-sensitive comparison; characters `A–Z a–z 0–9 - _ / .`; leading or trailing whitespace is malformed, never trimmed. Matches the reviewed domain `app.source_id`. |
-| `key` | Raw source or harness key: 1–256 characters of any UTF-8 text; compared exactly; never trimmed, normalized, or case-folded. The `id` character set is **not** applied (§7.6). |
+| `key` | Raw source or harness key: 1–256 characters of any Unicode text except U+0000 (NUL), matching the 008 `OpaqueKey` representation (§17.6); compared exactly; never trimmed, normalized, or case-folded. The `id` character set is **not** applied (§7.6). |
 | `int+` | Integer from 1 to 2,147,483,647. Zero or negative values fail this positive-integer rule (§5.4). |
 | `qty` | Decimal, at most 3 meaningful decimal places; absolute value below 10^12 (§5.5) |
 | `price` | Decimal, at most 4 meaningful decimal places; absolute value below 10^12 (§5.5) |
@@ -89,6 +89,8 @@ Redundant trailing zeros are accepted; meaningful excess precision is not rounde
 | `33.33330` | unit price | Valid, equals 33.3333 |
 | `33.33335` | unit price | Excess precision; raw preserved; value unknown |
 
+**Value equality and wire form.** Equality is by exact decimal value. `40`, `40.000`, and `40.0000` are the same quantity, and `-0` or `-0.00` is zero, not a negative value. Over HTTP the 008 decimal components emit the canonical form, so source `40.0000` crosses as `"40"` and zero as `"0"`. The original source text is preserved separately as cited raw text (§9). Expected `exact` values are compared by value, never as strings or floats. Display text, such as a two-decimal currency rendering, is presentation and need not equal the wire string (§16, §17.6).
+
 ### 5.3 Domains
 
 | Field | Supported domain | Outside domain |
@@ -106,7 +108,7 @@ Redundant trailing zeros are accepted; meaningful excess precision is not rounde
 | --- | --- | --- | --- | --- |
 | Present | Valid lexical form, scale, and domain | Value | — | — |
 | Missing | Blank CSV cell, field absent in PDF, header absent in EML | unknown | none; required fields are caught by the gate (§10.3) | Dependent checks `unable_to_evaluate` |
-| Malformed | Fails §5.1; invalid date; `id` outside its character set or whitespace-padded; `int+` that is not an integer or is zero or negative | unknown; raw preserved | input validation / `malformed_value` | Dependent checks `unable_to_evaluate`; blocks auto-clear |
+| Malformed | Fails §5.1; invalid date; `id` outside its character set or whitespace-padded; `key` containing U+0000; `int+` that is not an integer or is zero or negative | unknown; raw preserved | input validation / `malformed_value` | Dependent checks `unable_to_evaluate`; blocks auto-clear |
 | Excess precision | Valid lexical form, meaningful digits beyond scale | unknown; raw preserved | input validation / `excess_precision` | Same as malformed |
 | Out of capacity | Exceeds a supported capacity (§5.5): numeric magnitude, `id`/`key`/`text` length, or `int+` above 2,147,483,647 | unknown; raw preserved | input validation / `out_of_range` | Same as malformed |
 | Unsupported | Valid form, scale, and capacity; outside v0.1 domain | Value preserved | unsupported input / code per §5.3 | Dependent checks `unable_to_evaluate`; blocks auto-clear |
@@ -134,9 +136,9 @@ These capacities were adopted for fixture v0.1 by the story owner on 2026-10-29.
 | Fields | Capacity | Storage basis (005/006) |
 | --- | --- | --- |
 | Business identifiers (`id`: `invoice_number`, `supplier_id`, `po_number`, `item_code`, `receipt_id`) | 1–256 characters, `id` character set | Domain `app.source_id` |
-| `source_invoice_record_id` (`key`) | 1–256 characters; no character set | Raw `text` in `app.source_records.source_record_id` |
-| Occurrence key (`key`, §7.5) | 1–256 characters; no character set | Raw `text` in `app.ingestion_occurrences.idempotency_key` |
-| `document_key` (`key`, §7.5) | 1–256 characters; no character set | Fixture-side only; no storage column (the harness maps it to the document UUID) |
+| `source_invoice_record_id` (`key`) | 1–256 characters; no character set; U+0000 excluded | Raw `text` in `app.source_records.source_record_id` |
+| Occurrence key (`key`, §7.5) | 1–256 characters; no character set; U+0000 excluded | Raw `text` in `app.ingestion_occurrences.idempotency_key` |
+| `document_key` (`key`, §7.5) | 1–256 characters; no character set; U+0000 excluded | Fixture-side only; no storage column (the harness maps it to the document UUID) |
 | `text` fields (§6) | At most 4,096 characters | Domain `app.short_text` |
 | `line_number`, `po_line_number`, `receipt_line_id` | 1 to 2,147,483,647 | PostgreSQL `integer` columns; positivity is this contract's rule (§4) |
 
@@ -154,7 +156,7 @@ Numeric capacities come from the domains `app.qty`, `app.price`, and `app.amount
   - negative money that fits is preserved and classified `unsupported_negative_amount`.
 - Excess-precision raw text is preserved in the same way as out-of-capacity text (§5.4).
 - Derived values (products, expected line amounts, variances, demand sums) are not limited by these capacities. They are computed exactly (§11) with enough decimal precision for the largest products; sizing the arithmetic context belongs to story 048.
-- Decimals cross HTTP as strings; that handling belongs to story 008 (M7).
+- Decimals cross HTTP as exact strings in the 008 `Quantity`, `UnitPrice`, `StatedAmount`, and `DerivedDecimal` components. The wire form is canonical and is compared by value (§5.2, §17.6).
 
 ### 5.6 Planned capacity-boundary verification
 
@@ -184,8 +186,9 @@ This is **planned contract verification, not executed tests**: no adapter, gener
 | CB20 | `po_line_number` | `2147483648` (exact bound plus one) | `out_of_range` | Unknown; raw preserved |
 | CB21 | `receipt_line_id` | `0` | `malformed_value` (positive-integer rule); structural field, so the receipt line is unusable | Unknown; raw preserved |
 | CB22 | `line_number` | `-1` | `malformed_value` (positive-integer rule) | Unknown; raw preserved |
+| CB23 | `source_invoice_record_id` | 10 characters including U+0000 | `malformed_value` (`key` excludes NUL); structural field, so the rows form no usable invoice record | Unknown; the raw bytes stay in the stored document with the finding. How a row-level raw copy represents NUL is adapter work (024) |
 
-Occurrence and document keys are harness-generated and stay within capacity. A submission with an over-capacity key is not a fixture input; intake behavior for it belongs to 008 and 022.
+Occurrence and document keys are harness-generated, stay within capacity, and never contain U+0000. A submission with an over-capacity or NUL-containing key is not a fixture input. Such a key fails the 008 `OpaqueKey` representation; the endpoint's refusal behavior belongs to 022 and 027.
 
 ## 6. Record schemas
 
@@ -313,9 +316,9 @@ A present-but-unconfirmed reference keeps its raw value, and its matching state 
 
 ### 7.5 Ingestion occurrences
 
-Each fixture ingestion is an occurrence with its own `occurrence_id`, a `key` of 1–256 characters (§5.5). The harness generates occurrence keys as opaque values that encode no scenario, family, split, or expected result (§19.1). An occurrence may contain several documents. Each document has a `document_key`: an opaque, harness-generated `key` of 1–256 characters (fixture-only capacity approved by the story owner on 2026-10-29) that is unique within its occurrence and encodes no scenario, family, split, or expected result. The file name is metadata only, so two files with the same name in one occurrence keep different document keys. A content hash is never document identity, so byte-identical files also keep separate keys. The harness submits each occurrence idempotently, for example using `occurrence_id` as an idempotency key or an equivalent mechanism agreed under M9. A retry therefore creates no new record. Storage may deduplicate identical bytes, but occurrences, documents, and source records remain distinct.
+Each fixture ingestion is an occurrence with its own `occurrence_key`, a `key` of 1–256 characters (§5.5). It is a harness key, not the application occurrence UUID that 008 calls `occurrence_id`. The harness generates occurrence keys as opaque values that encode no scenario, family, split, or expected result (§19.1). An occurrence may contain several documents. Each document has a `document_key`: an opaque, harness-generated `key` of 1–256 characters (fixture-only capacity approved by the story owner on 2026-10-29) that is unique within its occurrence and encodes no scenario, family, split, or expected result. The file name is metadata only, so two files with the same name in one occurrence keep different document keys. A content hash is never document identity, so byte-identical files also keep separate keys. The harness submits each occurrence idempotently, with `occurrence_key` as the 008 `idempotency_key` in the `owner-batch` scope of the runtime batch (§17.6). A retry with an equal payload therefore creates no new record, and a changed payload under the same key is refused with `idempotency_conflict`. Storage may deduplicate identical bytes, but occurrences, documents, and source records remain distinct.
 
-Content hashes identify bytes, not business invoices or ingestions. Storage supports this: `app.ingestion_occurrences` is unique on `(organization, intake_scope, idempotency_key)` and keeps a payload fingerprint; documents are separate rows per occurrence, and content hashes are not unique. The HTTP retry contract and intake-scope naming remain pending with 008, 022, and 027 (M9).
+Content hashes identify bytes, not business invoices or ingestions. Storage supports this: `app.ingestion_occurrences` is unique on `(organization, intake_scope, idempotency_key)` and keeps a payload fingerprint; documents are separate rows per occurrence, and content hashes are not unique. The HTTP retry identity, intake-scope naming, and payload equality follow the accepted 008 interface (§17.6); their runtime enforcement belongs to 022, 023, and 027.
 
 ### 7.6 Application identifiers
 
@@ -330,11 +333,11 @@ No kind substitutes for another, and runtime never receives plan IDs (§19.4). I
 | Source identifier | Type and capacity (§5.5) | Convention | Storage |
 | --- | --- | --- | --- |
 | Business identifiers: `invoice_number`, `supplier_id`, `po_number`, `item_code`, `receipt_id` | `id`, 1–256, `id` character set | Source values; no uniqueness | Domain `app.source_id` |
-| `source_invoice_record_id` | `key`, 1–256, any characters | Unique within its document; harness-assigned for PDFs (§8.2) | Raw `text`, unique per document |
-| `occurrence_id` | `key`, 1–256, any characters | Opaque, harness-generated (§7.5) | Raw `text` idempotency key, unique per organization and intake scope; the occurrence itself is a UUID |
-| `document_key` | `key`, 1–256, any characters | Opaque, harness-generated, unique within its occurrence (§7.5); never the file name or content hash | No storage column; the harness maps it to the document UUID. The file name is stored separately as display metadata |
+| `source_invoice_record_id` | `key`, 1–256, any characters except NUL | Unique within its document; harness-assigned for PDFs (§8.2) | Raw `text`, unique per document |
+| `occurrence_key` | `key`, 1–256, any characters except NUL | Opaque, harness-generated (§7.5) | Raw `text` idempotency key, unique per organization and intake scope; the occurrence itself is a UUID |
+| `document_key` | `key`, 1–256, any characters except NUL | Opaque, harness-generated, unique within its occurrence (§7.5); never the file name or content hash | No storage column; the harness maps it to the document UUID. The file name is stored separately as display metadata |
 
-The harness records the application UUIDs returned for each occurrence and document, and evaluation translates runtime UUID references through that record. Source-provided references stay raw text; link state and confirmation live in `app.evidence_links` (§7.4). How identifiers and UUIDs are exchanged over HTTP belongs to story 008 (M7).
+The harness records the application UUIDs returned for each occurrence and document, and evaluation translates runtime UUID references through that record. A returned document UUID is associated with its submitted file by position in the ordered file list, as release 2.0.0 guarantees (§17.6). Source-provided references stay raw text; link state and confirmation live in `app.evidence_links` (§7.4). Identifier and UUID exchange over HTTP follows the accepted 008 mapping in §17.6: occurrence and document keys are never copied into UUID fields, and plan IDs are never sent.
 
 ## 8. Supported layouts
 
@@ -396,10 +399,10 @@ Every reference carries `text_raw` (exact source text) and, where cited, `text_n
 
 | Source | Reference fields | Example |
 | --- | --- | --- |
-| CSV | `occurrence_id`, `document_key`, `record_number` (1-based CSV record count including the header record), `column`, `text_raw` | First data row quantity: `record_number` 2, `column` `quantity`, `text_raw` `40` |
-| PDF | `occurrence_id`, `document_key`, `page` (1-based), `text_raw`; optional `bboxes` when the path produces them, as `[x0, y0, x1, y1]` in PDF points, origin at the top-left of the CropBox, y increasing downward | `Invoice No: INV-2001` gives target `text_raw` `INV-2001` on page 1; if a box is recorded, it surrounds `INV-2001` only |
-| EML header | `occurrence_id`, `document_key`, `header`, `text_raw` | `Date`, `Tue, 22 Sep 2026 09:14:00 -0400` |
-| EML body | `occurrence_id`, `document_key`, `char_start`, `char_end` (code points, 0-based, end exclusive) on the canonical body, plus `text_raw` | `$105.00` in the example body gives offsets 61–68 |
+| CSV | `occurrence_key`, `document_key`, `record_number` (1-based CSV record count including the header record), `column`, `text_raw` | First data row quantity: `record_number` 2, `column` `quantity`, `text_raw` `40` |
+| PDF | `occurrence_key`, `document_key`, `page` (1-based), `text_raw`; optional `bboxes` when the path produces them, as `[x0, y0, x1, y1]` in PDF points, origin at the top-left of the CropBox, y increasing downward | `Invoice No: INV-2001` gives target `text_raw` `INV-2001` on page 1; if a box is recorded, it surrounds `INV-2001` only |
+| EML header | `occurrence_key`, `document_key`, `header`, `text_raw` | `Date`, `Tue, 22 Sep 2026 09:14:00 -0400` |
+| EML body | `occurrence_key`, `document_key`, `char_start`, `char_end` (code points, 0-based, end exclusive) on the canonical body, plus `text_raw` | `$105.00` in the example body gives offsets 61–68 |
 | Derived value | `snapshot_id`, `inputs` (source references), `rule_version` | Coverage cites each contributing receipt line and invoice line |
 
 The canonical EML body is decoded according to `Content-Transfer-Encoding` and charset, with CRLF and lone CR converted to LF and no other normalization. The example body has no line breaks before the amount, so the offsets are unaffected by newline handling.
@@ -412,7 +415,7 @@ Expected-provenance rules:
 - **Negative fixtures:** an intentionally missing field has expected value `unknown` and expected provenance `absent`. Extracting a value for it counts as inventing a value.
 - **Runtime boundary:** runtime receives operational metadata (occurrence and document identities, file locations, snapshot composition) and derives its own provenance. Expected provenance is a label (§19.4).
 
-Source references carry both `occurrence_id` and `document_key`, because one occurrence may contain several documents (§7.5). Storage supports these shapes: `app.field_provenance` references the document by its application UUID, which evaluation translates through the harness record (§7.6, §17.4 M8). Scoring is defined in the [manifest](xSyncrAI-Fixture-Manifest-v0.1.md) §11.
+Source references carry both `occurrence_key` and `document_key`, because one occurrence may contain several documents (§7.5). Storage supports these shapes: `app.field_provenance` references the document by its application UUID, which evaluation translates through the harness record (§7.6, §17.4 M8). Over HTTP, the 008 `EvidenceReference` carries application occurrence and document UUIDs instead of these keys; §17.6 maps each fixture reference field to its wire field. Scoring is defined in the [manifest](xSyncrAI-Fixture-Manifest-v0.1.md) §11.
 
 ## 10. Checks
 
@@ -429,7 +432,7 @@ Source references carry both `occurrence_id` and `document_key`, because one occ
 - A check that did not complete is never reported as `pass` or as an ordinary `fail`.
 - A failure proven by sufficient trustworthy evidence stays `fail` regardless of uncertainty elsewhere.
 
-Storage uses these values in `app.check_results` and `app.po_line_check_results`, which require a result exactly when execution is `completed`. API enum names are pending (M7).
+Storage uses these values in `app.check_results` and `app.po_line_check_results`, which require a result exactly when execution is `completed`. The 008 `CheckObservation` uses the same names, with `result` null unless execution is `completed` (§17.6).
 
 ### 10.2 Check catalogue and dependencies
 
@@ -673,7 +676,7 @@ Clearance and closure require an accepted, current analysis. Queued, running, or
 - There is no business outcome value `stale`; staleness is the freshness dimension.
 - A case that never had an accepted analysis is `pending`, not null, and never becomes stale.
 
-The nullable current outcome is a fixture-level representation. It is not an agreed HTTP contract: how the API reports a stale case's current outcome remains an 008 alignment question (M7, with 039 and 041), and so do the final enum names. Check execution state `pending` (§10.1) and business outcome `pending` are different dimensions that share a word; M7 should keep them distinguishable.
+Over HTTP, the accepted 008 `CaseState` uses the same representation: `analysis_freshness` `stale`, a null `current_outcome`, the preserved `last_accepted_outcome`, and `can_close` false (§17.6). Its enum names match this section. Check execution state `pending` (§10.1) and business outcome `pending` stay distinguishable because they are different fields (`CheckObservation.execution_state` and `CaseState.current_outcome`). Deriving these states at import and serving them remain 039 and 041 work.
 
 ### 14.5 Outcome derivation
 
@@ -734,7 +737,7 @@ Multiple-blocker adversarial combinations, conflicting or injected emails, ambig
 
 ## 16. Expected label schema
 
-Labels are evaluation-only (§19.4). Field names are fixture vocabulary, not API names (M7).
+Labels are evaluation-only (§19.4). Field names are fixture vocabulary, not API names; §17.6 maps them to the accepted 008 components.
 
 | Label group | Contents |
 | --- | --- |
@@ -753,11 +756,13 @@ Labels are evaluation-only (§19.4). Field names are fixture vocabulary, not API
 - Pricing-notice context cites the email body span.
 - Arithmetic claims cite the stated amounts.
 
+**Compared values.** The `exact` compared value is a decimal compared by value with the runtime's wire value (§5.2): a label `40.0000` matches wire `"40"`. The source text it came from is checked separately through the citation's raw text. The `display` value is a presentation string and is never compared with the wire string.
+
 ## 17. Open dependencies
 
 ### 17.1 Interface requirements (no owner agreement recorded)
 
-Each row states the behavior the contract needs. The mechanism, schema, and naming are left to the owning story. §17.4 records what the delivered 005/006 schema supports, and §17.5 lists the decisions still open.
+Each row states the behavior the contract needs. The mechanism, schema, and naming are left to the owning story. §17.4 records what the delivered 005/006 schema supports, §17.5 lists the story owner's decisions and what remains, and §17.6 records the story owner's acceptance of the delivered 008 interface for M1, M2, M7, M8, and M9.
 
 | ID | Required behavior | Owner story | Left to the owner |
 | --- | --- | --- | --- |
@@ -802,15 +807,15 @@ Column meanings:
 
 | ID | 005/006 evidence | Storage | Interface decision | Runtime enforcement |
 | --- | --- | --- | --- | --- |
-| M1 | Domains `app.qty`, `app.price`, `app.amount`: unconstrained `NUMERIC`, finite, absolute value below 10^12, 10^12, and 10^16, `VALUE = trunc(VALUE, scale)`, signed. 005 `verify.sql` rejects NaN, Infinity, `1e12::app.qty`, and `1e16::app.amount`, and keeps `-50.00` exactly | Compatible; adopted (§5.5) | Settled for fixtures; `out_of_range` approved (§5.4). HTTP decimal strings: pending 008 alignment, blocking (§17.5) | Adapter classification (024); exact decimal context (048); decimal strings over HTTP (008) |
-| M2 | `app.source_id` 1–256, `C` collation, `^[A-Za-z0-9_./-]+$`; `app.source_records.source_record_id` raw `text`, unique per document; `app.ingestion_occurrences.idempotency_key` raw `text`; UUID primary keys; source references are text, not foreign keys; `app.short_text` at most 4,096; line and PO-line numbers and `receipt_line_id` are nullable `integer` without a positivity check; the raw invoice line number is kept as text in `app.source_rows.claimed_line_number`; no uniqueness on logical reference keys (005 `verify.sql`: repeated line numbers stay separate rows, duplicate invoices are not rejected) | Compatible. Every existing fixture value fits the adopted capacities (§17.5) | Settled for fixtures: grouping by document (§7.1), capacities (§5.5), identifier separation (§7.6). Identifier exchange over HTTP: pending 008 alignment, blocking (§17.5) | Adapter validation and raw preservation (024); identifier exchange (008) |
+| M1 | Domains `app.qty`, `app.price`, `app.amount`: unconstrained `NUMERIC`, finite, absolute value below 10^12, 10^12, and 10^16, `VALUE = trunc(VALUE, scale)`, signed. 005 `verify.sql` rejects NaN, Infinity, `1e12::app.qty`, and `1e16::app.amount`, and keeps `-50.00` exactly | Compatible; adopted (§5.5) | Settled for fixtures; `out_of_range` approved (§5.4). HTTP decimal strings: 008 accepted 2026-11-02, unchanged in 2.0.0 (§17.6) | Adapter classification (024); exact decimal context (048); decimal strings over HTTP (008) |
+| M2 | `app.source_id` 1–256, `C` collation, `^[A-Za-z0-9_./-]+$`; `app.source_records.source_record_id` raw `text`, unique per document; `app.ingestion_occurrences.idempotency_key` raw `text`; UUID primary keys; source references are text, not foreign keys; `app.short_text` at most 4,096; line and PO-line numbers and `receipt_line_id` are nullable `integer` without a positivity check; the raw invoice line number is kept as text in `app.source_rows.claimed_line_number`; no uniqueness on logical reference keys (005 `verify.sql`: repeated line numbers stay separate rows, duplicate invoices are not rejected) | Compatible. Every existing fixture value fits the adopted capacities (§17.5) | Settled for fixtures: grouping by document (§7.1), capacities (§5.5), identifier separation (§7.6). Identifier exchange over HTTP: 008 accepted 2026-11-02 (§17.6); keys exclude NUL. Document identity mapping: 008 2.0.0 accepted 2026-11-02 | Adapter validation and raw preservation (024); identifier exchange (008) |
 | M3 | `app.batch_snapshots.composition` must hold arrays `registry`, `reference_records`, `receipts`, `links`, `findings` and object `completeness` (constraint `snapshot_composition_shape`); rows are immutable (trigger `immutable_batch_snapshots`); unique per batch context version; content fingerprint. The data model defines registry entries with case ID, input revision, values, and rejection state, and links with candidates and confirmation basis | Compatible for the required contents; SQL checks top-level shape only | Settled for fixtures: batch-wide invalidation adopted (§14.7) and labeled for every affected case (manifest §7.3) | Full payload validation before freezing (038, 041) |
 | M4 | `item_code app.source_id` on `app.case_line_revisions`, `app.purchase_order_line_versions`, and `app.receipt_line_versions` | Compatible | None | Population by adapters (024) |
 | M5 | `evaluation.sealed_datasets` and `evaluation.labels` (`eval_0001`) are granted only to `xs_evaluator`; labels have no foreign key into `app`. 005 `verify.sql` denies `evaluation.labels` to `xs_app`, `xs_sync`, `xs_client`, and `xs_workflow`; 006 evidence records evaluation denial for every runtime login and the app/workflow migrators | Database role isolation compatible | None for the database boundary | Filesystem, model, and prompt access; seed storage; freezing and the held-out workflow (019); metric publication (042) |
 | M6 | `app.issues` unique on `(case, check_type, subject_key)` with category `business`, `input`, or `unsupported`; immutable `app.issue_observations` with scope fingerprint, version, content, and `uncertain`; `app.decision_scopes` points to one observation; trigger `validate_resolution_scope` allows scopes only for `business` issues and `resolve` decisions. 005 `verify.sql`: temporary uncertainty keeps the same scope | Compatible, including §14.5 (input and unsupported issues cannot be resolved) | None for 016 | Subject-key and scope-content definitions (048); resolution applicability and renewed review (040, 041) |
-| M7 | Stored vocabulary matches §10.1 and §14.4: check `execution_state` and `result`; `app.cases.processing`, `last_accepted_outcome` (no `rejected`), `accepted_is_stale`, and `rejected_at` kept separately; structure issues are stored as `input` on cases and as `structure` in `app.source_findings` | Compatible | Fixture representation approved (null current outcome, §14.4). **Open with 008:** the HTTP representation of a stale case's current outcome, enum and field names, decimal strings | Outcome derivation at import (039); case APIs (041) |
+| M7 | Stored vocabulary matches §10.1 and §14.4: check `execution_state` and `result`; `app.cases.processing`, `last_accepted_outcome` (no `rejected`), `accepted_is_stale`, and `rejected_at` kept separately; structure issues are stored as `input` on cases and as `structure` in `app.source_findings` | Compatible | Fixture representation approved (null current outcome, §14.4). HTTP representation, enum and field names, and decimal strings: 008 accepted 2026-11-02, unchanged in 2.0.0 (§17.6) | Outcome derivation at import (039); case APIs (041) |
 | M8 | `app.field_provenance` with `location_kind` `csv`, `pdf`, `eml_header`, `eml_body`, or `derived` and conditional checks (CSV `record_number > 0`, column, and `text_raw`; PDF `page > 0` and `text_raw`; EML header and `text_raw`; EML body `char_end > char_start >= 0` and `text_raw`; derived snapshot and rule set), optional `bboxes`, separate `text_normalized`, `app.provenance_inputs`, `app.decision_evidence`. 005 `verify.sql`: a PDF citation is valid without boxes | Compatible for location, raw text, normalized text, and optional boxes | Settled for fixtures: references carry occurrence and document key (§9) | Citation validation (offsets, normalization, text support, box geometry) (024, 026); result validation at import (039) |
-| M9 | `app.ingestion_occurrences` unique on `(organization, intake_scope, idempotency_key)` with payload fingerprint and an immutability trigger; documents are separate per occurrence, and `content_hash` is not unique. 005 `verify.sql` rejects a repeated key | Compatible | Pending, blocking: the HTTP retry interface (idempotency key, intake-scope naming, changed-payload error) needs 008 alignment with 022 and 027 (§17.5). Finished endpoints are not required | Retry handling (022, 027) |
+| M9 | `app.ingestion_occurrences` unique on `(organization, intake_scope, idempotency_key)` with payload fingerprint and an immutability trigger; documents are separate per occurrence, and `content_hash` is not unique. 005 `verify.sql` rejects a repeated key | Compatible | HTTP retry interface (idempotency key, intake-scope naming, payload equality, changed-payload error) and ordered, replay-stable `document_ids`: 008 2.0.0 accepted 2026-11-02 (§17.6). Finished endpoints are not required | Retry handling, fingerprint serialization, staging (022, 023, 027) |
 | R1 | `app.case_decisions`: actor, `kind` (`resolve`, `reject`, `request_more`), non-blank `authority_basis` and `rationale`, `expected_version`, and per-case `idempotency_key` with payload fingerprint; `app.decision_evidence` cites provenance; immutable; `app.cases.rejected_at` independent | Compatible | Fixture-only A3 approved (§14.1); product-wide authority model: 040 | Authorization, expected-version conflict, atomic decisions (040); late results cannot overwrite decisions (039) |
 | O1 | TXT bytes can be stored as a document; `app.email_versions` holds raw headers, a canonical body, and `normalization_version` | Neutral | Fixture-only `unsupported_layout` approved (§8.4); product-wide support: 024 | Adapter (024) |
 | O3 | Raw rows and fields in `app.source_rows`; `schema_version` on source records and typed versions; `app.source_findings` with category `input`, `unsupported`, or `structure` | Compatible | None for 016; adapter contracts follow §6–§8 | CSV and EML adapters (024) |
@@ -822,7 +827,7 @@ Column meanings:
 | Item | Decision | Where |
 | --- | --- | --- |
 | Invoice grouping (M2) | Document identity plus `source_invoice_record_id`; the same ID in different documents creates separate, possibly duplicate, records | §7.1 |
-| Provenance identity (M2, M8) | References carry `occurrence_id` and `document_key`; occurrences are not limited to one file; UUIDs, source identifiers, and plan IDs stay separate | §7.5, §7.6, §9 |
+| Provenance identity (M2, M8) | References carry `occurrence_key` and `document_key`; occurrences are not limited to one file; UUIDs, source identifiers, and plan IDs stay separate | §7.5, §7.6, §9 |
 | Capacities (M1, M2) | Numeric (§5.5); identifiers, source invoice record IDs, and occurrence keys 1–256 characters; typed `text` 4,096; line numbers 1–2,147,483,647 | §4, §5.5 |
 | Classification (M1, M2) | `out_of_range` is an input-validation code; overlapping violations record every applicable finding | §5.4 |
 | Freshness (M3, M7) | Batch-wide invalidation; stale means no current outcome, history kept, closure blocked; labels cover every affected case by stage | §14.4, §14.7; manifest §7.3 |
@@ -831,21 +836,133 @@ Column meanings:
 
 **Existing fixtures reviewed against the adopted capacities.** Every identifier, text value, line number, and numeric value in this contract's examples and in the enumerated manifest is within capacity. The only out-of-capacity values are the intended §5.4 and §5.6 examples. No development invoice case exercises `out_of_range`. §5.6 enumerates the planned boundary verification instead, and executable coverage remains downstream.
 
-Story 008 supplies a [candidate HTTP mapping and examples](../architecture/xSyncrAI-HTTP-Contracts.md#016-alignment-handoff) for owner review. This link does not assert alignment approval or change the fixture decisions below.
+Story 008's [HTTP mapping and examples](../architecture/xSyncrAI-HTTP-Contracts.md#016-alignment-handoff) were cross-checked and accepted by the story owner on 2026-11-02 (§17.6). The same day, the story owner accepted the reviewed release 2.0.0, which states the ordered document mapping and citation conventions. All 008 alignment items are closed for fixture v0.1: the stale current outcome over HTTP, enum and field names, decimal strings, identifier exchange including document identity mapping, and the intake retry contract. The backlog dependency on 008, which is Done, stays in place.
 
-**Still unresolved:**
+**Remaining before Done:** the story owner's final review of this contract and the manifest against backlog acceptance, while 016 is In Review.
 
-1. **Story 008 alignment (formal dependency).** The backlog lists 016 as depending on 008. Its candidate HTTP foundation is now available; owner alignment is still required for:
-   - the HTTP representation of a stale case's current outcome; the fixture's null current outcome is an owner-approved fixture representation, not an agreed HTTP contract;
-   - API enum and field names for the §10.1 and §14.4 dimensions;
-   - decimal strings;
-   - identifier and UUID exchange (§7.6);
-   - the intake retry contract (M9, with 022 and 027).
+Everything else in §17.3–§17.4, and the runtime enforcement listed in §17.6, is an implementation obligation already defined for another story. This includes adapters (024), provenance validation (026), snapshot validation (038, 041), import (039), decisions (040), Decimal context (048), and held-out isolation (019). None of it blocks 016, and no agreement by those owners is claimed.
 
-   016 cannot move to In Review until these are agreed with 008. The dependency stays in the backlog.
-2. **Story owner review** of this contract and the manifest against backlog acceptance, after which checklist task 4.3 can run.
+### 17.6 Acceptance of the delivered 008 HTTP foundation (recorded 2026-11-02)
 
-Everything else in §17.3–§17.4 is an implementation obligation already defined for another story. This includes adapters (024), provenance validation (026), snapshot validation (038, 041), import (039), decisions (040), Decimal context (048), and held-out isolation (019). None of it blocks 016, and no agreement by those owners is claimed.
+**Authority.** On 2026-11-02 the story owner, Hao Huynh, accepted the interface choices delivered by story 008 in business foundation release 1.0.1 for fixture v0.1, after the cross-check below. Later the same day, the story owner accepted the reviewed release 2.0.0 for its document mapping and citation interface, which closes gap B1. That acceptance does not approve the inherited registration or verification functionality, and does not claim that runtime intake, persistence, or retries are implemented. This is the 016 owner's acceptance of a delivered and reviewed 008 interface. It is not a new agreement by another person or story owner; 008's owner is unassigned in the backlog. It implements and verifies no endpoint, worker, or runtime enforcement.
+
+**Release.** This contract cites [release 2.0.0](../../backend/contracts/releases/2.0.0/business-foundation.openapi.json), delivered in commit `7ce65d1fcfe974084cea2a2fdf6257c10d63054f` on `main`. That release includes its [manifest](../../backend/contracts/releases/2.0.0/manifest.json), [migration plan](../../backend/contracts/releases/2.0.0/migration-plan.md), [component examples](../../backend/contracts/releases/2.0.0/examples/components.json), [retry examples](../../backend/contracts/releases/2.0.0/examples/retries.json), [intake mapping examples](../../backend/contracts/releases/2.0.0/examples/intake-mapping.json), and [citation examples](../../backend/contracts/releases/2.0.0/examples/citations.json). `backend/contracts/CURRENT` names 2.0.0. The manifest keeps its immutable `candidate` publication state, as 1.0.1's does; review is recorded outside the release.
+
+The cross-check compared the 2.0.0 business foundation with the accepted 1.0.1, ignoring descriptions:
+
+- The only wire difference is `uniqueItems: true` on `IntakeOccurrence.document_ids`, plus `info.version`.
+- `CsvLocation`, `EmlLocation`, `EvidenceReference`, and `IntakeOccurrence` gained descriptions, and the models gained two validators: distinct `document_ids`, and an EML `text_raw` length equal to `end - start`.
+- All 40 component example names are unchanged. Only `csv-evidence`, `same-hash-new-occurrence`, and `no-label-leak` changed, from `record` 1 to 2. `retries.json` is byte-identical.
+
+Every state, decimal, key, and retry choice accepted from 1.0.1 is therefore carried unchanged, and the mappings below hold for 2.0.0. Its application snapshot is byte-identical to 1.2.0's and carries unreviewed registration (1.1.0) and verification (1.2.0) operations, which 016 does not rely on or approve. A later change to these components requires rechecking this section; relabeling is not enough. Immutable releases are not edited.
+
+**Basis.** The cross-check read the JSON Schemas, the 40 component examples and 11 retry rows, the semantic validators in `backend/src/contracts/foundation.py`, the [HTTP contract guide](../architecture/xSyncrAI-HTTP-Contracts.md), and the maintained [business API specification](../../openspec/specs/business-api-contracts/spec.md). Every §14.4 state row was checked against the `CaseState` validator rules, then rechecked against the 2.0.0 models: 16 state rows, 17 key, identifier, and decimal probes, 5 EML header names, and 24 fixture failure codes behave as mapped. No delivered choice contradicts this contract, and gap B1 is closed (below).
+
+#### State and check vocabulary (M7)
+
+| Fixture (§10.1, §14.4, §16) | 008 2.0.0 (unchanged since 1.0.1) | Notes |
+| --- | --- | --- |
+| Processing | `CaseState.processing`, the same five values | — |
+| Freshness current, stale, or none (never accepted) | `analysis_freshness` `current`, `stale`, or null | The validator requires null exactly when no analysis has been accepted |
+| Current business outcome; null when stale | `current_outcome`; null only for a stale, non-rejected case | The validator rejects a stale case with an outcome or closure (`stale-cannot-clear`) and a never-analyzed case with a null outcome (`not-analyzed-not-null-outcome`) |
+| Last accepted outcome, or none | `last_accepted_outcome`, or null | The wire enum also admits `pending`. §14.5 never derives `pending` from an accepted analysis, so labels never use it, and runtime derivation (039) must not emit it |
+| Closable; rejected is "not applicable" | `can_close`; false for a rejected case | The validator allows true only for a current `auto_cleared` or `human_resolved` case |
+| Unchanged rerun queued, running, or failed | `processing` changes; freshness stays current; `current_outcome` equals `last_accepted_outcome`; `can_close` unchanged | Example `unchanged-failed-rerun` |
+| First run failed | `processing` `failed`, freshness null, `current_outcome` `pending` | Example `first-failed-pending` |
+| Authorized rejection | `current_outcome` `rejected`; other dimensions unchanged | Example `rejection-wins` |
+| Check execution state | `CheckObservation.execution_state`, the same four values | A different field from outcome `pending` |
+| Check result, only when completed | `result`, non-null exactly when execution is `completed` | Examples `incomplete-cannot-pass` and `completed-needs-result` |
+| Issue category: business exception, input or structure, unsupported | `issue_category` `business`, `input`, `unsupported` | Structure findings become `input` at the case boundary. A processing failure is an execution state plus `failure_code`, not a category |
+| Failure codes (§10.2, fixture vocabulary) | `failure_code`, a free token without whitespace | Not an enum in 2.0.0; the example codes `unit_mismatch` and `extractor_failed` are illustrative. The code catalogue belongs to 048 and 043 |
+| Input revision, snapshot, case version (manifest §7) | `input_revision`, `batch_context_version`, `case_version`, `expected_case_version`, as `Revision` strings | Labels give ordinal or relative revisions ("revision 1", "new revision"). Evaluation maps them to the strings the harness records and compares them as integers, never as JavaScript numbers |
+
+#### Decimals (M1, M7)
+
+- `Quantity`, `UnitPrice`, and `StatedAmount` accept exactly the §5.1 lexical form with the value-based scales 3/4/2 and the §5.5 capacities. `DerivedDecimal` is uncapped, like §5.5 derived values. Unknown is null, never zero.
+- **Value-preserving canonicalization.** The 008 validator removes redundant trailing zeros and normalizes zero, so source `40.0000` crosses as `"40"`, and `-0.00` crosses as `"0"`. The value is unchanged; `-0` is zero and is not `unsupported_negative_amount`.
+- **Comparison.** Expected `exact` values are compared by exact decimal value, never as strings or floats (§5.2, §16). The original source text is preserved separately as cited raw text, and provenance support is checked against it. Display formatting, such as `$4,000.00`, is not required to equal the wire string.
+- Malformed, excess-precision, and out-of-capacity values never occupy a typed decimal field. The field is null, and the raw text and findings travel as evidence (§5.4). The refused examples `excess-quantity`, `out-of-range`, `exponent`, `numeric-money`, and `nonfinite` match the §5.4 classes.
+- A negative value that fits is valid on the wire and remains unsupported business input (`signed-preserved-not-business-approved`).
+
+#### Identifiers and evidence (M2, M8)
+
+| Fixture | 008 2.0.0 | Rule |
+| --- | --- | --- |
+| `id` business identifiers | `SourceIdentifier` | The same character set and 1–256 length |
+| `key` values: `source_invoice_record_id`, `occurrence_key`, `document_key` | `OpaqueKey`: 1–256 characters, U+0000 excluded, no trimming or folding | §4 excludes NUL accordingly. The namespaces stay separate even though they share a representation |
+| `source_invoice_record_id` | `EvidenceReference.source_record_key` | The wire `source_record_id` is the source record's UUID, not this key |
+| `occurrence_key` | `RetryIdentity.idempotency_key`, a body field | Never in an evidence reference; the runtime occurrence is the UUID `occurrence_id` |
+| `document_key` | Not sent | The harness maps it to the UUID `document_id` by position in the ordered file list (gap B1, closed) |
+| Plan IDs (`DC`, `DB`, `AS`, and others) | Not sent | Evaluation-only (§7.6, §19.4) |
+| CSV `record_number`, `column` | `CsvLocation.record`, `column` | 1-based with the header as record 1, as in 005 `app.source_rows.record_number`; stated normatively in 2.0.0. `text_raw` is the RFC 4180-parsed field value |
+| PDF `page`, `bboxes` | `PdfLocation.page`, `bboxes` | Boxes are optional; the §9 coordinate convention applies to scoring |
+| EML `header`, `text_raw` | `EmlLocation` with `part` `header`, `header_name`, `start`, `end` | v0.1 header names fit `SourceIdentifier`. Offsets index the stored raw header value; a whole-value target is `[0, length)`, and `text_raw` equals the slice. A repeated header is not cited. v0.1 scores header citations by name and text |
+| EML `char_start`, `char_end` | `part` `body`, `start`, `end` | Code points on the LF-canonical decoded body, as in the 005 data model and 2.0.0. `text_raw` equals the slice. Fixture targets are non-empty; the wire also admits an empty span |
+| Derived-value references | No 2.0.0 location variant | Payload owned by 043 and 039; storage has `derived` provenance |
+| `text_raw`, `text_normalized` | Same names | — |
+| Content hash | `content_hash`, SHA-256 hex | Never identity (`same-hash-new-occurrence`) |
+
+**Runtime UUID mapping.** The harness:
+
+1. creates or selects a runtime batch for each manifest batch and records its batch UUID. The intake scope is `owner-batch:<batch UUID>`; v0.1 defines no client-request ingestion;
+2. submits each occurrence with its `occurrence_key` as `idempotency_key` and an ordered file list, and records the returned `IntakeOccurrence.occurrence_id` and `document_ids`;
+3. maps the `document_key` at position `i` of its submitted file list to `document_ids[i]`, as 2.0.0 guarantees. It checks that the list length equals the file count and that the IDs are distinct, and on a replay that the list is identical. File name and content hash are never used. A response for a partially admitted intake is not part of the guarantee, so the harness records it as a failed ingestion rather than a mapping;
+4. maps source records and cases through (document UUID, `source_record_key`) and records the case UUIDs that the case APIs return (036, 041).
+
+Evaluation translates runtime UUIDs through this record into plan IDs and expected labels. The record and the labels are evaluation-only (§19.4). Nothing sent to runtime contains plan IDs, labels, family or split metadata, or seeds. That covers keys, file names, batch names, and any other harness-supplied text. Occurrence and document keys stay opaque (§7.5). The closed 2.0.0 `EvidenceReference` refuses extra fields (example `no-label-leak`).
+
+#### Retry identity and payload equality (M9)
+
+**Agreed interface** (008, accepted here; unchanged from 1.0.1 and extended in 2.0.0):
+
+- **Identity:** the authorized organization, the server-derived intake scope (`owner-batch:<batch UUID>` or `client-request:<upload request UUID>`), and the body `idempotency_key`. Organization and scope come from authorized server context, never from caller claims.
+- **Payload equality:** the ordered file list with server-computed SHA-256 and byte length, validated file name and type metadata, and immutable normalized metadata. Changing order, name, type, or content changes the payload. Caller-supplied fingerprints are never trusted.
+- **Outcomes:** the same scope, key, and payload return the original occurrence, with no new occurrence, document, or source record. The same scope and key with a changed payload return 409 `idempotency_conflict`, with no new ingestion. A new key creates a new occurrence, even for identical bytes. The same key in a different scope is a separate occurrence (example `distinct-scope`).
+- **Ordered mapping on replay (2.0.0):** a replay returns the identical ordered `document_ids`, and a reordered file list conflicts (`replay-identical-mapping`, `reordered-retry-conflicts`).
+
+**Fixture harness convention** (016):
+
+- Each planned ingestion has one occurrence key. Every retry reuses it with byte-identical files in the same order, with the same names and types.
+- Distinct planned ingestions use different keys, including byte-identical ones such as the DC08 and DC09 PDFs (manifest AT05).
+- A file name participates in payload equality but is still not document identity (§7.5).
+
+**Downstream runtime work** (not agreed or verified here):
+
+- Canonical fingerprint serialization, staging and finalization, persistence, and concurrent retries.
+- Authorization and revocation during retries, client single submission, and bounded `Retry-After`.
+- Persisting enough to reproduce the ordered mapping on every replay, by a mechanism 022 and 027 choose, and defining the ordered file list for staged flows.
+
+These belong to 022, 023, and 027. No exactly-once processing is claimed. The decision retry rules (`version_conflict` versus `idempotency_conflict`, unchanged since 1.0.1) are compatible with R1 but belong to 040. Workflow request retries belong to 038 and 043.
+
+#### Gap B1: document identity mapping (closed 2026-11-02)
+
+**History.** The 1.0.1 follow-up review found that no delivered source guaranteed how `IntakeOccurrence.document_ids` corresponds to submitted files. With same-named and byte-identical files allowed in one occurrence (§7.5), neither file name nor content hash can identify a document. B1 was therefore recorded as blocking.
+
+**Resolution.** Release 2.0.0 states the guarantee, through the [`IntakeOccurrence`](../../backend/contracts/releases/2.0.0/business-foundation.openapi.json) description, `uniqueItems` on `document_ids`, a model validator, and the maintained `business-api-contracts` requirements:
+
+- **Ordered correspondence:** `document_ids` has exactly one distinct document UUID per admitted file, and position `i` identifies the document admitted for position `i` of the payload's ordered file list, the list used for payload equality.
+- **Stable replay:** the same authorized organization, intake scope, idempotency key, and an equal payload return the original occurrence and an identical ordered list. A reordered list is a changed payload and returns 409 `idempotency_conflict`.
+- **Distinct entries:** same-named and byte-identical files keep distinct entries and document UUIDs.
+- **Admission is not validation:** a later quarantine or validation failure keeps the UUID and position. Partial admission is outside the guarantee; no `IntakeOccurrence` is returned for it.
+
+**Evidence.** [`examples/intake-mapping.json`](../../backend/contracts/releases/2.0.0/examples/intake-mapping.json) has 10 cases checked by `check.py`:
+
+- valid: `multi-file`, `duplicate-file-names`, `identical-bytes`, `identical-bytes-and-name`, `replay-identical-mapping`, and `reordered-retry-conflicts`;
+- refused: `partial-admission-cannot-claim-mapping` (length mismatch), `duplicate-document-ids`, `replay-reordered-list`, and `replay-new-occurrence`.
+
+**Effect on 016.** Runtime UUID mapping step 3 above is defined by position, and M2, M8, and M9 are closed. No business rule, label, key, or dataset case changes. Whether intake implementations (022, 027) actually persist and reproduce the mapping is runtime work, not verified here.
+
+#### Citation conventions (2.0.0)
+
+- **CSV record numbering.** 2.0.0 states that `CsvLocation.record` is 1-based and counts the header as record 1, the convention of §9 and 005 `app.source_rows.record_number`. The components examples `csv-evidence`, `same-hash-new-occurrence`, and `no-label-leak` now cite `record` 2 for `INV-007`. In [`citations.json`](../../backend/contracts/releases/2.0.0/examples/citations.json), `csv-first-data-row` and `csv-multiline-field-is-one-record` pass, while `csv-header-record-for-data-value` is refused. 016's numbering is unchanged. The 1.0.1–1.2.0 example copies stay immutable and remain semantically incorrect.
+- **EML body citations.** `start` and `end` are 0-based code points on the LF-canonical decoded body, as in §9, and `text_raw` equals the slice; the model rejects a length mismatch. The §9 example (`$105.00`, offsets 61–68) is exactly 2.0.0 case `eml-body-span`.
+- **EML header citations.** `start` and `end` index the header field's raw value exactly as the email version stores it, excluding the field name and colon, and `text_raw` equals the slice. A fixture header target maps to `header_name` with offsets `[0, length)` of the stored value for a whole-value target. The §9 `Date` example is 2.0.0 case `eml-header-whole-value`. v0.1 labels still score header citations by `header_name` and `text_raw`.
+- **Repeated headers.** A name-only header location is valid only for a field that occurs once, compared case-insensitively. A repeated field is not cited by location and is reported explicitly as ambiguous (`repeated_header_ambiguous`), never resolved by choosing an occurrence. v0.1 cites only `From`, `To`, `Date`, `Subject`, and `Message-ID`, each at most once per fixture message.
+
+#### Remaining non-blocking notes
+
+- The 008 Python validator counts `OpaqueKey` length in code points, as this contract does. Schema-only consumers need Unicode-aware regular expressions to count the same way.
+- Check type, check scope (line, PO-line key), compared values, and derived provenance are not part of the 2.0.0 components. They belong to the 043 payload and the 048 rules.
 
 ## 18. Relationship to the business-scenario draft
 
@@ -915,3 +1032,6 @@ Database storage: the `evaluation` schema is reachable only by the evaluator rol
 | v0.1 draft | 2026-10-28 | Initial contract from the xSyncrAI-016 exploration; interface alignment pending |
 | v0.1 draft | 2026-10-29 | Aligned with delivered 005/006 storage: numeric capacities adopted (§5.5) with out-of-capacity classification (§5.4); storage facts for identifiers, text, and integers (§4, §7.6); evidence table (§17.4) and remaining decisions (§17.5) |
 | v0.1 draft | 2026-10-29 | Owner decisions: document-scoped grouping, document keys in provenance, identifier/key/text/line-number capacities, `out_of_range` with overlapping findings, batch-wide stale semantics (§14.7), fixture-only A3 and TXT rules (§17.5) |
+| v0.1 draft | 2026-11-02 | Story owner accepted the delivered 008 HTTP foundation 1.0.1 (§17.6). `key` excludes U+0000 (§4, §5.4, CB23); canonical wire decimals are compared by value (§5.2, §16); the fixture field `occurrence_id` is renamed `occurrence_key` so it is distinct from the application occurrence UUID; runtime UUID mapping and retry conventions are recorded (§7.5, §7.6, §17.6) |
+| v0.1 draft | 2026-11-02 | Follow-up: document identity mapping recorded as blocking gap B1, since no delivered contract guarantees `document_ids` correspondence; CSV example record base and EML header offsets recorded as required clarifications (§17.5, §17.6) |
+| v0.1 draft | 2026-11-02 | Story owner accepted the reviewed 008 release 2.0.0 (commit `7ce65d1`): B1 closed by ordered, replay-stable `document_ids`; CSV record base and EML body/header offsets reconciled; repeated headers reported, not selected. States, decimals, keys, UUID mapping, and business rules unchanged (§7.6, §17.4–§17.6) |

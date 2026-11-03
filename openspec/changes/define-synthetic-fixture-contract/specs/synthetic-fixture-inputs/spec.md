@@ -98,6 +98,10 @@ Quantities SHALL allow at most 3 meaningful decimal places, unit prices 4, and m
 - **WHEN** a quantity is `40.0000`
 - **THEN** it is valid and equal to 40
 
+#### Scenario: Canonical wire decimal
+- **WHEN** a source quantity `40.0000` is exchanged over HTTP as the canonical string `"40"`
+- **THEN** evaluation compares it with the expected value by exact decimal value, the source text `40.0000` remains available as cited raw text, and no display format is required to equal the wire string
+
 #### Scenario: Meaningful excess precision
 - **WHEN** a quantity is `40.0001` or a unit price is `33.33335`
 - **THEN** an excess-precision validation issue is recorded, the raw value is preserved, and the value is not rounded
@@ -135,6 +139,13 @@ Business identifiers SHALL be 1–256 characters of the declared identifier char
 #### Scenario: Long email body
 - **WHEN** an EML body exceeds 4,096 characters
 - **THEN** no capacity issue is recorded, because the body is raw evidence bounded only by intake file limits
+
+### Requirement: Opaque key representation
+Source invoice record IDs, occurrence keys, and document keys SHALL exclude U+0000 (NUL), matching the accepted xSyncrAI-008 `OpaqueKey` representation. They SHALL otherwise accept any Unicode characters, compared exactly without trimming or case folding.
+
+#### Scenario: Key containing NUL
+- **WHEN** a source invoice record ID contains U+0000
+- **THEN** a `malformed_value` issue is recorded, the rows form no usable invoice record, and the raw bytes remain in the stored document
 
 ### Requirement: Value classification
 Every input value SHALL be classified as present, missing, malformed, excess precision, out of capacity, or unsupported. Missing values SHALL be unknown. Malformed, excess-precision, and out-of-capacity values SHALL be input validation issues with raw values preserved. Valid in-capacity values outside the v0.1 domain SHALL be unsupported input. An absent field SHALL NOT be classified as a precision failure.
@@ -196,22 +207,29 @@ v0.1 SHALL support RFC 5322 single-part `text/plain` UTF-8 EML messages with `Fr
 - **THEN** fixture v0.1 records an explicit unsupported-layout result rather than parsed evidence, and the product-wide decision remains open
 
 ### Requirement: Source occurrence identity
-Each fixture ingestion SHALL be a distinct occurrence with its own identifier, and an occurrence MAY contain several documents. Retrying the same occurrence SHALL NOT create another source record. Storage deduplication of identical bytes SHALL NOT merge distinct occurrences or source records.
+Each fixture ingestion SHALL be a distinct occurrence with its own opaque occurrence key, and an occurrence MAY contain several documents. Retrying the same occurrence SHALL NOT create another source record. Storage deduplication of identical bytes SHALL NOT merge distinct occurrences or source records.
 
 #### Scenario: Byte-identical duplicate PDFs
 - **WHEN** two development occurrences upload identical PDF bytes
 - **THEN** two source invoice records exist and each links to its own occurrence even if content hashes match
 
 #### Scenario: Retry of one occurrence
-- **WHEN** the harness retries an upload with the same occurrence identifier
-- **THEN** no additional source record is created
+- **WHEN** the harness retries an upload with the same occurrence key, scope, and an equal payload
+- **THEN** the original occurrence is returned and no additional source record is created
+
+### Requirement: Occurrence retry identity
+The harness SHALL submit each occurrence key as the xSyncrAI-008 `idempotency_key` within the `owner-batch` intake scope of the runtime batch. Payload equality SHALL follow the accepted xSyncrAI-008 definition: the ordered file list with server-computed SHA-256 and byte length, plus validated file name and type metadata. Every retry SHALL reuse the key with the same files, order, names, and types.
+
+#### Scenario: Changed payload under a reused key
+- **WHEN** the harness reuses an occurrence key in the same scope with different file order, name, type, or content
+- **THEN** the submission is refused with `idempotency_conflict` and no new ingestion is recorded
 
 ### Requirement: Provenance reference format
 Provenance SHALL distinguish raw source text from normalized citation text. CSV references SHALL use 1-based CSV record numbers counting the header and column names. PDF references SHALL use 1-based pages; optional bounding boxes SHALL use PDF points, origin at the top-left of the CropBox, y increasing downward. EML body references SHALL use code-point offsets. Every reference SHALL carry its cited source text; location alone SHALL NOT establish support.
 
 #### Scenario: CSV cell reference
 - **WHEN** the first data row's quantity is cited
-- **THEN** the reference names the occurrence, the document key, record number 2, column `quantity`, and the raw cell text
+- **THEN** the reference names the occurrence key, the document key, record number 2, column `quantity`, and the raw cell text
 
 #### Scenario: PDF reference without boxes
 - **WHEN** an extraction path returns a value with its page but no bounding box
@@ -222,7 +240,7 @@ Provenance SHALL distinguish raw source text from normalized citation text. CSV 
 - **THEN** offsets are computed on the decoded body with CRLF and CR converted to LF and no other normalization
 
 ### Requirement: Provenance source identity
-Fixture source references SHALL carry the occurrence identifier and an opaque, harness-generated document key unique within that occurrence, because an occurrence MAY contain several documents. The file name SHALL be metadata only, and a content hash SHALL NOT be document identity. Fixture references SHALL NOT use application UUIDs or fixture plan IDs; evaluation SHALL translate runtime UUID references through the harness's record of the identities it submitted.
+Fixture source references SHALL carry the occurrence key and an opaque, harness-generated document key unique within that occurrence, because an occurrence MAY contain several documents. The file name SHALL be metadata only, and a content hash SHALL NOT be document identity. Fixture references SHALL NOT use application UUIDs or fixture plan IDs; evaluation SHALL translate runtime UUID references through the harness's record of the identities it submitted.
 
 #### Scenario: Two files in one occurrence
 - **WHEN** one occurrence contains an invoice CSV and a receipt CSV
@@ -231,6 +249,21 @@ Fixture source references SHALL carry the occurrence identifier and an opaque, h
 #### Scenario: Two files with the same name
 - **WHEN** one occurrence contains two files both named `invoices.csv`, with identical or different bytes
 - **THEN** each has its own document key and their references remain separately identifiable
+
+### Requirement: Runtime UUID mapping
+The harness SHALL map the document key at position `i` of its submitted file list to `document_ids[i]`, as the accepted xSyncrAI-008 release 2.0.0 guarantees for a fully admitted intake. It SHALL check the list length and distinctness, and that a replay returns the identical list. The association SHALL use neither file name nor content hash. Nothing the harness sends to runtime SHALL contain plan IDs, labels, family or split metadata, or seeds.
+
+#### Scenario: Runtime evidence reference
+- **WHEN** runtime returns an evidence reference with application occurrence and document UUIDs
+- **THEN** evaluation translates the UUIDs through the harness record, and no occurrence key, document key, or plan ID appears in the runtime reference's UUID fields
+
+#### Scenario: Ordered document mapping
+- **WHEN** one occurrence submits two files both named `invoices.csv` and receives two document UUIDs
+- **THEN** the first document key maps to the first UUID and the second to the second, without using the file name or content hash
+
+#### Scenario: Replay returns a different list
+- **WHEN** a replay of the same occurrence key and payload returns document UUIDs in a different order
+- **THEN** the harness rejects the response as a contract violation and records no new mapping
 
 ### Requirement: Value-only provenance targets
 Expected provenance targets SHALL cover the field value only, not its label. Where boxes are recorded, a value spanning several lines SHALL have one box per line. Label locations MAY be recorded for diagnostics but SHALL NOT be scored. Intentionally missing fields SHALL record expected value unknown and expected provenance absent.

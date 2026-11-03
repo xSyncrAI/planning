@@ -1,6 +1,6 @@
 # xSyncrAI Synthetic Fixture Manifest v0.1
 
-Companion to the [fixture contract v0.1](xSyncrAI-Fixture-Contract-v0.1.md) · Story [xSyncrAI-016](../../tasks/xSyncrAI-016.md) · Draft; owner decisions of 2026-10-29 applied; story 008 alignment pending
+Companion to the [fixture contract v0.1](xSyncrAI-Fixture-Contract-v0.1.md) · Story [xSyncrAI-016](../../tasks/xSyncrAI-016.md) · Draft in owner review; owner decisions of 2026-10-29 applied; 008 HTTP foundation 2.0.0 accepted on 2026-11-02 (contract §17.6)
 
 ## 1. Status and boundaries
 

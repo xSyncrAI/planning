@@ -121,7 +121,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-012 | Implement owner login, logout, and sessions | Accounts and authorization | Phase 1 | Story | P0 | Core | To Do |
 | xSyncrAI-013 | Enforce organization and role authorization | Accounts and authorization | Phase 1 | Story | P0 | Core | To Do |
 | xSyncrAI-015 | Test the complete owner account lifecycle | Accounts and authorization | Phase 1 | Task | P0 | Core | To Do |
-| xSyncrAI-016 | Define the synthetic scenario and label contract | Synthetic data | Phase 1 | Spike | P0 | Core | In Progress |
+| xSyncrAI-016 | Define the synthetic scenario and label contract | Synthetic data | Phase 1 | Spike | P0 | Core | In Review |
 | xSyncrAI-017 | Generate deterministic structured records | Synthetic data | Phase 1 | Task | P0 | Core | To Do |
 | xSyncrAI-018 | Generate invoice PDFs and supplier emails | Synthetic data | Phase 2 | Task | P0 | Core | To Do |
 | xSyncrAI-019 | Separate development and held-out labels | Synthetic data | Phase 2 | Task | P0 | Core | To Do |
@@ -320,7 +320,7 @@ Task · Phase 1 · Core · P0 · To Do
 
 ### xSyncrAI-016 — Define the synthetic scenario and label contract
 
-Spike · Phase 1 · Core · P0 · In Progress
+Spike · Phase 1 · Core · P0 · In Review
 
 **Acceptance:** Document record schemas, supported layouts, expected outcomes, linked IDs, exception combinations, receipt-allocation rules, and split boundaries.
 

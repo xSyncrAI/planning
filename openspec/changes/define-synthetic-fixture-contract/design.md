@@ -4,7 +4,7 @@
 
 See proposal.md for motivation. The repository has three independent scaffolds and no persistence, intake adapters, generator, or reconciliation rules. Relevant constraints come from the [architecture](../../../docs/architecture/SyncrAI-MVP1-Architecture.md) (decimal strings/`NUMERIC`, frozen batch snapshot and invoice registry, separate processing/outcome/freshness dimensions in §7, labels outside workflow access), the [feature table](../../../docs/product/SyncrAI-MVP1-Features.md) (predefined formats, a few known PDF layouts), the [roadmap](../../../docs/product/SyncrAI_Product_Context_and_Roadmap.md) (one currency, one PO per invoice, multi-PO allocation deferred), the [intake design](../../../docs/architecture/xSyncrAI-Accounts-and-Intake.md) (PDF, CSV, TXT, EML), and the [scenario draft](../../../docs/product/xSyncrAI-MVP1-Business-Scenarios.md).
 
-xSyncrAI-016 depends on xSyncrAI-005 (DDL) and xSyncrAI-008 (HTTP contracts). This design was drafted while both were To Do, so it fixes logical semantics and states physical/interface assumptions as alignment dependencies rather than guesses. 005 (reviewed data model and reference SQL) and 006 (migrations and service roles) are now Done; 008 remains To Do. D13 records the alignment against the delivered storage.
+xSyncrAI-016 depends on xSyncrAI-005 (DDL) and xSyncrAI-008 (HTTP contracts). This design was drafted while both were To Do, so it fixes logical semantics and states physical/interface assumptions as alignment dependencies rather than guesses. 005 (reviewed data model and reference SQL), 006 (migrations and service roles), and 008 (HTTP contract foundation) are now Done. D13 records the alignment against the delivered storage, and D15 records the story owner's acceptance of the delivered 008 interface.
 
 ## Goals / Non-Goals
 
@@ -114,7 +114,7 @@ B04 and amendment authority are deferred from fixture v0.1 (not from MVP). B03 i
 - Uncertain duplicate detection prevents closure by an existing resolution.
 - Input and unsupported issues are never closed by `human_resolved`; only correction or rejection clears them.
 - Provenance support requires cited source text; bounding boxes are optional and localization is reported separately.
-- The current-outcome representation while analysis is stale stays pending with story 008 (M7).
+- The current-outcome representation while analysis is stale stays pending with story 008 (M7). Resolved by D15.
 
 ### D13. Alignment against delivered 005/006 storage (October 29, 2026)
 
@@ -127,14 +127,33 @@ B04 and amendment authority are deferred from fixture v0.1 (not from MVP). B03 i
 Recorded by the story owner for fixture v0.1; not agreements by other story owners.
 
 - **Grouping:** document identity plus `source_invoice_record_id`, never across documents. The same ID in different documents creates separate, possibly duplicate, records, matching `app.source_records` uniqueness. Alternative: batch-wide grouping, rejected because it would need a 005 schema change and could merge unrelated files.
-- **Provenance identity:** references carry `occurrence_id` and an opaque, harness-generated `document_key` (1–256 characters, fixture-only) unique within the occurrence. The file name is metadata only and a content hash is never identity, so same-named or byte-identical files stay distinct. Occurrences may contain several files. Application UUIDs, source identifiers, and fixture plan IDs stay separate, and the harness maps UUIDs. Alternative: one file per occurrence, rejected as an artificial intake restriction.
+- **Provenance identity:** references carry `occurrence_key` (renamed from `occurrence_id` in D15) and an opaque, harness-generated `document_key` (1–256 characters, fixture-only) unique within the occurrence. The file name is metadata only and a content hash is never identity, so same-named or byte-identical files stay distinct. Occurrences may contain several files. Application UUIDs, source identifiers, and fixture plan IDs stay separate, and the harness maps UUIDs. Alternative: one file per occurrence, rejected as an artificial intake restriction.
 - **Capacities:** business identifiers, source invoice record IDs, and occurrence keys are 1–256 characters. Only business identifiers use the reviewed character set; the raw keys use the new `key` type. Typed `text` is at most 4,096 characters; raw evidence, email bodies, and citation text are not limited. Line numbers are 1–2,147,483,647. Numeric capacities are unchanged (D13). These are fixture and adapter limits, not raw-storage constraints.
 - **Classification:** `out_of_range` approved. Every applicable finding is recorded, and the field class follows the fixed order. A malformed number records only the malformed finding, since nothing else can be evaluated. Nonpositive line numbers stay malformed under the positive-integer rule.
-- **Freshness:** delivered conservative invalidation is adopted. A shared-context change makes every non-rejected case in the batch with an accepted analysis stale until its own accepted rerun. A stale case has no current outcome (null in labels), keeps its previous outcome as history, and cannot be closed; there is no `stale` outcome value. Action sequences are independent, identified replays with declared initial accepted states, labeled for every affected case at each stage. Replay setup and step reruns are executions additional to the 84 planned case/path runs. DC69's first accepted analysis and post-correction rerun are recorded as steps AS15–AS16 rather than assumed. Unchanged reruns are unchanged (D8). The null current outcome is a fixture representation; the HTTP representation stays open with 008.
+- **Freshness:** delivered conservative invalidation is adopted. A shared-context change makes every non-rejected case in the batch with an accepted analysis stale until its own accepted rerun. A stale case has no current outcome (null in labels), keeps its previous outcome as history, and cannot be closed; there is no `stale` outcome value. Action sequences are independent, identified replays with declared initial accepted states, labeled for every affected case at each stage. Replay setup and step reruns are executions additional to the 84 planned case/path runs. DC69's first accepted analysis and post-correction rerun are recorded as steps AS15–AS16 rather than assumed. Unchanged reruns are unchanged (D8). The null current outcome is a fixture representation; D15 accepts the matching HTTP representation.
+
+### D15. Acceptance of the delivered 008 HTTP foundation (November 2, 2026)
+
+The story owner, Hao Huynh, accepted the interface choices delivered in 008 business foundation release 1.0.1 for fixture v0.1, after a cross-check against its schemas, examples, semantic validators, guide, and maintained specification. This is the 016 owner's acceptance of a delivered interface, not a new agreement by another person or story owner. Mapping and evidence are in contract §17.6.
+
+- **Accepted choices:** processing, freshness, current outcome, and last accepted outcome are separate; a stale non-rejected case has a null current outcome; unchanged reruns keep the accepted current analysis. Check execution state, result, and issue category are separate. Decimals are exact strings with value-preserving canonicalization. Application UUIDs are separate from source identifiers and harness keys. Intake retries use the authorized intake scope, an idempotency key, and payload equality; a changed payload returns 409 `idempotency_conflict`.
+- **Keys exclude NUL.** The `key` type follows `OpaqueKey`, so a NUL-containing key is `malformed_value`. Alternative: keep "any UTF-8 text" and let the transport refuse such keys. Rejected, because the fixture would then define keys the interface and PostgreSQL `text` cannot carry.
+- **Decimals compare by value.** Wire `"40"` matches source `40.0000`; the source text is preserved separately as cited raw text, and display strings are not compared with the wire form. Alternative: require label strings to equal wire strings. Rejected, because canonicalization is value-preserving and labels already record source text.
+- **Identity mapping.** The fixture field `occurrence_id` is renamed `occurrence_key`, so it cannot be confused with the 008 UUID `occurrence_id`. The harness submits it as `idempotency_key` in the `owner-batch` scope. It maps source records through the document UUID and `source_record_key`. No plan ID or label is sent.
+- **Interface versus runtime.** The identity tuple, payload equality, and conflict outcomes are agreed interface behavior. Fingerprint serialization, staging, persistence, concurrent retries, and authorization during retries are runtime work for 022, 023, and 027; none is verified here.
+- **Release pinning.** 016 now cites 2.0.0. Its foundation differs from 1.0.1 only by `uniqueItems` on `document_ids`, descriptions, two validators, and three corrected CSV example records, so the accepted 1.0.1 choices carry over unchanged. A later component change requires rechecking contract §17.6. The inherited 1.1.0 and 1.2.0 application functionality is not approved by 016.
+- **Gap B1, document identity mapping (follow-up, November 2; closed the same day).** No release up to 1.2.0 guaranteed how `IntakeOccurrence.document_ids` corresponds to submitted files, and `app.documents` stores no position. The harness must not assume order without a released guarantee. Closed by the story owner's acceptance of reviewed release 2.0.0 (commit `7ce65d1`): `document_ids` has one distinct UUID per admitted file in submitted order, with an identical list on replay (contract §17.6). Recommended resolution: a new 008 release stating ordered, replay-stable, one-per-file correspondence for the existing shape, with intake persisting each document's submitted position. Alternative: an explicit per-file mapping, which changes the wire shape. Released files are not edited. 016 stays In Progress until a released guarantee is accepted. Treating it as a non-blocking note was rejected, because without it runtime document references cannot be translated to document keys.
+- **Citation clarifications, resolved by 2.0.0:**
+  - CSV `record` counts the header as record 1, and the corrected examples cite record 2. 016's numbering is unchanged.
+  - EML header offsets are code points into the stored raw header value, `[0, length)` for a whole value, and `text_raw` equals the slice.
+  - Repeated headers are reported as ambiguous, never selected.
+- **Remaining non-blocking notes:**
+  - Code-point length for schema-only consumers.
+  - Check type, scope, and derived provenance (043, 048).
 
 ## Alignment dependencies (contract level, not implementation)
 
-016 needs these interfaces documented and agreed; it does not wait for the stories to be implemented. Status against delivered storage is in contract §17.4; open decisions are in §17.5.
+016 needs these interfaces documented and agreed; it does not wait for the stories to be implemented. Status against delivered storage is in contract §17.4, owner decisions and what remains are in §17.5, and the accepted 008 interface (M1, M2, M7, M8, M9) is in §17.6.
 
 | ID | Interface to agree | Owner story |
 | --- | --- | --- |
@@ -154,7 +173,7 @@ Recorded by the story owner for fixture v0.1; not agreements by other story owne
 
 ## Risks / Trade-offs
 
-- [016 drafted before 005/008] → logical contract only; alignment tasks gate Done; mismatches revise this change, not silently the DDL. 005/006 storage has since been checked (D13); 008 is still To Do.
+- [016 drafted before 005/008] → logical contract only; alignment tasks gate Done; mismatches revise this change, not silently the DDL. 005/006 storage has since been checked (D13), and the delivered 008 interface accepted (D15).
 - [Conservative blocking lowers auto-clear rates] → intended for a safety-first demo; reported with denominators.
 - [Closed-world candidate assumption may not hold for real uploads] → declared as fixture limitation, not product behavior.
 - [No cross-batch invoice history] → declared limitation; no global availability claims.
@@ -169,4 +188,4 @@ Recorded by the story owner for fixture v0.1; not agreements by other story owne
 - The scenario draft's B08 assumes an OCR-style misread, which text-based PDFs do not naturally produce; B08 becomes an injected recovery test.
 - The scenario draft's C13 blocked sign-off until tolerance/rounding existed; v0.1 resolves this for fixtures only.
 - Roadmap open decisions on review authority and business rules remain open product-wide; v0.1 answers them only as fixture assumptions.
-- The backlog lists 016 as depending on 005 (now Done) and 008 (To Do); this change proceeds at the logical level and records storage alignment in D13.
+- The backlog lists 016 as depending on 005 and 008, both now Done; this change proceeds at the logical level, records storage alignment in D13, and records interface acceptance in D15.

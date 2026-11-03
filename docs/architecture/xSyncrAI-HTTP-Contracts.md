@@ -111,7 +111,7 @@ For decisions, reauthorize before replay. A same-key/same-command replay returns
 
 ## 016 alignment handoff
 
-These are **008's delivered contract choices for review**, not another owner's recorded agreement. 016 remains In Progress and keeps its own approval checklist.
+These are **008's delivered contract choices**, not another owner's recorded agreement. On November 2, 2026, 016's story owner accepted them for fixture v0.1 after a cross-check, recorded in [fixture contract §17.6](../product/xSyncrAI-Fixture-Contract-v0.1.md#176-acceptance-of-the-delivered-008-http-foundation-recorded-2026-11-02). On the same day, 016's owner accepted the reviewed release 2.0.0 for its ordered document mapping and citation conventions, which closes that gap; 016 is In Review for its owner's final review. This acceptance does not approve the inherited registration or verification functionality.
 
 | Open item | Concrete component / examples | Runtime enforcement owner |
 | --- | --- | --- |
