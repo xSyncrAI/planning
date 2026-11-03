@@ -1,8 +1,10 @@
+# synthetic-fixture-generation Specification
+
 ## Purpose
 
 Generate the development fixture records of fixture contract v0.1 reproducibly from a seed and a declarative scenario catalogue, keeping runtime inputs, rendering sources, and evaluation-only labels separate, and never producing held-out material.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Development-only generation
 The generator SHALL produce only development fixtures (DC01–DC69 and their batches DB1–DB20). It SHALL NOT contain, accept, or emit held-out recipes, values, labels, seeds, or the mapping from sealed case IDs to plan entries, and its command line SHALL offer no option that selects a held-out split.
@@ -196,6 +198,13 @@ Labels for PDF and email evidence SHALL mark provenance whose locations depend o
 #### Scenario: Unsupported unit labels
 - **WHEN** DC62's labels are generated
 - **THEN** `unit_compatibility` is `fail` with an unsupported issue, price and coverage checks are `unable_to_evaluate`, and `po_line_link` is `pass`, as authored
+
+### Requirement: Pending entries are provisional handoffs
+A `pending_render` entry SHALL be a handoff only and SHALL NOT carry a result, value, cell, or compared figure. `pending_render` provenance on a field that a rendered document intentionally omits SHALL be provisional. Once rendered, that field's expected value SHALL be `unknown` and its provenance `absent`, as on the CSV path. Rendering SHALL NOT reopen settled business rules, check results, issues, or outcomes.
+
+#### Scenario: Intentionally absent field on a PDF-only case
+- **WHEN** DC38's omitted `po_number` is labeled before rendering
+- **THEN** its expected value is `unknown`, its class is missing, and its provenance is a provisional `pending_render` handoff that becomes `absent` once 018 renders the document, without changing any settled business rule
 
 ### Requirement: Identifier registry
 Generation SHALL write an evaluation-only registry of every generated supplier, PO, receipt, and invoice number and every occurrence and document key. A later held-out generator can then prove disjointness from the published development values.

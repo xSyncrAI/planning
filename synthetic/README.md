@@ -3,7 +3,7 @@
 Seeded, reproducible generator for the **development** fixtures of [fixture contract v0.1](../docs/product/xSyncrAI-Fixture-Contract-v0.1.md) and its [manifest](../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md).
 
 - Python 3.13 standard library only. No service imports this package, and it imports no service.
-- Design and requirements: OpenSpec change [`generate-structured-fixture-records`](../openspec/changes/generate-structured-fixture-records/design.md).
+- Design and requirements: OpenSpec change [`generate-structured-fixture-records`](../openspec/changes/archive/2026-11-03-generate-structured-fixture-records/design.md).
 - Story record: [xSyncrAI-017](../tasks/xSyncrAI-017.md).
 
 It generates no held-out material, renders no PDFs or emails, and runs no reconciliation rule.
@@ -75,5 +75,6 @@ evaluation/         labels/<case>.json, batches/<batch>.json, plan-map.json, reg
 ## Boundaries
 
 - **018** renders from `render/` under `handoff-018.json`, including FC01 and controlled-extractor outputs. It must never submit render files themselves to runtime services or model inputs.
+  - `pending_render` provenance on an intentionally absent field (for example DC38's `po_number`) is provisional. Once rendered, that field's expected value is `unknown` and its provenance `absent`. Rendering does not reopen settled business rules, check results, issues, or outcomes.
 - **019** owns held-out generation, sealing, and deployment-level label isolation. This package proves only build and payload isolation: the root build context's Docker ignore allowlist, COPY lines, and Compose mounts exclude `synthetic/` and `output/`, and payload trees are scanned.
 - **Replays.** AS01–AS16 and Q1–Q6 are transcribed with their inputs and are not executed. A replay-evaluation harness is a proposed, unassigned follow-up.

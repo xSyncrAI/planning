@@ -2,12 +2,12 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Progress (plan approved with revisions November 2, 2026; implementation prepared for independent review November 3, 2026) |
+| Status | Done (development generator; independent review passed November 3, 2026 at commit `a847c8c`) |
 | Phase / scope | Phase 1 / MVP 1 core |
 | Type / priority | Task / P0 |
 | Owner / estimate | Unassigned / Unestimated |
 | Dependencies | xSyncrAI-016 (Done) |
-| OpenSpec change | [`generate-structured-fixture-records`](../openspec/changes/generate-structured-fixture-records/proposal.md) (active) |
+| OpenSpec change | [`generate-structured-fixture-records`](../openspec/changes/archive/2026-11-03-generate-structured-fixture-records/proposal.md) (archived November 3, 2026) |
 
 ## Objective
 
@@ -15,7 +15,7 @@ Generate the development fixtures of the reviewed [fixture contract v0.1](../doc
 
 ## Proposed plan
 
-Details are in the [design](../openspec/changes/generate-structured-fixture-records/design.md) and the [requirements](../openspec/changes/generate-structured-fixture-records/specs/synthetic-fixture-generation/spec.md).
+Details are in the [design](../openspec/changes/archive/2026-11-03-generate-structured-fixture-records/design.md) and the [requirements](../openspec/changes/archive/2026-11-03-generate-structured-fixture-records/specs/synthetic-fixture-generation/spec.md).
 
 - **Generator and catalogue:** a stdlib-only root package `synthetic/` with a declarative development catalogue, one file per batch DB1–DB20. Business-significant values are authored from the manifest and contract examples. The seed drives only identifiers, keys, names, addresses, and dates through a hash-derived, order-independent value stream.
 - **Output:** written to the Git-ignored `output/synthetic/v0.1/development/`.
@@ -34,7 +34,7 @@ The full map is in the design.
 
 ## Approved decisions (November 2, 2026)
 
-Approved by the user with revisions; details in the [design](../openspec/changes/generate-structured-fixture-records/design.md).
+Approved by the user with revisions; details in the [design](../openspec/changes/archive/2026-11-03-generate-structured-fixture-records/design.md).
 
 - **Package:** root `synthetic/`, Python 3.13 standard library only, with no service imports.
 - **Seeding:** stable path-based generation.
@@ -47,7 +47,7 @@ Approved by the user with revisions; details in the [design](../openspec/changes
   - seed constraints with invariant tests (D13);
   - evidence-based build and mount isolation, with deployment enforcement left to 019 (D14);
   - replays transcribed, not executed (D15).
-- **For review:** the label conventions in design D16.
+- **Reviewed:** the label conventions in design D16, in the independent review of November 3, 2026.
 
 ## Proposed follow-up (not assigned)
 
@@ -59,7 +59,7 @@ Approved by the user with revisions; details in the [design](../openspec/changes
 
 017 supplies only the inputs and transcribed expectations. 048 (rules) and 042 (evaluation APIs) are not expanded to cover it. A backlog story should be created and assigned when the team decides; it is not added here.
 
-## Implementation (November 2, 2026; awaiting review)
+## Implementation (November 2, 2026)
 
 - **Generator:** [`synthetic/`](../synthetic/README.md), Python 3.13 standard library only. It holds the catalogue (DB01–DB20, templates, step inputs, verbatim manifest transcriptions), the development seed, vocabularies, the generator, the CLI, golden digests, and 113 tests.
 - **Output:** 200 files in the Git-ignored `output/synthetic/v0.1/development/`. It covers 69 cases, 52 families, 20 batches, 66 CSV-path cases, 13/55 initial outcomes, 21 occurrences, and 57 labeled shared PO lines.
@@ -98,4 +98,16 @@ Recorded November 2, 2026, and rechecked November 3, 2026, for the implementatio
 
 On November 3, 2026, `openspec validate generate-structured-fixture-records --strict` was valid, `scripts/render_backlog.py --check` matched, `git diff --check` was clean, and a fresh `generate` + `verify` matched all 200 golden digests.
 
-Nothing beyond the generator is implemented. Story-owner review of the catalogue, labels, and D16 conventions is pending.
+Nothing beyond the generator is implemented. Python 3.13 runs and full-repository isolation checks above are the implementer's recorded evidence.
+
+## Review and archive
+
+- **Independent review (November 3, 2026):** passed at commit [`a847c8c`](https://github.com/xSyncrAI/planning/commit/a847c8cf88dc9d256924e08253d0445e5fda8bc2). The reviewer's own evidence:
+  - independent generation wrote 200 files, and golden verification passed;
+  - 113 tests passed under Python 3.12.14 in a reconstructed review workspace;
+  - 246 additional compared-value and result checks found zero mismatches.
+
+  The reviewer did not repeat the Python 3.13 runs or the full-repository isolation checks. Those remain the implementer's recorded evidence in the verification table above.
+- **018 handoff clarification (review):** `pending_render` provenance on an intentionally absent field, such as DC38's omitted `po_number`, is provisional. Once 018 renders the document, that field's expected value is `unknown` and its provenance `absent`, as on the CSV path (DC65). Rendering does not reopen settled business rules, check results, issues, or outcomes. This is recorded in the [maintained spec](../openspec/specs/synthetic-fixture-generation/spec.md), design D16 item 9, and the [generator README](../synthetic/README.md). It does not change generated output or golden digests.
+- **Scope of Done:** the development generator, catalogue DB01–DB20, development seed, golden digests, and tests, meeting the backlog acceptance for 017. No services, migrations, held-out material, rendering, or replay execution are implemented. Those remain with 018 (rendering, FC01, controlled-extractor outputs), 019 (held-out generation, sealing, deployment isolation), 048 (rules), and the proposed, unassigned replay-evaluation harness.
+- **Archive:** [`2026-11-03-generate-structured-fixture-records`](../openspec/changes/archive/2026-11-03-generate-structured-fixture-records/proposal.md), with 17/17 tasks. Its delta spec was synced as the new maintained [synthetic-fixture-generation](../openspec/specs/synthetic-fixture-generation/spec.md) specification (24 requirements). Archived artifact links were deepened by one level to resolve from the archive. No merge into `main` or branch deletion occurred.

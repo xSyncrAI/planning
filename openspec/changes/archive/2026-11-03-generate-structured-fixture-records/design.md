@@ -4,8 +4,8 @@
 
 Observed sources, all reviewed and on `main` at `f79f626`:
 
-- **Contract:** the [fixture contract v0.1](../../../docs/product/xSyncrAI-Fixture-Contract-v0.1.md) defines types, value rules, record schemas (§6), identities and keys (§7), the CSV layout (§8.1), provenance (§9), checks (§10), rounding (§11), coverage (§12), duplicates (§13), outcomes (§14), labels (§16), and splits and isolation (§19).
-- **Manifest:** the [manifest](../../../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md) enumerates 69 development cases, 20 batches, 52 families, 16 action steps, 38 assertions, and one file control, plus the held-out structure plan.
+- **Contract:** the [fixture contract v0.1](../../../../docs/product/xSyncrAI-Fixture-Contract-v0.1.md) defines types, value rules, record schemas (§6), identities and keys (§7), the CSV layout (§8.1), provenance (§9), checks (§10), rounding (§11), coverage (§12), duplicates (§13), outcomes (§14), labels (§16), and splits and isolation (§19).
+- **Manifest:** the [manifest](../../../../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md) enumerates 69 development cases, 20 batches, 52 families, 16 action steps, 38 assertions, and one file control, plus the held-out structure plan.
 - **Maintained specs:** `synthetic-fixture-inputs`, `synthetic-fixture-expectations`, and `synthetic-dataset-evaluation` restate those rules as requirements.
 - **HTTP foundation 2.0.0:** intake identity is an opaque `idempotency_key` per occurrence, with an ordered file list. `IntakeOccurrence.document_ids` corresponds to that list by position. CSV `record` counts the header as 1. Keys exclude U+0000.
 - **Repository conventions:** administrative tooling lives in root packages (`database/`, `localdev/`) with a ruff/pytest-only `pyproject.toml`, run with an existing service environment. `output/` is Git-ignored. No generator, adapter, or harness exists.
@@ -203,7 +203,7 @@ No backlog story owns replay execution and scoring. A proposed follow-up, an eva
 
 ### D16. Label conventions to review
 
-Interpretations used where the contract leaves a representation open. Each is authored explicitly and listed in `dataset.json`.
+Interpretations used where the contract leaves a representation open. Items 1–8 are authored explicitly and listed in `dataset.json`; item 9 is a review clarification for the 018 handoff and does not change generated output.
 
 1. **`required_fields`.** At invoice scope it covers the §10.3 known-field list (`invoice_number`, date, currency, tax, shipping, discount, total). At line scope it covers `line_number`, `item_code`, `quantity`, `unit`, `unit_price`, `line_amount`. Confirmed links are judged by the link checks.
 2. **Unable reasons.** An `unable_to_evaluate` result uses the contract's reason code where §10.2 names one (`missing_required_field`, `supplier_unresolved`, `missing_po`), otherwise `null`. It also carries an authored `because` list naming the unavailable prerequisites. No codes are invented.
@@ -225,6 +225,7 @@ Interpretations used where the contract leaves a representation open. Each is au
    - Arithmetic observations cite stated amounts.
    - Email context is `pending_render`.
    - Targets are attached to completed `pass` and `fail` observations of those types only.
+9. **Pending provenance of omitted fields (review, November 3, 2026).** On PDF-only cases, an intentionally absent field (for example DC38's `po_number`) has expected value `unknown` with provisional `pending_render` provenance. Once 018 renders the document, its provenance is `absent`, as on the CSV path (DC65). Rendering does not reopen settled business rules, check results, issues, or outcomes.
 
 ### Contract §16 label schema: delivered and downstream
 

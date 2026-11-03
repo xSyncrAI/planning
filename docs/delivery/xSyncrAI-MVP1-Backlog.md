@@ -2,7 +2,7 @@
 
 Story data is maintained in [the JSON source](xSyncrAI-MVP1-Backlog.json). The story index, details, progress, and totals below are generated; edit JSON and run `python3 scripts/render_backlog.py` from the repository root. Milestone guidance outside generated sections remains editable here. The PowerPoint is a presentation snapshot. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
 
-Current progress: **12 of 68 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
+Current progress: **13 of 68 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
 
 ## Tracking conventions
 
@@ -31,12 +31,12 @@ Mock data, fixed sample outcomes, browser-only authentication, refresh resets an
 
 | Delivery group | Items | Done |
 | --- | --- | --- |
-| Phase 1 | 42 | 12 |
+| Phase 1 | 42 | 13 |
 | Phase 2 | 21 | 0 |
 | Phase 3 | 2 | 0 |
 | After core | 3 | 0 |
-| Total core | 65 | 12 |
-| Total including stretch | 68 | 12 |
+| Total core | 65 | 13 |
+| Total including stretch | 68 | 13 |
 
 ## Phase 1 — Foundations and Secure Intake
 
@@ -122,7 +122,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-013 | Enforce organization and role authorization | Accounts and authorization | Phase 1 | Story | P0 | Core | To Do |
 | xSyncrAI-015 | Test the complete owner account lifecycle | Accounts and authorization | Phase 1 | Task | P0 | Core | To Do |
 | xSyncrAI-016 | Define the synthetic scenario and label contract | Synthetic data | Phase 1 | Spike | P0 | Core | Done |
-| xSyncrAI-017 | Generate deterministic structured records | Synthetic data | Phase 1 | Task | P0 | Core | In Progress |
+| xSyncrAI-017 | Generate deterministic structured records | Synthetic data | Phase 1 | Task | P0 | Core | Done |
 | xSyncrAI-018 | Generate invoice PDFs and supplier emails | Synthetic data | Phase 2 | Task | P0 | Core | To Do |
 | xSyncrAI-019 | Separate development and held-out labels | Synthetic data | Phase 2 | Task | P0 | Core | To Do |
 | xSyncrAI-020 | Generate repeated and adversarial exceptions | Synthetic data | Phase 2 | Task | P0 | Core | To Do |
@@ -330,7 +330,7 @@ Spike · Phase 1 · Core · P0 · Done
 
 ### xSyncrAI-017 — Generate deterministic structured records
 
-Task · Phase 1 · Core · P0 · In Progress
+Task · Phase 1 · Core · P0 · Done
 
 **Acceptance:** Seeded generator creates reproducible suppliers, POs, receipts, invoice lines, clean cases, and controlled exception cases using synthetic values only.
 

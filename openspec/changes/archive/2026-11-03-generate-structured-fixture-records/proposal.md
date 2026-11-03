@@ -2,7 +2,7 @@
 
 ## Why
 
-[xSyncrAI-017](../../../tasks/xSyncrAI-017.md) must turn the reviewed [fixture contract v0.1](../../../docs/product/xSyncrAI-Fixture-Contract-v0.1.md) and [manifest](../../../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md) into concrete, reproducible synthetic records. PDF and email rendering (018), held-out sealing (019), adapters (024), and rules (048) all need the same linked suppliers, purchase orders, receipts, and invoices. Backlog acceptance: *"Seeded generator creates reproducible suppliers, POs, receipts, invoice lines, clean cases, and controlled exception cases using synthetic values only."*
+[xSyncrAI-017](../../../../tasks/xSyncrAI-017.md) must turn the reviewed [fixture contract v0.1](../../../../docs/product/xSyncrAI-Fixture-Contract-v0.1.md) and [manifest](../../../../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md) into concrete, reproducible synthetic records. PDF and email rendering (018), held-out sealing (019), adapters (024), and rules (048) all need the same linked suppliers, purchase orders, receipts, and invoices. Backlog acceptance: *"Seeded generator creates reproducible suppliers, POs, receipts, invoice lines, clean cases, and controlled exception cases using synthetic values only."*
 
 ## What Changes
 

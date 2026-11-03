@@ -269,7 +269,7 @@
       "type": "Task",
       "scope": "Core",
       "priority": "P0",
-      "status": "In Progress",
+      "status": "Done",
       "assignee": "Unassigned",
       "estimate": "Unestimated",
       "depends_on": [
