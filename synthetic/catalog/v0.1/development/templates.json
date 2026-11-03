@@ -1,0 +1,141 @@
+{
+  "invoice_pass": {
+    "record_structure": "pass",
+    "required_fields": "pass",
+    "currency_supported": "pass",
+    "supplier_identity": "pass",
+    "po_link": "pass",
+    "duplicate_detection": "pass",
+    "invoice_total_arithmetic": "pass"
+  },
+  "invoice_no_po": {
+    "record_structure": "pass",
+    "required_fields": "pass",
+    "currency_supported": "pass",
+    "supplier_identity": "pass",
+    "po_link": {
+      "result": "unable_to_evaluate",
+      "code": "missing_po",
+      "because": [
+        "po_number"
+      ]
+    },
+    "duplicate_detection": "pass",
+    "invoice_total_arithmetic": "pass"
+  },
+  "invoice_supplier_unresolved": {
+    "record_structure": "pass",
+    "required_fields": "pass",
+    "currency_supported": "pass",
+    "supplier_identity": {
+      "result": "unable_to_evaluate",
+      "code": "supplier_unresolved",
+      "because": [
+        "supplier_id"
+      ]
+    },
+    "po_link": {
+      "result": "unable_to_evaluate",
+      "code": "missing_po",
+      "because": [
+        "supplier_identity"
+      ]
+    },
+    "duplicate_detection": {
+      "result": "unable_to_evaluate",
+      "code": null,
+      "because": [
+        "supplier_identity"
+      ]
+    },
+    "invoice_total_arithmetic": "pass"
+  },
+  "line_pass": {
+    "required_fields": "pass",
+    "line_arithmetic": "pass",
+    "po_line_link": "pass",
+    "unit_compatibility": "pass",
+    "unit_price_vs_po": "pass"
+  },
+  "line_link_unavailable": {
+    "required_fields": "pass",
+    "line_arithmetic": "pass",
+    "po_line_link": {
+      "result": "unable_to_evaluate",
+      "code": null,
+      "because": [
+        "po_link"
+      ]
+    },
+    "unit_compatibility": {
+      "result": "unable_to_evaluate",
+      "code": null,
+      "because": [
+        "po_line_link"
+      ]
+    },
+    "unit_price_vs_po": {
+      "result": "unable_to_evaluate",
+      "code": null,
+      "because": [
+        "po_line_link"
+      ]
+    }
+  },
+  "line_repeated_mapping": {
+    "required_fields": "pass",
+    "line_arithmetic": "pass",
+    "po_line_link": {
+      "result": "unable_to_evaluate",
+      "code": null,
+      "because": [
+        "repeated_po_line_mapping"
+      ]
+    },
+    "unit_compatibility": "pass",
+    "unit_price_vs_po": {
+      "result": "unable_to_evaluate",
+      "code": null,
+      "because": [
+        "po_line_link"
+      ]
+    }
+  },
+  "line_unavailable_record_structure": {
+    "required_fields": {
+      "result": "unable_to_evaluate",
+      "code": null,
+      "because": [
+        "record_structure"
+      ]
+    },
+    "line_arithmetic": {
+      "result": "unable_to_evaluate",
+      "code": null,
+      "because": [
+        "record_structure"
+      ]
+    },
+    "po_line_link": {
+      "result": "unable_to_evaluate",
+      "code": null,
+      "because": [
+        "record_structure"
+      ]
+    },
+    "unit_compatibility": {
+      "result": "unable_to_evaluate",
+      "code": null,
+      "because": [
+        "record_structure"
+      ]
+    },
+    "unit_price_vs_po": {
+      "result": "unable_to_evaluate",
+      "code": null,
+      "because": [
+        "record_structure"
+      ]
+    }
+  }
+}

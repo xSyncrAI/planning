@@ -1,0 +1,87 @@
+{
+  "batch": "DB2",
+  "purpose": "Missing PO",
+  "paths": [
+    "csv",
+    "pdf_real"
+  ],
+  "suppliers": {
+    "S14": {}
+  },
+  "items": {
+    "I14": {}
+  },
+  "purchase_orders": {},
+  "receipts": {},
+  "occurrences": [
+    {
+      "ref": "O1",
+      "files": [
+        "suppliers",
+        "purchase_orders",
+        "receipts",
+        "invoices"
+      ],
+      "cases": [
+        "DC14"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "plan_id": "DC14",
+      "scenario": "B06 missing PO",
+      "family": "DF11",
+      "paths": [
+        "csv",
+        "pdf_real"
+      ],
+      "layout": "P2",
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S14",
+        "invoice_number": "N14",
+        "po_number": null,
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": null,
+            "item": "I14",
+            "quantity": "25",
+            "unit": "EA",
+            "unit_price": "12.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S14",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": null,
+          "basis": "missing"
+        },
+        "lines": {
+          "1": {
+            "expected": null,
+            "basis": "unconfirmed",
+            "candidates": []
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_no_po"
+        },
+        "lines": {
+          "1": {
+            "template": "line_link_unavailable"
+          }
+        }
+      },
+      "issues": []
+    }
+  ],
+  "po_lines": {}
+}

@@ -1,0 +1,235 @@
+{
+  "batch": "DB5",
+  "purpose": "R2 example (DB5)",
+  "paths": [
+    "csv"
+  ],
+  "suppliers": {
+    "S17": {}
+  },
+  "items": {
+    "I17": {}
+  },
+  "purchase_orders": {
+    "P17": {
+      "supplier": "S17",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I17",
+          "ordered": "200",
+          "unit": "EA",
+          "unit_price": "10.0000"
+        }
+      ]
+    }
+  },
+  "receipts": {
+    "R17": {
+      "supplier": "S17",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P17",
+          "po_line": "1",
+          "item": "I17",
+          "received": "100",
+          "unit": "EA"
+        }
+      ]
+    }
+  },
+  "occurrences": [
+    {
+      "ref": "O1",
+      "files": [
+        "suppliers",
+        "purchase_orders",
+        "receipts",
+        "invoices"
+      ],
+      "cases": [
+        "DC17",
+        "DC18"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "plan_id": "DC17",
+      "scenario": "R2 confirmed 40",
+      "family": "DF14",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "auto_cleared",
+      "invoice": {
+        "supplier": "S17",
+        "invoice_number": "N17",
+        "po_number": "P17",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I17",
+            "quantity": "40",
+            "unit": "EA",
+            "unit_price": "10.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S17",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P17",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P17/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass"
+          }
+        }
+      },
+      "issues": [],
+      "assertions": [
+        "AT09"
+      ]
+    },
+    {
+      "plan_id": "DC18",
+      "scenario": "R2 candidate 30",
+      "family": "DF14",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S17",
+        "invoice_number": "N18",
+        "po_number": {
+          "unmatched": "U18"
+        },
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": null,
+            "item": "I17",
+            "quantity": "30",
+            "unit": "EA",
+            "unit_price": "10.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S17",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": null,
+          "basis": "not_found"
+        },
+        "lines": {
+          "1": {
+            "expected": null,
+            "basis": "unconfirmed",
+            "candidates": [
+              "P17/1"
+            ]
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_no_po",
+          "set": {
+            "po_link": {
+              "result": "unable_to_evaluate",
+              "code": "missing_po",
+              "because": [
+                "po_number_not_found"
+              ]
+            }
+          }
+        },
+        "lines": {
+          "1": {
+            "template": "line_link_unavailable"
+          }
+        }
+      },
+      "issues": []
+    }
+  ],
+  "po_lines": {
+    "P17/1": {
+      "participants": [
+        {
+          "case": "DC17",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": "pass",
+            "po_quantity_ceiling": "pass"
+          }
+        },
+        {
+          "case": "DC18",
+          "line": "1",
+          "class": "potential",
+          "results": {
+            "receipt_coverage": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "unconfirmed_link"
+              ]
+            },
+            "po_quantity_ceiling": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "unconfirmed_link"
+              ]
+            }
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R17/1"
+      ],
+      "receipt_coverage": {
+        "result": "pass",
+        "confirmed_demand": "40",
+        "potential_demand": "30",
+        "limit": "100"
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "40",
+        "potential_demand": "30",
+        "limit": "200"
+      }
+    }
+  },
+  "unmatched_po_numbers": [
+    "U18"
+  ]
+}

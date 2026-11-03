@@ -1,0 +1,272 @@
+{
+  "batch": "DB11",
+  "purpose": "D4 repeated mapping (DB11)",
+  "paths": [
+    "csv"
+  ],
+  "suppliers": {
+    "S29": {}
+  },
+  "items": {
+    "I29": {}
+  },
+  "purchase_orders": {
+    "P29": {
+      "supplier": "S29",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I29",
+          "ordered": "200",
+          "unit": "EA",
+          "unit_price": "5.0000"
+        }
+      ]
+    }
+  },
+  "receipts": {
+    "R29": {
+      "supplier": "S29",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P29",
+          "po_line": "1",
+          "item": "I29",
+          "received": "50",
+          "unit": "EA"
+        }
+      ]
+    }
+  },
+  "occurrences": [
+    {
+      "ref": "O1",
+      "files": [
+        "suppliers",
+        "purchase_orders",
+        "receipts",
+        "invoices"
+      ],
+      "cases": [
+        "DC29",
+        "DC30"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "plan_id": "DC29",
+      "scenario": "D4 repeated mapping 20 + 20",
+      "family": "DF20",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S29",
+        "invoice_number": "N29",
+        "po_number": "P29",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I29",
+            "quantity": "20",
+            "unit": "EA",
+            "unit_price": "5.0000"
+          },
+          {
+            "line_number": "2",
+            "po_line_number": "1",
+            "item": "I29",
+            "quantity": "20",
+            "unit": "EA",
+            "unit_price": "5.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S29",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P29",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": null,
+            "basis": "repeated_mapping",
+            "referenced": "P29/1"
+          },
+          "2": {
+            "expected": null,
+            "basis": "repeated_mapping",
+            "referenced": "P29/1"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_repeated_mapping"
+          },
+          "2": {
+            "template": "line_repeated_mapping"
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "unsupported",
+          "code": "unsupported_repeated_po_line_mapping",
+          "line": null
+        }
+      ]
+    },
+    {
+      "plan_id": "DC30",
+      "scenario": "D4 confirmed 15",
+      "family": "DF20",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S29",
+        "invoice_number": "N30",
+        "po_number": "P29",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I29",
+            "quantity": "15",
+            "unit": "EA",
+            "unit_price": "5.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S29",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P29",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P29/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass"
+          }
+        }
+      },
+      "issues": [],
+      "assertions": [
+        "AT14"
+      ]
+    }
+  ],
+  "po_lines": {
+    "P29/1": {
+      "participants": [
+        {
+          "case": "DC29",
+          "line": "1",
+          "class": "repeated_mapping",
+          "results": {
+            "receipt_coverage": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "repeated_mapping"
+              ]
+            },
+            "po_quantity_ceiling": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "repeated_mapping"
+              ]
+            }
+          }
+        },
+        {
+          "case": "DC29",
+          "line": "2",
+          "class": "repeated_mapping",
+          "results": {
+            "receipt_coverage": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "repeated_mapping"
+              ]
+            },
+            "po_quantity_ceiling": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "repeated_mapping"
+              ]
+            }
+          }
+        },
+        {
+          "case": "DC30",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "potential_demand_exceeds_limit"
+              ]
+            },
+            "po_quantity_ceiling": "pass"
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R29/1"
+      ],
+      "receipt_coverage": {
+        "result": "unable_to_evaluate",
+        "code": null,
+        "because": [
+          "potential_demand_exceeds_limit"
+        ],
+        "confirmed_demand": "15",
+        "potential_demand": "40",
+        "limit": "50"
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "15",
+        "potential_demand": "40",
+        "limit": "200"
+      }
+    }
+  }
+}

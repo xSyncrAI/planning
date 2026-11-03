@@ -1,0 +1,456 @@
+{
+  "source": "docs/product/xSyncrAI-Fixture-Manifest-v0.1.md",
+  "steps": [
+    {
+      "ID": "AS01",
+      "Case": "DC09",
+      "Actor": "Synthetic reviewer (authorized)",
+      "Action": "Reject as duplicate",
+      "Evidence": "Both invoice records and documents; detection result",
+      "Expected version": "Current case version",
+      "Expected state": "DC09 `rejected`; new snapshot for affected DB1 coverage; batch-wide staleness (§7.3)"
+    },
+    {
+      "ID": "AS02",
+      "Case": "DC08",
+      "Actor": "System",
+      "Action": "Rerun on the new snapshot",
+      "Evidence": "—",
+      "Expected version": "New request on new snapshot",
+      "Expected state": "Coverage pass; `possible_duplicate` still open; `awaiting_review`"
+    },
+    {
+      "ID": "AS03",
+      "Case": "DC08",
+      "Actor": "Synthetic reviewer",
+      "Action": "Resolve duplicate issue (retain)",
+      "Evidence": "Both records; AS01 decision",
+      "Expected version": "Current case version",
+      "Expected state": "`human_resolved`; detection preserved"
+    },
+    {
+      "ID": "AS04",
+      "Case": "DC10",
+      "Actor": "Synthetic reviewer (price authority, fixture assumption)",
+      "Action": "Resolve price issue only",
+      "Evidence": "Invoice line, PO line, internal procurement EML",
+      "Expected version": "Current case version",
+      "Expected state": "`awaiting_review`; quantity open; no PO change"
+    },
+    {
+      "ID": "AS05",
+      "Case": "DC16",
+      "Actor": "Synthetic reviewer",
+      "Action": "Correct PO number from document",
+      "Evidence": "PDF field location",
+      "Expected version": "Current case version",
+      "Expected state": "New input revision; stale: no current outcome, history `awaiting_review`, not closable"
+    },
+    {
+      "ID": "AS06",
+      "Case": "DC16",
+      "Actor": "System",
+      "Action": "Rerun",
+      "Evidence": "—",
+      "Expected version": "New revision",
+      "Expected state": "`auto_cleared` with correction provenance"
+    },
+    {
+      "ID": "AS07",
+      "Case": "DC05",
+      "Actor": "System",
+      "Action": "Unchanged rerun (C03)",
+      "Evidence": "—",
+      "Expected version": "Same input revision",
+      "Expected state": "`awaiting_review`; freshness stays current"
+    },
+    {
+      "ID": "AS08",
+      "Case": "DC15",
+      "Actor": "Synthetic reviewer",
+      "Action": "Confirm supplier",
+      "Evidence": "Invoice remit-to address and supplier master",
+      "Expected version": "Current case version",
+      "Expected state": "New input revision; stale: no current outcome, history `awaiting_review`, not closable"
+    },
+    {
+      "ID": "AS09",
+      "Case": "DC15",
+      "Actor": "System",
+      "Action": "Rerun",
+      "Evidence": "—",
+      "Expected version": "New revision",
+      "Expected state": "`auto_cleared` with human-confirmed link provenance"
+    },
+    {
+      "ID": "AS10",
+      "Case": "DC69",
+      "Actor": "Harness",
+      "Action": "Ingest a late record from DC08's supplier with no invoice number into DB1 (new occurrence)",
+      "Evidence": "DC69 source record",
+      "Expected version": "New snapshot",
+      "Expected state": "DC69 `pending` (no accepted analysis; not stale); DB1 registry gains a record with uncertain duplicate scope; batch-wide staleness (§7.3)"
+    },
+    {
+      "ID": "AS11",
+      "Case": "DC08",
+      "Actor": "System",
+      "Action": "Rerun on the new snapshot",
+      "Evidence": "—",
+      "Expected version": "New snapshot",
+      "Expected state": "`duplicate_detection` `unable_to_evaluate`; AS03 resolution kept in history but cannot close; `awaiting_review`"
+    },
+    {
+      "ID": "AS12",
+      "Case": "DC69",
+      "Actor": "Synthetic reviewer",
+      "Action": "Correct invoice number from DC69's supporting document to a number distinct from DC08/DC09",
+      "Evidence": "DC69 supporting document",
+      "Expected version": "Current DC69 version",
+      "Expected state": "New DC69 input revision; new snapshot; DC69 stale (it has the AS15 accepted analysis): no current outcome, history `awaiting_review`, not closable; batch-wide staleness (§7.3)"
+    },
+    {
+      "ID": "AS13",
+      "Case": "DC08",
+      "Actor": "System",
+      "Action": "Rerun",
+      "Evidence": "—",
+      "Expected version": "New snapshot",
+      "Expected state": "Candidate set unchanged (DC09 only); AS03 resolution applies again; `human_resolved`"
+    },
+    {
+      "ID": "AS14",
+      "Case": "DC68",
+      "Actor": "Synthetic reviewer",
+      "Action": "Attempt an exception resolution of the unsupported-currency issue",
+      "Evidence": "Invoice record",
+      "Expected version": "Current case version",
+      "Expected state": "Not accepted as a resolution; issue stays open; `awaiting_review`"
+    },
+    {
+      "ID": "AS15",
+      "Case": "DC69",
+      "Actor": "System",
+      "Action": "First analysis on the AS10 snapshot (DC69's planned CSV path run)",
+      "Evidence": "—",
+      "Expected version": "Input revision 1; AS10 snapshot",
+      "Expected state": "Accepted; `awaiting_review`: `required_fields` `unable_to_evaluate` (missing `invoice_number`) and `duplicate_detection` `unable_to_evaluate`; every other required check passes"
+    },
+    {
+      "ID": "AS16",
+      "Case": "DC69",
+      "Actor": "System",
+      "Action": "Rerun on the AS12 snapshot",
+      "Evidence": "—",
+      "Expected version": "Input revision 2; AS12 snapshot",
+      "Expected state": "Accepted; `auto_cleared` with correction provenance; `duplicate_detection` passes (no candidate)"
+    }
+  ],
+  "replays": [
+    {
+      "Replay": "Q1",
+      "Batch, path": "DB1, CSV",
+      "Initial accepted state": "Accepted initial analyses of DC01–DC13 with their §5 outcomes (DC01, DC02 `auto_cleared`; others `awaiting_review`); DC69 absent",
+      "Setup analyses": "13",
+      "Steps, in order": "AS01, AS02, AS03, AS10, AS15, AS11, AS12, AS13, AS16",
+      "Sequence executions": "AS02, AS11, AS13, AS16 reruns; AS15 first analysis"
+    },
+    {
+      "Replay": "Q2",
+      "Batch, path": "DB1, CSV",
+      "Initial accepted state": "Same as Q1",
+      "Setup analyses": "13",
+      "Steps, in order": "AS04",
+      "Sequence executions": "None"
+    },
+    {
+      "Replay": "Q3",
+      "Batch, path": "DB1, CSV",
+      "Initial accepted state": "Same as Q1",
+      "Setup analyses": "13",
+      "Steps, in order": "AS07",
+      "Sequence executions": "AS07 unchanged rerun"
+    },
+    {
+      "Replay": "Q4",
+      "Batch, path": "DB4, PDF (controlled)",
+      "Initial accepted state": "DC16 accepted, `awaiting_review`",
+      "Setup analyses": "1",
+      "Steps, in order": "AS05, AS06",
+      "Sequence executions": "AS06 rerun"
+    },
+    {
+      "Replay": "Q5",
+      "Batch, path": "DB3, CSV",
+      "Initial accepted state": "DC15 accepted, `awaiting_review`",
+      "Setup analyses": "1",
+      "Steps, in order": "AS08, AS09",
+      "Sequence executions": "AS09 rerun"
+    },
+    {
+      "Replay": "Q6",
+      "Batch, path": "DB20, CSV",
+      "Initial accepted state": "DC60–DC68 accepted, `awaiting_review`; FC01 classified `unsupported_layout`",
+      "Setup analyses": "9",
+      "Steps, in order": "AS14",
+      "Sequence executions": "None"
+    }
+  ],
+  "affected": [
+    {
+      "Step": "AS01",
+      "Context change": "Rejection",
+      "Directly acted-on case": "DC09 `rejected`",
+      "Other affected cases (stale until their own accepted rerun)": "DC01–DC08, DC10–DC13",
+      "Outcome after the case's own accepted rerun": "DC08 as in AS02 (`awaiting_review`); DC01, DC02 `auto_cleared`; DC03–DC07, DC10–DC13 `awaiting_review`"
+    },
+    {
+      "Step": "AS02, AS03",
+      "Context change": "None (rerun; resolution)",
+      "Directly acted-on case": "DC08 as in §7.1",
+      "Other affected cases (stale until their own accepted rerun)": "None new; AS01 cases not yet rerun stay stale",
+      "Outcome after the case's own accepted rerun": "—"
+    },
+    {
+      "Step": "AS10",
+      "Context change": "New occurrence (DC69)",
+      "Directly acted-on case": "DC69 `pending`, not stale",
+      "Other affected cases (stale until their own accepted rerun)": "DC01–DC08, DC10–DC13",
+      "Outcome after the case's own accepted rerun": "DC08 as in AS11 (`awaiting_review`); others as after AS01"
+    },
+    {
+      "Step": "AS15, AS11",
+      "Context change": "None (analysis; rerun)",
+      "Directly acted-on case": "DC69 `awaiting_review`; DC08 as in §7.1",
+      "Other affected cases (stale until their own accepted rerun)": "None new",
+      "Outcome after the case's own accepted rerun": "—"
+    },
+    {
+      "Step": "AS12",
+      "Context change": "Correction (DC69)",
+      "Directly acted-on case": "DC69 stale; history `awaiting_review`",
+      "Other affected cases (stale until their own accepted rerun)": "DC01–DC08, DC10–DC13",
+      "Outcome after the case's own accepted rerun": "DC69 as in AS16 (`auto_cleared` with correction provenance); DC08 as in AS13 (`human_resolved`); others as after AS01"
+    },
+    {
+      "Step": "AS13, AS16",
+      "Context change": "None (reruns)",
+      "Directly acted-on case": "DC08 `human_resolved`; DC69 `auto_cleared`",
+      "Other affected cases (stale until their own accepted rerun)": "None new",
+      "Outcome after the case's own accepted rerun": "—"
+    },
+    {
+      "Step": "AS04, AS07, AS14",
+      "Context change": "None (resolution, unchanged rerun, rejected resolution attempt)",
+      "Directly acted-on case": "As in §7.1; AS07 stays current while queued, running, or failed",
+      "Other affected cases (stale until their own accepted rerun)": "None",
+      "Outcome after the case's own accepted rerun": "—"
+    },
+    {
+      "Step": "AS05",
+      "Context change": "Correction (DC16, alone in DB4)",
+      "Directly acted-on case": "DC16 stale; history `awaiting_review`",
+      "Other affected cases (stale until their own accepted rerun)": "None",
+      "Outcome after the case's own accepted rerun": "DC16 `auto_cleared` (AS06)"
+    },
+    {
+      "Step": "AS08",
+      "Context change": "Confirmed link (DC15, alone in DB3)",
+      "Directly acted-on case": "DC15 stale; history `awaiting_review`",
+      "Other affected cases (stale until their own accepted rerun)": "None",
+      "Outcome after the case's own accepted rerun": "DC15 `auto_cleared` (AS09)"
+    }
+  ],
+  "assertions": [
+    {
+      "ID": "AT01",
+      "Attached to": "DC01",
+      "Assertion": "Exact unit-price equality passes (Z1)"
+    },
+    {
+      "ID": "AT02",
+      "Attached to": "DC02",
+      "Assertion": "Two receipt lines aggregate; each key counted once; citations list both"
+    },
+    {
+      "ID": "AT03",
+      "Attached to": "DC04",
+      "Assertion": "Price fails by 200.00; email cited as context; no PO amendment"
+    },
+    {
+      "ID": "AT04",
+      "Attached to": "DC05",
+      "Assertion": "Quantity claim cites contributing receipt lines"
+    },
+    {
+      "ID": "AT05",
+      "Attached to": "DC08, DC09",
+      "Assertion": "Byte-identical PDFs yield two occurrences and two source records"
+    },
+    {
+      "ID": "AT06",
+      "Attached to": "DC11, DC12",
+      "Assertion": "One PO-line shortfall of 30 units, counted once; both cases participate"
+    },
+    {
+      "ID": "AT07",
+      "Attached to": "DC36",
+      "Assertion": "Line arithmetic fails while PO-dependent checks are unable to evaluate"
+    },
+    {
+      "ID": "AT08",
+      "Attached to": "DC13",
+      "Assertion": "Exception labeled on line 2 only"
+    },
+    {
+      "ID": "AT09",
+      "Attached to": "DC17",
+      "Assertion": "Coverage passes with the potential demand upper bound"
+    },
+    {
+      "ID": "AT10",
+      "Attached to": "DC19",
+      "Assertion": "Coverage unable to evaluate (upper bound exceeds)"
+    },
+    {
+      "ID": "AT11",
+      "Attached to": "DC21",
+      "Assertion": "Coverage fails despite uncertain demand (proven)"
+    },
+    {
+      "ID": "AT12",
+      "Attached to": "DC23",
+      "Assertion": "Supplier-scoped uncertainty blocks coverage"
+    },
+    {
+      "ID": "AT13",
+      "Attached to": "DC25",
+      "Assertion": "Batch-scoped uncertainty blocks coverage"
+    },
+    {
+      "ID": "AT14",
+      "Attached to": "DC28, DC30, DC32",
+      "Assertion": "Repeated mapping counted as potential demand once: pass, unable, fail"
+    },
+    {
+      "ID": "AT15",
+      "Attached to": "DC33, DC34",
+      "Assertion": "Coverage passes and PO ceiling fails, with separate labels"
+    },
+    {
+      "ID": "AT16",
+      "Attached to": "DC35",
+      "Assertion": "Conflicting receipt key preserved and blocks coverage"
+    },
+    {
+      "ID": "AT17",
+      "Attached to": "DC37",
+      "Assertion": "Trustworthy empty set of DC36 does not block DC37"
+    },
+    {
+      "ID": "AT18",
+      "Attached to": "DC39",
+      "Assertion": "Unverified extracted item code of DC38 does not narrow scope; coverage unable"
+    },
+    {
+      "ID": "AT19",
+      "Attached to": "DC41, DC42",
+      "Assertion": "Duplicate detection unable for the same supplier; pass for the other supplier"
+    },
+    {
+      "ID": "AT20",
+      "Attached to": "DC44, DC45",
+      "Assertion": "Duplicate detection unable for the same invoice number; pass for a different number"
+    },
+    {
+      "ID": "AT21",
+      "Attached to": "DC50",
+      "Assertion": "Total passes; both line arithmetic checks fail"
+    },
+    {
+      "ID": "AT22",
+      "Attached to": "DC52, DC53",
+      "Assertion": "Raw values preserved; no rounding; values unknown"
+    },
+    {
+      "ID": "AT23",
+      "Attached to": "DC62",
+      "Assertion": "PO-line link passes; `unit_compatibility` fails with an unsupported issue; price and coverage `unable_to_evaluate`; not counted as a business exception"
+    },
+    {
+      "ID": "AT24",
+      "Attached to": "DC65",
+      "Assertion": "Required-field gate alone blocks auto-clear"
+    },
+    {
+      "ID": "AT25",
+      "Attached to": "DC66, DC67, DC68",
+      "Assertion": "Malformed vs unsupported negative vs unsupported currency classified distinctly; `currency_supported` fails for DC68 with an unsupported issue"
+    },
+    {
+      "ID": "AT26",
+      "Attached to": "FC01",
+      "Assertion": "TXT is an unsupported layout, not parsed evidence"
+    },
+    {
+      "ID": "AT27",
+      "Attached to": "AS01–AS02",
+      "Assertion": "Rejected record excluded from demand but retained for detection"
+    },
+    {
+      "ID": "AT28",
+      "Attached to": "AS07",
+      "Assertion": "Unchanged rerun does not make analysis stale"
+    },
+    {
+      "ID": "AT29",
+      "Attached to": "AS04",
+      "Assertion": "Quantity issue remains open; no PO or rule change"
+    },
+    {
+      "ID": "AT30",
+      "Attached to": "AS08–AS09",
+      "Assertion": "Evidence references recorded; outcome `auto_cleared`, not `human_resolved`"
+    },
+    {
+      "ID": "AT31",
+      "Attached to": "DC16",
+      "Assertion": "Reported in the recovery suite; excluded from extraction-accuracy metrics"
+    },
+    {
+      "ID": "AT32",
+      "Attached to": "DC06",
+      "Assertion": "Missing quantity never treated as zero; other DB1 cases unaffected"
+    },
+    {
+      "ID": "AT33",
+      "Attached to": "AS10–AS11",
+      "Assertion": "Scoped duplicate uncertainty blocks closure by the existing resolution; detection result and resolution history preserved"
+    },
+    {
+      "ID": "AT34",
+      "Attached to": "AS12–AS13",
+      "Assertion": "Once the uncertainty clears with the candidate scope unchanged, the resolution applies again without renewed review"
+    },
+    {
+      "ID": "AT35",
+      "Attached to": "AS14",
+      "Assertion": "An unsupported-input issue cannot be closed by an exception resolution; no `human_resolved`"
+    },
+    {
+      "ID": "AT36",
+      "Attached to": "AS01",
+      "Assertion": "Every other non-rejected DB1 case (DC01–DC08, DC10–DC13) becomes stale, has no current outcome, keeps its previous outcome as history, and cannot be closed until its own accepted rerun. After that rerun it returns its §7.3 outcome. No case is assumed to have rerun"
+    },
+    {
+      "ID": "AT37",
+      "Attached to": "AS10, AS12, AS15, AS16",
+      "Assertion": "The same batch-wide staleness follows a new occurrence and a correction, including DC69 itself at AS12; DC09 stays `rejected`; DC69 is `pending`, not stale, until AS15 is accepted, and follows §7.4"
+    },
+    {
+      "ID": "AT38",
+      "Attached to": "AS05, AS08",
+      "Assertion": "A corrected or link-confirmed case has no current outcome while reevaluation is pending, queued, running, or failed; it cannot be closed; history shows `awaiting_review`"
+    }
+  ]
+}

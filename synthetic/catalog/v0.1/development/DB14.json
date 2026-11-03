@@ -1,0 +1,180 @@
+{
+  "batch": "DB14",
+  "purpose": "Receipt key conflict",
+  "paths": [
+    "csv"
+  ],
+  "suppliers": {
+    "S35": {}
+  },
+  "items": {
+    "I35": {}
+  },
+  "purchase_orders": {
+    "P35": {
+      "supplier": "S35",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I35",
+          "ordered": "60",
+          "unit": "EA",
+          "unit_price": "9.0000"
+        }
+      ]
+    }
+  },
+  "receipts": {
+    "R35": {
+      "supplier": "S35",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P35",
+          "po_line": "1",
+          "item": "I35",
+          "received": "30",
+          "unit": "EA"
+        },
+        {
+          "line": "1",
+          "po": "P35",
+          "po_line": "1",
+          "item": "I35",
+          "received": "35",
+          "unit": "EA"
+        }
+      ]
+    }
+  },
+  "occurrences": [
+    {
+      "ref": "O1",
+      "files": [
+        "suppliers",
+        "purchase_orders",
+        "receipts",
+        "invoices"
+      ],
+      "cases": [
+        "DC35"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "plan_id": "DC35",
+      "scenario": "Receipt key conflict",
+      "family": "DF23",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S35",
+        "invoice_number": "N35",
+        "po_number": "P35",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I35",
+            "quantity": "30",
+            "unit": "EA",
+            "unit_price": "9.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S35",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P35",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P35/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass"
+          }
+        }
+      },
+      "issues": [],
+      "assertions": [
+        "AT16"
+      ]
+    }
+  ],
+  "po_lines": {
+    "P35/1": {
+      "participants": [
+        {
+          "case": "DC35",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "limit_untrustworthy"
+              ]
+            },
+            "po_quantity_ceiling": "pass"
+          }
+        }
+      ],
+      "contributing_receipts": [],
+      "receipt_coverage": {
+        "result": "unable_to_evaluate",
+        "code": null,
+        "because": [
+          "limit_untrustworthy"
+        ],
+        "confirmed_demand": "30",
+        "potential_demand": "0",
+        "limit": null
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "30",
+        "potential_demand": "0",
+        "limit": "60"
+      }
+    }
+  },
+  "reference_issues": [
+    {
+      "category": "input",
+      "code": "reference_key_conflict",
+      "receipt": "R35",
+      "line": "1",
+      "conflicting_columns": [
+        "received_quantity"
+      ],
+      "po_lines": [
+        "P35/1"
+      ],
+      "cases": [
+        "DC35"
+      ],
+      "blocked_checks": [
+        "receipt_coverage"
+      ]
+    }
+  ]
+}

@@ -122,7 +122,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-013 | Enforce organization and role authorization | Accounts and authorization | Phase 1 | Story | P0 | Core | To Do |
 | xSyncrAI-015 | Test the complete owner account lifecycle | Accounts and authorization | Phase 1 | Task | P0 | Core | To Do |
 | xSyncrAI-016 | Define the synthetic scenario and label contract | Synthetic data | Phase 1 | Spike | P0 | Core | Done |
-| xSyncrAI-017 | Generate deterministic structured records | Synthetic data | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-017 | Generate deterministic structured records | Synthetic data | Phase 1 | Task | P0 | Core | In Progress |
 | xSyncrAI-018 | Generate invoice PDFs and supplier emails | Synthetic data | Phase 2 | Task | P0 | Core | To Do |
 | xSyncrAI-019 | Separate development and held-out labels | Synthetic data | Phase 2 | Task | P0 | Core | To Do |
 | xSyncrAI-020 | Generate repeated and adversarial exceptions | Synthetic data | Phase 2 | Task | P0 | Core | To Do |
@@ -330,7 +330,7 @@ Spike · Phase 1 · Core · P0 · Done
 
 ### xSyncrAI-017 — Generate deterministic structured records
 
-Task · Phase 1 · Core · P0 · To Do
+Task · Phase 1 · Core · P0 · In Progress
 
 **Acceptance:** Seeded generator creates reproducible suppliers, POs, receipts, invoice lines, clean cases, and controlled exception cases using synthetic values only.
 

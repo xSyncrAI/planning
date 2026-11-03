@@ -1,0 +1,182 @@
+{
+  "batch": "DB3",
+  "purpose": "Ambiguous supplier",
+  "paths": [
+    "csv",
+    "pdf_real"
+  ],
+  "suppliers": {
+    "S15A": {
+      "name_group": "G15",
+      "name_form": "Supply Co"
+    },
+    "S15B": {
+      "name_group": "G15",
+      "name_form": "Supplies Co"
+    }
+  },
+  "items": {
+    "I15": {}
+  },
+  "purchase_orders": {
+    "P15": {
+      "supplier": "S15B",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I15",
+          "ordered": "20",
+          "unit": "EA",
+          "unit_price": "18.0000"
+        }
+      ]
+    }
+  },
+  "receipts": {
+    "R15": {
+      "supplier": "S15B",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P15",
+          "po_line": "1",
+          "item": "I15",
+          "received": "20",
+          "unit": "EA"
+        }
+      ]
+    }
+  },
+  "occurrences": [
+    {
+      "ref": "O1",
+      "files": [
+        "suppliers",
+        "purchase_orders",
+        "receipts",
+        "invoices"
+      ],
+      "cases": [
+        "DC15"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "plan_id": "DC15",
+      "scenario": "B07 ambiguous supplier",
+      "family": "DF12",
+      "paths": [
+        "csv",
+        "pdf_real"
+      ],
+      "layout": "P1",
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": null,
+        "supplier_name": {
+          "name_group": "G15",
+          "name_form": "Supply"
+        },
+        "remit_to_address": {
+          "address_of": "S15B"
+        },
+        "invoice_number": "N15",
+        "po_number": "P15",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I15",
+            "quantity": "20",
+            "unit": "EA",
+            "unit_price": "18.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": null,
+          "basis": "unresolved",
+          "name_candidates": [
+            "S15A",
+            "S15B"
+          ]
+        },
+        "po": {
+          "expected": null,
+          "basis": "supplier_unresolved"
+        },
+        "lines": {
+          "1": {
+            "expected": null,
+            "basis": "unconfirmed",
+            "candidates": null
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_supplier_unresolved"
+        },
+        "lines": {
+          "1": {
+            "template": "line_link_unavailable"
+          }
+        }
+      },
+      "issues": []
+    }
+  ],
+  "po_lines": {
+    "P15/1": {
+      "participants": [
+        {
+          "case": "DC15",
+          "line": "1",
+          "class": "unbounded",
+          "results": {
+            "receipt_coverage": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "own_line_unbounded"
+              ]
+            },
+            "po_quantity_ceiling": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "own_line_unbounded"
+              ]
+            }
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R15/1"
+      ],
+      "receipt_coverage": {
+        "result": "unable_to_evaluate",
+        "code": null,
+        "because": [
+          "batch_scope_uncertainty"
+        ],
+        "confirmed_demand": "0",
+        "potential_demand": "0",
+        "limit": "20"
+      },
+      "po_quantity_ceiling": {
+        "result": "unable_to_evaluate",
+        "code": null,
+        "because": [
+          "batch_scope_uncertainty"
+        ],
+        "confirmed_demand": "0",
+        "potential_demand": "0",
+        "limit": "20"
+      }
+    }
+  }
+}

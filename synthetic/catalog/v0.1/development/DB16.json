@@ -1,0 +1,124 @@
+{
+  "batch": "DB16",
+  "purpose": "E2 unverified extracted item",
+  "paths": [
+    "pdf_controlled"
+  ],
+  "suppliers": {
+    "S38": {}
+  },
+  "items": {
+    "I38": {},
+    "I39": {}
+  },
+  "purchase_orders": {
+    "P39": {
+      "supplier": "S38",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I39",
+          "ordered": "10",
+          "unit": "EA",
+          "unit_price": "6.0000"
+        }
+      ]
+    }
+  },
+  "receipts": {
+    "R39": {
+      "supplier": "S38",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P39",
+          "po_line": "1",
+          "item": "I39",
+          "received": "10",
+          "unit": "EA"
+        }
+      ]
+    }
+  },
+  "occurrences": [
+    {
+      "ref": "O1",
+      "files": [
+        "suppliers",
+        "purchase_orders",
+        "receipts"
+      ],
+      "cases": []
+    }
+  ],
+  "cases": [
+    {
+      "plan_id": "DC38",
+      "scenario": "E2 no PO, item only extracted",
+      "family": "DF25",
+      "paths": [
+        "pdf_controlled"
+      ],
+      "layout": "P1",
+      "initial_outcome": "awaiting_review",
+      "pending_render": true,
+      "invoice": {
+        "supplier": "S38",
+        "invoice_number": "N38",
+        "po_number": null,
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": null,
+            "item": "I38",
+            "quantity": "8",
+            "unit": "EA",
+            "unit_price": "6.0000"
+          }
+        ]
+      },
+      "render": {
+        "controlled_extraction": {
+          "mode": "faithful"
+        }
+      }
+    },
+    {
+      "plan_id": "DC39",
+      "scenario": "E2 same supplier, confirmed line",
+      "family": "DF25",
+      "paths": [
+        "pdf_controlled"
+      ],
+      "layout": "P2",
+      "initial_outcome": "awaiting_review",
+      "pending_render": true,
+      "assertions": [
+        "AT18"
+      ],
+      "invoice": {
+        "supplier": "S38",
+        "invoice_number": "N39",
+        "po_number": "P39",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I39",
+            "quantity": "10",
+            "unit": "EA",
+            "unit_price": "6.0000"
+          }
+        ]
+      },
+      "render": {
+        "controlled_extraction": {
+          "mode": "faithful"
+        }
+      }
+    }
+  ],
+  "po_lines": {},
+  "pending_render": true
+}

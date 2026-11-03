@@ -1,0 +1,121 @@
+{
+  "AS01": {
+    "actor": "synthetic_reviewer",
+    "reject": {
+      "case": "DC09"
+    }
+  },
+  "AS02": {
+    "actor": "system",
+    "rerun": {
+      "case": "DC08"
+    }
+  },
+  "AS03": {
+    "actor": "synthetic_reviewer",
+    "resolve_issue": {
+      "case": "DC08",
+      "code": "possible_duplicate",
+      "disposition": "retain"
+    }
+  },
+  "AS04": {
+    "actor": "synthetic_reviewer",
+    "resolve_issue": {
+      "case": "DC10",
+      "code": "price_mismatch",
+      "evidence_message": "E10"
+    }
+  },
+  "AS05": {
+    "actor": "synthetic_reviewer",
+    "correct_field": {
+      "case": "DC16",
+      "field": "po_number",
+      "to": {
+        "batch": "DB4",
+        "po": "P16"
+      }
+    }
+  },
+  "AS06": {
+    "actor": "system",
+    "rerun": {
+      "case": "DC16"
+    }
+  },
+  "AS07": {
+    "actor": "system",
+    "rerun": {
+      "case": "DC05",
+      "unchanged_inputs": true
+    }
+  },
+  "AS08": {
+    "actor": "synthetic_reviewer",
+    "confirm_supplier": {
+      "case": "DC15",
+      "batch": "DB3",
+      "supplier": "S15B",
+      "evidence": [
+        "remit_to_address",
+        "supplier_master"
+      ]
+    }
+  },
+  "AS09": {
+    "actor": "system",
+    "rerun": {
+      "case": "DC15"
+    }
+  },
+  "AS10": {
+    "actor": "harness",
+    "ingest_occurrence": {
+      "batch": "DB1",
+      "occurrence": "O2"
+    }
+  },
+  "AS11": {
+    "actor": "system",
+    "rerun": {
+      "case": "DC08"
+    }
+  },
+  "AS12": {
+    "actor": "synthetic_reviewer",
+    "correct_field": {
+      "case": "DC69",
+      "field": "invoice_number",
+      "to": {
+        "corrected": true
+      },
+      "evidence_message": "D69"
+    }
+  },
+  "AS13": {
+    "actor": "system",
+    "rerun": {
+      "case": "DC08"
+    }
+  },
+  "AS14": {
+    "actor": "synthetic_reviewer",
+    "attempt_resolution": {
+      "case": "DC68",
+      "code": "unsupported_currency"
+    }
+  },
+  "AS15": {
+    "actor": "system",
+    "analyze": {
+      "case": "DC69"
+    }
+  },
+  "AS16": {
+    "actor": "system",
+    "rerun": {
+      "case": "DC69"
+    }
+  }
+}

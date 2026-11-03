@@ -1,0 +1,100 @@
+{
+  "batch": "DB4",
+  "purpose": "Injected recovery",
+  "paths": [
+    "pdf_controlled"
+  ],
+  "suppliers": {
+    "S16": {}
+  },
+  "items": {
+    "I16": {}
+  },
+  "purchase_orders": {
+    "P16": {
+      "supplier": "S16",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I16",
+          "ordered": "12",
+          "unit": "EA",
+          "unit_price": "80.0000"
+        }
+      ],
+      "constraint": {
+        "contains": "0"
+      }
+    }
+  },
+  "receipts": {
+    "R16": {
+      "supplier": "S16",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P16",
+          "po_line": "1",
+          "item": "I16",
+          "received": "12",
+          "unit": "EA"
+        }
+      ]
+    }
+  },
+  "occurrences": [
+    {
+      "ref": "O1",
+      "files": [
+        "suppliers",
+        "purchase_orders",
+        "receipts"
+      ],
+      "cases": []
+    }
+  ],
+  "cases": [
+    {
+      "plan_id": "DC16",
+      "scenario": "B08 injected PO misread",
+      "family": "DF13",
+      "paths": [
+        "pdf_controlled"
+      ],
+      "layout": "P1",
+      "initial_outcome": "awaiting_review",
+      "pending_render": true,
+      "assertions": [
+        "AT31"
+      ],
+      "invoice": {
+        "supplier": "S16",
+        "invoice_number": "N16",
+        "po_number": "P16",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I16",
+            "quantity": "12",
+            "unit": "EA",
+            "unit_price": "80.0000"
+          }
+        ]
+      },
+      "render": {
+        "controlled_extraction": {
+          "mode": "misread",
+          "field": "po_number",
+          "replace": [
+            "0",
+            "O"
+          ]
+        }
+      }
+    }
+  ],
+  "po_lines": {},
+  "pending_render": true
+}

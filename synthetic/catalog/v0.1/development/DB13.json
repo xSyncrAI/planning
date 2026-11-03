@@ -1,0 +1,231 @@
+{
+  "batch": "DB13",
+  "purpose": "R5-X ceiling",
+  "paths": [
+    "csv"
+  ],
+  "suppliers": {
+    "S33": {}
+  },
+  "items": {
+    "I33": {}
+  },
+  "purchase_orders": {
+    "P33": {
+      "supplier": "S33",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I33",
+          "ordered": "60",
+          "unit": "EA",
+          "unit_price": "8.0000"
+        }
+      ]
+    }
+  },
+  "receipts": {
+    "R33": {
+      "supplier": "S33",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P33",
+          "po_line": "1",
+          "item": "I33",
+          "received": "80",
+          "unit": "EA"
+        }
+      ]
+    }
+  },
+  "occurrences": [
+    {
+      "ref": "O1",
+      "files": [
+        "suppliers",
+        "purchase_orders",
+        "receipts",
+        "invoices"
+      ],
+      "cases": [
+        "DC33",
+        "DC34"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "plan_id": "DC33",
+      "scenario": "R5-X invoice a, 40",
+      "family": "DF22",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S33",
+        "invoice_number": "N33",
+        "po_number": "P33",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I33",
+            "quantity": "40",
+            "unit": "EA",
+            "unit_price": "8.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S33",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P33",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P33/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass"
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "business",
+          "code": "po_quantity_exceeded",
+          "line": "1"
+        }
+      ],
+      "assertions": [
+        "AT15"
+      ]
+    },
+    {
+      "plan_id": "DC34",
+      "scenario": "R5-X invoice b, 40",
+      "family": "DF22",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S33",
+        "invoice_number": "N34",
+        "po_number": "P33",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I33",
+            "quantity": "40",
+            "unit": "EA",
+            "unit_price": "8.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S33",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P33",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P33/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass"
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "business",
+          "code": "po_quantity_exceeded",
+          "line": "1"
+        }
+      ],
+      "assertions": [
+        "AT15"
+      ]
+    }
+  ],
+  "po_lines": {
+    "P33/1": {
+      "participants": [
+        {
+          "case": "DC33",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": "pass",
+            "po_quantity_ceiling": {
+              "result": "fail",
+              "code": "po_quantity_exceeded",
+              "category": "business"
+            }
+          }
+        },
+        {
+          "case": "DC34",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": "pass",
+            "po_quantity_ceiling": {
+              "result": "fail",
+              "code": "po_quantity_exceeded",
+              "category": "business"
+            }
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R33/1"
+      ],
+      "receipt_coverage": {
+        "result": "pass",
+        "confirmed_demand": "80",
+        "potential_demand": "0",
+        "limit": "80"
+      },
+      "po_quantity_ceiling": {
+        "result": "fail",
+        "code": "po_quantity_exceeded",
+        "category": "business",
+        "confirmed_demand": "80",
+        "potential_demand": "0",
+        "limit": "60"
+      }
+    }
+  }
+}

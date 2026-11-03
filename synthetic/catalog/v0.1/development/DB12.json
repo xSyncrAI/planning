@@ -1,0 +1,274 @@
+{
+  "batch": "DB12",
+  "purpose": "D4 repeated mapping (DB12)",
+  "paths": [
+    "csv"
+  ],
+  "suppliers": {
+    "S31": {}
+  },
+  "items": {
+    "I31": {}
+  },
+  "purchase_orders": {
+    "P31": {
+      "supplier": "S31",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I31",
+          "ordered": "200",
+          "unit": "EA",
+          "unit_price": "5.0000"
+        }
+      ]
+    }
+  },
+  "receipts": {
+    "R31": {
+      "supplier": "S31",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P31",
+          "po_line": "1",
+          "item": "I31",
+          "received": "50",
+          "unit": "EA"
+        }
+      ]
+    }
+  },
+  "occurrences": [
+    {
+      "ref": "O1",
+      "files": [
+        "suppliers",
+        "purchase_orders",
+        "receipts",
+        "invoices"
+      ],
+      "cases": [
+        "DC31",
+        "DC32"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "plan_id": "DC31",
+      "scenario": "D4 repeated mapping 20 + 20",
+      "family": "DF21",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S31",
+        "invoice_number": "N31",
+        "po_number": "P31",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I31",
+            "quantity": "20",
+            "unit": "EA",
+            "unit_price": "5.0000"
+          },
+          {
+            "line_number": "2",
+            "po_line_number": "1",
+            "item": "I31",
+            "quantity": "20",
+            "unit": "EA",
+            "unit_price": "5.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S31",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P31",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": null,
+            "basis": "repeated_mapping",
+            "referenced": "P31/1"
+          },
+          "2": {
+            "expected": null,
+            "basis": "repeated_mapping",
+            "referenced": "P31/1"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_repeated_mapping"
+          },
+          "2": {
+            "template": "line_repeated_mapping"
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "unsupported",
+          "code": "unsupported_repeated_po_line_mapping",
+          "line": null
+        }
+      ]
+    },
+    {
+      "plan_id": "DC32",
+      "scenario": "D4 confirmed 55",
+      "family": "DF21",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S31",
+        "invoice_number": "N32",
+        "po_number": "P31",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I31",
+            "quantity": "55",
+            "unit": "EA",
+            "unit_price": "5.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S31",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P31",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P31/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass"
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "business",
+          "code": "receipt_coverage_shortfall",
+          "line": "1"
+        }
+      ],
+      "assertions": [
+        "AT14"
+      ]
+    }
+  ],
+  "po_lines": {
+    "P31/1": {
+      "participants": [
+        {
+          "case": "DC31",
+          "line": "1",
+          "class": "repeated_mapping",
+          "results": {
+            "receipt_coverage": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "repeated_mapping"
+              ]
+            },
+            "po_quantity_ceiling": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "repeated_mapping"
+              ]
+            }
+          }
+        },
+        {
+          "case": "DC31",
+          "line": "2",
+          "class": "repeated_mapping",
+          "results": {
+            "receipt_coverage": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "repeated_mapping"
+              ]
+            },
+            "po_quantity_ceiling": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "repeated_mapping"
+              ]
+            }
+          }
+        },
+        {
+          "case": "DC32",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": {
+              "result": "fail",
+              "code": "receipt_coverage_shortfall",
+              "category": "business"
+            },
+            "po_quantity_ceiling": "pass"
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R31/1"
+      ],
+      "receipt_coverage": {
+        "result": "fail",
+        "code": "receipt_coverage_shortfall",
+        "category": "business",
+        "confirmed_demand": "55",
+        "potential_demand": "40",
+        "limit": "50"
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "55",
+        "potential_demand": "40",
+        "limit": "200"
+      }
+    }
+  }
+}
