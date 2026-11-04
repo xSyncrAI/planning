@@ -2,12 +2,12 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review (R1 independently closed at `108b2f4`; OpenSpec sync/archive and final closeout review pending) |
+| Status | In Review (R1 independently closed at `108b2f4`; OpenSpec sync and archive complete; final closeout review pending) |
 | Phase / scope | Phase 1 / MVP 1 core |
 | Type / priority | Task / P0 |
 | Owner / estimate | Unassigned / Unestimated |
 | Dependencies | xSyncrAI-007, xSyncrAI-010, xSyncrAI-011, xSyncrAI-017, and xSyncrAI-018 (all Done) |
-| OpenSpec change | [`demo-seed-and-reset`](../openspec/changes/demo-seed-and-reset/proposal.md) (active, 29/29 tasks) |
+| OpenSpec change | [`2026-11-04-demo-seed-and-reset`](../openspec/changes/archive/2026-11-04-demo-seed-and-reset/proposal.md) (archived, 29/29 tasks) |
 
 ## Objective
 
@@ -15,7 +15,7 @@ Provide a repeatable local command that creates two owners and organizations wit
 
 ## Planned approach
 
-Details are in the [design](../openspec/changes/demo-seed-and-reset/design.md) and [requirements](../openspec/changes/demo-seed-and-reset/specs/demo-environment/spec.md).
+Details are in the [design](../openspec/changes/archive/2026-11-04-demo-seed-and-reset/design.md) and [requirements](../openspec/changes/archive/2026-11-04-demo-seed-and-reset/specs/demo-environment/spec.md).
 
 - **Target:** a separate `xsyncrai-demo` Compose project with its own cluster, private folder, and `xsyncrai_demo` database. Each write needs a private claim, a database marker, and a matching cluster identifier, and anything absent or mismatched refuses. Reset can never target the ordinary `xsyncrai`.
 - **Preflight:** setup checks dependencies, a fresh fixture build, the target, and account state, including that each stored hash matches its saved password. Only listed bootstrap effects may come first, and modified accounts are rejected unchanged.
@@ -26,7 +26,7 @@ Details are in the [design](../openspec/changes/demo-seed-and-reset/design.md) a
 
 ## Approved decisions (November 3, 2026)
 
-The owner approved [O1–O7](../openspec/changes/demo-seed-and-reset/design.md#owner-decisions), with conditions now in the design and specs. After the independent plan re-review passed, the owner authorized implementation, with these checkpoints: no runtime database connection between the replacement's rename and a successful post-check and initialization; the journal stays whenever release or recovery is incomplete; stale-lock recovery cannot steal a live process's lock; and coverage of concurrency, interrupted reset, and credential drift stays deterministic. The first real run of `./scripts/demo.sh` needs separate owner authorization.
+The owner approved [O1–O7](../openspec/changes/archive/2026-11-04-demo-seed-and-reset/design.md#owner-decisions), with conditions now in the design and specs. After the independent plan re-review passed, the owner authorized implementation, with these checkpoints: no runtime database connection between the replacement's rename and a successful post-check and initialization; the journal stays whenever release or recovery is incomplete; stale-lock recovery cannot steal a live process's lock; and coverage of concurrency, interrupted reset, and credential drift stays deterministic. The first real run of `./scripts/demo.sh` needs separate owner authorization.
 
 - **O1:** prepared files satisfy 021's scope. Submission, staging, and reconciliation are out of scope, and nothing may claim that intake data is persisted.
 - **O2:** no empty staging batches.
@@ -46,13 +46,13 @@ All three findings were addressed in the plan. O1–O7 are unchanged, and no log
 
 | Finding | Resolution |
 | --- | --- |
-| R1 (high): reset concurrency and evidence race | [Design D7](../openspec/changes/demo-seed-and-reset/design.md#d7-reset-replaces-one-database-through-a-recoverable-sequence): writer inventory, host lock, journal, stopped services, database fence, final count after the fence, and a post-replacement check |
-| R2 (high): credential drift | [Design D6](../openspec/changes/demo-seed-and-reset/design.md#d6-preflight-repeat-runs-and-failure): each stored hash is verified against the saved password through the existing lookup, with no session or write |
+| R1 (high): reset concurrency and evidence race | [Design D7](../openspec/changes/archive/2026-11-04-demo-seed-and-reset/design.md#d7-reset-replaces-one-database-through-a-recoverable-sequence): writer inventory, host lock, journal, stopped services, database fence, final count after the fence, and a post-replacement check |
+| R2 (high): credential drift | [Design D6](../openspec/changes/archive/2026-11-04-demo-seed-and-reset/design.md#d6-preflight-repeat-runs-and-failure): each stored hash is verified against the saved password through the existing lookup, with no session or write |
 | R3 (medium): preflight side effects | Design D6: inspection, bootstrap, and mutation classes, with tests for both boundaries |
 
 ## Handoffs
 
-- **022:** must extend reset [as the design requires](../openspec/changes/demo-seed-and-reset/design.md#handoff-to-022) before any story writes a demo file, and must keep the rule that no file is written without a successful database transaction first. Until then, reset refuses.
+- **022:** must extend reset [as the design requires](../openspec/changes/archive/2026-11-04-demo-seed-and-reset/design.md#handoff-to-022) before any story writes a demo file, and must keep the rule that no file is written without a successful database transaction first. Until then, reset refuses.
 - **012, 013, 022–024, and 065:** decide how prepared files are later submitted through real routes.
 
 ## Implementation
@@ -150,7 +150,7 @@ Recovery follows the journal phase. In `quiescing`, each attempt measures again,
 
 ## OpenSpec and backlog state
 
-Spec sync and archive have not run. 021 is In Review following the R1 re-review below; final closeout review remains pending.
+Spec sync and archive ran as recorded in [OpenSpec closeout](#openspec-closeout-november-4-2026). 021 stays In Review; final closeout review remains pending. Archival alone is not acceptance.
 
 ## Independent R1 re-review (November 4, 2026)
 
@@ -164,9 +164,32 @@ Reviewed [`108b2f4`](https://github.com/xSyncrAI/planning/commit/108b2f4e1767ef4
 - The review environment has no OpenSpec CLI. No specification sync/archive was performed here. Complete closeout using the existing CLI, refresh links, and run strict validation plus backlog/link/diff checks before final closeout review.
 - No real demo environment, ordinary development database, or private held-out root was run, reset, or accessed by the reviewer.
 
+## OpenSpec closeout (November 4, 2026)
+
+Run on top of `8181048`, using the `xsyncrai-archive` wrapper and `openspec-archive-change`, on the owner's instruction. This closeout changes only specifications, archived artifacts, links, and this record.
+
+- **Completion (CLI):** `openspec status` reported 4/4 artifacts done, and `openspec list` reported 29/29 tasks.
+- **Specification sync:**
+  - New maintained [demo-environment](../openspec/specs/demo-environment/spec.md) specification (32 requirements, 75 scenarios).
+  - [local-development-environment](../openspec/specs/local-development-environment/spec.md): `Ordinary environment has no reset` added; 12 requirements in total.
+  - After the sync, each of the 33 delta requirements matched its maintained text exactly. The existing requirements and `## Purpose` of `local-development-environment` were left unchanged, and no delta operation headers remain.
+- **Archive:** [`2026-11-04-demo-seed-and-reset`](../openspec/changes/archive/2026-11-04-demo-seed-and-reset/proposal.md). Relative links in the archived proposal and design were deepened by one level, and the follow-up note in its tasks was updated to record the closeout. This task record and `localdev/README.md` now link to the archive path.
+
+| Check | Result |
+| --- | --- |
+| `openspec validate --all --strict` | 21 passed, 0 failed (all maintained specifications; no active changes remain) |
+| `openspec list --json` | No active changes |
+| `python3 scripts/render_backlog.py --check` | Backlog Markdown matches JSON |
+| Local Markdown link and anchor check (a scratch script, not a repository tool; tracked and new files) | 170 files, 551 local links, 0 issues |
+| `git diff --check` | Clean |
+| Search for the old active-change path | No references remain |
+| Diff against `8181048` outside `openspec`, `localdev/README.md`, and this record | Empty, including `docs/delivery`, `tasks/README.md`, and all implementation code |
+
+**Not run:** test suites and Docker acceptance, because no implementation changed, so the results recorded above still describe this code. The real `./scripts/demo.sh` was not run, no environment was reset, and neither the private held-out root nor `~/.xsyncrai` was accessed. The first real run still needs the owner's authorization. PR #7 stays a draft, and nothing was merged.
+
 ## Limits
 
-- **Closeout pending.** R1 is independently closed. OpenSpec sync/archive and final closeout review remain pending; 021 is not Done.
+- **Final review pending.** R1 is independently closed, and OpenSpec sync and archive are complete. Final closeout review remains pending; 021 is not Done.
 - **Commit message correction.** The message of `0cf8ace` says 354 fast tests. The correct figure at that commit was 338 new tests: 296 in `localdev` and 42 in `synthetic/demo`.
 - **Real demo project never run.** Destructive tests must not use `xsyncrai-demo`. A copy of the wrapper ran on disposable projects, differing only in its project and folder constants. Its fixed default ports, and the first real `./scripts/demo.sh` run, are still unexercised and need the owner's authorization.
 - **`compose-verify.sh` already fails.** The unmodified script fails the same way at `3a9362b`, because it publishes UI port `0` and the API refuses that account origin (`Invalid account origin port`). It predates this story and was not changed. A scratch copy using real free ports passed on this code.

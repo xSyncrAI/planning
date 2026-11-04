@@ -105,7 +105,7 @@ The default Compose topology intentionally has no background workers. Story **03
 
 ## Demo environment
 
-Story [021](../tasks/xSyncrAI-021.md) adds a separate demo environment with two onboarded synthetic owners and prepared input files. It has its own Compose project (`xsyncrai-demo`), private folder (`.env.compose-demo`), PostgreSQL cluster, volumes, ports, and database (`xsyncrai_demo`). The ordinary environment still has no reset, and the demo tooling refuses it. The [design](../openspec/changes/demo-seed-and-reset/design.md) has the full protocol.
+Story [021](../tasks/xSyncrAI-021.md) adds a separate demo environment with two onboarded synthetic owners and prepared input files. It has its own Compose project (`xsyncrai-demo`), private folder (`.env.compose-demo`), PostgreSQL cluster, volumes, ports, and database (`xsyncrai_demo`). The ordinary environment still has no reset, and the demo tooling refuses it. The [design](../openspec/changes/archive/2026-11-04-demo-seed-and-reset/design.md) has the full protocol.
 
 ```sh
 ./scripts/demo.sh setup                            # owners, migrations and prepared files; safe to repeat
@@ -156,7 +156,7 @@ The owners are `owner@alder-demo.test` (Alder Demo Supply) and `owner@birch-demo
 
 **The bound on the race protection.** The stopped services, the database fence, and the lock mean the supported tools can't write between the final file count and the drop. A person deliberately writing into a volume with their own tool during those seconds is detected by the post-check, not prevented.
 
-**Handoff to 022.** Reset refuses while either demo evidence volume holds a file. Before any story writes a demo file, it must extend reset [as the design requires](../openspec/changes/demo-seed-and-reset/design.md#handoff-to-022), and keep the rule that no file is written without a successful database transaction first.
+**Handoff to 022.** Reset refuses while either demo evidence volume holds a file. Before any story writes a demo file, it must extend reset [as the design requires](../openspec/changes/archive/2026-11-04-demo-seed-and-reset/design.md#handoff-to-022), and keep the rule that no file is written without a successful database transaction first.
 
 **Removing the demo.** No tool does this. For this project only, stop it and delete its volumes and private folder yourself:
 

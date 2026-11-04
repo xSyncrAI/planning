@@ -4,9 +4,9 @@
 
 See [proposal](proposal.md). These current facts shape the approach:
 
-- **Onboarding exists up to verification.** [010](../../../backend/REGISTRATION.md) and [011](../../../backend/VERIFICATION.md) provide CSRF bootstrap, registration, and token verification through Mailpit. Login (012), authorization (013), batches (022), scanning (023), and normalization (024) are To Do.
+- **Onboarding exists up to verification.** [010](../../../../backend/REGISTRATION.md) and [011](../../../../backend/VERIFICATION.md) provide CSRF bootstrap, registration, and token verification through Mailpit. Login (012), authorization (013), batches (022), scanning (023), and normalization (024) are To Do.
 - **Rows cannot be selectively reset.** `app.register_owner` generates random IDs. `ingestion_occurrences`, `audit_events`, and about 30 other tables have triggers that reject UPDATE and DELETE, and no runtime or gate role is granted DELETE on `users`, `user_credentials`, `organizations`, or `memberships`. A row-level reset would need trigger bypass or a broad new grant.
-- **The ordinary project is protected.** [The local guide](../../../localdev/README.md#ordinary-lifecycle-and-upgrades) has no persistent reset and warns against `down --volumes`. `localdev.manage.target()` accepts only `postgres:5432/xsyncrai`.
+- **The ordinary project is protected.** [The local guide](../../../../localdev/README.md#ordinary-lifecycle-and-upgrades) has no persistent reset and warns against `down --volumes`. `localdev.manage.target()` accepts only `postgres:5432/xsyncrai`.
 - **A provenance pattern exists.** `database/cluster.py` marks disposable databases with `COMMENT ON DATABASE`, and downgrades refuse without it. Disposable harnesses own unique projects and remove only those.
 - **Build isolation is tested.** The admin image has no `synthetic/` content. Existing tests forbid `synthetic` in Dockerfile COPY lines, any bind mount other than the private folder, and held-out or v0.2 references in services and `localdev`.
 - **Runtime fixture trees are clean.** Render plans hold opaque keys. In the current v0.1 output, DB1's and DB2's runtime CSV, EML, and JSON files hold no `DC`, `DB`, or `AS` identifier or outcome word, and their checked identifiers do not overlap. Implementation re-proves this with a test.

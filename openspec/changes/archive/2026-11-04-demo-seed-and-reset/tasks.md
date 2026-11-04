@@ -54,6 +54,7 @@ The owner approved decisions O1–O7 on November 3, 2026. The independent plan r
 
 ## Workflow follow-up
 
-- Independent review of the implementation, then spec sync and archive after review.
+- **Independent review:** finding R1 on `0cf8ace` was closed at `108b2f4`. See `tasks/xSyncrAI-021.md` for evidence and limits.
+- **Closeout (November 4, 2026):** CLI completion checks passed (4/4 artifacts, 29/29 tasks), the delta specs were synced to the maintained specifications, and this change was archived. Final closeout review is pending. See `tasks/xSyncrAI-021.md` for results.
 - The first real run of `./scripts/demo.sh` against `xsyncrai-demo` is manual and needs the owner's authorization, because automated tests must not use that project.
 - 022, or the first story that writes demo files, extends reset first, following the design's handoff. 012, 013, 022–024, and 065 decide how prepared files are later submitted through real routes.

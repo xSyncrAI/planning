@@ -2,7 +2,7 @@
 
 ## Why
 
-[xSyncrAI-021](../../../tasks/xSyncrAI-021.md) needs a repeatable local command that creates two owners and organizations with synthetic intake data, and a reset that touches only the named development database. Nothing provides this today, and [the local guide](../../../localdev/README.md#ordinary-lifecycle-and-upgrades) deliberately has no reset for a developer's ordinary project. Later demonstrations, such as [065](../../../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-065--complete-the-local-mvp-acceptance-demonstration), need that starting point without weakening onboarding or risking a developer's data.
+[xSyncrAI-021](../../../../tasks/xSyncrAI-021.md) needs a repeatable local command that creates two owners and organizations with synthetic intake data, and a reset that touches only the named development database. Nothing provides this today, and [the local guide](../../../../localdev/README.md#ordinary-lifecycle-and-upgrades) deliberately has no reset for a developer's ordinary project. Later demonstrations, such as [065](../../../../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-065--complete-the-local-mvp-acceptance-demonstration), need that starting point without weakening onboarding or risking a developer's data.
 
 ## What Changes
 
