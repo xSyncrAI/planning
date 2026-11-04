@@ -1,0 +1,366 @@
+{
+  "batch": "DB26",
+  "purpose": "Two candidate PO lines",
+  "paths": [
+    "csv"
+  ],
+  "suppliers": {
+    "S87": {}
+  },
+  "items": {
+    "I87": {}
+  },
+  "purchase_orders": {
+    "P87A": {
+      "supplier": "S87",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I87",
+          "ordered": "200",
+          "unit": "EA",
+          "unit_price": "265.0000"
+        }
+      ]
+    },
+    "P87B": {
+      "supplier": "S87",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I87",
+          "ordered": "200",
+          "unit": "EA",
+          "unit_price": "265.0000"
+        }
+      ]
+    }
+  },
+  "receipts": {
+    "R87A": {
+      "supplier": "S87",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P87A",
+          "po_line": "1",
+          "item": "I87",
+          "received": "100",
+          "unit": "EA"
+        }
+      ]
+    },
+    "R87B": {
+      "supplier": "S87",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P87B",
+          "po_line": "1",
+          "item": "I87",
+          "received": "50",
+          "unit": "EA"
+        }
+      ]
+    }
+  },
+  "occurrences": [
+    {
+      "ref": "O1",
+      "files": [
+        "suppliers",
+        "purchase_orders",
+        "receipts",
+        "invoices"
+      ],
+      "cases": [
+        "DC87",
+        "DC88",
+        "DC89"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "plan_id": "DC87",
+      "scenario": "No PO, two candidate lines",
+      "family": "DF65",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S87",
+        "invoice_number": "N87",
+        "po_number": null,
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": null,
+            "item": "I87",
+            "quantity": "30",
+            "unit": "EA",
+            "unit_price": "265.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S87",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": null,
+          "basis": "missing"
+        },
+        "lines": {
+          "1": {
+            "expected": null,
+            "basis": "unconfirmed",
+            "candidates": [
+              "P87A/1",
+              "P87B/1"
+            ]
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_no_po"
+        },
+        "lines": {
+          "1": {
+            "template": "line_link_unavailable"
+          }
+        }
+      },
+      "issues": [],
+      "assertions": [
+        "AT52"
+      ]
+    },
+    {
+      "plan_id": "DC88",
+      "scenario": "Confirmed on the sufficient line",
+      "family": "DF65",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "auto_cleared",
+      "invoice": {
+        "supplier": "S87",
+        "invoice_number": "N88",
+        "po_number": "P87A",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I87",
+            "quantity": "40",
+            "unit": "EA",
+            "unit_price": "265.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S87",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P87A",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P87A/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass"
+          }
+        }
+      },
+      "issues": [],
+      "assertions": [
+        "AT52"
+      ]
+    },
+    {
+      "plan_id": "DC89",
+      "scenario": "Confirmed on the insufficient line",
+      "family": "DF65",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S87",
+        "invoice_number": "N89",
+        "po_number": "P87B",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I87",
+            "quantity": "40",
+            "unit": "EA",
+            "unit_price": "265.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S87",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P87B",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P87B/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass"
+          }
+        }
+      },
+      "issues": [],
+      "assertions": [
+        "AT52"
+      ]
+    }
+  ],
+  "po_lines": {
+    "P87A/1": {
+      "participants": [
+        {
+          "case": "DC88",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": "pass",
+            "po_quantity_ceiling": "pass"
+          }
+        },
+        {
+          "case": "DC87",
+          "line": "1",
+          "class": "potential",
+          "results": {
+            "receipt_coverage": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "unconfirmed_link"
+              ]
+            },
+            "po_quantity_ceiling": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "unconfirmed_link"
+              ]
+            }
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R87A/1"
+      ],
+      "receipt_coverage": {
+        "result": "pass",
+        "confirmed_demand": "40",
+        "potential_demand": "30",
+        "limit": "100"
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "40",
+        "potential_demand": "30",
+        "limit": "200"
+      }
+    },
+    "P87B/1": {
+      "participants": [
+        {
+          "case": "DC89",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "potential_demand_exceeds_limit"
+              ]
+            },
+            "po_quantity_ceiling": "pass"
+          }
+        },
+        {
+          "case": "DC87",
+          "line": "1",
+          "class": "potential",
+          "results": {
+            "receipt_coverage": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "unconfirmed_link"
+              ]
+            },
+            "po_quantity_ceiling": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "unconfirmed_link"
+              ]
+            }
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R87B/1"
+      ],
+      "receipt_coverage": {
+        "result": "unable_to_evaluate",
+        "confirmed_demand": "40",
+        "potential_demand": "30",
+        "limit": "50",
+        "code": null,
+        "because": [
+          "potential_demand_exceeds_limit"
+        ]
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "40",
+        "potential_demand": "30",
+        "limit": "200"
+      }
+    }
+  }
+}

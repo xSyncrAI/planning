@@ -68,8 +68,14 @@ class Profile:
         notice="E04",
         step_evidence="development",
         generator_kwargs=None,
+        golden=GOLDEN_017,
+        notice_targets=None,
+        conventions=None,
     ):
         self.name = name
+        self.golden = golden
+        self.notice_targets = notice_targets
+        self.conventions = conventions
         self.verify = verify or verify_source
         self.overlay = overlay
         self.placement = MESSAGE_PLACEMENT if placement is None else placement
@@ -127,12 +133,12 @@ def source_digests(source: Path):
     return {p.relative_to(source).as_posix(): _sha(p.read_bytes()) for p in sorted(source.rglob("*")) if p.is_file()}
 
 
-def verify_source(source: Path):
-    """Refuse anything but the exact, golden-verified 017 development output."""
+def verify_source(source: Path, golden_path=None, catalogue_root=None):
+    """Refuse anything but the exact, golden-verified 017 development output of the selected dataset."""
     source = Path(source)
     if not source.is_dir():
         _fail(f"missing 017 output directory {source}")
-    golden = json.loads(GOLDEN_017.read_text())
+    golden = json.loads((golden_path or GOLDEN_017).read_text())
     actual = source_digests(source)
     problems = []
     for path in sorted(set(golden["files"]) | set(actual)):
@@ -147,7 +153,7 @@ def verify_source(source: Path):
     dataset = json.loads((source / "dataset.json").read_text())
     if dataset.get("split") != "development":
         _fail("only the development split can be rendered")
-    catalogue = load_catalogue()
+    catalogue = load_catalogue(catalogue_root) if catalogue_root else load_catalogue()
     if not catalogue["digest"] == dataset["catalogue_digest"] == golden.get("catalogue_digest"):
         _fail("committed 017 catalogue differs from the verified source")
     return catalogue, dataset, golden
@@ -208,7 +214,7 @@ class Renderer:
 
     # ----- keys (design R3) ---------------------------------------------------------------------
     def key(self, path):
-        value = self.stream.key(f"render/{path}")
+        value = self.stream.key(f"render/{path}", self.base.key_length)
         if value in self.used:
             _fail(f"render key collision at {path}")
         self.used.add(value)
@@ -659,9 +665,10 @@ class Labeler:
         if not isinstance(value, dict):
             return value
         if value.get("status") == PENDING and "target" in value:
-            if notice is None:
+            span = notice.get(value["target"]) if self.r.profile.notice_targets is not None else notice
+            if span is None:
                 _fail(f"pending citation {value['target']} has no rendered evidence")
-            return copy.deepcopy(notice)
+            return copy.deepcopy(span)
         if "document_key" in value and "record_number" in value:
             if only_pending:
                 return value
@@ -694,8 +701,17 @@ class Labeler:
         return mapping
 
     def _notice(self, run):
+        targets = self.r.profile.notice_targets
+        if targets is not None:
+            return {target: self._message_span(message, run) for target, message in targets.items()}
         notice = self.r.profile.notice
         entries = [e for e in self.r.plan_map["messages"].get(notice, []) if e["run"] == run] if notice else []
+        if len(entries) != 1:
+            return None
+        return copy.deepcopy(self.r.targets[entries[0]["document_key"]]["spans"][0])
+
+    def _message_span(self, message, run):
+        entries = [e for e in self.r.plan_map["messages"].get(message, []) if e["run"] == run]
         if len(entries) != 1:
             return None
         return copy.deepcopy(self.r.targets[entries[0]["document_key"]]["spans"][0])
@@ -949,18 +965,20 @@ def generate(source_dir, profile=None):
     }
     files["render-dataset.json"] = json_bytes(
         {
-            "dataset_version": DATASET_VERSION,
+            "dataset_version": source.dataset["dataset_version"],
             "renderer_version": RENDERER_VERSION,
             "split": source.dataset["split"],
             "source": {
                 "generator_version": source.dataset["generator_version"],
                 "catalogue_digest": source.dataset["catalogue_digest"],
                 "seed_id": source.dataset["seed_id"],
-                "golden_sha256": _sha(GOLDEN_017.read_bytes()) if renderer.profile.name == "development" else None,
+                "golden_sha256": _sha(renderer.profile.golden.read_bytes())
+                if renderer.profile.name == "development"
+                else None,
             },
             "overlay_sha256": _sha(OVERLAY.read_bytes()) if renderer.profile.overlay is not None else None,
             "counts": counts,
-            "conventions": CONVENTIONS,
+            "conventions": renderer.profile.conventions or CONVENTIONS,
             "tiers": {
                 "1": "byte-identical on any supported toolchain",
                 "2": "byte-identical for the recorded fingerprint",

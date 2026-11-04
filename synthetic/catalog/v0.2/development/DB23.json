@@ -1,0 +1,326 @@
+{
+  "batch": "DB23",
+  "purpose": "Three contending invoices",
+  "paths": [
+    "csv"
+  ],
+  "suppliers": {
+    "S76": {}
+  },
+  "items": {
+    "I76": {}
+  },
+  "purchase_orders": {
+    "P76": {
+      "supplier": "S76",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I76",
+          "ordered": "100",
+          "unit": "EA",
+          "unit_price": "250.0000"
+        }
+      ]
+    }
+  },
+  "receipts": {
+    "R76A": {
+      "supplier": "S76",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P76",
+          "po_line": "1",
+          "item": "I76",
+          "received": "50",
+          "unit": "EA"
+        }
+      ]
+    },
+    "R76B": {
+      "supplier": "S76",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P76",
+          "po_line": "1",
+          "item": "I76",
+          "received": "30",
+          "unit": "EA"
+        }
+      ]
+    }
+  },
+  "occurrences": [
+    {
+      "ref": "O1",
+      "files": [
+        "suppliers",
+        "purchase_orders",
+        "receipts",
+        "invoices"
+      ],
+      "cases": [
+        "DC76",
+        "DC77",
+        "DC78"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "plan_id": "DC76",
+      "scenario": "Three contending invoices",
+      "family": "DF58",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S76",
+        "invoice_number": "N76",
+        "po_number": "P76",
+        "invoice_date": "2026-06-13",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I76",
+            "quantity": "30",
+            "unit": "EA",
+            "unit_price": "250.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S76",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P76",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P76/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass"
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "business",
+          "code": "receipt_coverage_shortfall",
+          "line": "1"
+        }
+      ],
+      "assertions": [
+        "AT45"
+      ]
+    },
+    {
+      "plan_id": "DC77",
+      "scenario": "Three contending invoices",
+      "family": "DF58",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S76",
+        "invoice_number": "N77",
+        "po_number": "P76",
+        "invoice_date": "2026-06-20",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I76",
+            "quantity": "30",
+            "unit": "EA",
+            "unit_price": "250.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S76",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P76",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P76/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass"
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "business",
+          "code": "receipt_coverage_shortfall",
+          "line": "1"
+        }
+      ],
+      "assertions": [
+        "AT45"
+      ]
+    },
+    {
+      "plan_id": "DC78",
+      "scenario": "Three contending invoices",
+      "family": "DF58",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S76",
+        "invoice_number": "N78",
+        "po_number": "P76",
+        "invoice_date": "2026-06-27",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I76",
+            "quantity": "30",
+            "unit": "EA",
+            "unit_price": "250.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S76",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P76",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P76/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass"
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "business",
+          "code": "receipt_coverage_shortfall",
+          "line": "1"
+        }
+      ],
+      "assertions": [
+        "AT45"
+      ]
+    }
+  ],
+  "po_lines": {
+    "P76/1": {
+      "participants": [
+        {
+          "case": "DC76",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": {
+              "result": "fail",
+              "code": "receipt_coverage_shortfall",
+              "category": "business"
+            },
+            "po_quantity_ceiling": "pass"
+          }
+        },
+        {
+          "case": "DC77",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": {
+              "result": "fail",
+              "code": "receipt_coverage_shortfall",
+              "category": "business"
+            },
+            "po_quantity_ceiling": "pass"
+          }
+        },
+        {
+          "case": "DC78",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": {
+              "result": "fail",
+              "code": "receipt_coverage_shortfall",
+              "category": "business"
+            },
+            "po_quantity_ceiling": "pass"
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R76A/1",
+        "R76B/1"
+      ],
+      "receipt_coverage": {
+        "result": "fail",
+        "confirmed_demand": "90",
+        "potential_demand": "0",
+        "limit": "80",
+        "code": "receipt_coverage_shortfall",
+        "category": "business"
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "90",
+        "potential_demand": "0",
+        "limit": "100"
+      },
+      "metrics": {
+        "coverage_shortfall_quantity": "10"
+      }
+    }
+  }
+}

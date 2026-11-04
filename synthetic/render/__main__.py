@@ -10,13 +10,28 @@ import json
 import sys
 from pathlib import Path
 
-from synthetic import DATASET_VERSION
+from synthetic import DATASET_VERSION, datasets
 from synthetic.render.build import RenderError, fingerprint_key, generate, json_bytes, tier, toolchain, write_tree
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_SOURCE = ROOT / "output" / "synthetic" / DATASET_VERSION / "development"
-DEFAULT_OUT = ROOT / "output" / "synthetic" / DATASET_VERSION / "development-render"
-GOLDEN = ROOT / "synthetic" / "golden" / f"{DATASET_VERSION}-development-render.json"
+GOLDEN = datasets.render_golden_path(DATASET_VERSION)
+
+
+def default_source(version):
+    return ROOT / "output" / "synthetic" / version / "development"
+
+
+def default_out(version):
+    return ROOT / "output" / "synthetic" / version / "development-render"
+
+
+def profile_for(version):
+    """None selects the unchanged v0.1 default profile."""
+    if version == datasets.DEFAULT:
+        return None
+    from synthetic.render.v02 import profile
+
+    return profile()
 
 
 def _sha(data):
@@ -27,8 +42,8 @@ def read_tree(out: Path):
     return {p.relative_to(out).as_posix(): p.read_bytes() for p in sorted(out.rglob("*")) if p.is_file()}
 
 
-def golden_record(files):
-    record = {"dataset_version": DATASET_VERSION, "tier1": {}, "tier2": {}}
+def golden_record(files, version=DATASET_VERSION):
+    record = {"dataset_version": version, "tier1": {}, "tier2": {}}
     chain = json.loads(files["toolchain.json"])
     record["fingerprint"] = fingerprint_key(chain)
     record["toolchain"] = chain
@@ -66,10 +81,13 @@ def semantic_problems(files):
         for problem in pdf_problems(files[locate[dkey]], document, title):
             problems.append(f"{locate[dkey]}: {problem}")
     cases = plan_map["cases"]
-    if files[locate[cases["DC08"]["document_key"]]] != files[locate[cases["DC09"]["document_key"]]]:
-        problems.append("DC08 and DC09 PDFs are not byte-identical")
-    if cases["DC08"]["occurrence_key"] == cases["DC09"]["occurrence_key"]:
-        problems.append("DC08 and DC09 share an occurrence")
+    if "DC08" in cases:
+        if files[locate[cases["DC08"]["document_key"]]] != files[locate[cases["DC09"]["document_key"]]]:
+            problems.append("DC08 and DC09 PDFs are not byte-identical")
+        if cases["DC08"]["occurrence_key"] == cases["DC09"]["occurrence_key"]:
+            problems.append("DC08 and DC09 share an occurrence")
+    if "DC79" in cases and files[locate[cases["DC79"]["document_key"]]] == files[locate[cases["DC80"]["document_key"]]]:
+        problems.append("DC79 and DC80 PDFs must differ")
     return problems
 
 
@@ -99,7 +117,8 @@ def verify(out: Path, golden_path: Path = GOLDEN):
 
 
 def cmd_generate(args):
-    files = generate(args.source)
+    files = generate(args.source or default_source(args.dataset), profile_for(args.dataset))
+    args.out = args.out or default_out(args.dataset)
     try:
         write_tree(files, args.out)
     except FileExistsError as error:
@@ -110,10 +129,11 @@ def cmd_generate(args):
 
 
 def cmd_verify(args):
+    args.out = args.out or default_out(args.dataset)
     if not Path(args.out).is_dir():
         print(f"missing output directory {args.out}", file=sys.stderr)
         return 2
-    defects, drift = verify(Path(args.out))
+    defects, drift = verify(Path(args.out), datasets.render_golden_path(args.dataset))
     for path in drift:
         print(f"toolchain_drift {path}")
     for problem in defects:
@@ -126,7 +146,7 @@ def cmd_verify(args):
 
 
 def cmd_describe(args):
-    files = generate(args.source)
+    files = generate(args.source or default_source(args.dataset), profile_for(args.dataset))
     dataset = json.loads(files["render-dataset.json"])
     summary = {k: dataset[k] for k in ("dataset_version", "renderer_version", "source", "counts")}
     summary["toolchain"] = toolchain()
@@ -173,9 +193,10 @@ def cmd_golden(args):
     if not args.write:
         print("golden requires --write; it is a maintainer-only, reviewed update", file=sys.stderr)
         return 2
-    files = generate(args.source)
-    GOLDEN.write_bytes(json_bytes(golden_record(files)))
-    print(f"wrote golden digests for {len(files)} files to {GOLDEN}")
+    files = generate(args.source or default_source(args.dataset), profile_for(args.dataset))
+    path = datasets.render_golden_path(args.dataset)
+    path.write_bytes(json_bytes(golden_record(files, args.dataset)))
+    print(f"wrote golden digests for {len(files)} files to {path}")
     return 0
 
 
@@ -188,15 +209,17 @@ def main(argv=None):
         ("golden", "maintainer-only golden digest update"),
     ):
         command = commands.add_parser(name, help=help_text)
-        command.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
+        command.add_argument("--dataset", choices=datasets.NAMES, default=datasets.DEFAULT)
+        command.add_argument("--source", type=Path)
         if name == "generate":
-            command.add_argument("--out", type=Path, default=DEFAULT_OUT)
+            command.add_argument("--out", type=Path)
         if name == "golden":
             command.add_argument("--write", action="store_true")
     verify_cmd = commands.add_parser("verify", help="tiered comparison with golden digests plus semantic checks")
-    verify_cmd.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    verify_cmd.add_argument("--dataset", choices=datasets.NAMES, default=datasets.DEFAULT)
+    verify_cmd.add_argument("--out", type=Path)
     inspect_cmd = commands.add_parser("inspect", help="write PNG pages and a contact sheet for visual review")
-    inspect_cmd.add_argument("--render", type=Path, default=DEFAULT_OUT)
+    inspect_cmd.add_argument("--render", type=Path, default=default_out(datasets.DEFAULT))
     inspect_cmd.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     handlers = {

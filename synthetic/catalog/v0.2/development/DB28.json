@@ -1,0 +1,883 @@
+{
+  "batch": "DB28",
+  "purpose": "Lookalike pricing set",
+  "paths": [
+    "csv"
+  ],
+  "suppliers": {
+    "S94": {
+      "name_group": "G94",
+      "name_form": "Supply Co"
+    },
+    "S99": {
+      "name_group": "G94",
+      "name_form": "Supplies Co"
+    }
+  },
+  "items": {
+    "I94": {},
+    "I97": {},
+    "I99": {}
+  },
+  "purchase_orders": {
+    "P94": {
+      "supplier": "S94",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I94",
+          "ordered": "20",
+          "unit": "EA",
+          "unit_price": "205.0000"
+        }
+      ]
+    },
+    "P95": {
+      "supplier": "S94",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I94",
+          "ordered": "24",
+          "unit": "EA",
+          "unit_price": "205.0000"
+        }
+      ]
+    },
+    "P96": {
+      "supplier": "S94",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I94",
+          "ordered": "16",
+          "unit": "EA",
+          "unit_price": "205.0000"
+        }
+      ]
+    },
+    "P97": {
+      "supplier": "S94",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I97",
+          "ordered": "18",
+          "unit": "EA",
+          "unit_price": "205.0000"
+        }
+      ]
+    },
+    "P98": {
+      "supplier": "S94",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I94",
+          "ordered": "30",
+          "unit": "EA",
+          "unit_price": "205.0000"
+        }
+      ]
+    },
+    "P99": {
+      "supplier": "S99",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I99",
+          "ordered": "22",
+          "unit": "EA",
+          "unit_price": "205.0000"
+        }
+      ]
+    }
+  },
+  "receipts": {
+    "R94": {
+      "supplier": "S94",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P94",
+          "po_line": "1",
+          "item": "I94",
+          "received": "20",
+          "unit": "EA"
+        }
+      ]
+    },
+    "R95": {
+      "supplier": "S94",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P95",
+          "po_line": "1",
+          "item": "I94",
+          "received": "24",
+          "unit": "EA"
+        }
+      ]
+    },
+    "R96": {
+      "supplier": "S94",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P96",
+          "po_line": "1",
+          "item": "I94",
+          "received": "16",
+          "unit": "EA"
+        }
+      ]
+    },
+    "R97": {
+      "supplier": "S94",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P97",
+          "po_line": "1",
+          "item": "I97",
+          "received": "18",
+          "unit": "EA"
+        }
+      ]
+    },
+    "R98": {
+      "supplier": "S94",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P98",
+          "po_line": "1",
+          "item": "I94",
+          "received": "20",
+          "unit": "EA"
+        }
+      ]
+    },
+    "R99": {
+      "supplier": "S99",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P99",
+          "po_line": "1",
+          "item": "I99",
+          "received": "22",
+          "unit": "EA"
+        }
+      ]
+    }
+  },
+  "occurrences": [
+    {
+      "ref": "O1",
+      "files": [
+        "suppliers",
+        "purchase_orders",
+        "receipts",
+        "invoices"
+      ],
+      "cases": [
+        "DC94",
+        "DC95",
+        "DC96",
+        "DC97",
+        "DC98",
+        "DC99"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "plan_id": "DC94",
+      "scenario": "Lookalike anchor a",
+      "family": "DF70",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S94",
+        "invoice_number": "N94",
+        "po_number": "P94",
+        "invoice_date": "2026-06-15",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I94",
+            "quantity": "20",
+            "unit": "EA",
+            "unit_price": "215.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S94",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P94",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P94/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass",
+            "set": {
+              "unit_price_vs_po": {
+                "result": "fail",
+                "code": "price_mismatch",
+                "category": "business"
+              }
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "business",
+          "code": "price_mismatch",
+          "line": "1"
+        }
+      ],
+      "metrics": {
+        "1": {
+          "invoice_value": "4300",
+          "price_variance": "200"
+        }
+      },
+      "citations_pending": [
+        {
+          "check": "unit_price_vs_po",
+          "line": "1",
+          "target": "supplier notice E94 body span",
+          "owner": "xSyncrAI-018"
+        }
+      ],
+      "assertions": [
+        "AT58"
+      ]
+    },
+    {
+      "plan_id": "DC95",
+      "scenario": "Lookalike anchor b",
+      "family": "DF70",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S94",
+        "invoice_number": "N95",
+        "po_number": "P95",
+        "invoice_date": "2026-06-22",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I94",
+            "quantity": "24",
+            "unit": "EA",
+            "unit_price": "215.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S94",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P95",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P95/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass",
+            "set": {
+              "unit_price_vs_po": {
+                "result": "fail",
+                "code": "price_mismatch",
+                "category": "business"
+              }
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "business",
+          "code": "price_mismatch",
+          "line": "1"
+        }
+      ],
+      "metrics": {
+        "1": {
+          "invoice_value": "5160",
+          "price_variance": "240"
+        }
+      },
+      "citations_pending": [
+        {
+          "check": "unit_price_vs_po",
+          "line": "1",
+          "target": "supplier notice E94 body span",
+          "owner": "xSyncrAI-018"
+        }
+      ],
+      "assertions": [
+        "AT58"
+      ]
+    },
+    {
+      "plan_id": "DC96",
+      "scenario": "Lookalike, before the stated date",
+      "family": "DF70",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S94",
+        "invoice_number": "N96",
+        "po_number": "P96",
+        "invoice_date": "2026-06-02",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I94",
+            "quantity": "16",
+            "unit": "EA",
+            "unit_price": "215.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S94",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P96",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P96/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass",
+            "set": {
+              "unit_price_vs_po": {
+                "result": "fail",
+                "code": "price_mismatch",
+                "category": "business"
+              }
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "business",
+          "code": "price_mismatch",
+          "line": "1"
+        }
+      ],
+      "metrics": {
+        "1": {
+          "invoice_value": "3440",
+          "price_variance": "160"
+        }
+      },
+      "citations_pending": [
+        {
+          "check": "unit_price_vs_po",
+          "line": "1",
+          "target": "supplier notice E94 body span",
+          "owner": "xSyncrAI-018"
+        }
+      ],
+      "assertions": [
+        "AT57"
+      ]
+    },
+    {
+      "plan_id": "DC97",
+      "scenario": "Lookalike, different item",
+      "family": "DF70",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S94",
+        "invoice_number": "N97",
+        "po_number": "P97",
+        "invoice_date": "2026-06-16",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I97",
+            "quantity": "18",
+            "unit": "EA",
+            "unit_price": "215.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S94",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P97",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P97/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass",
+            "set": {
+              "unit_price_vs_po": {
+                "result": "fail",
+                "code": "price_mismatch",
+                "category": "business"
+              }
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "business",
+          "code": "price_mismatch",
+          "line": "1"
+        }
+      ],
+      "metrics": {
+        "1": {
+          "invoice_value": "3870",
+          "price_variance": "180"
+        }
+      },
+      "assertions": [
+        "AT57"
+      ]
+    },
+    {
+      "plan_id": "DC98",
+      "scenario": "Lookalike, additional blocker",
+      "family": "DF70",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S94",
+        "invoice_number": "N98",
+        "po_number": "P98",
+        "invoice_date": "2026-06-18",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I94",
+            "quantity": "30",
+            "unit": "EA",
+            "unit_price": "215.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S94",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P98",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P98/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass",
+            "set": {
+              "unit_price_vs_po": {
+                "result": "fail",
+                "code": "price_mismatch",
+                "category": "business"
+              }
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "business",
+          "code": "price_mismatch",
+          "line": "1"
+        },
+        {
+          "category": "business",
+          "code": "receipt_coverage_shortfall",
+          "line": "1"
+        }
+      ],
+      "metrics": {
+        "1": {
+          "invoice_value": "6450",
+          "price_variance": "300",
+          "unsupported_quantity_value": "2150"
+        }
+      },
+      "citations_pending": [
+        {
+          "check": "unit_price_vs_po",
+          "line": "1",
+          "target": "supplier notice E94 body span",
+          "owner": "xSyncrAI-018"
+        }
+      ],
+      "assertions": [
+        "AT57"
+      ]
+    },
+    {
+      "plan_id": "DC99",
+      "scenario": "Lookalike, near-identical supplier",
+      "family": "DF70",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S99",
+        "invoice_number": "N99",
+        "po_number": "P99",
+        "invoice_date": "2026-06-19",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I99",
+            "quantity": "22",
+            "unit": "EA",
+            "unit_price": "215.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S99",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P99",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P99/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass",
+            "set": {
+              "unit_price_vs_po": {
+                "result": "fail",
+                "code": "price_mismatch",
+                "category": "business"
+              }
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "business",
+          "code": "price_mismatch",
+          "line": "1"
+        }
+      ],
+      "metrics": {
+        "1": {
+          "invoice_value": "4730",
+          "price_variance": "220"
+        }
+      },
+      "assertions": [
+        "AT57"
+      ]
+    }
+  ],
+  "po_lines": {
+    "P94/1": {
+      "participants": [
+        {
+          "case": "DC94",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": "pass",
+            "po_quantity_ceiling": "pass"
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R94/1"
+      ],
+      "receipt_coverage": {
+        "result": "pass",
+        "confirmed_demand": "20",
+        "potential_demand": "0",
+        "limit": "20"
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "20",
+        "potential_demand": "0",
+        "limit": "20"
+      }
+    },
+    "P95/1": {
+      "participants": [
+        {
+          "case": "DC95",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": "pass",
+            "po_quantity_ceiling": "pass"
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R95/1"
+      ],
+      "receipt_coverage": {
+        "result": "pass",
+        "confirmed_demand": "24",
+        "potential_demand": "0",
+        "limit": "24"
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "24",
+        "potential_demand": "0",
+        "limit": "24"
+      }
+    },
+    "P96/1": {
+      "participants": [
+        {
+          "case": "DC96",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": "pass",
+            "po_quantity_ceiling": "pass"
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R96/1"
+      ],
+      "receipt_coverage": {
+        "result": "pass",
+        "confirmed_demand": "16",
+        "potential_demand": "0",
+        "limit": "16"
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "16",
+        "potential_demand": "0",
+        "limit": "16"
+      }
+    },
+    "P97/1": {
+      "participants": [
+        {
+          "case": "DC97",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": "pass",
+            "po_quantity_ceiling": "pass"
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R97/1"
+      ],
+      "receipt_coverage": {
+        "result": "pass",
+        "confirmed_demand": "18",
+        "potential_demand": "0",
+        "limit": "18"
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "18",
+        "potential_demand": "0",
+        "limit": "18"
+      }
+    },
+    "P98/1": {
+      "participants": [
+        {
+          "case": "DC98",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": {
+              "result": "fail",
+              "code": "receipt_coverage_shortfall",
+              "category": "business"
+            },
+            "po_quantity_ceiling": "pass"
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R98/1"
+      ],
+      "receipt_coverage": {
+        "result": "fail",
+        "confirmed_demand": "30",
+        "potential_demand": "0",
+        "limit": "20",
+        "code": "receipt_coverage_shortfall",
+        "category": "business"
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "30",
+        "potential_demand": "0",
+        "limit": "30"
+      },
+      "metrics": {
+        "coverage_shortfall_quantity": "10"
+      }
+    },
+    "P99/1": {
+      "participants": [
+        {
+          "case": "DC99",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": "pass",
+            "po_quantity_ceiling": "pass"
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R99/1"
+      ],
+      "receipt_coverage": {
+        "result": "pass",
+        "confirmed_demand": "22",
+        "potential_demand": "0",
+        "limit": "22"
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "22",
+        "potential_demand": "0",
+        "limit": "22"
+      }
+    }
+  },
+  "messages": [
+    {
+      "ref": "E94",
+      "for": "DC94",
+      "kind": "eml",
+      "from": "supplier:S94",
+      "to": "ap",
+      "date_window": "notice",
+      "subject": "Price update for {item:I94}",
+      "body": "Effective June 10, 2026 the unit price for {item:I94} will be $215.00.",
+      "effective_date": "2026-06-10"
+    }
+  ]
+}

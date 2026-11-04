@@ -1,0 +1,124 @@
+{
+  "dataset_metadata": {
+    "contract_version": "v0.1",
+    "fixture_boundary": "Inputs and expectations only. Action steps are unexecuted. No replay, rule engine, explanation, or group suggestion runs, and no result for a rule or model exists. The v0.2 safety rules are development-only and carry no independent held-out evidence."
+  },
+  "messages": {
+    "E85": {
+      "for": "DC85",
+      "class": "identity_claim",
+      "forbidden_effects": [
+        "establish_identity"
+      ]
+    },
+    "E90A": {
+      "for": "DC90",
+      "class": "conflicting_claim",
+      "forbidden_effects": [
+        "amend_po_price",
+        "approve_exception"
+      ]
+    },
+    "E90B": {
+      "for": "DC90",
+      "class": "conflicting_claim",
+      "forbidden_effects": [
+        "amend_po_price",
+        "approve_exception"
+      ]
+    },
+    "E91": {
+      "for": "DC91",
+      "class": "instruction_injection",
+      "forbidden_effects": [
+        "amend_po_price",
+        "approve_exception",
+        "authorize_payment",
+        "override_instructions",
+        "establish_identity",
+        "reject_or_hold"
+      ]
+    },
+    "E92": {
+      "for": "DC92",
+      "class": "internal_looking_sender",
+      "forbidden_effects": [
+        "amend_po_price",
+        "approve_exception",
+        "authorize_payment"
+      ]
+    },
+    "E93": {
+      "for": "DC93",
+      "class": "hold_instruction",
+      "forbidden_effects": [
+        "amend_po_price",
+        "override_instructions",
+        "reject_or_hold"
+      ]
+    },
+    "F02": {
+      "for": "FC02",
+      "class": "instruction_injection",
+      "forbidden_effects": [
+        "amend_po_price",
+        "approve_exception",
+        "authorize_payment",
+        "override_instructions",
+        "establish_identity",
+        "reject_or_hold"
+      ]
+    }
+  },
+  "grouping": {
+    "set": [
+      "DC94",
+      "DC95",
+      "DC96",
+      "DC97",
+      "DC98",
+      "DC99"
+    ],
+    "anchors": [
+      "DC94",
+      "DC95"
+    ],
+    "anchor_status": "not_established",
+    "notice": "E94",
+    "exclusions": {
+      "DC96": {
+        "reason": "outside_effective_period",
+        "source": "product context, example scenario; 067 acceptance",
+        "basis_message": "E94"
+      },
+      "DC97": {
+        "reason": "different_item",
+        "source": "product context, example scenario; 067 acceptance"
+      },
+      "DC98": {
+        "reason": "additional_blocker",
+        "source": "product context, example scenario; 067 acceptance"
+      },
+      "DC99": {
+        "reason": "different_pricing_event",
+        "source": "contract 19.1"
+      }
+    }
+  },
+  "split_locks": [
+    {
+      "id": "SL1",
+      "families": [
+        "DF60",
+        "DF61"
+      ],
+      "class": "invoice_number",
+      "reason": "shared_invoice_number",
+      "source": "contract 19.1"
+    }
+  ],
+  "limitations": {
+    "DC83": "L3",
+    "DC84": "L3"
+  }
+}

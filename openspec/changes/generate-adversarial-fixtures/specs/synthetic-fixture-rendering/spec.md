@@ -30,7 +30,7 @@ Development rendering SHALL produce exactly the documents that the selected data
 
 #### Scenario: v0.2 inventory count
 - **WHEN** the v0.2 development fixtures are rendered
-- **THEN** the counts are 10 invoice PDFs, 9 distinct EML messages, no supporting PDF, and 1 TXT file, and each message that belongs to a two-path batch is ingested in both runs
+- **THEN** the counts are 10 invoice PDFs, 9 distinct EML messages, no supporting PDF, and 1 TXT file, each EML message of a two-path batch is ingested in both runs, and the TXT control is ingested in the CSV run only
 
 #### Scenario: Several messages for one batch
 - **WHEN** one batch or case has several email messages

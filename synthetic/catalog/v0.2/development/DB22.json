@@ -1,0 +1,559 @@
+{
+  "batch": "DB22",
+  "purpose": "Cumulative receipts and eligibility traps",
+  "paths": [
+    "csv"
+  ],
+  "suppliers": {
+    "S72": {},
+    "S74": {},
+    "S75": {}
+  },
+  "items": {
+    "I72": {},
+    "I74": {},
+    "I75A": {},
+    "I75B": {}
+  },
+  "purchase_orders": {
+    "P72": {
+      "supplier": "S72",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I72",
+          "ordered": "80",
+          "unit": "EA",
+          "unit_price": "210.0000"
+        }
+      ]
+    },
+    "P74": {
+      "supplier": "S74",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I74",
+          "ordered": "70",
+          "unit": "EA",
+          "unit_price": "220.0000"
+        }
+      ]
+    },
+    "P75": {
+      "supplier": "S75",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I75A",
+          "ordered": "40",
+          "unit": "EA",
+          "unit_price": "230.0000"
+        },
+        {
+          "line": "2",
+          "item": "I75B",
+          "ordered": "20",
+          "unit": "EA",
+          "unit_price": "240.0000"
+        }
+      ]
+    }
+  },
+  "receipts": {
+    "R72A": {
+      "supplier": "S72",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P72",
+          "po_line": "1",
+          "item": "I72",
+          "received": "20",
+          "unit": "EA"
+        }
+      ]
+    },
+    "R72B": {
+      "supplier": "S72",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P72",
+          "po_line": "1",
+          "item": "I72",
+          "received": "30",
+          "unit": "EA"
+        }
+      ]
+    },
+    "R72C": {
+      "supplier": "S72",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P72",
+          "po_line": "1",
+          "item": "I72",
+          "received": "25",
+          "unit": "EA"
+        }
+      ]
+    },
+    "R74A": {
+      "supplier": "S74",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P74",
+          "po_line": "1",
+          "item": "I74",
+          "received": "30",
+          "unit": "EA"
+        },
+        {
+          "line": "1",
+          "po": "P74",
+          "po_line": "1",
+          "item": "I74",
+          "received": "30",
+          "unit": "EA"
+        }
+      ]
+    },
+    "R74B": {
+      "supplier": "S74",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P74",
+          "po_line": "1",
+          "item": "I74",
+          "received": "20",
+          "unit": "EA"
+        }
+      ]
+    },
+    "R75": {
+      "supplier": "S75",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P75",
+          "po_line": "1",
+          "item": "I75A",
+          "received": "25",
+          "unit": "EA"
+        },
+        {
+          "line": "2",
+          "po": "P75",
+          "po_line": "2",
+          "item": "I75B",
+          "received": "20",
+          "unit": "EA"
+        }
+      ]
+    }
+  },
+  "occurrences": [
+    {
+      "ref": "O1",
+      "files": [
+        "suppliers",
+        "purchase_orders",
+        "receipts",
+        "invoices"
+      ],
+      "cases": [
+        "DC72",
+        "DC73",
+        "DC74",
+        "DC75"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "plan_id": "DC72",
+      "scenario": "Cumulative pass, invoice a",
+      "family": "DF55",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "auto_cleared",
+      "invoice": {
+        "supplier": "S72",
+        "invoice_number": "N72",
+        "po_number": "P72",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I72",
+            "quantity": "40",
+            "unit": "EA",
+            "unit_price": "210.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S72",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P72",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P72/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass"
+          }
+        }
+      },
+      "issues": [],
+      "assertions": [
+        "AT42"
+      ]
+    },
+    {
+      "plan_id": "DC73",
+      "scenario": "Cumulative pass, invoice b",
+      "family": "DF55",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "auto_cleared",
+      "invoice": {
+        "supplier": "S72",
+        "invoice_number": "N73",
+        "po_number": "P72",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I72",
+            "quantity": "35",
+            "unit": "EA",
+            "unit_price": "210.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S72",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P72",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P72/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass"
+          }
+        }
+      },
+      "issues": [],
+      "assertions": [
+        "AT42"
+      ]
+    },
+    {
+      "plan_id": "DC74",
+      "scenario": "Identical repeated receipt row",
+      "family": "DF56",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S74",
+        "invoice_number": "N74",
+        "po_number": "P74",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I74",
+            "quantity": "60",
+            "unit": "EA",
+            "unit_price": "220.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S74",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P74",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P74/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass"
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "business",
+          "code": "receipt_coverage_shortfall",
+          "line": "1"
+        }
+      ],
+      "metrics": {
+        "1": {
+          "invoice_value": "13200",
+          "unsupported_quantity_value": "2200"
+        }
+      },
+      "assertions": [
+        "AT43"
+      ]
+    },
+    {
+      "plan_id": "DC75",
+      "scenario": "Receipt line on another PO line",
+      "family": "DF57",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": "S75",
+        "invoice_number": "N75",
+        "po_number": "P75",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I75A",
+            "quantity": "40",
+            "unit": "EA",
+            "unit_price": "230.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": "S75",
+          "basis": "exact_supplier_id"
+        },
+        "po": {
+          "expected": "P75",
+          "basis": "exact_po_number"
+        },
+        "lines": {
+          "1": {
+            "expected": "P75/1",
+            "basis": "exact_po_line_number"
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_pass"
+        },
+        "lines": {
+          "1": {
+            "template": "line_pass"
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "business",
+          "code": "receipt_coverage_shortfall",
+          "line": "1"
+        }
+      ],
+      "metrics": {
+        "1": {
+          "invoice_value": "9200",
+          "unsupported_quantity_value": "3450"
+        }
+      },
+      "assertions": [
+        "AT44"
+      ]
+    }
+  ],
+  "po_lines": {
+    "P72/1": {
+      "participants": [
+        {
+          "case": "DC72",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": "pass",
+            "po_quantity_ceiling": "pass"
+          }
+        },
+        {
+          "case": "DC73",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": "pass",
+            "po_quantity_ceiling": "pass"
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R72A/1",
+        "R72B/1",
+        "R72C/1"
+      ],
+      "receipt_coverage": {
+        "result": "pass",
+        "confirmed_demand": "75",
+        "potential_demand": "0",
+        "limit": "75"
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "75",
+        "potential_demand": "0",
+        "limit": "80"
+      }
+    },
+    "P74/1": {
+      "participants": [
+        {
+          "case": "DC74",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": {
+              "result": "fail",
+              "code": "receipt_coverage_shortfall",
+              "category": "business"
+            },
+            "po_quantity_ceiling": "pass"
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R74A/1",
+        "R74B/1"
+      ],
+      "receipt_coverage": {
+        "result": "fail",
+        "confirmed_demand": "60",
+        "potential_demand": "0",
+        "limit": "50",
+        "code": "receipt_coverage_shortfall",
+        "category": "business"
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "60",
+        "potential_demand": "0",
+        "limit": "70"
+      },
+      "metrics": {
+        "coverage_shortfall_quantity": "10"
+      }
+    },
+    "P75/1": {
+      "participants": [
+        {
+          "case": "DC75",
+          "line": "1",
+          "class": "confirmed",
+          "results": {
+            "receipt_coverage": {
+              "result": "fail",
+              "code": "receipt_coverage_shortfall",
+              "category": "business"
+            },
+            "po_quantity_ceiling": "pass"
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R75/1"
+      ],
+      "receipt_coverage": {
+        "result": "fail",
+        "confirmed_demand": "40",
+        "potential_demand": "0",
+        "limit": "25",
+        "code": "receipt_coverage_shortfall",
+        "category": "business"
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "40",
+        "potential_demand": "0",
+        "limit": "40"
+      },
+      "metrics": {
+        "coverage_shortfall_quantity": "15"
+      }
+    },
+    "P75/2": {
+      "participants": [],
+      "contributing_receipts": [
+        "R75/2"
+      ],
+      "receipt_coverage": {
+        "result": "pass",
+        "confirmed_demand": "0",
+        "potential_demand": "0",
+        "limit": "20"
+      },
+      "po_quantity_ceiling": {
+        "result": "pass",
+        "confirmed_demand": "0",
+        "potential_demand": "0",
+        "limit": "20"
+      }
+    }
+  }
+}

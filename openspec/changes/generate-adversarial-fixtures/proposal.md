@@ -28,8 +28,8 @@
 
 ## Impact
 
-- **New:** `synthetic/catalog/v0.2/development/`, `synthetic/golden/v0.2-development.json`, `synthetic/golden/v0.2-development-render.json`, `docs/product/xSyncrAI-Fixture-Manifest-v0.2.md`, and adversarial test modules.
-- **Touched minimally:** `synthetic/build.py`, `synthetic/__main__.py`, `synthetic/render/build.py`, `synthetic/render/__main__.py`, `synthetic/README.md`, and a change-log pointer in the fixture contract.
+- **New:** `synthetic/catalog/v0.2/development/`, `synthetic/golden/v0.2-development.json`, `synthetic/golden/v0.2-development-render.json`, `docs/product/xSyncrAI-Fixture-Manifest-v0.2.md`, `synthetic/datasets.py`, `synthetic/render/v02.py`, and `synthetic/adversarial/` (tests).
+- **Touched minimally:** `synthetic/build.py`, `synthetic/contract.py`, `synthetic/__main__.py`, `synthetic/render/build.py`, `synthetic/render/__main__.py`, `synthetic/README.md`, and a change-log pointer in the fixture contract.
 - **Frozen, verified by a byte check:** the v0.1 catalogues and goldens, the v0.1 manifest, `synthetic/heldout/templates.py`, `plan.py`, and `seal.py`, and the `v0.1-heldout-1` public record.
 - **Unchanged:** service code, migrations, HTTP releases, and contract business rules.
 - **Out of scope:**

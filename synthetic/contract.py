@@ -78,6 +78,31 @@ RESULTS = ("pass", "fail", "unable_to_evaluate")
 # Reason codes the contract names for unable results (§10.2); no others are invented.
 UNABLE_CODES = ("missing_required_field", "supplier_unresolved", "missing_po")
 ISSUE_CATEGORIES = ("business", "input", "unsupported")
+# Failure and issue codes the contract names (§5.3, §5.4, §7.1-§7.3, §8.4, §10.2); no others are invented.
+ISSUE_CODES = (
+    "record_structure_conflict",
+    "repeated_line_number",
+    "malformed_value",
+    "excess_precision",
+    "out_of_range",
+    "unsupported_input",
+    "unsupported_currency",
+    "unsupported_negative_amount",
+    "unsupported_unit_conversion",
+    "unsupported_repeated_po_line_mapping",
+    "unsupported_layout",
+    "po_supplier_mismatch",
+    "possible_duplicate",
+    "invoice_total_mismatch",
+    "line_arithmetic_mismatch",
+    "po_line_item_mismatch",
+    "price_mismatch",
+    "receipt_coverage_shortfall",
+    "po_quantity_exceeded",
+    "reference_key_conflict",
+    "reference_relationship_conflict",
+)
+CASE_OUTCOMES = ("pending", "awaiting_review", "auto_cleared", "human_resolved", "rejected")
 FIELD_CLASSES = (
     "present",
     "missing",

@@ -207,6 +207,10 @@ Each option defaults to off, and v0.1 bytes prove it.
 | Catalogue | Optional `controls.json`, written to `evaluation/adversarial-controls.json` | Email and grouping controls have no home in labels |
 | `Profile` | `dataset_version`, golden path, the same `identity_form`, and a citation-to-message map beside the single `notice` | The renderer fills every pending citation with one notice, and it draws its own keys; DB27 and DB28 need per-message spans |
 | CLIs | `--dataset {v0.1,v0.2}`, default `v0.1` | Selection only; no split, seed, or held-out option |
+| `Generator` label option | `compare_candidates` on a duplicate observation | §13 shows amount and PO differences as compared values; off for every v0.1 and held-out label |
+| `synthetic/contract.py` | `ISSUE_CODES`, `CASE_OUTCOMES`, checked at generation | Unknown vocabulary must fail closed. Every v0.1 and held-out value already conforms, so no bytes change |
+| New modules | `synthetic/datasets.py`, `synthetic/render/v02.py` | Dataset selection and the v0.2 render profile stay out of the default path |
+| `verify` | The DC08–DC09 identical-pair check runs only when those cases exist; DC79–DC80 must differ | The check named v0.1 cases directly |
 
 The existing `windows` argument, `verify` and `step_evidence` hooks, repeated receipt rows, and near-identical name groups are reused unchanged. `GENERATOR_VERSION` and `RENDERER_VERSION` stay fixed because they are written into v0.1 bytes. If either must change later, it needs a separately reviewed decision.
 
@@ -241,9 +245,10 @@ The comparison covers the structured and rendered trees, on every path of the ba
 | May differ: only what depends on the message | Condition |
 | --- | --- |
 | Citations and pending citation targets | Only an entry that points at the removed message; each must resolve to that message's document |
-| Message inventory | Its EML or TXT file, its `documents.json` and plan-map entries, its targets and ledger entries, and its entry in an occurrence's file list and plan |
+| Message inventory | Its EML or TXT file, its `documents.json` and plan-map entries, its targets, its render keys, and its entry in an occurrence's file list and plan |
+| Position and existence that follow from the inventory | Positional `message-N.eml` names of the remaining messages, ledger entries for citations, a CSV plan or completed CSV label that existed only because of the message, whose copied CSVs must stay byte-equal to their source, and a batch's rendered plan entry when it has no evidence left |
 | Controls | That message's record, and an exclusion whose stated basis is that message (DC96's depends on E94) |
-| Derived metadata | Catalogue digest, file-digest maps, and message or file counts |
+| Derived metadata | Catalogue digest, file-digest maps, and message, file, and ledger counts |
 
 Anything else fails, including a dropped citation that points at another document. A planted check change, a planted `because` naming the message, and a planted removal of another document's citation must each fail the test.
 
