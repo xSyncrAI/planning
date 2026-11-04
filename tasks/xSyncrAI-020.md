@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review (independent re-review closed R1 and R2; the count-gap fix awaits independent re-review; OpenSpec change synced and archived; not merged) |
+| Status | Done (final independent review passed at `125c02a`; PR #6 merged as `4ddf811`) |
 | Phase / scope | Phase 2 / MVP 1 core |
 | Type / priority | Task / P0 |
 | Owner / estimate | Unassigned / Unestimated |
@@ -115,9 +115,9 @@ One check goes beyond the two findings: both sides were normalized, so a variant
 
 **Independent re-review of `d43d54a`:** the reviewer closed R1 and R2. As reported by the reviewer, the email-removal suite passed 59 of 59; the same tests against the old comparator gave 19 failed and 40 passed; the original swapped-bytes and corrupted-ledger probes are now detected; and no generator, renderer, dataset, golden, or commitment changed. The full adversarial suite in the reviewer's environment gave 232 passed and 2 known toolchain-dependent failures. The reviewer's report did not name those two tests, and they were not reproduced here.
 
-## Count-gap fix (pending independent re-review)
+## Count-gap fix (independent re-review passed at `125c02a`)
 
-The re-review left one gap open: setting `eml_files`, `eml_messages`, or `txt` in `render-dataset.json` to 999 still passed, because the comparison removed those fields without checking them. **No independent reviewer has seen this fix.** Only the comparator and its tests changed.
+The re-review left one gap open: setting `eml_files`, `eml_messages`, or `txt` in `render-dataset.json` to 999 still passed, because the comparison removed those fields without checking them. Independent re-review subsequently passed at `125c02a`; see Final review and merge below. Only the comparator and its tests changed.
 
 - **Definitions come from the renderer.** `eml_files` and `txt` count files, so a message ingested in two runs counts twice. `eml_messages` counts distinct messages. v0.2 has 14 EML files for 9 messages.
 - **Each side is checked before normalization.** The comparator derives the counts itself from that side's files and plan map, and the recorded values must equal them. The plan map's message entries and run listings must also agree.
@@ -141,7 +141,7 @@ The re-review left one gap open: setting `eml_files`, `eml_messages`, or `txt` i
 
 ## OpenSpec closeout (November 3, 2026)
 
-Run on top of `d43d54a` with the `xsyncrai-archive` wrapper and `openspec-archive-change`, on the owner's instruction. The change was archived while the count-gap fix still awaits independent re-review. Archiving is not a review result, and 020 stays In Review.
+Run on top of `d43d54a` with the `xsyncrai-archive` wrapper and `openspec-archive-change`, on the owner's instruction. The change was archived before independent review of the count-gap fix. That review subsequently passed at `125c02a`; archival alone was not treated as acceptance.
 
 - **Completion (CLI):** `openspec status` reported every artifact done, and `openspec list` reported 22/22 tasks.
 - **Specification sync:**
@@ -161,9 +161,19 @@ Run on top of `d43d54a` with the `xsyncrai-archive` wrapper and `openspec-archiv
 | Local Markdown link and anchor check (tracked and new files) | 163 files, 524 local links, 0 issues |
 | `git diff --check` | Clean |
 
+## Final review and merge
+
+Independent review at [`125c02a`](https://github.com/xSyncrAI/planning/commit/125c02a90e8513be569930a2742bdd31f8906d23) passed for the count fix and OpenSpec closeout; R1 and R2 remain closed.
+
+- Email-removal suite: 110/110 passed. The same tests against the previous comparator gave 41 failed and 69 passed. Independent probes setting the three evidence counts to 999 on the base, variant, and both sides were detected.
+- Full adversarial suite: 283 passed, two known environment-dependent failures: `test_sealing_tool_is_unchanged_on_a_throwaway_seed` and `test_verify_passes_against_the_committed_golden`. The review environment used Python 3.13.17; the implementer's 285-pass evidence used 3.13.18. Earlier same-environment before/after sealing comparison established no 020 preservation regression.
+- All 28 delta requirements matched maintained specifications; unrelated requirement blocks were preserved. The shortened Generation command line requirement retains its obligations. No active changes remain; 27 local file links in the updated documents resolved. Changed-test ruff lint and format checks passed.
+- GitHub comparison confirms the closeout changes no generator, renderer, catalogue, dataset, existing golden, or commitment. The remaining render-count limitation below is unchanged.
+- Following owner authorization, [PR #6](https://github.com/xSyncrAI/planning/pull/6) merged the reviewed head as [`4ddf811`](https://github.com/xSyncrAI/planning/commit/4ddf81117a7c1572e1875183f862dbd6ddd0aaf7). Delivery status is Done; unresolved product rules G1–G5 and downstream runtime/model validation remain outside this fixture story.
+
 ## Limits
 
-- **Re-review pending.** Independent re-review closed R1 and R2, but the count-gap fix has not been independently reviewed, and the archive went ahead of that review. 020 is not Done.
+- **Review boundary.** Final review passed for the count fix and specification closeout. Docker/database, strict CLI validation, and human visual review were not independently rerun in the final review; their evidence and limits remain attributed below.
 - **Other render counts are not derived.** `invoice_pdfs`, `supporting_pdfs`, `pdf_real_labels`, and `pdf_controlled_labels` are compared between sides, so a wrong value on one side fails. The same wrong value on both sides still passes the comparison. Only the three evidence counts and `ledger_entries` are checked against the tree.
 - **Toolchain-dependent results.** Tier-2 PDF and plan bytes match only on the recorded fingerprint. All 285 adversarial tests pass here on Python 3.13.18 and ReportLab 4.4.10. The independent reviewer's environment reported 2 known toolchain-dependent failures, which were not reproduced here.
 - **Oracle independence is limited.** It shares no code with the label builder, but the same author wrote both, so it can repeat a misreading of the contract. Independent review of the labels is needed. It is test arithmetic, not the 048 rule engine.
