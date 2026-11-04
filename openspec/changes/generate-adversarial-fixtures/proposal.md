@@ -6,19 +6,20 @@
 
 ## What Changes
 
-- **New additive development dataset `v0.2`.** It holds 30 invoice cases (DC70–DC99), 1 file control (FC02), 8 batches (DB21–DB28), 17 families (DF53–DF69), 4 action steps (AS17–AS20), and 20 assertions (AT39–AT58). Plan IDs continue the v0.1 numbering and are never reused. See the [inventory](design.md#scenario-inventory).
+- **New additive development dataset `v0.2`.** It holds 30 invoice cases (DC70–DC99), 1 file control (FC02), 8 batches (DB21–DB28), 18 computed families (DF53–DF70), 1 split lock, 4 action steps (AS17–AS20), and 20 assertions (AT39–AT58). Plan IDs continue the v0.1 numbering and are never reused. See the [inventory](design.md#scenario-inventory).
 - **No rule changes.** Every expected result comes from existing contract v0.1 rules. Missing rules are surfaced in a [register](design.md#missing-rule-register), and no fixture invents an answer for one.
-- **Inert email controls.** Conflicting, injected, and internal-looking messages are labeled with no authority. Removing a message changes no expected check, issue, or outcome, in either direction.
+- **Inert email controls.** Conflicting, injected, and internal-looking messages are labeled with no authority. A defined comparison shows that removing a message leaves business semantics identical, and that only message-dependent evidence references change. This proves fixture consistency, not runtime or model safety.
 - **Grouping controls that assert exclusions only.** Similar-looking cases are excluded for stated reasons. No label asserts that a group is valid, because no group-eligibility rule exists yet.
 - **Discriminating checks.** Each trap has a test showing that the naive reading gives a different answer from the label.
-- **Structural separation from sealed material.** A separate identifier namespace, vocabulary, value range, and date window keep `v0.2` disjoint from `v0.1-heldout-1` without reading the private root.
+- **Computed families and explicit split locks.** Families are computed from contract §19.1 edges. A conservative split lock, which is not a family edge, keeps DC81 and DC82 in one split.
+- **Exhaustive structural separation from sealed material.** Every identity class, including source record IDs, batch, occurrence, and document keys, and Message-IDs, plus vocabulary, dates, and value signatures, has a construction guarantee and a planted-violation test. No private root is read.
 - **Minimal tooling changes.** 017 and 018 gain narrow, default-off injection points and a `--dataset` option whose default stays `v0.1`. The 019 sealing tool is not changed.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `synthetic-adversarial-fixtures`: the additive dataset version, its scenario inventory and rule authority, email inertness, grouping controls, discriminating checks, separation from sealed material, and preservation of existing versions.
+- `synthetic-adversarial-fixtures`: the additive dataset version, its scenario inventory and rule authority, computed families and split locks, email inertness and its comparison, grouping controls, discriminating checks, separation from sealed material, and preservation of existing versions.
 
 ### Modified Capabilities
 

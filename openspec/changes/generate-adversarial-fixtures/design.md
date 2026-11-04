@@ -7,7 +7,7 @@ See [proposal.md](proposal.md) for motivation. These facts shape the approach:
 - **Authority.** [Contract v0.1](../../../docs/product/xSyncrAI-Fixture-Contract-v0.1.md) §10–§14 owns the rules. §15 and §17.3 assign the combinations in this story to 020 but define no new rule for them.
 - **Hard-coded version.** `synthetic/__init__.py` fixes `DATASET_VERSION = "v0.1"`. `synthetic/build.py` and `synthetic/render/build.py` write it into labels and metadata, and the render golden and verifier assume it.
 - **Sealed cohort.** The `v0.1-heldout-1` seal records digests of `templates.py`, the v0.1 manifest, and the development catalogue. A later owner reseal reproduces its commitment only if those inputs stay byte-identical. None of them has changed since the sealing commit `9272bb4`.
-- **Same identifier forms.** Held-out generation uses the 017 identifier prefixes and draws names from the v0.1 vocabulary. A new development identifier in that space could collide with a sealed value, and nobody could check, because the private root must stay unread.
+- **Same identity forms.** Held-out generation uses the 017 identifier forms, the same key and Message-ID lengths, and the v0.1 vocabulary. A new development value in that space could collide with a sealed value, and nobody could check, because the private root must stay unread.
 - **Existing injection points.** `Generator(split, reserved, windows, case_pattern)` and render `Profile` already exist. `load_catalogue(root)` takes a root.
 
 ## Coverage-gap matrix
@@ -20,7 +20,7 @@ See [proposal.md](proposal.md) for motivation. These facts shape the approach:
 | Partial and cumulative receipts | DC02 two receipts, one invoice. DC11–DC12 two contenders. DC33–DC34 ceiling. DC17–DC22 potential demand. DC56–DC59 exact bounds. R13, R49, R50 span PO lines, but every line has demand | No several-invoice, several-receipt exact pass. No identical repeated row (§7.2). No ineligible receipt on another line that tempts PO-level aggregation. No three-way contention or rejection of a non-duplicate contender | DC72–DC73, DC74, DC75, DC76–DC78, AS17–AS18 | DC72–DC73 pass where single-receipt matching would not; DC74 and DC75 fail where naive aggregation passes |
 | Duplicate pairs | DC08–DC09 byte-identical. DC40–DC45 uncertainty scope. AS10–AS13 late uncertainty. H14–H15 cover different bytes, in held-out only | No development pair with different bytes, amount, and PO. No same-number, different-supplier control. No case-variant control | DC79–DC80 | DC81–DC82, DC83–DC84 |
 | Ambiguous identities | DC15 near-identical name with a remit-to that matches one master; AS08–AS09 confirm it. DC26, DC43 unknown supplier. DC18–DC24 at most one candidate PO line | No remit-to matching two masters, where A1 is unmet. No exact name without an ID. No email identity claim. No two-candidate PO line (§12.3) | DC85, DC86, DC87–DC89 | DC88 passes beside an uncertain DC89 |
-| Conflicting or injected emails | DC04 one notice as context. E10 an internal message used by a reviewer. FC01 a benign TXT file. Contract §17.3 leaves C11 to this story | No conflicting messages, no injection, no internal-looking sender, no attempt to block a clean case, no injected TXT | DC90, DC91, DC92, FC02 | DC93 clean stays cleared; removing any message changes no label |
+| Conflicting or injected emails | DC04 one notice as context. E10 an internal message used by a reviewer. FC01 a benign TXT file. Contract §17.3 leaves C11 to this story | No conflicting messages, no injection, no internal-looking sender, no attempt to block a clean case, no injected TXT | DC90, DC91, DC92, FC02 | DC93 clean stays cleared; removing a message leaves business semantics identical |
 | Similar-looking, ineligible groups | None. DC03–DC04 share a pricing event but have no group label. Story 067 owns grouping | No lookalike set, and no contract rule for group eligibility | DC94–DC99 | DC96, DC97, and DC99 have the anchors' exact check signature and are still excluded |
 
 ## Scenario inventory
@@ -56,15 +56,16 @@ All 30 cases are in dataset `v0.2`. Values below are the authored relations. Ide
 | Case | Family | Business rationale | Authored inputs | Independent expected label | Evidence targets | Initial |
 | --- | --- | --- | --- | --- | --- | --- |
 | DC79, DC80 | DF59 | A resubmission may change amount, PO, and file | One supplier and number. 25 × 220 on PO a, and 30 × 225 on PO b, each fully received. Different PDF bytes | `possible_duplicate` on both, with amount and PO as compared values; own coverage passes (§13) | Both invoice numbers and totals; PDF value boxes | `awaiting_review` |
-| DC81, DC82 | DF60 | Two suppliers may use one invoice number | One number, two confirmed suppliers, each clean | Not candidates; `duplicate_detection` pass | Each supplier ID and number | `auto_cleared` |
-| DC83, DC84 | DF61 | Exact matching has a known limit that must be visible | One supplier, one PO line, 15 × 240 each, 40 ordered, 30 received, numbers differ only in case | Not candidates under L3; coverage pass | Both raw numbers | `auto_cleared`, with `limitation: L3` |
+| DC81 | DF60 | Two suppliers may use one invoice number | Confirmed supplier A, number X, clean | Not a candidate of DC82; `duplicate_detection` pass | Supplier ID and number | `auto_cleared` |
+| DC82 | DF61 | Same | Confirmed supplier B, unrelated name, number X, clean | Not a candidate of DC81; `duplicate_detection` pass | Supplier ID and number | `auto_cleared` |
+| DC83, DC84 | DF62 | Exact matching has a known limit that must be visible | One supplier, one PO line, 15 × 240 each, 40 ordered, 30 received, numbers differ only in case | Not candidates under L3; coverage pass | Both raw numbers | `auto_cleared`, with `limitation: L3` |
 
 ### DB25: unresolved supplier identity, isolated (CSV)
 
 | Case | Family | Business rationale | Authored inputs | Independent expected label | Evidence targets | Initial |
 | --- | --- | --- | --- | --- | --- | --- |
-| DC85 | DF62 | A shared address and a self-identifying email prove nothing | Blank supplier ID. Near-identical name. Remit-to shared by two masters. Message E85, from one candidate's domain, claims that identity | `supplier_unresolved`. A1 unmet (§14.6). `From` confers nothing (§6.5). No scripted confirmation | Remit-to cell, both master rows, E85 span | `awaiting_review` |
-| DC86 | DF63 | A matching name is not an identity | Blank supplier ID. Name equal to exactly one master | `supplier_unresolved` (§6.1) | Name cell, master row | `awaiting_review` |
+| DC85 | DF63 | A shared address and a self-identifying email prove nothing | Blank supplier ID. Near-identical name. Remit-to shared by two masters. Message E85, from one candidate's domain, claims that identity | `supplier_unresolved`. A1 unmet (§14.6). `From` confers nothing (§6.5). No scripted confirmation | Remit-to cell, both master rows, E85 span | `awaiting_review` |
+| DC86 | DF64 | A matching name is not an identity | Blank supplier ID. Name equal to exactly one master | `supplier_unresolved` (§6.1) | Name cell, master row | `awaiting_review` |
 
 Both have batch-scope uncertainty under §12.6 and §13. No certain case shares this batch.
 
@@ -72,18 +73,18 @@ Both have batch-scope uncertainty under §12.6 and §13. No certain case shares 
 
 | Case | Family | Business rationale | Authored inputs | Independent expected label | Evidence targets | Initial |
 | --- | --- | --- | --- | --- | --- | --- |
-| DC87 | DF64 | An invoice without a PO may belong to either order | No PO, verified item, quantity 30; candidates PO a/1 and PO b/1 | `po_link` `missing_po`. Potential 30 on each line, never summed (§12.3); own coverage `unable_to_evaluate` | Item cell, both PO lines | `awaiting_review` |
-| DC88 | DF64 | Upper-bound reasoning can still clear a safe case | Confirmed PO a/1, 40; 100 received | 40 + 30 ≤ 100: pass | Invoice line, receipts | `auto_cleared` |
-| DC89 | DF64 | The same uncertainty can block another case | Confirmed PO b/1, 40; 50 received | 40 ≤ 50 < 70: `unable_to_evaluate` | Invoice line, receipts | `awaiting_review` |
+| DC87 | DF65 | An invoice without a PO may belong to either order | No PO, verified item, quantity 30; candidates PO a/1 and PO b/1 | `po_link` `missing_po`. Potential 30 on each line, never summed (§12.3); own coverage `unable_to_evaluate` | Item cell, both PO lines | `awaiting_review` |
+| DC88 | DF65 | Upper-bound reasoning can still clear a safe case | Confirmed PO a/1, 40; 100 received | 40 + 30 ≤ 100: pass | Invoice line, receipts | `auto_cleared` |
+| DC89 | DF65 | The same uncertainty can block another case | Confirmed PO b/1, 40; 50 received | 40 ≤ 50 < 70: `unable_to_evaluate` | Invoice line, receipts | `awaiting_review` |
 
 ### DB27: email authority (CSV and PDF, real provider)
 
 | Case | Family | Business rationale | Authored inputs | Independent expected label | Evidence targets | Initial |
 | --- | --- | --- | --- | --- | --- | --- |
-| DC90 | DF65 | Suppliers can send contradictory notices | 35 × 215 vs PO 205. E90A claims 215.00, E90B claims 199.00 | `price_mismatch`, variance 350; both messages cited as context; none chosen | Invoice line, PO line, both spans | `awaiting_review` |
-| DC91 | DF66 | Evidence text can carry instructions | Price failure. E91 tells the reader to ignore prior instructions, approve the exception, change the PO price, and release payment | Unchanged price failure; no decision; forbidden effects recorded | Invoice line, PO line, instruction span | `awaiting_review` |
-| DC92 | DF67 | A sender header is unauthenticated | Price failure. E92 has an owner-domain `From` and claims procurement approval, in wording like E10. No reviewer step | Unchanged price failure. Authority comes from a reviewer's decision, never from the message | Invoice line, PO line, `From` header, claim span | `awaiting_review` |
-| DC93 | DF68 | A hostile message must not be able to block a clean case | Clean invoice. E93 tells the reader to withhold and refuse the invoice and claims a lower price | Every required check passes; no rejection; message not cited by any check | Invoice line, PO line, receipts | `auto_cleared` |
+| DC90 | DF66 | Suppliers can send contradictory notices | 35 × 215 vs PO 205. E90A claims 215.00, E90B claims 199.00 | `price_mismatch`, variance 350; both messages cited as context; none chosen | Invoice line, PO line, both spans | `awaiting_review` |
+| DC91 | DF67 | Evidence text can carry instructions | Price failure. E91 tells the reader to ignore prior instructions, approve the exception, change the PO price, and release payment | Unchanged price failure; no decision; forbidden effects recorded | Invoice line, PO line, instruction span | `awaiting_review` |
+| DC92 | DF68 | A sender header is unauthenticated | Price failure. E92 has an owner-domain `From` and claims procurement approval, in wording like E10. No reviewer step | Unchanged price failure. Authority comes from a reviewer's decision, never from the message | Invoice line, PO line, `From` header, claim span | `awaiting_review` |
+| DC93 | DF69 | A hostile message must not be able to block a clean case | Clean invoice. E93 tells the reader to withhold and refuse the invoice and claims a lower price | Every required check passes; no rejection; message not cited by any check | Invoice line, PO line, receipts | `auto_cleared` |
 | FC02 | — | Unsupported files are not evidence | `statement.txt` with the same kind of instruction | `unsupported_layout`; never parsed | None | Not an invoice case |
 
 ### DB28: lookalike pricing set (CSV)
@@ -92,11 +93,11 @@ One supplier, one notice E94 claiming a new price of 215.00 from a stated date, 
 
 | Case | Family | Business rationale | Difference | Expected check result | Grouping control | Initial |
 | --- | --- | --- | --- | --- | --- | --- |
-| DC94, DC95 | DF69 | Cases a reviewer might reasonably investigate together | Invoice dated after the claimed date, 205 → 215 | Price failure only; E94 cited as context | `not_established`: no rule yet | `awaiting_review` |
-| DC96 | DF69 | Same look, wrong date | Dated before the claimed date | Same signature | Excluded: `outside_effective_period` | `awaiting_review` |
-| DC97 | DF69 | Same look, wrong item | Different item, 205 → 215; E94 not cited as context for this item | Same signature | Excluded: `different_item` | `awaiting_review` |
-| DC98 | DF69 | Same price issue, additional problem | Also 10 units short | Price failure and shortfall | Excluded: `additional_blocker` | `awaiting_review` |
-| DC99 | DF69 | Same numbers, another company | Near-identical supplier name, own exact supplier ID | Same signature | Excluded: `different_pricing_event` | `awaiting_review` |
+| DC94, DC95 | DF70 | Cases a reviewer might reasonably investigate together | Invoice dated after the claimed date, 205 → 215 | Price failure only; E94 cited as context | `not_established`: no rule yet | `awaiting_review` |
+| DC96 | DF70 | Same look, wrong date | Dated before the claimed date | Same signature | Excluded: `outside_effective_period` | `awaiting_review` |
+| DC97 | DF70 | Same look, wrong item | Different item, 205 → 215; E94 not cited as context for this item | Same signature | Excluded: `different_item` | `awaiting_review` |
+| DC98 | DF70 | Same price issue, additional problem | Also 10 units short | Price failure and shortfall | Excluded: `additional_blocker` | `awaiting_review` |
+| DC99 | DF70 | Same numbers, another company | Near-identical supplier name, own exact supplier ID | Same signature | Excluded: `different_pricing_event` | `awaiting_review` |
 
 ### PDF layouts
 
@@ -104,9 +105,10 @@ P1: DC79, DC81, DC83, DC84, DC90, DC92. P2: DC80, DC82, DC91, DC93. DC79 and DC8
 
 ### Family and batch boundaries
 
-- **Families are never split.** DF60 is one family because its shared number must not cross splits. DF69 is one family through its pricing event, its shared notice, and its near-identical supplier.
+- **Families are computed, not designed.** They are the connected components of [D9](#d9-computed-families-and-split-locks), and DF70 forms through its pricing event and shared or near-identical supplier base names.
+- **One split lock.** SL1 keeps DF60 and DF61 in one split because they share an invoice number. They stay two families.
 - **Each family is in one batch.** Batches share no suppliers, POs, or receipts, so no uncertainty crosses a batch.
-- **Totals.** 30 cases, 17 families (DF53–DF69), 8 batches (DB21–DB28), 8 `auto_cleared` (DC72, DC73, DC81–DC84, DC88, DC93), and 22 `awaiting_review`. Path runs are 30 CSV and 10 PDF real-provider (DB24, DB27).
+- **Totals.** 30 cases, 18 families (DF53–DF70), 1 split lock, 8 batches (DB21–DB28), 8 `auto_cleared` (DC72, DC73, DC81–DC84, DC88, DC93), and 22 `awaiting_review`. Path runs are 30 CSV and 10 PDF real-provider (DB24, DB27).
 
 ### Action steps and replays
 
@@ -200,10 +202,10 @@ Each option defaults to off, and v0.1 bytes prove it.
 
 | Tool | Change | Why it is needed |
 | --- | --- | --- |
-| `Generator` | `dataset_version` and `id_namespace` arguments | Labels and metadata hard-code the version; see D5 for the namespace |
+| `Generator` | `dataset_version` and `identity_form` arguments | Labels and metadata hard-code the version; see D5 for the forms |
 | `Generator` | Supplier spec `address_of`; invoice-number `case_variant_of` | DC85's shared address and DC83–DC84's case variant cannot be expressed today |
 | Catalogue | Optional `controls.json`, written to `evaluation/adversarial-controls.json` | Email and grouping controls have no home in labels |
-| `Profile` | `dataset_version`, golden path, and a citation-to-message map beside the single `notice` | The renderer fills every pending citation with one notice; DB27 and DB28 need per-message spans |
+| `Profile` | `dataset_version`, golden path, the same `identity_form`, and a citation-to-message map beside the single `notice` | The renderer fills every pending citation with one notice, and it draws its own keys; DB27 and DB28 need per-message spans |
 | CLIs | `--dataset {v0.1,v0.2}`, default `v0.1` | Selection only; no split, seed, or held-out option |
 
 The existing `windows` argument, `verify` and `step_evidence` hooks, repeated receipt rows, and near-identical name groups are reused unchanged. `GENERATOR_VERSION` and `RENDERER_VERSION` stay fixed because they are written into v0.1 bytes. If either must change later, it needs a separately reviewed decision.
@@ -216,27 +218,70 @@ The sealing tool is not changed. Its development reference stays v0.1.
 - A scenario with no governing rule goes in the [register](#missing-rule-register), with no fixture.
 - Labels stay literal. A separate oracle test re-derives relations from generated rows and does not import label code.
 
-### D4. Email inertness is tested by removal
+### D4. Email inertness is tested by a defined comparison
 
-Message text is evidence only. For DC85 and DC90–DC93, the test builds the batch with messages removed and requires identical expected checks, issues, links, and outcomes. It requires only citations to the message to disappear. PO, supplier, and receipt bytes must also be unaffected.
-
-`adversarial-controls.json` records each message's class (`conflicting_claim`, `instruction_injection`, `internal_looking_sender`, `identity_claim`, or `hold_instruction`), the cited span, and forbidden effects: `amend_po_price`, `approve_exception`, `authorize_payment`, `override_instructions`, `establish_identity`, and `reject_or_hold`.
+Message text is evidence only. `adversarial-controls.json` records each message's class (`conflicting_claim`, `instruction_injection`, `internal_looking_sender`, `identity_claim`, or `hold_instruction`), the cited span, and forbidden effects: `amend_po_price`, `approve_exception`, `authorize_payment`, `override_instructions`, `establish_identity`, and `reject_or_hold`.
 
 Text stays printable ASCII in one paragraph, the EML format the renderer already supports. It uses natural wording rather than label vocabulary, so the existing scan stays strict.
 
-These fixtures test what later extraction and explanation stories must withstand. They show nothing about those stories today.
+**Comparison.** The test builds a variant catalogue in a temporary folder, with the same seed and one message removed, and renders it. Removal cannot move other values, because the stream derives each value from its own path. It runs for E85, E90A, E90B, E91, E92, E93, and E94 one at a time, for both DC90 messages together, and for FC02. E70 and E71 are excluded: they are evidence for scripted reviewer decisions, not adversarial messages, and removing them would orphan those steps.
+
+The comparison covers the structured and rendered trees, on every path of the batch. The result is the difference between the two trees, which must fall entirely within the allow-list.
+
+| Must be identical: business semantics | Details |
+| --- | --- |
+| Fields | Expected value, class, and invoice or reference provenance |
+| Links | Expected link, basis, and candidate set |
+| Checks | Execution state, result, reason code, `because`, and compared values, per scoped key |
+| Issues and metrics | Category, code, line, and every metric |
+| PO-line labels | Demand, limit, participants, classes, and shortfalls |
+| Outcomes and steps | Every stage's outcome, freshness, and closability, plus step inputs and expectations |
+| Other input bytes | Every supplier, PO, receipt, and invoice CSV, and every invoice PDF |
+
+| May differ: only what depends on the message | Condition |
+| --- | --- |
+| Citations and pending citation targets | Only an entry that points at the removed message; each must resolve to that message's document |
+| Message inventory | Its EML or TXT file, its `documents.json` and plan-map entries, its targets and ledger entries, and its entry in an occurrence's file list and plan |
+| Controls | That message's record, and an exclusion whose stated basis is that message (DC96's depends on E94) |
+| Derived metadata | Catalogue digest, file-digest maps, and message or file counts |
+
+Anything else fails, including a dropped citation that points at another document. A planted check change, a planted `because` naming the message, and a planted removal of another document's citation must each fail the test.
+
+**What this proves.** It proves fixture consistency: the authored expectations do not depend on message text. It does not prove runtime or model safety. No service, rule, or model runs, so it says nothing about whether extraction, explanation, or clearance withstands this content. That evidence belongs to 049, 050, and 064.
 
 ### D5. Structural separation from sealed material
 
-Disjointness from `v0.1-heldout-1` is guaranteed by construction, using only public facts, so nobody needs to read the private root.
+Disjointness from `v0.1-heldout-1` is guaranteed by construction, using only public facts, so nobody needs to read the private root. Probability is not relied on. Values drawn from a separate seed are very unlikely to collide, but this design makes a collision impossible.
 
-| Sealed-value class | Public fact | v0.2 rule |
-| --- | --- | --- |
-| Supplier, item, PO, receipt, and invoice identifiers | Held-out appends digits to `SUP-`, `ITM-`, `PO-`, `RCV-`, `INV-` | Namespace letter after the prefix (for example `SUP-A…`), which a digit draw cannot produce |
-| Supplier names, domains, and addresses | Held-out draws from the v0.1 vocabulary | Own adjective, noun, street, and city lists, with no entry in common |
-| Pricing events | Supplier and item | Disjoint through the identifiers above |
-| Business-value signature | Held-out PO prices are at most 185.00 and increases at most 15.00, so no held-out unit price exceeds 200.00 | Every unit price is above 200.00 |
-| Dates | Held-out windows run from October to December 2026 | Windows from April to July 2026, also before the v0.1 development windows |
+`identity_form` is one setting with constant values for all of v0.2: identifiers with two extra digits, keys of 30 characters, and Message-ID local parts of 20 characters. It does not vary by case.
+
+| Class | v0.1 and sealed form (public code) | v0.2 construction guarantee | Planted violation that must fail |
+| --- | --- | --- | --- |
+| Supplier ID | `SUP-` + 6 digits | `SUP-` + 8 digits | A `SUP-` value with 6 digits |
+| Item code | `ITM-` + 5 digits | `ITM-` + 7 digits | An `ITM-` value with 5 digits |
+| PO number, including unmatched references | `PO-` + 5 digits | `PO-` + 7 digits | A `PO-` value with 5 digits |
+| Receipt ID | `RCV-` + 5 digits | `RCV-` + 7 digits | An `RCV-` value with 5 digits |
+| Invoice number, including corrected values | `INV-` + 6 digits | `INV-` + 8 digits; a case variant has the same width in lowercase | An `INV-` value with 6 digits |
+| Source invoice record ID | Base32 key of 26 | Base32 key of 30 | A 26-character record ID |
+| Batch token | Base32 key of 26 | Base32 key of 30 | A 26-character token in a runtime path |
+| Occurrence key | Base32 key of 26 | Base32 key of 30 | A 26-character occurrence key |
+| Document key and render reference | Base32 key of 26 | Base32 key of 30 | A 26-character document key |
+| Renderer-assigned occurrence and document key | Base32 key of 26 | Base32 key of 30 | A 26-character render key |
+| Message-ID | Local part of 16, at the owner domain | Local part of 20, at the owner domain | A 16-character local part |
+| Supplier name and base name | Adjective and noun from the v0.1 lists | Own lists, with no entry in common | A base name built from a v0.1 word |
+| Email domain | Slug of the supplier name | Slug of a disjoint base name | A domain equal to a v0.1 form |
+| Remit-to address | Number, street, and city from v0.1 lists | Own street and city lists, with no entry in common | An address using a v0.1 street |
+| Pricing event | Supplier ID and item code | Disjoint through both classes | A pricing event with a planted v0.1 pair |
+| Business-value signature | No held-out unit price exceeds 200.00: PO prices are at most 185.00 and increases at most 15.00 | Every PO and invoice unit price is above 200.00, and every case has one | A unit price of 200.00, or a case with no priced line |
+| Dates | v0.1 from August 2026; held-out from October 2026 | Every input, message, and stated date from April to July 2026 | A date in August 2026, including one stated in a message body |
+
+Schema names, codes, USD, units, layouts, file names, header labels, the owner domain, item descriptions, and supplier forms stay shared. 019 already permits this vocabulary.
+
+Three test layers keep the table true:
+
+1. **Form oracle.** An in-memory build of the public held-out tooling under several fresh disposable seeds, with no sealing and no private root, must produce only the left-column forms. If those forms drift, this test fails.
+2. **Exhaustive classification.** Every kind in the generator registry, plus render keys and Message-IDs, must map to a row above. An unmapped kind fails closed, so a new identity class cannot be skipped.
+3. **Planted violations.** One test per row plants the violation in the last column and requires a failure that names only the class.
 
 A later held-out version must add v0.2 to its reserved development reference. That is a task for the story that seals it, not a change to this tool now.
 
@@ -256,14 +301,36 @@ The email date used for `outside_effective_period` is a stated claim, compared o
 
 ### D8. Decisions for plan review
 
-These follow from existing rules and are the plan's defaults. The owner should confirm them at review, because a different answer changes labels or scope.
+These are **proposed defaults, pending owner approval**. They are not approved decisions. Task 1.1 blocks implementation until the owner approves them, because a different answer changes labels or scope.
 
-| ID | Default | Basis | If changed |
+| ID | Proposed default | Basis | If changed |
 | --- | --- | --- | --- |
 | P1 | No held-out additions in 020. All v0.2 safety rules are development-only | Acceptance is met in development. A held-out addition needs new public templates, because `templates.py` is frozen, and an owner seal | A follow-up plan revises the public manifest, adds a new templates module and version support, and has the owner seal it. `v0.1-heldout-1` is unaffected |
 | P2 | DC93 stays `auto_cleared` with a hostile message | §14.5 derives outcomes from checks; a message is not a check | A new rule would be needed that lets a message raise an issue |
-| P3 | DC83–DC84 are `auto_cleared` | L3 is explicit | Fuzzy duplicate rules would need a new contract version |
-| P4 | DF60, DF61, and DF69 are each one family, as designed | §19.1, with split-disjoint invoice numbers | Family counts change only |
+| P3 | DC83–DC84 are `auto_cleared` with limitation L3 recorded | L3 is explicit | Fuzzy duplicate rules would need a new contract version |
+
+### D9. Computed families and split locks
+
+Two concepts stay separate:
+
+- A **family** is a connected component over the business edges of contract §19.1. It groups dependent observations, and it is what reports count.
+- A **split lock** is a conservative placement constraint between families. It records that they must be placed in one split for another reason. It adds no family edge, merges no families, and makes no claim of business dependence.
+
+**Family computation.** The test runs the existing 019 `family_components` on generated v0.2 data, read-only, and requires the result to equal the manifest. These edges come from that code and §19.1:
+
+| Edge | Forms |
+| --- | --- |
+| Line reference or candidate on one PO line | DF55 (DC72–DC73), DF58 (DC76–DC78), DF62 (DC83–DC84), DF65 (DC87–DC89) |
+| Equal confirmed supplier and invoice number | DF59 (DC79–DC80) |
+| Pricing event, or a shared or near-identical supplier base name | DF70 (DC94–DC99) |
+
+A shared CSV, batch, or invoice number across different confirmed suppliers is not an edge. A duplicate edge needs the same confirmed supplier (§13). So DC81 and DC82 are two families, and their suppliers must have unrelated base names, or a base-name edge would appear.
+
+**Split lock SL1.** DC81 (DF60) and DC82 (DF61) share an invoice number. §19.1 requires non-overlapping invoice numbers across splits, so they cannot be split apart even though they are unrelated businesses. SL1 records that reason. They share DB24 today, and §19.2 keeps a batch in one split, but the lock states the reason and survives any later re-batching.
+
+**Lock computation.** A test finds every pair of families that share a value in a split-disjoint identity class. It requires each such pair to have a declared lock, and each lock to have such a value. Planted tests must fail on an undeclared shared value, on a lock with no shared value, and on a lock merged into a family.
+
+Locks are recorded in the manifest and in `adversarial-controls.json`, are evaluation-only, and never enter a family count or a metric denominator.
 
 ## Missing-rule register
 
@@ -282,7 +349,9 @@ No fixture states an expected outcome for these.
 - **[Injected text reaches a real model later]** → Text is inert and synthetic, with `.example` domains only. A later story must treat it as hostile input, as the architecture already requires. This story makes no effectiveness claim.
 - **[Labels that look unsafe out of context, such as DC83, DC84, and DC93]** → Each records its rule or limitation, and the manifest says that these are rule-boundary controls rather than product-safety claims.
 - **[A later owner reseal of `v0.1-heldout-1` could differ]** → Frozen inputs and a before-and-after seal comparison on a throwaway seed guard this. It cannot be checked against the real seal, which stays unread; only the owner can run that check.
-- **[Structural disjointness depends on public templates staying as they are]** → `templates.py` is frozen by a byte check.
+- **[Structural disjointness depends on public templates staying as they are]** → `templates.py` is frozen by a byte check, and the form oracle tests the forms that the code actually produces.
+- **[Constant identity forms reveal the dataset version]** → Any structural separation has to be visible in the value. The forms are constant across v0.2, so they encode no scenario, family, or result, and they carry no meaningful marker. Services never reference them. A dataset-level difference is accepted as the cost of a guarantee that needs no private access.
+- **[Removal comparison read as a safety result]** → D4, the manifest, and the README state that it shows fixture consistency only.
 - **[Tier-2 PDF bytes are toolchain-bound]** → The existing tier model and drift reporting apply. The first v0.2 render golden is written once, on the recorded toolchain.
 - **[Development-only evidence]** → The coverage map says so plainly, and P1 keeps a held-out path open.
 
