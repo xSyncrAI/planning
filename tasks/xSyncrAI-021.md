@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Progress (independent plan re-review passed at `3a9362b`; owner authorized implementation; implementation review of `0cf8ace` returned R1, now fixed and awaiting re-review) |
+| Status | In Review (R1 independently closed at `108b2f4`; OpenSpec sync/archive and final closeout review pending) |
 | Phase / scope | Phase 1 / MVP 1 core |
 | Type / priority | Task / P0 |
 | Owner / estimate | Unassigned / Unestimated |
@@ -121,7 +121,7 @@ Results below are on Python 3.13.18, ReportLab 4.4.10, Docker 24.0.2, and Compos
 
 **Finding.** `unrelated_accounts` was captured when reset began, before writers stopped, and stayed unchanged across recovery, so reset could delete more accounts than it reported.
 
-**Fix, in `localdev/demo.py` and awaiting re-review.** The count is now measured in `fence_and_count`, on the database that is then deleted, with every writer excluded:
+**Fix, in `localdev/demo.py`; independent re-review passed at `108b2f4`.** The count is now measured in `fence_and_count`, on the database that is then deleted, with every writer excluded:
 
 1. `CONNECTION LIMIT 0` admits only a superuser, and one read-only connection is held, because a fenced database accepts no connection at all.
 2. `ALLOW_CONNECTIONS false` denies new connections, and every other session ends, so uncommitted work rolls back.
@@ -150,11 +150,23 @@ Recovery follows the journal phase. In `quiescing`, each attempt measures again,
 
 ## OpenSpec and backlog state
 
-Spec sync and archive haven't run. 021 stays In Progress, with independent re-review pending.
+Spec sync and archive have not run. 021 is In Review following the R1 re-review below; final closeout review remains pending.
+
+## Independent R1 re-review (November 4, 2026)
+
+Reviewed [`108b2f4`](https://github.com/xSyncrAI/planning/commit/108b2f4e1767ef42dc816811b526788018755327). **PASS for R1; finding closed.**
+
+- Independent execution of `localdev/tests/test_demo.py`: 209 passed, 1 skipped on Python 3.13.17. Ruff lint and format checks on the changed demo implementation and unit tests passed.
+- Code review confirms the held read-only connection, superuser-only connection limit, connection fence, termination of other sessions, and count precede replacement. Recovery remeasures during `quiescing` and preserves the measured count from `replacing`, so an empty renamed replacement cannot overwrite it.
+- GitHub comparison against `0cf8ace` confirms the six reported changes only; no generator, dataset, golden, protected schema/API code, or commitment change.
+- Docker evidence remains implementer-reported: 30 targeted checks passed on the fix; unaffected checks are reused from the original 43-check run with the rationale above. The reviewer did not independently rerun Docker acceptance. No new concern justified demanding a complete 25-minute rerun.
+- Review environment limitations remain explicit: wrapper tests could not complete because `ps` fails in this environment; fresh fixture tests were blocked at render verification on the differing toolchain. Neither is represented as an independent pass.
+- The review environment has no OpenSpec CLI. No specification sync/archive was performed here. Complete closeout using the existing CLI, refresh links, and run strict validation plus backlog/link/diff checks before final closeout review.
+- No real demo environment, ordinary development database, or private held-out root was run, reset, or accessed by the reviewer.
 
 ## Limits
 
-- **Re-review pending.** No independent reviewer has seen the R1 fix. 021 is not Done.
+- **Closeout pending.** R1 is independently closed. OpenSpec sync/archive and final closeout review remain pending; 021 is not Done.
 - **Commit message correction.** The message of `0cf8ace` says 354 fast tests. The correct figure at that commit was 338 new tests: 296 in `localdev` and 42 in `synthetic/demo`.
 - **Real demo project never run.** Destructive tests must not use `xsyncrai-demo`. A copy of the wrapper ran on disposable projects, differing only in its project and folder constants. Its fixed default ports, and the first real `./scripts/demo.sh` run, are still unexercised and need the owner's authorization.
 - **`compose-verify.sh` already fails.** The unmodified script fails the same way at `3a9362b`, because it publishes UI port `0` and the API refuses that account origin (`Invalid account origin port`). It predates this story and was not changed. A scratch copy using real free ports passed on this code.

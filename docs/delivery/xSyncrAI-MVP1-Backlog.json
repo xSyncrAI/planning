@@ -337,7 +337,7 @@
       "type": "Task",
       "scope": "Core",
       "priority": "P0",
-      "status": "In Progress",
+      "status": "In Review",
       "assignee": "Unassigned",
       "estimate": "Unestimated",
       "depends_on": [
