@@ -40,7 +40,7 @@ See [proposal](proposal.md). These current facts shape the approach:
 - Row-level cleanup in the ordinary database fails on immutable tables and would need new grants.
 - Removing the demo volumes as the reset is simple, but it reaches beyond the named database, also deletes scanner signatures unless selected by name, and works outside PostgreSQL's proof of identity.
 
-### D2. Three independent proofs before any write
+### D2. Independent proofs before any database mutation
 
 | Check | Evidence | Stops |
 | --- | --- | --- |
@@ -90,7 +90,7 @@ DB1's deferred occurrence is excluded because a scripted step (AS10) introduces 
 | --- | --- | --- |
 | Persisted in `xsyncrai_demo` | `users`, `user_credentials`, `organizations`, `memberships`, `account_tokens`, `owner_send_events`, `prelogin_csrf_contexts`, and the migration version tables | Existing API routes and migrations |
 | Database comment | The marker from D2 | Demo tool, as administrator |
-| Private folder | Target profile, capability exports, claim, and generated passwords | Demo tool |
+| Private folder | Target profile, capability exports, claim, generated passwords, and, during a reset only, the lock and journal | Demo tool |
 | Prepared on the host | `output/demo/<alias>/` files, derived plan, and `output/demo/manifest.json` | Host preparer |
 | Local inbox | Verification messages. They do not need to survive; a stale token simply fails | API |
 | **Not created** | Batches, occurrences, documents, clients, upload requests, source records, reference versions, cases, analyses, decisions, audit events, and evidence-volume files | Their stories, through controlled routes |
@@ -99,7 +99,13 @@ A test counts every table from the catalog, so a new row anywhere fails rather t
 
 ### D6. Preflight, repeat runs, and failure
 
-**Preflight.** Setup validates everything it can before any write. A failure exits non-zero, names the check, and leaves the database, inbox, and `output/demo` unchanged.
+**Preflight.** Setup validates everything it can before any application or database mutation. Each effect belongs to exactly one class, so "no write" has one meaning:
+
+| Class | Effects | When allowed |
+| --- | --- | --- |
+| **A. Inspection** | Temporary folder for the fixture build, read-only SQL with `default_transaction_read_only=on` from one-shot containers that are removed afterward, the credential check below, `docker` listings, and `GET /health/live` | Any time |
+| **B. Bootstrap** | Exactly: creating the demo private folder with its claim file (token, no identifier), target profile, capability exports, and PostgreSQL password; building images; creating the project's network and volumes; and starting `postgres`, `mailpit`, and `api` | After steps 1 and 2, and before step 3 |
+| **C. Mutation** | Recording a cluster identifier; marker; `CREATE`, `DROP`, or `ALTER DATABASE`; `CREATE ROLE`, `GRANT`, or `bootstrap`; migration; any DDL or row; `GET /api/v1/auth/csrf`, which writes a pre-login row; registration; verification; mail; generating the password file; and publishing `output/demo` | Only after step 5 passes |
 
 | Order | Check | Details |
 | --- | --- | --- |
@@ -107,18 +113,32 @@ A test counts every table from the catalog, so a new row anywhere fails rather t
 | 2 | Fixture inventory | Fresh v0.1 build in a temporary folder, both `verify` steps, the expected file inventory, digests, the evaluator scan, and disjoint organizations. Nothing is published yet |
 | 3 | Services | Demo `postgres`, `api`, and `mailpit` healthy |
 | 4 | Target | Classified read-only as **fresh** (pristine, may be claimed), **claimed** (every D2 proof holds), or **interrupted** (D7). Anything else refuses |
-| 5 | Account state | On a claimed target with an application schema, both owners are read in one read-only transaction |
+| 5 | Account state | On a claimed target with an application schema, both owners are read and their credentials checked |
 
-Steps 1 and 2 touch no Docker resource. Reading the target needs running services, so the only actions before steps 3–5 are creating the demo private folder and starting containers in the demo project. Neither touches a database. Writes begin only after step 5: claim, database creation, migration, publishing `output/demo`, registration, and mail. `accounts` runs every step except the fixture inventory, and `files` runs steps 1 and 2.
+**What each failure leaves.** A failure at step 1 or 2 leaves no Class B effect. A later failure leaves only Class B effects, which the message lists and which stay for inspection.
 
-**Modified accounts are rejected and not changed.** A demo email counts as modified if the user is disabled; its display name or address differs; its organization name differs; it has a missing, revoked, non-owner, or additional membership; another demo owner shares its organization; its credential is not `argon2id`; or its user or credential version is not 1. An existing owner with a missing password file also refuses, because a new password would not match the stored hash.
+**What Class B does to PostgreSQL.** On a new volume, the image's own `initdb` creates the cluster, `postgres`, the templates, and the empty default `xsyncrai`. API startup does not connect or migrate. This is why a pristine cluster can be recognized afterward. A restart of an existing cluster may replay its log, which changes no logical content.
+
+**Existing private folders are never rewritten.** Class B applies to an absent or empty folder, and it writes the claim first. If a crash interrupts it, a claim with no identifier lets the next run finish creating the missing files, without changing existing ones. Any other folder is read only, and a folder with files but no claim refuses (D2).
+
+`accounts` runs every step except the fixture inventory, and `files` runs steps 1 and 2 only, then publishes.
+
+**Modified accounts are rejected and not changed.** A demo email counts as modified if the user is disabled; its display name or address differs; its organization name differs; it has a missing, revoked, non-owner, or additional membership; another demo owner shares its organization; its credential is not `argon2id`, or its user or credential version is not 1; or **its stored hash does not verify against its saved password**. An existing owner with a missing password file also refuses, because a new password would not match the stored hash.
+
+**Credential consistency.** Algorithm and version checks cannot detect a hash replaced with one for a different password. So for each existing owner, including an unverified one, the preflight:
+
+1. Calls the existing `app.credential_lookup(email)` through the restricted auth login and `SET LOCAL ROLE xs_auth`, in a read-only transaction. This is the function intended for login, so it needs no new grant and no administrator read of credentials. A disabled user returns no row, which counts as modified.
+2. Calls `pwdlib`'s `verify(saved_password, stored_hash)` with the backend's Argon2id configuration. `pwdlib` is already a main backend dependency in the admin image, so no Dockerfile or backend source change is needed.
+3. Discards both values, and reports only the alias and `credential mismatch`.
+
+This creates no session, token, or cookie, and it calls no authentication route, because no login route exists yet. It never rehashes or writes: `verify_and_update` is forbidden, and a static test enforces that. It proves consistency between two values the tool already holds, and it does not stand in for login (012). A hash of the same password with other Argon2id parameters still verifies, and that is not drift, because the saved password still works.
 
 | Observed owner state | Action |
 | --- | --- |
 | Absent | Register, then verify |
 | Registered, unverified, consistent | Verify only |
 | Verified, consistent | Nothing, and no mail |
-| Modified (list below) | Refuse both owners before any write and change neither; point to `reset` |
+| Modified (list below) | Refuse both owners before any mutation and change neither; point to `reset` |
 
 Identity means the normalized email address. Row IDs are stable across repeats but not across resets. Registration is already atomic, so every interruption leaves one of the first three states, and a rerun continues. A suppressed resend is reported as "retry after about 60 seconds" with a non-zero exit. The per-email and per-source hourly limits can require waiting or `reset`, and the message says so. A session advisory lock taken in the `postgres` database serializes setup and reset.
 
@@ -126,34 +146,70 @@ Publishing replaces `output/demo` only when its own manifest is present or the f
 
 ### D7. Reset replaces one database through a recoverable sequence
 
-Reset runs only after `--confirm xsyncrai_demo`, the D2 proofs, and the evidence check. It connects to the `postgres` maintenance database and then:
+**Writers.** These are all the demo project's writers:
 
-1. Remove a leftover `xsyncrai_demo_next` only if it holds this claim's marker, or is unmarked and has no non-system schema or user table. Any other leftover refuses.
-2. `CREATE DATABASE xsyncrai_demo_next TEMPLATE template0`, then add the marker.
-3. `DROP DATABASE xsyncrai_demo WITH (FORCE)`.
-4. `ALTER DATABASE xsyncrai_demo_next RENAME TO xsyncrai_demo`; the comment follows the database.
-5. Run the existing `initialize`, which grants connect rights again and migrates all three histories.
-6. Restart `api` so that it drops its stale pooled connection.
+| Writer | Reaches | Stopped by |
+| --- | --- | --- |
+| `api` | Database, quarantine, evidence | Stopping the container, then the database fence |
+| `workflow` | Holds no database setting today; a later worker could | Stopping the container, then the fence |
+| One-shot `admin` runs and a concurrent `demo.sh` | Database | Host lock, advisory lock, and the running-set check |
+| Any login through the published port | Database | The fence, and terminating sessions |
+| Any other container mounting a demo evidence volume | Files | The mount check, which refuses |
+
+`frontend` and `mailpit` write neither. `frontend` is stopped anyway, because it is a route to `api`, and `mailpit` stays running.
+
+**Quiescence protocol.** `demo.sh reset` acquires the host lock: an atomic `mkdir` in the private folder holding its process ID, removed on exit. A lock whose process no longer exists is replaced. A live one refuses at once, with no waiting. `setup`, `accounts`, and `down` take the same lock.
+
+| Step | Action | Failure |
+| --- | --- | --- |
+| 1 | Check the confirmation, D2 proofs, and any journal, read-only, with `postgres` running | Refuse. Nothing changed |
+| 2 | Write journal `reset-state.json`, phase `quiescing`, listing the services now running | Refuse |
+| 3 | Stop `api`, `workflow`, and `frontend`. **Quiet check:** running project containers, including one-shot ones, are a subset of `postgres` and `mailpit`, and no running container of any project mounts the demo `quarantine` or `evidence` volume | Release |
+| 4 | **Fence:** `ALTER DATABASE xsyncrai_demo ALLOW_CONNECTIONS false`, terminate its sessions, and confirm no session and no prepared transaction, within a time limit | Release |
+| 5 | **Final evidence check:** count files through a one-shot container with both volumes read-only, then repeat the quiet check | Release |
+| 6 | Journal phase `replacing` | No release from here |
+| 7 | `CREATE DATABASE xsyncrai_demo_next TEMPLATE template0`, add the marker, and `REVOKE CONNECT ... FROM PUBLIC`. A leftover is first removed only if it holds this claim's marker, or is unmarked and has no non-system schema or user table. Any other leftover refuses | Stay fenced |
+| 8 | `DROP DATABASE xsyncrai_demo WITH (FORCE)` | Stay fenced |
+| 9 | `ALTER DATABASE xsyncrai_demo_next RENAME TO xsyncrai_demo`. The comment follows, and the new database is not fenced. No login can connect yet | Rerun renames |
+| 10 | Journal phase `replaced`. **Post-check:** repeat the evidence count and quiet check | Stop before step 11 |
+| 11 | Run the existing `initialize`, which grants connect rights and migrates all three histories | Rerun |
+| 12 | Start the recorded services, delete the journal, and release the lock | Rerun |
+
+**Release** means: lift the fence, restart the recorded services, and delete the journal. The database and files are then unchanged. If the release fails, the journal stays, and a rerun resolves it.
+
+**Why no write can land between step 5 and step 8.**
+- Every container that could write has stopped, and the quiet check runs after the count.
+- The fence denies every database connection, so a restarted `api` cannot authenticate or authorize a request, and it cannot complete a write. A restarted `api` also fails the repeated quiet check.
+- A concurrent `demo.sh` cannot pass the host lock.
+- **The bound:** a developer who deliberately writes into a volume with their own tool between steps 5 and 8 is outside the threat model in Non-Goals. The post-check at step 10 detects it, stops before granting access, and leaves the journal in place.
 
 | State on rerun, with claim and cluster identifier matching | Result |
 | --- | --- |
-| Marked main; next absent, marked, or unmarked and empty | Starts again at step 1 |
-| Main absent; next marked | Renames, then continues. **This is the only state without a marker on main.** It drops nothing, and the marker on next must match |
-| Marked main, not migrated | `initialize` is idempotent |
+| No journal; marked, unfenced main; next absent, marked, or unmarked and empty | A new reset from step 1 |
+| Journal `quiescing`; main fenced or unfenced | Resumes from step 3. A refusal releases |
+| Journal `replacing`; marked main present | Repeats steps 3–5, fencing again if needed, then step 7. This also covers a crash just after step 9, where main is the empty new database. A refusal stays fenced, because this reset already passed its point of no return |
+| Journal `replacing`; main absent, next marked | Renames, then continues. **This is the only state without a marker on main.** It drops nothing, and the marker on next must match |
+| Journal `replaced`; files or unquiet | Refuses again and grants no access until resolved. 021 deletes nothing |
+| Journal `replaced`; quiet and no files | Continues at step 11 |
+| Fenced main without a journal | Refuses. The tool did not leave that state |
 | Main present but unmarked or foreign | Refuses |
 | Main absent and next absent, unmarked, or foreign | Refuses. Reset never creates a target from nothing |
 | Next holds data without this claim's marker | Refuses |
-| Claim absent, malformed, or without an identifier, or identifier mismatched | Refuses before any database statement |
+| Claim absent, malformed, or without an identifier, identifier mismatched, or journal malformed | Refuses before any database statement |
+
+While a journal exists, `setup` and `accounts` refuse and point to `reset`. First creation by setup uses only steps 7 and 9, with no main and no journal, and setup itself finishes a rename if that sequence was interrupted.
 
 Roles and passwords are cluster-level and are kept. `bootstrap` already validates them without rotating. Reset does not reseed, so `setup` remains the one way to create owners.
 
-**Evidence files.** 021 writes none. The wrapper counts files in `/data/quarantine` and `/data/evidence` through `compose exec api`, and refuses if there are any or if the count fails.
+**Evidence files.** 021 writes none. Step 5 refuses if any exist or if the count fails, and it removes nothing.
 
 ### Handoff to 022
 
 022 must extend reset before any story can write a file to a demo volume. Until then, reset refuses. The extension must:
 
-- Keep every D2 proof and the exact confirmation ahead of any file or database change.
+- Keep every D2 proof, the exact confirmation, and the D7 quiescence protocol ahead of any file or database change.
+- Keep the invariant behind the fence: no file write without a successful database transaction first. If a story needs a write that does not depend on the database, it must add its own fence for that writer before reset can rely on this design.
+- Add every new writer to the D7 writer table and quiet check.
 - Remove files only from this project's `quarantine` and `evidence` volumes, and never by a path taken from database rows or the caller.
 - Define an order that recovers from interruption, so that files and rows cannot silently diverge after a rerun.
 - Add its own containment tests for sentinels in a neighbor project's volumes and for interruption between file and database steps.
@@ -172,15 +228,19 @@ The same applies to any later story that writes demo files first. 021 adds no re
 
 ### D9. Test design
 
-Destructive tests use only the unique project of `scripts/verify_demo.py` (`xs021-verify-<random>`, with its own temporary folder and volumes). It removes only that project and also creates a second unique project as a neighbor. Fast tests never reach Docker. The wrapper's fixed project name is tested with a stub `docker` on `PATH`, so the real `xsyncrai-demo` is never used.
+Destructive tests use only the unique project of `scripts/verify_demo.py` (`xs021-verify-<random>`, with its own temporary folder and volumes). It removes only that project and also creates a second unique project as a neighbor. Fast tests never reach Docker.
+
+Fixed-project wrapper behavior is tested with a stub `docker` on `PATH`, so the real `xsyncrai-demo` is never used. Database steps run on real disposable projects: the harness calls `localdev.demo` functions in a one-shot container with `--entrypoint python`, stepping through phases and performing planted actions at chosen points. The fault hook is a function argument, so no command-line option or environment variable reaches it.
 
 | Area | Test |
 | --- | --- |
 | Wrong target | Stub-based override refusals, ordinary profile, wrong confirmation, the name guard for `xsyncrai`, plus real checks for each absent or mismatched item: claim, identifier, marker, foreign token, disposable marker, a copied marker on the neighbor cluster, and a populated cluster. Each proves that sentinels did not change |
-| Preflight | One failure per check, each proving no database, inbox, or `output/demo` change |
+| Preflight boundary | **Prohibited:** a recording fake fails on any Class C call during preflight, and a planted write in an inspection transaction fails. A real failure at each step leaves logical database content, private folder bytes and modes, inbox count, and `output/demo` digests equal before and after. **Permitted:** a failure after step 3 on a fresh project leaves exactly the listed Class B effects, with a claim without an identifier, no `xs_` role, no `xsyncrai_demo`, and no password file. A failure at step 1 or 2 leaves no folder, volume, or container |
+| Credential drift | Replace a stored hash with a valid Argon2id hash of another password, using the same parameters, and keep versions at 1. Setup refuses both owners, and every row is unchanged with no mail. Also: altered saved password, disabled user, and an unchanged account that verifies. Hash and password never appear in output |
+| Reset race | Deterministic, at planted points: an open transaction at step 4 is rolled back; a prepared transaction refuses and releases; a one-shot container or `api` restarted between steps 4 and 5 refuses and releases; a capability login after step 4 is denied; a restarted `api` returns an error for registration with no row created; a file planted before step 5 refuses and releases; a file planted between steps 5 and 8 is caught at step 10 with access withheld; a concurrent reset or setup gets `busy`; a stale lock is replaced |
 | Repeat runs | IDs, hashes, verification times, and Mailpit counts are unchanged, an unrelated account is untouched, and prepared bytes are identical |
 | Isolation | Real `xs_app` transactions deny cross-organization reads and a rolled-back batch insert. Prepared identifiers are disjoint |
-| Partial failure | API stopped between owners, Mailpit stopped, cooldown rerun, modified accounts, failed preparation, and reset stopped after every step through an internal fault hook not exposed on the command line, followed by recovery and by each row of the D7 table |
+| Partial failure | API stopped between owners, Mailpit stopped, cooldown rerun, modified accounts, failed preparation, and reset stopped after each of the 12 steps through the fault argument, followed by recovery, and each row of the D7 state table |
 | Reset containment | Sentinels in a sibling database, the default database, the neighbor project, roles, and the private folder. Evidence file refuses |
 | Boundaries | Catalog-driven table counts, role and grant comparison, output scan for secrets, and static checks that `compose.yaml`, Dockerfiles, and ordinary scripts do not invoke the demo |
 | Preservation | Goldens, catalogues, held-out tooling, the commitment, and the ordinary project's resources are unchanged |
@@ -193,7 +253,11 @@ Destructive tests use only the unique project of `scripts/verify_demo.py` (`xs02
 - **[`output/demo` diverges from a later fixture change]** → Each run regenerates and verifies; the manifest records dataset and renderer versions.
 - **[PDF bytes differ on another toolchain]** → Tier 1 and semantic checks still gate; the manifest and status report that tier-2 bytes were not compared.
 - **[A later story writes demo files]** → Reset refuses until that story extends it (D7).
+- **[The real wrapper cannot run against the real project in automation]** → Destructive tests must not use `xsyncrai-demo`. Stub tests cover its command order, and disposable projects cover its database steps. The first real run is a manual step that needs the owner's authorization.
+- **[A slow service delays stopping]** → Compose's stop timeout applies. The quiet check decides, so a service still running refuses and releases.
+- **[Lock depends on the process ID]** → Only a process that no longer exists loses the lock. Direct `docker compose` use bypasses the lock, but it cannot pass the fence or the quiet check.
 - **[Marker visible to database logins]** → It is an identity check, not a secret. It grants nothing.
+- **[The admin container reads a password hash through the auth login]** → Same one-shot container, read-only transaction, and existing grant. Values are discarded and never printed.
 - **[`postgres` access in the admin container]** → Same one-shot container and private folder as the ordinary `initialize`. No long-running service receives it.
 
 ## Migration Plan

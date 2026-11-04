@@ -7,11 +7,11 @@
 ## What Changes
 
 - Add a separate demo environment with its own Compose project, private folder, PostgreSQL cluster, ports, and `xsyncrai_demo` database. The ordinary environment stays as it is.
-- Add `./scripts/demo.sh` with `setup`, `accounts`, `files`, `status`, `reset --confirm xsyncrai_demo`, and `down`. Setup runs a preflight of dependencies, fixtures, account state, and target before any write.
+- Add `./scripts/demo.sh` with `setup`, `accounts`, `files`, `status`, `reset --confirm xsyncrai_demo`, and `down`. Setup runs a preflight of dependencies, fixtures, target, and account state, including a check that each stored hash matches its saved password. Only listed bootstrap effects may come before it.
 - Create two owners through the real registration, mail, and verification API. No SQL path, flag, migration, or role change bypasses onboarding.
 - Prepare per-organization input files from verified v0.1 development fixtures, with no evaluator material. These files are **prepared, not submitted**: login, batch, and upload APIs do not exist yet.
 - Fail closed unless the target proves it is the demo target through a private claim, a database marker, and a cluster identifier. An absent or mismatched item refuses, and a database name or loopback address alone is never accepted. Reset can never target the ordinary `xsyncrai` database.
-- Reset by replacing only `xsyncrai_demo`, with crash recovery. Refuse the reset if the demo evidence volumes hold files.
+- Reset by replacing only `xsyncrai_demo`, after stopping and fencing every writer, with crash recovery. Refuse the reset if the demo evidence volumes hold files.
 
 **Not delivered:** login, sessions, batches, documents, cases, submission, staging, reconciliation, or an end-to-end demonstration.
 

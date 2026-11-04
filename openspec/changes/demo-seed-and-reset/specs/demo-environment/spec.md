@@ -18,7 +18,7 @@ The demo command SHALL always use one fixed Compose project, one private folder,
 - **THEN** the ordinary project's containers, volumes, private folder, and database records are unchanged
 
 ### Requirement: Proof of the demo target
-Before any write or reset, the tool SHALL prove all of the following: the private folder holds the demo claim and no ordinary profile, the database name and host are the fixed values, the database marker equals the claim's token, and the cluster identifier equals the claim's. A name or loopback address alone SHALL NOT be sufficient.
+Before any database mutation or reset, the tool SHALL prove all of the following: the private folder holds the demo claim and no ordinary profile, the database name and host are the fixed values, the database marker equals the claim's token, and the cluster identifier equals the claim's. A name or loopback address alone SHALL NOT be sufficient.
 
 #### Scenario: Correct name without proof
 - **WHEN** a database named `xsyncrai_demo` has no marker, another token, or a disposable-harness marker
@@ -55,15 +55,37 @@ Reset SHALL never target the ordinary `xsyncrai` database, in any project or clu
 - **THEN** that database and sentinel are unchanged
 
 ### Requirement: Setup preflight
-Setup SHALL validate dependencies, fixture inventory, the target, and account state before any write. Only creating the demo private folder and starting demo containers MAY come first, because reading the target needs them. A failed check SHALL exit non-zero, name the check, and leave the database, inbox, and prepared output unchanged.
+Setup SHALL validate dependencies, a fresh fixture build, the target, and account state in that order before any application or database mutation. A failed check SHALL exit non-zero and name the check, leaving no mutation and only the permitted bootstrap effects.
 
-#### Scenario: Each preflight failure
-- **WHEN** a dependency is missing, the fresh fixture build fails, the target is refused, or an account is modified
-- **THEN** no claim, database, migration, account, mail, or prepared output is created or changed
+#### Scenario: Failure before bootstrap
+- **WHEN** a dependency is missing or the fresh fixture build fails
+- **THEN** no private folder, Docker network, volume, or container is created
 
 #### Scenario: Fresh target
 - **WHEN** the cluster is pristine and no owner can exist yet
-- **THEN** preflight classifies the target as fresh, and writes begin only after the fixture and dependency checks pass
+- **THEN** preflight classifies the target as fresh, and mutations begin only after every check passes
+
+### Requirement: Permitted bootstrap effects
+Before target inspection, the tool MAY only create a new demo private folder with its claim token, profile, capability exports, and PostgreSQL password; build images; create the project's network and volumes; and start `postgres`, `mailpit`, and `api`. It SHALL NOT rewrite existing private files. The image's own cluster initialization is part of starting `postgres`.
+
+#### Scenario: Refusal on a fresh project
+- **WHEN** preflight fails after services start on a new project
+- **THEN** the listed bootstrap effects exist, the claim has no cluster identifier, and no project role, `xsyncrai_demo` database, or password file exists
+
+#### Scenario: Existing project
+- **WHEN** preflight runs on an existing private folder
+- **THEN** every file's bytes and mode are unchanged
+
+### Requirement: Mutations prohibited during preflight
+Until preflight passes, the tool SHALL NOT record a cluster identifier, add a marker, create or alter a database, role, or grant, migrate, write a row, request a CSRF context, register, verify, send mail, generate passwords, or publish prepared output. Database inspection SHALL use read-only transactions.
+
+#### Scenario: Comparison across a failed preflight
+- **WHEN** preflight fails at any step on an existing project
+- **THEN** logical database content, inbox count, and prepared output are equal before and after
+
+#### Scenario: Attempted mutation
+- **WHEN** a test plants a prohibited call or a write in an inspection transaction
+- **THEN** the call is detected and the write fails
 
 ### Requirement: Claiming only a pristine cluster
 The tool SHALL record a cluster in the demo claim only when the cluster is pristine: it has no `xsyncrai_demo` database, no project roles, and no application data in its default databases. It SHALL NEVER adopt an existing database or offer a force option. Only setup MAY claim. An empty, unmarked replacement left by an interrupted first creation does not affect a pristine result.
@@ -162,15 +184,34 @@ Repeating setup SHALL leave existing demo identities unchanged: no duplicate acc
 - **THEN** it is unchanged after the next run
 
 ### Requirement: Modified demo accounts are refused
-If an account with a demo email differs from the inventory, or exists without its private password, setup SHALL change neither owner, name the alias and difference without values, and exit non-zero. Differences include a disabled user, changed name or address, other organization, any non-matching membership, changed credential, or another demo owner in its organization.
+If an account with a demo email differs from the inventory, or exists without its private password, setup SHALL change neither owner, name the alias and difference without values, and exit non-zero. Differences include a disabled user, changed name or address, other organization, non-matching membership, changed credential, or another demo owner in its organization.
 
 #### Scenario: Altered demo account
 - **WHEN** a demo owner's organization name differs from the inventory
 - **THEN** setup checks both owners first, changes neither, and points to `reset`
 
+#### Scenario: Same-algorithm credential replacement
+- **WHEN** a stored hash is replaced by a valid Argon2id hash of another password with the same parameters, and all versions stay 1
+- **THEN** setup reports a credential mismatch, changes no row, and sends no mail
+
 #### Scenario: Password file lost
 - **WHEN** a demo owner exists and the private password file is missing
 - **THEN** setup refuses and does not generate a new password
+
+### Requirement: Credential consistency
+For each existing demo owner, preflight SHALL verify the stored hash against the saved password, reading it through the existing restricted credential lookup in a read-only transaction. It SHALL NOT create a session, token, or cookie, rehash, or write. It SHALL NOT be presented as login. Values SHALL NOT appear in output.
+
+#### Scenario: Unchanged account
+- **WHEN** the saved password matches the stored hash
+- **THEN** preflight passes that owner, and its credential row is byte-identical
+
+#### Scenario: Saved password altered
+- **WHEN** the private password file holds another value for an existing owner
+- **THEN** setup refuses and reports only the alias and a credential mismatch
+
+#### Scenario: Static boundary
+- **WHEN** demo sources are inspected
+- **THEN** they add no new grant or credential function, and they call no rehashing or update operation
 
 ### Requirement: Partial failure and recovery
 An interrupted setup SHALL exit non-zero and leave each owner absent, registered but unverified, or verified. Rerunning the same command SHALL finish the remaining steps without duplicates. A suppressed resend SHALL be reported as a retry with its wait, not as success.
@@ -198,12 +239,69 @@ Reset SHALL require `--confirm xsyncrai_demo` and the target proof, and SHALL re
 - **WHEN** reset runs while sentinels exist in another database of the demo cluster, in the default database, in another Compose project, in cluster roles, and in the private folder
 - **THEN** every sentinel is unchanged, and only `xsyncrai_demo` has been replaced
 
+### Requirement: Reset quiescence
+Before any destructive statement, reset SHALL stop every demo service that can write, confirm that only `postgres` and `mailpit` run in the project and that no running container mounts a demo evidence volume, deny all connections to `xsyncrai_demo`, and confirm no session or prepared transaction remains. A failed check SHALL refuse.
+
+#### Scenario: Open session
+- **WHEN** a login holds an open transaction as reset reaches the fence
+- **THEN** the session ends, its changes roll back, and no later login can connect until reset ends
+
+#### Scenario: Prepared transaction
+- **WHEN** the database holds a prepared transaction
+- **THEN** reset refuses before any destructive statement, lifts the fence, and restarts recorded services
+
+#### Scenario: Other writer running
+- **WHEN** another project container or a container mounting a demo evidence volume is running
+- **THEN** reset refuses, lifts the fence, and the database is unchanged
+
+### Requirement: No write after the final evidence check
+The final evidence count SHALL run after the fence, using read-only mounts, and the running-container check SHALL repeat after it. Reset SHALL count again after the replacement and before granting access. The supported tools SHALL NOT be able to write between the count and the drop, and a write by other means SHALL be detected.
+
+#### Scenario: Service restarted after the fence
+- **WHEN** `api` is restarted between the fence and the final check
+- **THEN** it cannot reach the database, a registration creates no row, and reset refuses and releases
+
+#### Scenario: File appears before the final count
+- **WHEN** a file is planted before the final count
+- **THEN** reset refuses, the database is unchanged, and the file remains
+
+#### Scenario: File appears after the final count
+- **WHEN** a file is planted between the final count and the drop
+- **THEN** the post-replacement count detects it, no login gets access, reset exits non-zero, and the file remains
+
+### Requirement: Single operator
+Setup, accounts, reset, and stop SHALL exclude each other through a lock held by the demo command. A live holder SHALL cause an immediate refusal, and a lock whose process no longer exists SHALL be replaced.
+
+#### Scenario: Concurrent commands
+- **WHEN** reset starts while setup holds the lock, or setup starts during reset
+- **THEN** the second command exits non-zero and changes nothing
+
+#### Scenario: Stale lock
+- **WHEN** the lock's process no longer exists
+- **THEN** the next command replaces the lock and continues normally
+
 ### Requirement: Reset recovery
-A reset interrupted at any step SHALL leave a state that rerunning the same command completes, with no manual repair or force option. An unmarked or foreign `xsyncrai_demo`, or a replacement that holds data without this claim's marker, SHALL refuse. If `xsyncrai_demo` is absent, the marked replacement MAY be renamed, and nothing is dropped.
+A reset interrupted at any step SHALL leave a state that rerunning the same command completes, with no manual repair or force option, and setup SHALL refuse until then. A refusal before the destructive point SHALL restore access and services. After that point, reset SHALL NOT release its old state. Unmarked or foreign databases SHALL refuse.
 
 #### Scenario: Interrupted at each step
-- **WHEN** reset is stopped after creating the replacement, after dropping the old database, and after renaming the replacement
-- **THEN** rerunning reset gives one marked, migrated `xsyncrai_demo` and no leftover database
+- **WHEN** reset is stopped after each step of its sequence
+- **THEN** rerunning reset gives one marked, migrated `xsyncrai_demo`, recorded services running, no journal, and no leftover database
+
+#### Scenario: Setup during an interrupted reset
+- **WHEN** setup or accounts runs while the reset journal exists
+- **THEN** it refuses and points to reset
+
+#### Scenario: Refusal before the destructive point
+- **WHEN** reset refuses at the quiescence or final evidence step
+- **THEN** connections are allowed again, recorded services run, no journal remains, and database content is unchanged
+
+#### Scenario: Fence without a journal
+- **WHEN** `xsyncrai_demo` denies connections and no journal exists
+- **THEN** reset and setup refuse
+
+#### Scenario: Original database already dropped
+- **WHEN** `xsyncrai_demo` is absent and the replacement holds this claim's marker
+- **THEN** reset renames it and continues, dropping nothing
 
 #### Scenario: Nothing recoverable remains
 - **WHEN** neither `xsyncrai_demo` nor a marked replacement exists
@@ -214,7 +312,7 @@ A reset interrupted at any step SHALL leave a state that rerunning the same comm
 - **THEN** reset refuses, and that database is unchanged
 
 ### Requirement: Reset refuses evidence files
-Reset SHALL refuse while the demo quarantine or evidence volume holds any file, or if the count fails, because rows and files would diverge. It SHALL NOT delete files. Before any demo file can exist, 022 or the first story that writes one SHALL extend reset, keeping these proofs, containment, and recovery.
+Reset SHALL refuse while the demo quarantine or evidence volume holds any file, or if the count fails, because rows and files would diverge. It SHALL NOT delete files. Before any demo file can exist, 022 or the first story that writes one SHALL extend reset, keeping these proofs, quiescence, containment, and recovery.
 
 #### Scenario: Evidence file present
 - **WHEN** a file exists in the demo evidence volume
@@ -239,7 +337,7 @@ Demo owners SHALL have no shared membership, and their prepared inputs SHALL sha
 - **THEN** the two organizations' supplier, purchase-order, and invoice identifiers do not overlap, and each folder lists only its own plan
 
 ### Requirement: Database and credential boundaries
-The demo SHALL use existing capabilities and migrations, with no new role, grant, schema object, or Compose mount. Administrative access SHALL stay in the one-shot administrative container, and SHALL be limited to creating, marking, and replacing the demo database, initialization, and read-only status queries. Output SHALL contain no password, token, hash, or connection string.
+The demo SHALL use existing capabilities and migrations, with no new role, grant, schema object, or Compose mount. Administrative access SHALL stay in the one-shot administrative container, limited to creating, marking, fencing, and replacing the demo database, initialization, and read-only queries. Output SHALL contain no password, token, hash, or connection string.
 
 #### Scenario: Output and catalog
 - **WHEN** setup, status, and reset output is captured and the catalog is compared with a fresh ordinary initialization
@@ -260,7 +358,7 @@ Status and documentation SHALL say that files are prepared and not submitted, an
 - **THEN** it reports owners, verification state, and prepared file counts, and states that no file has been submitted and no intake data is persisted
 
 ### Requirement: Destructive verification uses disposable targets
-Automated destructive tests SHALL create their own uniquely named project, private folder, and volumes, and SHALL remove only those. They SHALL NOT use the demo project or an ordinary project, and an unavailable Docker SHALL fail acceptance rather than skip it. They SHALL cover wrong-target refusal and recovery from each interrupted reset step.
+Automated destructive tests SHALL create their own uniquely named project, private folder, and volumes, and SHALL remove only those. They SHALL NOT use the demo project or an ordinary project, and an unavailable Docker SHALL fail acceptance rather than skip it. They SHALL cover wrong-target refusal, reset races, and recovery from each interrupted reset step.
 
 #### Scenario: Developer resources present
 - **WHEN** verification runs while ordinary and demo projects exist
