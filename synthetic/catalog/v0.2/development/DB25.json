@@ -1,0 +1,352 @@
+{
+  "batch": "DB25",
+  "purpose": "Unresolved supplier identity",
+  "paths": [
+    "csv"
+  ],
+  "suppliers": {
+    "S85A": {
+      "name_group": "G85",
+      "name_form": "Supply Co"
+    },
+    "S85B": {
+      "name_group": "G85",
+      "name_form": "Supplies Co",
+      "address_of": "S85A"
+    },
+    "S86": {
+      "name_group": "G86",
+      "name_form": "Trading Co"
+    }
+  },
+  "items": {
+    "I85": {},
+    "I86": {}
+  },
+  "purchase_orders": {
+    "P85": {
+      "supplier": "S85B",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I85",
+          "ordered": "20",
+          "unit": "EA",
+          "unit_price": "255.0000"
+        }
+      ]
+    },
+    "P86": {
+      "supplier": "S86",
+      "currency": "USD",
+      "lines": [
+        {
+          "line": "1",
+          "item": "I86",
+          "ordered": "16",
+          "unit": "EA",
+          "unit_price": "260.0000"
+        }
+      ]
+    }
+  },
+  "receipts": {
+    "R85": {
+      "supplier": "S85B",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P85",
+          "po_line": "1",
+          "item": "I85",
+          "received": "20",
+          "unit": "EA"
+        }
+      ]
+    },
+    "R86": {
+      "supplier": "S86",
+      "lines": [
+        {
+          "line": "1",
+          "po": "P86",
+          "po_line": "1",
+          "item": "I86",
+          "received": "16",
+          "unit": "EA"
+        }
+      ]
+    }
+  },
+  "occurrences": [
+    {
+      "ref": "O1",
+      "files": [
+        "suppliers",
+        "purchase_orders",
+        "receipts",
+        "invoices"
+      ],
+      "cases": [
+        "DC85",
+        "DC86"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "plan_id": "DC85",
+      "scenario": "Shared remit-to and identity claim",
+      "family": "DF63",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": null,
+        "supplier_name": {
+          "name_group": "G85",
+          "name_form": "Supply"
+        },
+        "remit_to_address": {
+          "address_of": "S85A"
+        },
+        "invoice_number": "N85",
+        "po_number": "P85",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I85",
+            "quantity": "20",
+            "unit": "EA",
+            "unit_price": "255.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": null,
+          "basis": "unresolved",
+          "name_candidates": [
+            "S85A",
+            "S85B"
+          ]
+        },
+        "po": {
+          "expected": null,
+          "basis": "supplier_unresolved"
+        },
+        "lines": {
+          "1": {
+            "expected": null,
+            "basis": "unconfirmed",
+            "candidates": null
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_supplier_unresolved"
+        },
+        "lines": {
+          "1": {
+            "template": "line_link_unavailable"
+          }
+        }
+      },
+      "issues": [],
+      "citations_pending": [
+        {
+          "check": "supplier_identity",
+          "target": "supplier claim E85 body span",
+          "owner": "xSyncrAI-018"
+        }
+      ],
+      "assertions": [
+        "AT50"
+      ]
+    },
+    {
+      "plan_id": "DC86",
+      "scenario": "Exact name without a supplier ID",
+      "family": "DF64",
+      "paths": [
+        "csv"
+      ],
+      "layout": null,
+      "initial_outcome": "awaiting_review",
+      "invoice": {
+        "supplier": null,
+        "supplier_name": {
+          "name_group": "G86",
+          "name_form": "Trading Co"
+        },
+        "remit_to_address": {
+          "unknown_address": "U86"
+        },
+        "invoice_number": "N86",
+        "po_number": "P86",
+        "lines": [
+          {
+            "line_number": "1",
+            "po_line_number": "1",
+            "item": "I86",
+            "quantity": "16",
+            "unit": "EA",
+            "unit_price": "260.0000"
+          }
+        ]
+      },
+      "links": {
+        "supplier": {
+          "expected": null,
+          "basis": "unresolved",
+          "name_candidates": [
+            "S86"
+          ]
+        },
+        "po": {
+          "expected": null,
+          "basis": "supplier_unresolved"
+        },
+        "lines": {
+          "1": {
+            "expected": null,
+            "basis": "unconfirmed",
+            "candidates": null
+          }
+        }
+      },
+      "checks": {
+        "invoice": {
+          "template": "invoice_supplier_unresolved"
+        },
+        "lines": {
+          "1": {
+            "template": "line_link_unavailable"
+          }
+        }
+      },
+      "issues": [],
+      "assertions": [
+        "AT51"
+      ]
+    }
+  ],
+  "po_lines": {
+    "P85/1": {
+      "participants": [
+        {
+          "case": "DC85",
+          "line": "1",
+          "class": "unbounded",
+          "results": {
+            "receipt_coverage": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "own_line_unbounded"
+              ]
+            },
+            "po_quantity_ceiling": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "own_line_unbounded"
+              ]
+            }
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R85/1"
+      ],
+      "receipt_coverage": {
+        "result": "unable_to_evaluate",
+        "confirmed_demand": "0",
+        "potential_demand": "0",
+        "limit": "20",
+        "code": null,
+        "because": [
+          "batch_scope_uncertainty"
+        ]
+      },
+      "po_quantity_ceiling": {
+        "result": "unable_to_evaluate",
+        "confirmed_demand": "0",
+        "potential_demand": "0",
+        "limit": "20",
+        "code": null,
+        "because": [
+          "batch_scope_uncertainty"
+        ]
+      }
+    },
+    "P86/1": {
+      "participants": [
+        {
+          "case": "DC86",
+          "line": "1",
+          "class": "unbounded",
+          "results": {
+            "receipt_coverage": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "own_line_unbounded"
+              ]
+            },
+            "po_quantity_ceiling": {
+              "result": "unable_to_evaluate",
+              "code": null,
+              "because": [
+                "own_line_unbounded"
+              ]
+            }
+          }
+        }
+      ],
+      "contributing_receipts": [
+        "R86/1"
+      ],
+      "receipt_coverage": {
+        "result": "unable_to_evaluate",
+        "confirmed_demand": "0",
+        "potential_demand": "0",
+        "limit": "16",
+        "code": null,
+        "because": [
+          "batch_scope_uncertainty"
+        ]
+      },
+      "po_quantity_ceiling": {
+        "result": "unable_to_evaluate",
+        "confirmed_demand": "0",
+        "potential_demand": "0",
+        "limit": "16",
+        "code": null,
+        "because": [
+          "batch_scope_uncertainty"
+        ]
+      }
+    }
+  },
+  "messages": [
+    {
+      "ref": "E85",
+      "for": "DC85",
+      "kind": "eml",
+      "from": "supplier:S85A",
+      "to": "ap",
+      "date_window": "message",
+      "subject": "Remittance details for {invoice_number:N85}",
+      "body": "We are {supplier_name:S85A} and the remittance address on invoice {invoice_number:N85} is ours, so please record us as the supplier of this invoice."
+    }
+  ],
+  "unknown_names": {
+    "U86": {}
+  }
+}

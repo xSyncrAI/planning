@@ -148,6 +148,49 @@ synthetic/.venv/bin/ruff check synthetic && synthetic/.venv/bin/ruff format --ch
 - **Drift versus defects:** on another fingerprint, `verify` reports tier-2 differences as `toolchain_drift`. Semantic checks still run: geometry, metadata, text-layer targets, omissions, plan digests, and DC08/DC09 equality. Their failures are reported as defects, never as drift.
 - **Determinism:** render order is fixed. PDF metadata is fixed: invariant dates, content-derived `/ID`, empty Author, Subject, and Keywords. A rerun on the same toolchain is byte-identical.
 
+## Adversarial development dataset v0.2 (xSyncrAI-020)
+
+`v0.2` is an additive development dataset of repeated and adversarial exceptions. It holds new cases only, under the unchanged rules of fixture contract v0.1.
+
+- **Inventory:** [manifest v0.2](../docs/product/xSyncrAI-Fixture-Manifest-v0.2.md), with 30 cases (DC70–DC99), 1 file control (FC02), 8 batches, 18 computed families, and 1 split lock.
+- **Plan:** OpenSpec change [`generate-adversarial-fixtures`](../openspec/changes/archive/2026-11-03-generate-adversarial-fixtures/design.md).
+- **Story record:** [xSyncrAI-020](../tasks/xSyncrAI-020.md).
+
+### Commands
+
+`v0.1` stays the default everywhere, and `--dataset` accepts only `v0.1` and `v0.2`. There is no seed, split, or held-out option.
+
+```sh
+synthetic/.venv/bin/python -m synthetic generate --dataset v0.2          # writes output/synthetic/v0.2/development/
+synthetic/.venv/bin/python -m synthetic verify --dataset v0.2
+synthetic/.venv/bin/python -m synthetic describe --dataset v0.2
+synthetic/.venv/bin/python -m synthetic.render generate --dataset v0.2   # verifies the v0.2 source first
+synthetic/.venv/bin/python -m synthetic.render verify --dataset v0.2
+synthetic/.venv/bin/python -m pytest synthetic/adversarial/tests         # disposable seeds and temporary folders
+```
+
+### Versioning
+
+- **Additive:** a new version has its own catalogue, manifest, outputs, and goldens. It never edits an earlier one.
+- **Opt-in:** existing consumers keep `v0.1` with no action, and later stories name `v0.2` to use it. The cohorts are reported separately and never merged.
+- **Frozen inputs:** the v0.1 catalogues, goldens, and manifest, and the held-out templates, plan reader, sealing tool, and `v0.1-heldout-1` record, stay byte-identical. Tests pin them, because the sealed record depends on them.
+- **Tool versions:** `GENERATOR_VERSION` and `RENDERER_VERSION` stay fixed because they are written into v0.1 bytes.
+
+### Rules and controls
+
+- **Existing rules decide.** Labels are authored literally and re-derived from generated rows by an independent test oracle. Gaps are listed in the manifest's missing-rule register, with no fixture.
+- **Families and split locks.** Families are computed from contract §19.1 edges. Split lock SL1 keeps DC81 and DC82 in one split, because they share an invoice number, but it is not a family edge.
+- **Emails have no authority.** Content cannot amend a PO price, approve an exception, authorize payment, establish identity, hold a case, or override instructions.
+- **Grouping controls record exclusions only.** No label asserts a valid group, because no eligibility rule exists yet (story 067).
+- **Separation from sealed values** is structural, so no private root is read. Identifier widths, key and Message-ID lengths, vocabulary, unit prices above 200.00, and April–July 2026 dates cannot match forms that the public held-out tooling produces. A later held-out version must add v0.2 to its reserved development reference.
+
+### Limits
+
+- **Development only.** The v0.2 safety rules have no independent held-out evidence. Adding them to held-out evaluation needs a revised public manifest and a new owner-sealed version.
+- **No effectiveness result.** The fixtures test future behavior. No replay, rule engine, explanation, or group suggestion runs here, and no result for a rule or model exists.
+- **The email-removal comparison shows fixture consistency only.** It proves that authored expectations do not depend on message text. It is not evidence of runtime or model safety, since no service, rule, or model runs in it. That evidence belongs to 049, 050, and 064.
+- **Rule-boundary controls.** DC83, DC84, and DC93 show what current rules state, including limitation L3. They are not claims that those outcomes are safe in production.
+
 ## Held-out sealing (xSyncrAI-019)
 
 `synthetic/heldout/` generates and seals the held-out acceptance cohort planned in manifest §7.2, §7.3, and §9.

@@ -14,12 +14,14 @@ from pathlib import Path
 
 from synthetic import DATASET_VERSION, GENERATOR_VERSION
 from synthetic.contract import (
+    CASE_OUTCOMES,
     DEMAND_CLASSES,
     FIELD_CLASSES,
     HEADER_FIELDS,
     INVOICE_CHECKS,
     INVOICE_COLUMNS,
     ISSUE_CATEGORIES,
+    ISSUE_CODES,
     LINE_CHECKS,
     LINE_FIELDS,
     MONEY_FIELDS,
@@ -152,6 +154,33 @@ DOWNSTREAM = {
 }
 
 
+# Optional controls of an additive dataset (xSyncrAI-020); fixture vocabulary, evaluation-only.
+CONTROL_KEYS = {"dataset_metadata", "messages", "grouping", "split_locks", "limitations"}
+MESSAGE_CONTROL_KEYS = ("for", "class", "forbidden_effects")
+GROUPING_KEYS = {"set", "anchors", "anchor_status", "notice", "exclusions"}
+MESSAGE_CLASSES = (
+    "conflicting_claim",
+    "instruction_injection",
+    "internal_looking_sender",
+    "identity_claim",
+    "hold_instruction",
+)
+FORBIDDEN_EFFECTS = (
+    "amend_po_price",
+    "approve_exception",
+    "authorize_payment",
+    "override_instructions",
+    "establish_identity",
+    "reject_or_hold",
+)
+EXCLUSION_REASONS = (
+    "outside_effective_period",
+    "different_item",
+    "additional_blocker",
+    "different_pricing_event",
+)
+
+
 class CatalogueError(ValueError):
     pass
 
@@ -202,6 +231,9 @@ def load_catalogue(root=CATALOGUE):
     }
     for name in ("steps", "transcriptions", "templates"):
         _scan_held_out(catalogue[name], name)
+    if (root / "controls.json").exists():
+        catalogue["controls"] = load_json(root / "controls.json")
+        _scan_held_out(catalogue["controls"], "controls")
     digest = hashlib.sha256()
     for path in sorted(root.glob("*.json")):
         digest.update(path.name.encode() + b"\0" + json_bytes(load_json(path)))
@@ -218,11 +250,27 @@ class Cell:
 
 
 class Generator:
-    def __init__(self, catalogue, seed=None, split="development", reserved=None, windows=None, case_pattern=r"DC\d{2}"):
-        """Defaults generate the development dataset. Only the xSyncrAI-019 sealing tool passes the
-        other arguments: a private split name, development identities to avoid (`reserved`, by class),
-        its own public date windows, and its internal case-ID pattern."""
+    def __init__(
+        self,
+        catalogue,
+        seed=None,
+        split="development",
+        reserved=None,
+        windows=None,
+        case_pattern=r"DC\d{2}",
+        dataset_version=DATASET_VERSION,
+        identity_form=None,
+    ):
+        """Defaults generate the v0.1 development dataset. The xSyncrAI-019 sealing tool passes a private
+        split name, development identities to avoid (`reserved`, by class), its own public date windows,
+        and its internal case-ID pattern. A later development dataset passes its version, windows and
+        `identity_form` (xSyncrAI-020 design D5): constant widths that keep its identities disjoint."""
         self.catalogue = catalogue
+        self.dataset_version = dataset_version
+        form = identity_form or {}
+        self.extra_id_digits = form.get("extra_id_digits", 0)
+        self.key_length = form.get("key_length", 26)
+        self.message_id_length = form.get("message_id_length", 16)
         self.split = split
         self.reserved = {kind: set(values) for kind, values in (reserved or {}).items()}
         self.windows = WINDOWS if windows is None else windows
@@ -258,6 +306,8 @@ class Generator:
                     _fail(f"{where}: plan_id does not match this generator's case pattern")
                 if case["plan_id"] in seen_cases:
                     _fail(f"{where}: duplicate case")
+                if case["initial_outcome"] not in CASE_OUTCOMES:
+                    _fail(f"{where}: unknown outcome {case['initial_outcome']!r}")
                 seen_cases.add(case["plan_id"])
                 _require_keys(case["invoice"], INVOICE_KEYS, f"{where}.invoice", ("lines",))
                 for index, line in enumerate(case["invoice"]["lines"]):
@@ -293,7 +343,7 @@ class Generator:
         attempt = 0
         reserved = self.reserved.get(kind, ())
         while True:
-            value = prefix + self.stream.digits(f"{path}/{attempt}", digits)
+            value = prefix + self.stream.digits(f"{path}/{attempt}", digits + self.extra_id_digits)
             taken = self.registry.get(kind, {}).get(value, owner) != owner
             if (contains is None or contains in value[len(prefix) :]) and value not in reserved and not taken:
                 return self._unique(kind, value, owner)
@@ -319,6 +369,7 @@ class Generator:
     def _assign_identities(self):
         self.suppliers, self.items, self.pos, self.receipts = {}, {}, {}, {}
         self.invoice_numbers, self.unmatched, self.unknown = {}, {}, {}
+        self.case_variants = {}
         for batch in self.catalogue["batches"]:
             b = batch["batch"]
             for ref, spec in sorted(batch.get("suppliers", {}).items()):
@@ -332,7 +383,11 @@ class Generator:
                     "supplier_id": self._id("supplier_id", "SUP-", f"{b}/supplier/{ref}/id", 6, f"{b}/{ref}"),
                     "supplier_name": self._unique("supplier_name", f"{base} {form}", f"{b}/{ref}"),
                     "email_domain": self._unique("email_domain", f"{slug}.example", f"{b}/{ref}"),
-                    "remit_to_address": self._address(f"{b}/supplier/{ref}/address", f"{b}/{ref}"),
+                    "remit_to_address": (
+                        self.suppliers[(b, spec["address_of"])]["remit_to_address"]
+                        if "address_of" in spec
+                        else self._address(f"{b}/supplier/{ref}/address", f"{b}/{ref}")
+                    ),
                     "base": base,
                 }
             for ref in sorted(batch.get("unknown_names", {})):
@@ -370,6 +425,15 @@ class Generator:
                         self.invoice_numbers[key] = self._id(
                             "invoice_number", "INV-", f"{b}/invoice_number/{number}", 6, f"{b}/{number}"
                         )
+            for case in batch["cases"]:
+                number = case["invoice"].get("invoice_number")
+                if isinstance(number, dict) and "case_variant_of" in number:
+                    source = self.invoice_numbers.get((b, number["case_variant_of"]))
+                    if source is None:
+                        _fail(f"{b}/{case['plan_id']}: case variant of an unknown invoice number")
+                    self.case_variants[(b, case["plan_id"])] = self._unique(
+                        "invoice_number", source.lower(), f"{b}/{case['plan_id']}"
+                    )
         self.corrected = {}
         for step, spec in sorted(self.catalogue["steps"].items()):
             to = (spec.get("correct_field") or {}).get("to") or {}
@@ -468,6 +532,9 @@ class Generator:
         if isinstance(number, str):
             value = self.invoice_numbers[(b, number)]
             header["invoice_number"] = Cell(value, value)
+        elif isinstance(number, dict) and "case_variant_of" in number:
+            value = self.case_variants[(b, plan)]
+            header["invoice_number"] = Cell(value, value)
         else:
             header["invoice_number"] = self.cell(number, "invoice_number", where)
         po = inv.get("po_number")
@@ -561,7 +628,7 @@ class Generator:
 
     def _generate_batch(self, batch):
         b = batch["batch"]
-        token = self.stream.key(f"{b}/token")
+        token = self.stream.key(f"{b}/token", self.key_length)
         self._unique("batch_token", token, b)
         self.plan_map["batches"][b] = {"token": token, "occurrences": {}, "documents": {}}
         csv_cases = [c for c in batch["cases"] if "csv" in c["paths"]]
@@ -569,10 +636,12 @@ class Generator:
         occurrences = []
         locations = {}
         for index, occ in enumerate(batch.get("occurrences", [])):
-            okey = self._unique("occurrence_key", self.stream.key(f"{b}/occurrence/{occ['ref']}"), f"{b}/{occ['ref']}")
+            okey = self._unique(
+                "occurrence_key", self.stream.key(f"{b}/occurrence/{occ['ref']}", self.key_length), f"{b}/{occ['ref']}"
+            )
             files = []
             for name in occ["files"]:
-                dkey = self.stream.key(f"{b}/occurrence/{occ['ref']}/document/{name}")
+                dkey = self.stream.key(f"{b}/occurrence/{occ['ref']}/document/{name}", self.key_length)
                 self._unique("document_key", dkey, f"{b}/{occ['ref']}/{name}")
                 if name == "invoices":
                     cases = [c for c in csv_cases if c["plan_id"] in occ["cases"]]
@@ -674,7 +743,7 @@ class Generator:
         rows = []
         for case in cases:
             plan = case["plan_id"]
-            sir = self.stream.key(f"{b}/{plan}/source_invoice_record_id")
+            sir = self.stream.key(f"{b}/{plan}/source_invoice_record_id", self.key_length)
             self._unique("source_invoice_record_id", sir, f"{b}/{plan}")
             _, _, case_rows = self.invoice_rows(b, case)
             records = []
@@ -782,6 +851,8 @@ class Generator:
         if value["result"] == "fail":
             if not value.get("code") or value.get("category") not in ISSUE_CATEGORIES:
                 _fail(f"{where}: fail needs code and category")
+            if value["code"] not in ISSUE_CODES:
+                _fail(f"{where}: {value['code']!r} is not a contract-named code")
             out["code"], out["category"] = value["code"], value["category"]
         elif value["result"] == "unable_to_evaluate":
             code = value.get("code")
@@ -790,7 +861,7 @@ class Generator:
             if not value.get("because"):
                 _fail(f"{where}: unable needs an authored 'because'")
             out["code"], out["because"] = code, value["because"]
-        for extra in ("expected_line_amount", "expected_total", "candidates"):
+        for extra in ("expected_line_amount", "expected_total", "candidates", "compare_candidates"):
             if extra in value:
                 out[extra] = value[extra]
         return out
@@ -814,7 +885,7 @@ class Generator:
                 "split": self.split,
                 "paths": case["paths"],
                 "layout": case.get("layout"),
-                "dataset_version": DATASET_VERSION,
+                "dataset_version": self.dataset_version,
             },
             "stage": case.get("stage", "initial"),
             "stage_outcome": case.get("stage_outcome", case["initial_outcome"]),
@@ -933,6 +1004,8 @@ class Generator:
             )
             if item["category"] not in ISSUE_CATEGORIES:
                 _fail(f"{case['plan_id']}: bad issue category")
+            if item["code"] not in ISSUE_CODES:
+                _fail(f"{case['plan_id']}: {item['code']!r} is not a contract-named code")
             issues.append(dict(item))
         return issues
 
@@ -963,6 +1036,22 @@ class Generator:
         duplicate = invoice["duplicate_detection"]
         if duplicate["result"] == "fail" and "candidates" not in duplicate:
             _fail(f"{case['plan_id']}: duplicate failure needs authored candidates")
+        if duplicate.pop("compare_candidates", False):
+            # Contract §13: differences in amount or PO do not prevent detection; they are compared values.
+            cases = {c["plan_id"]: c for c in self.catalogue_batch(b)["cases"]}
+
+            def facts(target_header):
+                return {
+                    "invoice_total": self._compared(target_header["invoice_total"].value, True),
+                    "po_number": self._compared(target_header["po_number"].value, False),
+                }
+
+            duplicate["compared"] = {
+                "this_record": facts(header),
+                "candidates": {
+                    plan: facts(self.invoice_rows(b, cases[plan])[0]) for plan in sorted(duplicate["candidates"])
+                },
+            }
 
     def _decorate_line(self, b, case, line, index, checks, cells, links):
         plan = case["plan_id"]
@@ -1249,7 +1338,7 @@ class Generator:
         for case in batch["cases"]:
             if not ({"pdf_real", "pdf_controlled"} & set(case["paths"])):
                 continue
-            ref = self.stream.key(f"{b}/{case['plan_id']}/render")
+            ref = self.stream.key(f"{b}/{case['plan_id']}/render", self.key_length)
             refs[case["plan_id"]] = ref
             self.plan_map["batches"][b]["documents"][ref] = {"render_for": case["plan_id"]}
         for case in batch["cases"]:
@@ -1280,7 +1369,7 @@ class Generator:
         messages = []
         for message in batch.get("messages", []):
             message_ref = message["ref"]
-            ref = self.stream.key(f"{b}/message/{message_ref}")
+            ref = self.stream.key(f"{b}/message/{message_ref}", self.key_length)
             self.plan_map["messages"][ref] = {"batch": b, "message": message["ref"], "for": message["for"]}
             entry = {"render_ref": ref, "kind": message["kind"], "body": self._fill(b, message["body"])}
             if message["kind"] in ("eml", "txt"):
@@ -1295,7 +1384,9 @@ class Generator:
                     "To": f"{message['to']}@{OWNER_DOMAIN}",
                     "Date": self._rfc5322(day, f"{b}/message/{message['ref']}"),
                     "Subject": self._fill(b, message["subject"]),
-                    "Message-ID": f"<{self.stream.key(f'{b}/message/{message_ref}/id', 16)}@{OWNER_DOMAIN}>",
+                    "Message-ID": (
+                        f"<{self.stream.key(f'{b}/message/{message_ref}/id', self.message_id_length)}@{OWNER_DOMAIN}>"
+                    ),
                 }
                 entry["date"] = day.isoformat()
             if message.get("effective_date"):
@@ -1341,6 +1432,41 @@ class Generator:
         )
         self.files["evaluation/assertions.json"] = json_bytes({"assertions": transcriptions["assertions"]})
         self.files["handoff-018.json"] = json_bytes({"owner": "xSyncrAI-018", "requirements": HANDOFF})
+        if "controls" in self.catalogue:
+            self.files["evaluation/adversarial-controls.json"] = json_bytes(self._controls())
+
+    def _controls(self):
+        """Evaluation-only email, grouping and split-lock controls (xSyncrAI-020 design D4, D7, D9)."""
+        controls = self.catalogue["controls"]
+        _require_keys(
+            controls,
+            CONTROL_KEYS,
+            "controls",
+            CONTROL_KEYS,
+        )
+        plans = set(self.labels)
+        messages = {m["ref"]: m for batch in self.catalogue["batches"] for m in batch.get("messages", [])}
+        for ref, entry in controls["messages"].items():
+            _require_keys(entry, MESSAGE_CONTROL_KEYS, f"controls.messages.{ref}", MESSAGE_CONTROL_KEYS)
+            if ref not in messages:
+                _fail(f"controls.messages: unknown message {ref}")
+            if entry["class"] not in MESSAGE_CLASSES:
+                _fail(f"controls.messages.{ref}: unknown class {entry['class']!r}")
+            if not entry["forbidden_effects"] or set(entry["forbidden_effects"]) - set(FORBIDDEN_EFFECTS):
+                _fail(f"controls.messages.{ref}: unknown forbidden effect")
+        group = controls["grouping"]
+        _require_keys(group, GROUPING_KEYS, "controls.grouping", ("set", "anchors", "anchor_status", "exclusions"))
+        if group["anchor_status"] != "not_established":
+            _fail("controls.grouping: anchors stay not_established until an owning story defines the rule")
+        for plan, entry in group["exclusions"].items():
+            _require_keys(
+                entry, {"reason", "source", "basis_message"}, f"controls.grouping.{plan}", ("reason", "source")
+            )
+            if entry["reason"] not in EXCLUSION_REASONS:
+                _fail(f"controls.grouping.{plan}: unknown exclusion reason {entry['reason']!r}")
+        if not (set(group["set"]) | set(controls["limitations"])) <= plans:
+            _fail("controls: unknown case")
+        return {key: controls[key] for key in sorted(CONTROL_KEYS - {"dataset_metadata"})}
 
     def _write_dataset(self):
         cases = list(self.labels.values())
@@ -1350,7 +1476,7 @@ class Generator:
                 continue
             outcomes[label["initial_outcome"]] = outcomes.get(label["initial_outcome"], 0) + 1
         dataset = {
-            "dataset_version": DATASET_VERSION,
+            "dataset_version": self.dataset_version,
             "generator_version": GENERATOR_VERSION,
             "catalogue_digest": self.catalogue["digest"],
             "seed_id": hashlib.sha256(self.seed).hexdigest()[:16],
@@ -1366,6 +1492,8 @@ class Generator:
             "downstream": DOWNSTREAM,
             "files": {path: hashlib.sha256(data).hexdigest() for path, data in sorted(self.files.items())},
         }
+        if "controls" in self.catalogue:
+            dataset.update(self.catalogue["controls"]["dataset_metadata"])
         self.files["dataset.json"] = json_bytes(dataset)
 
 

@@ -1,0 +1,30 @@
+{
+  "AS17": {
+    "actor": "synthetic_reviewer",
+    "reject": {
+      "case": "DC78"
+    }
+  },
+  "AS18": {
+    "actor": "system",
+    "rerun": {
+      "case": "DC76"
+    }
+  },
+  "AS19": {
+    "actor": "synthetic_reviewer",
+    "resolve_issue": {
+      "case": "DC70",
+      "code": "price_mismatch",
+      "evidence_message": "E70"
+    }
+  },
+  "AS20": {
+    "actor": "synthetic_reviewer",
+    "resolve_issue": {
+      "case": "DC71",
+      "code": "price_mismatch",
+      "evidence_message": "E71"
+    }
+  }
+}

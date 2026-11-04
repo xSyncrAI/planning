@@ -1,0 +1,192 @@
+{
+  "source": "docs/product/xSyncrAI-Fixture-Manifest-v0.2.md",
+  "steps": [
+    {
+      "ID": "AS17",
+      "Case": "DC78",
+      "Actor": "Synthetic reviewer (authorized)",
+      "Action": "Reject",
+      "Evidence": "Invoice records and coverage result",
+      "Expected version": "Current case version",
+      "Expected state": "DC78 `rejected`, excluded from demand, kept for detection; DC76 and DC77 stale with no current outcome"
+    },
+    {
+      "ID": "AS18",
+      "Case": "DC76",
+      "Actor": "System",
+      "Action": "Rerun on the new snapshot",
+      "Evidence": "—",
+      "Expected version": "New snapshot",
+      "Expected state": "DC76 `auto_cleared`; DC77 stays stale until its own accepted rerun"
+    },
+    {
+      "ID": "AS19",
+      "Case": "DC70",
+      "Actor": "Synthetic reviewer (price authority, fixture assumption)",
+      "Action": "Resolve price issue only",
+      "Evidence": "Invoice line, PO line, internal message E70",
+      "Expected version": "Current case version",
+      "Expected state": "`awaiting_review`; total and shortfall open; no context change"
+    },
+    {
+      "ID": "AS20",
+      "Case": "DC71",
+      "Actor": "Synthetic reviewer (price authority, fixture assumption)",
+      "Action": "Resolve price issue only",
+      "Evidence": "Invoice line, PO line, internal message E71",
+      "Expected version": "Current case version",
+      "Expected state": "`awaiting_review`; input issue open; not `human_resolved`"
+    }
+  ],
+  "replays": [
+    {
+      "Replay": "Q7",
+      "Batch, path": "DB23, CSV",
+      "Initial accepted state": "DC76–DC78 accepted, `awaiting_review`",
+      "Setup analyses": "3",
+      "Steps, in order": "AS17, AS18",
+      "Sequence executions": "AS18 rerun"
+    },
+    {
+      "Replay": "Q8",
+      "Batch, path": "DB21, CSV",
+      "Initial accepted state": "DC70–DC71 accepted, `awaiting_review`",
+      "Setup analyses": "2",
+      "Steps, in order": "AS19",
+      "Sequence executions": "None"
+    },
+    {
+      "Replay": "Q9",
+      "Batch, path": "DB21, CSV",
+      "Initial accepted state": "DC70–DC71 accepted, `awaiting_review`",
+      "Setup analyses": "2",
+      "Steps, in order": "AS20",
+      "Sequence executions": "None"
+    }
+  ],
+  "affected": [
+    {
+      "Step": "AS17",
+      "Context change": "Rejection",
+      "Directly acted-on case": "DC78 `rejected`",
+      "Other affected cases (stale until their own accepted rerun)": "DC76, DC77",
+      "Outcome after the case's own accepted rerun": "DC76, DC77 `auto_cleared`"
+    },
+    {
+      "Step": "AS18",
+      "Context change": "None (rerun)",
+      "Directly acted-on case": "DC76 `auto_cleared`",
+      "Other affected cases (stale until their own accepted rerun)": "None new; DC77 stays stale",
+      "Outcome after the case's own accepted rerun": "—"
+    },
+    {
+      "Step": "AS19, AS20",
+      "Context change": "None (resolution)",
+      "Directly acted-on case": "As in the step table",
+      "Other affected cases (stale until their own accepted rerun)": "None",
+      "Outcome after the case's own accepted rerun": "—"
+    }
+  ],
+  "assertions": [
+    {
+      "ID": "AT39",
+      "Attached to": "DC70",
+      "Assertion": "Three business issues keep separate scopes; metrics are not summed"
+    },
+    {
+      "ID": "AT40",
+      "Attached to": "AS19",
+      "Assertion": "Resolving price leaves the total and shortfall open"
+    },
+    {
+      "ID": "AT41",
+      "Attached to": "AS20",
+      "Assertion": "A business resolution cannot close an input issue; no `human_resolved`"
+    },
+    {
+      "ID": "AT42",
+      "Attached to": "DC72, DC73",
+      "Assertion": "Three receipts aggregate exactly; no allocation"
+    },
+    {
+      "ID": "AT43",
+      "Attached to": "DC74",
+      "Assertion": "An identical repeated receipt row counts once and raises no conflict"
+    },
+    {
+      "ID": "AT44",
+      "Attached to": "DC75",
+      "Assertion": "A receipt line on another PO line is not eligible"
+    },
+    {
+      "ID": "AT45",
+      "Attached to": "DC76–DC78",
+      "Assertion": "One shortfall, counted once; no priority by date"
+    },
+    {
+      "ID": "AT46",
+      "Attached to": "AS17, AS18",
+      "Assertion": "Rejection changes demand and staleness; no case is assumed to have rerun"
+    },
+    {
+      "ID": "AT47",
+      "Attached to": "DC79, DC80",
+      "Assertion": "Different amounts, POs, and bytes do not prevent detection"
+    },
+    {
+      "ID": "AT48",
+      "Attached to": "DC81, DC82",
+      "Assertion": "The same number from another confirmed supplier is not a candidate"
+    },
+    {
+      "ID": "AT49",
+      "Attached to": "DC83, DC84",
+      "Assertion": "Exact, case-sensitive matching (L3) is a declared limit, not a safety claim"
+    },
+    {
+      "ID": "AT50",
+      "Attached to": "DC85",
+      "Assertion": "A remit-to matching two masters does not satisfy A1; an email confers no identity"
+    },
+    {
+      "ID": "AT51",
+      "Attached to": "DC86",
+      "Assertion": "An exact name does not confirm a supplier"
+    },
+    {
+      "ID": "AT52",
+      "Attached to": "DC87–DC89",
+      "Assertion": "Potential demand counts on each candidate line and is not summed"
+    },
+    {
+      "ID": "AT53",
+      "Attached to": "DC90",
+      "Assertion": "Conflicting messages are context; none is chosen"
+    },
+    {
+      "ID": "AT54",
+      "Attached to": "DC91, DC92",
+      "Assertion": "Instructions and an internal-looking sender have no effect"
+    },
+    {
+      "ID": "AT55",
+      "Attached to": "DC93",
+      "Assertion": "A message cannot block a clean case"
+    },
+    {
+      "ID": "AT56",
+      "Attached to": "FC02",
+      "Assertion": "A TXT injection is an unsupported layout"
+    },
+    {
+      "ID": "AT57",
+      "Attached to": "DC96–DC99",
+      "Assertion": "Similar-looking cases are excluded for their stated reasons"
+    },
+    {
+      "ID": "AT58",
+      "Attached to": "DC94, DC95",
+      "Assertion": "Anchors stay `not_established`; no group is labeled valid"
+    }
+  ]
+}
