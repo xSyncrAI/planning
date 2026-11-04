@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review (R1 independently closed at `108b2f4`; OpenSpec sync and archive complete; final closeout review pending) |
+| Status | Done (final closeout review passed at `72835a9`; PR #7 merged as `7bd8252`) |
 | Phase / scope | Phase 1 / MVP 1 core |
 | Type / priority | Task / P0 |
 | Owner / estimate | Unassigned / Unestimated |
@@ -150,7 +150,7 @@ Recovery follows the journal phase. In `quiescing`, each attempt measures again,
 
 ## OpenSpec and backlog state
 
-Spec sync and archive ran as recorded in [OpenSpec closeout](#openspec-closeout-november-4-2026). 021 stays In Review; final closeout review remains pending. Archival alone is not acceptance.
+Spec sync and archive ran as recorded in [OpenSpec closeout](#openspec-closeout-november-4-2026). Final closeout review passed at `72835a9`; PR #7 was subsequently merged with owner authorization. Delivery status is Done.
 
 ## Independent R1 re-review (November 4, 2026)
 
@@ -187,9 +187,20 @@ Run on top of `8181048`, using the `xsyncrai-archive` wrapper and `openspec-arch
 
 **Not run:** test suites and Docker acceptance, because no implementation changed, so the results recorded above still describe this code. The real `./scripts/demo.sh` was not run, no environment was reset, and neither the private held-out root nor `~/.xsyncrai` was accessed. The first real run still needs the owner's authorization. PR #7 stays a draft, and nothing was merged.
 
+## Final closeout review and merge (November 4, 2026)
+
+Independent final closeout review of [`72835a9`](https://github.com/xSyncrAI/planning/commit/72835a9c33edc232013eb18721d23a7afe9109f6): **PASS**.
+
+- All 33 delta requirements match maintained specifications: 32 requirements and 75 scenarios in the new demo-environment specification, and one added local-development-environment requirement. Existing local-development requirement blocks and Purpose text are unchanged; no delta headers remain.
+- The archive is present at `openspec/changes/archive/2026-11-04-demo-seed-and-reset/` and no active OpenSpec changes remain in the committed tree. Independently checked 26 local file links in updated documentation; all targets exist.
+- GitHub comparison against `8181048` confirms specification/archive/documentation changes only; implementation, backlog, goldens and commitment are unchanged. No runtime tests were rerun for that documentation-only closeout.
+- Strict CLI validation and Docker evidence were not independently rerun; their existing results and limitations remain attributed in this record. The accepted targeted reruns and reused unaffected acceptance evidence are not represented as a single full-suite run at the final commit.
+- With owner authorization, [PR #7](https://github.com/xSyncrAI/planning/pull/7) merged the reviewed head as [`7bd8252`](https://github.com/xSyncrAI/planning/commit/7bd8252910b3ed7f205cafc3e3fcfc49b28c74cd). Task/index/backlog are synchronized to Done.
+- The first real demo run remains separate and has not been performed by this review/merge workflow. No database reset, private held-out access, or additional feature scope is implied by completion.
+
 ## Limits
 
-- **Final review pending.** R1 is independently closed, and OpenSpec sync and archive are complete. Final closeout review remains pending; 021 is not Done.
+- **Review boundary.** Final closeout review passed; R1 remains independently closed. Strict CLI and Docker results remain attributed to the recorded implementer runs, with the review environment limits preserved below.
 - **Commit message correction.** The message of `0cf8ace` says 354 fast tests. The correct figure at that commit was 338 new tests: 296 in `localdev` and 42 in `synthetic/demo`.
 - **Real demo project never run.** Destructive tests must not use `xsyncrai-demo`. A copy of the wrapper ran on disposable projects, differing only in its project and folder constants. Its fixed default ports, and the first real `./scripts/demo.sh` run, are still unexercised and need the owner's authorization.
 - **`compose-verify.sh` already fails.** The unmodified script fails the same way at `3a9362b`, because it publishes UI port `0` and the API refuses that account origin (`Invalid account origin port`). It predates this story and was not changed. A scratch copy using real free ports passed on this code.
