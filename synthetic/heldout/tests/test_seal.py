@@ -6,6 +6,8 @@ import re
 import stat
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
 
 import pytest
 
@@ -37,6 +39,126 @@ def test_init_creates_owner_only_seed_and_refuses_overwrite(tmp_path):
         assert stat.S_IMODE(path.stat().st_mode) & 0o077 == 0
     with pytest.raises(sealing.SealError, match="already exists"):
         sealing.init(root)
+
+
+def _snapshot(path):
+    """Mode and contents of a target directory, without following anything inside it."""
+    entries = sorted(p.relative_to(path).as_posix() for p in path.rglob("*"))
+    return stat.S_IMODE(path.stat().st_mode), entries
+
+
+@pytest.fixture(params=["outside", "checkout"])
+def target(request, tmp_path):
+    """An empty directory a symlink points at, outside the root and (in ignored `output/`) inside the checkout."""
+    if request.param == "outside":
+        path = tmp_path / "target"
+        path.mkdir()
+        path.chmod(0o755)
+        yield path
+        return
+    (REPO / "output").mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=REPO / "output", prefix="heldout-symlink-test-") as name:
+        path = Path(name)
+        path.chmod(0o755)
+        yield path
+
+
+def _assert_no_seed(root, target, before):
+    assert not os.path.lexists(target / "seed")
+    assert not os.path.lexists(target / "evaluator")
+    assert _snapshot(target) == before
+    assert not os.path.lexists(root / "evaluator" / "seed")
+
+
+def test_init_refuses_evaluator_symlink_without_touching_either_side(tmp_path, target):
+    root = tmp_path / "root"
+    root.mkdir()
+    root.chmod(0o755)
+    (root / "evaluator").symlink_to(target, target_is_directory=True)
+    before = _snapshot(target)
+    with pytest.raises(sealing.SealError, match="evaluator directory is a symlink"):
+        sealing.init(root)
+    _assert_no_seed(root, target, before)
+    assert (root / "evaluator").is_symlink()
+    assert stat.S_IMODE(root.stat().st_mode) == 0o755
+
+
+def test_init_refuses_root_symlink_without_touching_the_target(tmp_path, target):
+    root = tmp_path / "root"
+    root.symlink_to(target, target_is_directory=True)
+    before = _snapshot(target)
+    with pytest.raises(sealing.SealError, match="private root is a symlink|inside the repository"):
+        sealing.init(root)
+    _assert_no_seed(root, target, before)
+    assert root.is_symlink()
+
+
+def test_init_refuses_root_below_a_symlink_into_the_checkout(tmp_path):
+    (REPO / "output").mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=REPO / "output", prefix="heldout-symlink-test-") as name:
+        link = tmp_path / "link"
+        link.symlink_to(name, target_is_directory=True)
+        with pytest.raises(sealing.SealError, match="inside the repository"):
+            sealing.init(link / "root")
+        assert list(Path(name).iterdir()) == []
+
+
+@pytest.mark.parametrize("name", ["root", "evaluator", "seed"])
+def test_init_refuses_dangling_symlinks_without_creating_their_targets(tmp_path, name):
+    root = tmp_path / "root"
+    missing = tmp_path / "missing"
+    if name == "root":
+        root.symlink_to(missing)
+    else:
+        (root / "evaluator" if name == "seed" else root).mkdir(parents=True)
+        (root / "evaluator" / "seed" if name == "seed" else root / "evaluator").symlink_to(missing)
+    with pytest.raises(sealing.SealError, match="is a symlink"):
+        sealing.init(root)
+    assert not os.path.lexists(missing)
+
+
+@pytest.mark.parametrize("name", ["root", "evaluator"])
+def test_init_refuses_a_file_in_place_of_a_directory(tmp_path, name):
+    root = tmp_path / "root"
+    if name == "root":
+        root.write_bytes(b"keep")
+        occupied = root
+    else:
+        root.mkdir()
+        occupied = root / "evaluator"
+        occupied.write_bytes(b"keep")
+    occupied.chmod(0o644)
+    with pytest.raises(sealing.SealError, match="not a directory"):
+        sealing.init(root)
+    assert occupied.read_bytes() == b"keep"
+    assert stat.S_IMODE(occupied.stat().st_mode) == 0o644
+
+
+def test_refused_existing_seed_leaves_a_loose_root_untouched(tmp_path):
+    root = tmp_path / "root"
+    sealing.init(root)
+    seed = root / "evaluator" / "seed"
+    data = seed.read_bytes()
+    root.chmod(0o750)
+    with pytest.raises(sealing.SealError, match="already exists"):
+        sealing.init(root)
+    assert seed.read_bytes() == data
+    assert stat.S_IMODE(root.stat().st_mode) == 0o750
+
+
+def test_seal_refuses_symlinked_root_and_evaluator(tmp_path):
+    real = tmp_path / "real"
+    sealing.init(real)
+    linked_root = tmp_path / "linked-root"
+    linked_root.symlink_to(real, target_is_directory=True)
+    with pytest.raises(sealing.SealError, match="symlink in private root"):
+        sealing.seal(linked_root, "v0.1-heldout-1", commitments=tmp_path / "c")
+    holder = tmp_path / "holder"
+    holder.mkdir(mode=0o700)
+    (holder / "evaluator").symlink_to(real / "evaluator", target_is_directory=True)
+    with pytest.raises(sealing.SealError, match="symlink in private root"):
+        sealing.seal(holder, "v0.1-heldout-1", commitments=tmp_path / "c")
+    assert [p.name for p in (real / "evaluator").iterdir()] == ["seed"]
 
 
 def test_loose_permissions_are_refused(tmp_path):

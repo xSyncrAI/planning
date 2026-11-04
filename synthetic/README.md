@@ -171,6 +171,7 @@ git add synthetic/heldout/commitments/v0.1-heldout-1.json   # the only file to c
 - **Private root:** the default is `~/.xsyncrai/private/heldout/<version>/`; `--private-root DIR` overrides it.
 - **Placement guard:** the tool refuses a root inside the repository (including `output/`), inside a Compose build context or bind source such as `SYNCRAI_CONFIG_DIR`, or one containing the repository.
 - **Permissions:** directories are `0700` and files `0600`; looser permissions are refused.
+- **Symlinks:** `init` refuses an existing root, `evaluator/` directory, or seed path that is a symlink or the wrong file type before it creates a seed or changes permissions. `seal` and `verify` report any symlink in the root.
 - **Output:** counts, the commitment, and status only. No seed, value, label, mapping, or path is printed.
 - **Backup:** keep an encrypted backup of the private root. That is the owner's responsibility; the tool adds no encryption. A lost root cannot be recovered from the commitment.
 

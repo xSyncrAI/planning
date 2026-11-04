@@ -33,6 +33,22 @@ def labels_of(files):
 
 
 # ----- plan conformance --------------------------------------------------------------------------------
+def split_problems(files, rendered):
+    """Structured metadata, rendered metadata and every label must all name the held-out split."""
+
+    def label_splits(tree):
+        # Per file, not labels_of: the same case stem recurs across path directories.
+        return {_json(tree, rel)["identity"]["split"] for rel in tree if rel.startswith("evaluation/labels/")}
+
+    named = {
+        "structured metadata": {_json(files, "dataset.json")["split"]},
+        "rendered metadata": {_json(rendered, "render-dataset.json")["split"]},
+        "structured labels": label_splits(files),
+        "rendered labels": label_splits(rendered),
+    }
+    return [f"split: {name} is not entirely held-out" for name, found in named.items() if found != {"held_out"}]
+
+
 def conformance_problems(plan, files, rendered, private_map):
     problems = []
     labels = labels_of(files)
@@ -63,6 +79,7 @@ def conformance_problems(plan, files, rendered, private_map):
     pdfs = json.loads(rendered["render-dataset.json"])["counts"]["invoice_pdfs"]
     if pdfs != sum(1 for c in rows.values() if "pdf_real" in c["paths"]):
         problems.append("plan conformance: rendered invoice PDF count differs from the PDF path runs")
+    problems += split_problems(files, rendered)
     for internal, label in labels.items():
         row = rows.get(ids.get(internal))
         identity = label["identity"]

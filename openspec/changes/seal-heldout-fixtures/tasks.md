@@ -47,6 +47,11 @@ The user approved the plan on November 3, 2026, with safeguards (design D1–D7)
 - [x] 7.1 Document commands, root layout, the commitment, verification, encrypted-backup responsibility, retirement, bounds, and the 019/020 boundary in `synthetic/README.md`, plus the manifest §1 status. Verify the links and run the documented commands with a disposable seed.
 - [x] 7.2 Run the integration checks: 017, 018, and 019 suites, the database test, the container probe, ruff, strict OpenSpec validation, the backlog check, link checks, and `git diff --check`. Record the results in `tasks/xSyncrAI-019.md`.
 
+## 8. Independent review fixes (commit `12e38ac`)
+
+- [x] 8.1 Refuse an existing root, evaluator directory, or seed path that is a symlink or the wrong file type before `init` creates a seed or changes permissions. Verify that refusal leaves no seed at either destination and does not modify the target.
+- [x] 8.2 Record the validated source split in `render-dataset.json`, refuse a source that disagrees with its profile, and check split agreement while sealing. Verify that held-out structured metadata, rendered metadata, and labels agree, and that development bytes and goldens are unchanged.
+
 ## Workflow follow-up
 
 - **Owner-run sealing (not done by the agent):** `init`, `seal --publish`, and `verify` on the private root, then commit `synthetic/heldout/commitments/<version>.json`.

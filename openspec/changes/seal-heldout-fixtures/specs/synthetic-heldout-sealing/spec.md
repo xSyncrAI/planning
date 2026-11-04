@@ -24,6 +24,13 @@ The private root SHALL be an owner-only directory outside the checkout. Sealing 
 - **WHEN** the evaluator tree is readable by group or others
 - **THEN** sealing and verification refuse to continue
 
+### Requirement: Safe existing paths at init
+`init` SHALL refuse an existing root, evaluator directory, or seed path that is a symlink or the wrong file type before it creates a seed or changes any permission.
+
+#### Scenario: Existing symlink at init
+- **WHEN** `init` finds the private root, its evaluator directory, or the seed path is an existing symlink, including a dangling one
+- **THEN** it refuses before writing a seed or changing permissions, leaving no seed at either the root or the link target and the target unmodified
+
 ### Requirement: Separate evaluator and submittable material
 `runtime-inputs/` SHALL hold only documents and ordered ingestion plans with opaque keys. `evaluator/` SHALL hold the seed, labels, targets, plan and sealed-ID mappings, action steps, intermediate fixture trees, and the seal record. No runtime-input file SHALL contain plan or internal IDs, label vocabulary, scenario or family names, layout names, the seed or its digest, or paths into `evaluator/`.
 
@@ -75,7 +82,7 @@ Sealing the same seed with the same code and toolchain fingerprint SHALL reprodu
 - **THEN** both seals and commitments are byte-identical
 
 ### Requirement: Family and split separation
-Families SHALL be computed from concrete business references, not shared files or batches, and SHALL equal the plan's families. The references are shared PO lines and receipts, duplicate candidacy, pricing events, multi-case steps, and near-identical supplier names. Every batch SHALL be single-split.
+Families SHALL be computed from concrete business references, not shared files or batches, and SHALL equal the plan's families. The references are shared PO lines and receipts, duplicate candidacy, pricing events, multi-case steps, and near-identical supplier names. Every batch SHALL be single-split. Structured metadata, rendered metadata, and every structured and rendered label SHALL name the held-out split, and sealing SHALL refuse any disagreement.
 
 #### Scenario: Shared file is not a family link
 - **WHEN** unrelated cases appear in one invoice CSV or batch

@@ -158,6 +158,8 @@ class Source:
         self.root = Path(root)
         self.profile = profile or Profile()
         self.catalogue, self.dataset, self.golden = self.profile.verify(self.root)
+        if self.dataset.get("split") != self.profile.name:
+            _fail("the source split differs from the render profile")
         self.plan_map = self.json("evaluation/plan-map.json")
         self.registry = self.json("evaluation/registry.json")
         self.handoff = self.json("handoff-018.json")
@@ -949,7 +951,7 @@ def generate(source_dir, profile=None):
         {
             "dataset_version": DATASET_VERSION,
             "renderer_version": RENDERER_VERSION,
-            "split": "development",
+            "split": source.dataset["split"],
             "source": {
                 "generator_version": source.dataset["generator_version"],
                 "catalogue_digest": source.dataset["catalogue_digest"],

@@ -9,6 +9,7 @@ from synthetic.heldout import catalogue as heldout_catalogue
 from synthetic.heldout import checks, templates
 from synthetic.heldout.plan import read_plan
 from synthetic.heldout.tests.conftest import fresh_seed
+from synthetic.render import build as render_build
 
 
 @pytest.fixture(scope="module")
@@ -111,3 +112,41 @@ def test_internal_identifier_collision_is_redrawn(built):
     first = g._id("po_number", "PO-", "probe/a", 5, "owner-a")
     again = g._id("po_number", "PO-", "probe/a", 5, "owner-b")  # same draw path, different owner
     assert again != first and g.registry["po_number"][again] == "owner-b"
+
+
+def test_structured_rendered_and_label_splits_all_agree(tree):
+    structured, rendered = tree["structured"], tree["rendered"]
+    structured_labels = [json.loads(d) for r, d in structured.items() if r.startswith("evaluation/labels/")]
+    rendered_labels = [json.loads(d) for r, d in rendered.items() if r.startswith("evaluation/labels/")]
+    assert structured_labels and rendered_labels
+    assert json.loads(structured["dataset.json"])["split"] == "held_out"
+    assert json.loads(rendered["render-dataset.json"])["split"] == "held_out"
+    assert {lb["identity"]["split"] for lb in structured_labels + rendered_labels} == {"held_out"}
+    assert checks.split_problems(structured, rendered) == []
+
+
+@pytest.mark.parametrize(
+    "source, rel",
+    [("structured", "dataset.json"), ("rendered", "render-dataset.json")],
+)
+def test_split_disagreement_in_metadata_is_a_sealing_problem(tree, source, rel):
+    copies = {"structured": dict(tree["structured"]), "rendered": dict(tree["rendered"])}
+    copies[source][rel] = json.dumps({**json.loads(copies[source][rel]), "split": "development"}).encode()
+    assert checks.split_problems(copies["structured"], copies["rendered"]) != []
+
+
+@pytest.mark.parametrize("source", ["structured", "rendered"])
+def test_split_disagreement_in_any_one_label_is_a_sealing_problem(tree, source):
+    for rel in (r for r in tree[source] if r.startswith("evaluation/labels/")):
+        copies = {"structured": dict(tree["structured"]), "rendered": dict(tree["rendered"])}
+        label = json.loads(copies[source][rel])
+        label["identity"]["split"] = "development"
+        copies[source][rel] = json.dumps(label).encode()
+        assert checks.split_problems(copies["structured"], copies["rendered"]) != [], rel
+
+
+def test_render_refuses_a_source_whose_split_differs_from_its_profile(tree):
+    """The held-out structured source must not render under the development profile's name."""
+    profile = render_build.Profile(name="development", verify=lambda _: ({}, {"split": "held_out"}, None))
+    with pytest.raises(render_build.RenderError, match="split differs"):
+        render_build.Source("unused", profile)

@@ -87,8 +87,30 @@ def permission_problems(root):
     return problems
 
 
+def _is_real_directory(path):
+    return stat.S_ISDIR(path.lstat().st_mode)
+
+
+def existing_path_problems(root):
+    """Why an existing root, evaluator directory or seed path is unsafe; never follows a symlink."""
+    evaluator = root / "evaluator"
+    seed = evaluator / "seed"
+    for label, path in (("private root", root), ("evaluator directory", evaluator)):
+        if os.path.lexists(path) and not _is_real_directory(path):
+            return [f"{label} is a symlink or not a directory"]
+        if not os.path.lexists(path):
+            return []
+    if os.path.lexists(seed) and not stat.S_ISREG(seed.lstat().st_mode):
+        return ["evaluator seed path is a symlink or not a regular file"]
+    return []
+
+
 def _mkdir(path):
-    path.mkdir(mode=0o700, parents=False, exist_ok=True)
+    try:
+        path.mkdir(mode=0o700, parents=False)
+    except FileExistsError:
+        if not _is_real_directory(path):
+            raise SealError("refusing a symlink or non-directory in the private root") from None
     path.chmod(0o700)
 
 
@@ -103,13 +125,13 @@ def _write(root, rel, data):
 
 def init(root):
     root = Path(root).expanduser()
-    problems = placement_problems(root)
+    problems = placement_problems(root) + existing_path_problems(root)
     if problems:
         raise SealError("; ".join(problems))
-    root.parent.mkdir(parents=True, exist_ok=True)
-    _mkdir(root)
     if (root / "evaluator" / "seed").exists():
         raise SealError("a seed already exists; refusing to overwrite it")
+    root.parent.mkdir(parents=True, exist_ok=True)
+    _mkdir(root)
     _write(root, "evaluator/seed", secrets.token_bytes(SEED_BYTES))
 
 

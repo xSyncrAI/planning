@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Verified source and preserved 017 output
-Rendering SHALL read only 017 development output that verifies against the committed 017 golden digests, or, through the 019 sealing tool, a held-out source verified by its private seal. It SHALL refuse unverified or modified input, SHALL NOT modify 017 files or goldens, and SHALL write to its own output tree.
+Rendering SHALL read only 017 development output that verifies against the committed 017 golden digests, or, through the 019 sealing tool, a held-out source verified by its private seal. `render-dataset.json` SHALL record the verified source's split, and rendering SHALL refuse a source whose split differs from its profile. It SHALL refuse unverified or modified input, SHALL NOT modify 017 files or goldens, and SHALL write to its own output tree.
 
 #### Scenario: Edited 017 output
 - **WHEN** one 017 output file differs from its golden digest

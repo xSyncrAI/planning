@@ -2,12 +2,12 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Progress (tooling implemented and prepared for independent code review November 3, 2026; owner-run sealing pending) |
+| Status | In Progress (tooling implemented; independent review fixes for commit `12e38ac` prepared for re-review November 3, 2026; owner-run sealing pending) |
 | Phase / scope | Phase 2 / MVP 1 core |
 | Type / priority | Task / P0 |
 | Owner / estimate | Unassigned / Unestimated |
 | Dependencies | xSyncrAI-006 (Done), xSyncrAI-016 (Done), xSyncrAI-017 (Done); reuses xSyncrAI-018 (Done) |
-| OpenSpec change | [`seal-heldout-fixtures`](../openspec/changes/seal-heldout-fixtures/proposal.md) (active, 15/15 tasks) |
+| OpenSpec change | [`seal-heldout-fixtures`](../openspec/changes/seal-heldout-fixtures/proposal.md) (active, 17/17 tasks) |
 
 ## Objective
 
@@ -33,7 +33,7 @@ Details are in the [design](../openspec/changes/seal-heldout-fixtures/design.md)
   - `catalogue.py` assigns seeded internal IDs, redraws on development signatures, and builds steps and transcriptions.
   - `checks.py` covers conformance, families, overlap, leakage, and PDFs.
   - `seal.py` implements guards, `init`, `seal`, the commitment, and `verify`; `__main__.py` is the CLI.
-  - 46 tests, including 4 under `-m containers`.
+  - 64 tests, including 4 under `-m containers`.
 - **017 injection points** (`synthetic/build.py`):
   - `Generator(..., split, reserved, windows, case_pattern)`, with development defaults.
   - Identifier, address, and name draws skip reserved development values and redraw on an internal collision.
@@ -95,6 +95,33 @@ The 12 disposable-database checks:
 - the app, auth, client, sync, and workflow logins and capability roles are denied, and cannot `SET ROLE xs_evaluator`;
 - the app and workflow migrators are denied;
 - no app or workflow dependency on `evaluation` exists.
+
+## Independent review fixes (November 3, 2026)
+
+Independent review of commit `12e38ac` required two fixes. Both were tested with disposable seeds and temporary folders. No real cohort was generated and no real commitment was published.
+
+1. **Seed creation followed an existing symlink.**
+   - **Defect:** with `evaluator` as a symlink, `init` wrote the seed at the link target, including inside the checkout; `seal` rejected the link only afterward. A symlinked root also had its target's permissions changed.
+   - **Fix:** `init` now checks the root, evaluator directory, and seed path without following links, and refuses a symlink or wrong file type before creating anything or changing a permission. `_mkdir` also refuses such a path before `chmod`.
+   - **Regression tests:** root and evaluator symlinks to targets outside the root and inside the Git-ignored `output/` directory, a root below a symlink into the checkout, dangling links, and files in place of directories. They assert no seed at either destination and an unchanged target.
+2. **`render-dataset.json` recorded `split: development` for the held-out profile.**
+   - **Fix:** the file records the verified source's split, `Source` refuses a source that disagrees with its profile, and sealing fails if structured metadata, rendered metadata, or any label is not held-out.
+   - **Preservation:** the development `render-dataset.json` digest still equals its golden (`ac47be5f…`). No golden was regenerated.
+
+Against the `12e38ac` versions of `seal.py` and `render/build.py`, the tests that reproduce the defects fail, including the evaluator-symlink, outside-root symlink, dangling-link, and split cases. Cases the placement guard already refused, such as a root symlink into the checkout, passed before the fix and remain as coverage. All pass with the fixes.
+
+| Re-run check | Result |
+| --- | --- |
+| 017 `generate` and `verify` (temporary folder) | 200 files match the golden |
+| Render `generate` and `verify` (temporary folder) | Tier 1 exact, semantic checks passed; `synthetic/golden` unchanged |
+| `backend/.venv/bin/python -m pytest synthetic/tests` | 113 passed |
+| `synthetic/.venv/bin/python -m pytest synthetic/tests synthetic/render/tests synthetic/heldout/tests` | 246 passed, 4 container tests deselected (113 + 73 + 60) |
+| `synthetic/.venv/bin/python -m pytest synthetic/heldout/tests -m containers` (Docker 24.0.2) | 4 passed |
+| `backend/.venv/bin/python -m database.verify_evaluation` (Docker) | 12/12 checks passed |
+| `backend/.venv/bin/python -m pytest database/tests` | 11 passed |
+| `ruff check` / `ruff format --check` | Clean |
+| `openspec validate seal-heldout-fixtures --strict`, `scripts/render_backlog.py --check`, `git diff --check`, link check of changed Markdown | Valid; matches; clean; 0 link issues |
+| Private-material scan | No seed or sealed artifact in the repository; no `~/.xsyncrai` directory; no test directory left in `output/` |
 
 ## Remaining limits
 
