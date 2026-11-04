@@ -51,6 +51,8 @@ See [proposal](proposal.md). These current facts shape the approach:
 
 The wrapper fixes the project and folder and rejects overrides, including `SYNCRAI_CONFIG_DIR`, `COMPOSE_PROJECT_NAME`, and `COMPOSE_FILE`. `SYNCRAI_DB_ADMIN_URL` is not read. A refusal names the failed check and never prints values.
 
+**Runtime logins stay out until initialization succeeds.** The replacement's `PUBLIC` connect right is revoked before the rename, and no login holds its own grant on the new database. `guarded_initialize` then runs the existing `bootstrap` with only the three migrator logins, migrates, and runs `bootstrap` with every login last, in one transaction. Runtime logins therefore can't connect from the rename until the post-check and every migration have succeeded.
+
 **Fail closed.** An absent, unreadable, malformed, or mismatched item is a refusal, including a claim with no cluster identifier, a claim file with loose permissions, or a failed marker or identifier query. No error path falls through to a write. A private folder that has files but no claim also refuses; only an absent or empty folder starts a new environment.
 
 **Never the ordinary database.** Destructive statements use only the two constants `xsyncrai_demo` and `xsyncrai_demo_next`. A guard rejects any other name, and `xsyncrai` specifically, before a statement is built. The default `xsyncrai` database in the demo cluster is never written or replaced.
@@ -109,7 +111,7 @@ A test counts every table from the catalog, so a new row anywhere fails rather t
 
 | Order | Check | Details |
 | --- | --- | --- |
-| 1 | Dependencies | Docker and Compose, `synthetic/.venv` for fixture work, port numbers, and no ordinary profile in the private folder. Any existing claim and password file must be readable, private, and complete |
+| 1 | Dependencies | `synthetic/.venv` for fixture work, port numbers, and no ordinary profile or journal in the private folder. Any existing claim and password file must be readable, private, and non-empty; the claim's content is checked at step 4. Docker and Compose are probed last, after step 2, so that a fixture failure makes no Docker call |
 | 2 | Fixture inventory | Fresh v0.1 build in a temporary folder, both `verify` steps, the expected file inventory, digests, the evaluator scan, and disjoint organizations. Nothing is published yet |
 | 3 | Services | Demo `postgres`, `api`, and `mailpit` healthy |
 | 4 | Target | Classified read-only as **fresh** (pristine, may be claimed), **claimed** (every D2 proof holds), or **interrupted** (D7). Anything else refuses |
@@ -158,7 +160,9 @@ Publishing replaces `output/demo` only when its own manifest is present or the f
 
 `frontend` and `mailpit` write neither. `frontend` is stopped anyway, because it is a route to `api`, and `mailpit` stays running.
 
-**Quiescence protocol.** `demo.sh reset` acquires the host lock: an atomic `mkdir` in the private folder holding its process ID, removed on exit. A lock whose process no longer exists is replaced. A live one refuses at once, with no waiting. `setup`, `accounts`, and `down` take the same lock.
+**Quiescence protocol.** `demo.sh reset` acquires the host lock: an atomically created symbolic link in the private folder whose value is host, process ID, and process start time, removed only by its owner on exit. A live holder refuses at once, with no waiting. `setup`, `accounts`, and `down` take the same lock.
+
+**A lock can't be stolen from a live process.** Only a holder that is provably gone loses the lock: same host, and either no such process or a different start time, which detects a reused process ID. Anything uncertain counts as live. Judging and replacing a stale lock happens under a second atomic link, `.demo-lock.takeover`, so two operators can't both judge it, and a lock acquired after one judgment can't be overwritten by another. An interrupted takeover refuses and names the file, rather than guessing.
 
 | Step | Action | Failure |
 | --- | --- | --- |
@@ -171,11 +175,11 @@ Publishing replaces `output/demo` only when its own manifest is present or the f
 | 7 | `CREATE DATABASE xsyncrai_demo_next TEMPLATE template0`, add the marker, and `REVOKE CONNECT ... FROM PUBLIC`. A leftover is first removed only if it holds this claim's marker, or is unmarked and has no non-system schema or user table. Any other leftover refuses | Stay fenced |
 | 8 | `DROP DATABASE xsyncrai_demo WITH (FORCE)` | Stay fenced |
 | 9 | `ALTER DATABASE xsyncrai_demo_next RENAME TO xsyncrai_demo`. The comment follows, and the new database is not fenced. No login can connect yet | Rerun renames |
-| 10 | Journal phase `replaced`. **Post-check:** repeat the evidence count and quiet check | Stop before step 11 |
+| 10 | Journal phase `replaced`. **Post-check:** stop services again, because a rerun can arrive after they restarted, then repeat the evidence count and quiet check | Stop before step 11 |
 | 11 | Run the existing `initialize`, which grants connect rights and migrates all three histories | Rerun |
 | 12 | Start the recorded services, delete the journal, and release the lock | Rerun |
 
-**Release** means: lift the fence, restart the recorded services, and delete the journal. The database and files are then unchanged. If the release fails, the journal stays, and a rerun resolves it.
+**Release** means: lift the fence, restart the recorded services, and delete the journal, in that order. The database and files are then unchanged. If any part fails or is interrupted, the journal stays, setup keeps refusing, and a rerun resolves it.
 
 **Why no write can land between step 5 and step 8.**
 - Every container that could write has stopped, and the quiet check runs after the count.
@@ -230,7 +234,7 @@ The same applies to any later story that writes demo files first. 021 adds no re
 
 Destructive tests use only the unique project of `scripts/verify_demo.py` (`xs021-verify-<random>`, with its own temporary folder and volumes). It removes only that project and also creates a second unique project as a neighbor. Fast tests never reach Docker.
 
-Fixed-project wrapper behavior is tested with a stub `docker` on `PATH`, so the real `xsyncrai-demo` is never used. Database steps run on real disposable projects: the harness calls `localdev.demo` functions in a one-shot container with `--entrypoint python`, stepping through phases and performing planted actions at chosen points. The fault hook is a function argument, so no command-line option or environment variable reaches it.
+Wrapper behavior is tested two ways, and the real `xsyncrai-demo` is never used. Stub tests run `scripts/demo.sh` with a stub `docker` on `PATH`. The harness also runs a copy of the real wrapper against real disposable projects, with only its project and folder constants replaced. In that copy alone, `# fault-point` comment lines become a kill or a planted action. Inside a single statement sequence, the harness calls `localdev.demo` functions in a one-shot container with `--entrypoint python`. The fault hook there is a function argument, so no command-line option or environment variable reaches it.
 
 | Area | Test |
 | --- | --- |
@@ -253,7 +257,7 @@ Fixed-project wrapper behavior is tested with a stub `docker` on `PATH`, so the 
 - **[`output/demo` diverges from a later fixture change]** → Each run regenerates and verifies; the manifest records dataset and renderer versions.
 - **[PDF bytes differ on another toolchain]** → Tier 1 and semantic checks still gate; the manifest and status report that tier-2 bytes were not compared.
 - **[A later story writes demo files]** → Reset refuses until that story extends it (D7).
-- **[The real wrapper cannot run against the real project in automation]** → Destructive tests must not use `xsyncrai-demo`. Stub tests cover its command order, and disposable projects cover its database steps. The first real run is a manual step that needs the owner's authorization.
+- **[The real project is not used in automation]** → Destructive tests must not use `xsyncrai-demo`. A copy of the real wrapper runs end to end on disposable projects, differing only in its project and folder constants. The first real run is a manual step that needs the owner's authorization.
 - **[A slow service delays stopping]** → Compose's stop timeout applies. The quiet check decides, so a service still running refuses and releases.
 - **[Lock depends on the process ID]** → Only a process that no longer exists loses the lock. Direct `docker compose` use bypasses the lock, but it cannot pass the fence or the quiet check.
 - **[Marker visible to database logins]** → It is an identity check, not a secret. It grants nothing.

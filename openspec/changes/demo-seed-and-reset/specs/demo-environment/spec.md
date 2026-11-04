@@ -269,8 +269,15 @@ The final evidence count SHALL run after the fence, using read-only mounts, and 
 - **WHEN** a file is planted between the final count and the drop
 - **THEN** the post-replacement count detects it, no login gets access, reset exits non-zero, and the file remains
 
+### Requirement: No runtime connection before initialization succeeds
+From the replacement's rename until the post-check and every migration have succeeded, no runtime login SHALL be able to connect to `xsyncrai_demo`. Runtime logins SHALL receive connect rights only in the final step of initialization. Migration logins MAY connect earlier.
+
+#### Scenario: Interrupted between rename and initialization
+- **WHEN** reset stops after the rename, after the post-check, or during migration
+- **THEN** every runtime login is denied, and `PUBLIC` holds no connect right
+
 ### Requirement: Single operator
-Setup, accounts, reset, and stop SHALL exclude each other through a lock held by the demo command. A live holder SHALL cause an immediate refusal, and a lock whose process no longer exists SHALL be replaced.
+Setup, accounts, reset, and stop SHALL exclude each other through a lock held by the demo command. A live holder SHALL cause an immediate refusal, and a lock whose process provably no longer exists SHALL be replaced. Anything uncertain SHALL count as live, and two operators SHALL NOT both be able to replace a stale lock.
 
 #### Scenario: Concurrent commands
 - **WHEN** reset starts while setup holds the lock, or setup starts during reset
@@ -279,6 +286,14 @@ Setup, accounts, reset, and stop SHALL exclude each other through a lock held by
 #### Scenario: Stale lock
 - **WHEN** the lock's process no longer exists
 - **THEN** the next command replaces the lock and continues normally
+
+#### Scenario: Reused process ID
+- **WHEN** the lock's process ID now belongs to a process with another start time
+- **THEN** the lock counts as stale
+
+#### Scenario: Racing for a stale lock
+- **WHEN** several commands start together against one stale lock
+- **THEN** exactly one proceeds, and the others refuse without changing its lock
 
 ### Requirement: Reset recovery
 A reset interrupted at any step SHALL leave a state that rerunning the same command completes, with no manual repair or force option, and setup SHALL refuse until then. A refusal before the destructive point SHALL restore access and services. After that point, reset SHALL NOT release its old state. Unmarked or foreign databases SHALL refuse.
@@ -294,6 +309,10 @@ A reset interrupted at any step SHALL leave a state that rerunning the same comm
 #### Scenario: Refusal before the destructive point
 - **WHEN** reset refuses at the quiescence or final evidence step
 - **THEN** connections are allowed again, recorded services run, no journal remains, and database content is unchanged
+
+#### Scenario: Interrupted release
+- **WHEN** a release stops after lifting the fence or after restarting services
+- **THEN** the journal remains, setup refuses, and a rerun completes the release
 
 #### Scenario: Fence without a journal
 - **WHEN** `xsyncrai_demo` denies connections and no journal exists

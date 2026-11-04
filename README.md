@@ -44,6 +44,10 @@ Run `./scripts/compose.sh` to build, start, explicitly initialize, and check the
 
 The [Compose setup guide](localdev/README.md) runs built UI/API/workflow images alongside PostgreSQL, Mailpit, ClamAV, and private evidence volumes. It requires Docker/Compose rather than host Node/Python environments. Database initialization is explicit; ordinary startup never migrates. The current diagnostic remains synchronous; worker activation belongs to 039/045. Use the host launcher above for source hot reload.
 
+## Create local demo owners
+
+Run `./scripts/demo.sh setup` for a separate demo environment with two verified synthetic owners and prepared input files. Files are prepared, not submitted, and no intake data is persisted; login, intake, and case handling are not provided yet. `./scripts/demo.sh reset --confirm xsyncrai_demo` replaces only that environment's database. See [Demo environment](localdev/README.md#demo-environment).
+
 ## Read next for your work
 
 | Need | Reference |

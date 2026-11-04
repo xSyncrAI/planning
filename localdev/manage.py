@@ -21,6 +21,26 @@ from psycopg.conninfo import make_conninfo
 
 PRIVATE = Path("/private")
 PROFILE = PRIVATE / ".env.database-compose.json"
+DEMO_CLAIM = "demo-claim.json"
+DEMO_OPERATIONS = (
+    "demo-bootstrap",
+    "demo-preflight",
+    "demo-provision",
+    "demo-accounts",
+    "demo-status",
+    "demo-reset-check",
+    "demo-reset-services",
+    "demo-reset-begin",
+    "demo-reset-fence",
+    "demo-reset-lift",
+    "demo-reset-mark-replacing",
+    "demo-reset-create",
+    "demo-reset-drop",
+    "demo-reset-rename",
+    "demo-reset-mark-replaced",
+    "demo-reset-initialize",
+    "demo-reset-finish",
+)
 
 
 def exclusive(path, value):
@@ -36,19 +56,10 @@ def target():
     return result
 
 
-def prepare(verification=False):
-    PRIVATE.mkdir(mode=0o700, exist_ok=True)
-    os.chmod(PRIVATE, 0o700)
-    if PROFILE.exists():
-        t = target()
-    else:
-        t = Target.generate("postgres", 5432, "xsyncrai")
-        t.save(PROFILE)
-    password = PRIVATE / "postgres-password"
-    if not password.exists():
-        exclusive(password, secrets.token_hex(32))
+def capability_exports(private, t):
+    """Write missing capability files for a target. Existing ones must already match."""
     for purpose in CAPABILITIES:
-        path = PRIVATE / f"{purpose}.json"
+        path = private / f"{purpose}.json"
         payload = dict(
             host=t.host,
             port=t.port,
@@ -60,13 +71,29 @@ def prepare(verification=False):
             exclusive(path, json.dumps(payload) + "\n")
         elif json.loads(path.read_text()) != payload:
             raise ValueError("Existing capability file does not match profile")
-    api_auth = PRIVATE / "api-auth.json"
-    auth_data = (PRIVATE / "auth.json").read_bytes()
+    api_auth = private / "api-auth.json"
+    auth_data = (private / "auth.json").read_bytes()
     if not api_auth.exists():
         exclusive(api_auth, auth_data.decode())
     elif api_auth.read_bytes() != auth_data:
         raise ValueError("API capability export does not match auth profile")
     os.chmod(api_auth, 0o644)
+
+
+def prepare(verification=False):
+    if (PRIVATE / DEMO_CLAIM).exists():
+        raise ValueError("Ordinary preparation refuses a demo private folder")
+    PRIVATE.mkdir(mode=0o700, exist_ok=True)
+    os.chmod(PRIVATE, 0o700)
+    if PROFILE.exists():
+        t = target()
+    else:
+        t = Target.generate("postgres", 5432, "xsyncrai")
+        t.save(PROFILE)
+    password = PRIVATE / "postgres-password"
+    if not password.exists():
+        exclusive(password, secrets.token_hex(32))
+    capability_exports(PRIVATE, t)
     if verification and not (PRIVATE / "verification").exists():
         exclusive(PRIVATE / "verification", str(uuid.uuid4()))
     print("Private Compose profile ready; no database connection or password rotation")
@@ -236,12 +263,24 @@ def main():
             "scanner",
             "seed",
             "retention",
+            *DEMO_OPERATIONS,
         ],
     )
     parser.add_argument("--verification", action="store_true")
     parser.add_argument("--history", choices=HISTORIES, default="app")
     parser.add_argument("--scanner-host", default="scanner")
+    parser.add_argument("--confirm")
+    parser.add_argument("--services", nargs="*", default=[])
     args = parser.parse_args()
+    if args.operation in DEMO_OPERATIONS:
+        from localdev import demo
+
+        return demo.main(
+            args.operation,
+            confirm=args.confirm,
+            services=args.services,
+            origin=os.environ.get("SYNCRAI_DEMO_ORIGIN"),
+        )
     try:
         if args.operation == "prepare":
             prepare(args.verification)

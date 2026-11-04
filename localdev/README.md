@@ -103,6 +103,72 @@ On startup, `scripts/compose.sh` removes recognizable unused legacy `.env.compos
 
 The default Compose topology intentionally has no background workers. Story **039** will activate the application sync worker using the application image and its sync capability; **045** will activate the durable workflow worker using the workflow image. The existing one-shot diagnostic CLI is available separately and is not a background consumer. **023** owns scan-before-parse upload enforcement and **060** owns later minimal business-graph acceptance automation.
 
+## Demo environment
+
+Story [021](../tasks/xSyncrAI-021.md) adds a separate demo environment with two onboarded synthetic owners and prepared input files. It has its own Compose project (`xsyncrai-demo`), private folder (`.env.compose-demo`), PostgreSQL cluster, volumes, ports, and database (`xsyncrai_demo`). The ordinary environment still has no reset, and the demo tooling refuses it. The [design](../openspec/changes/demo-seed-and-reset/design.md) has the full protocol.
+
+```sh
+./scripts/demo.sh setup                            # owners, migrations and prepared files; safe to repeat
+./scripts/demo.sh accounts                         # owners only; needs Docker and no host Python
+./scripts/demo.sh files                            # prepared files only; needs synthetic/.venv and no Docker
+./scripts/demo.sh status                           # owners, verification state and prepared file count
+./scripts/demo.sh reset --confirm xsyncrai_demo    # replaces only xsyncrai_demo
+./scripts/demo.sh down                             # stops services and retains volumes
+```
+
+| Component | Demo host URL / endpoint |
+| --- | --- |
+| UI | http://127.0.0.1:5183/overview |
+| Application API | http://127.0.0.1:8010 |
+| Workflow API | http://127.0.0.1:8011 |
+| PostgreSQL | 127.0.0.1:5443, database `xsyncrai_demo` |
+| Mailpit inbox | http://127.0.0.1:8035 |
+
+Change only port numbers, with `SYNCRAI_DEMO_UI_PORT`, `SYNCRAI_DEMO_API_PORT`, `SYNCRAI_DEMO_WORKFLOW_PORT`, `SYNCRAI_DEMO_DB_PORT`, and `SYNCRAI_DEMO_MAIL_PORT`. The command refuses `SYNCRAI_CONFIG_DIR`, `COMPOSE_PROJECT_NAME`, or `COMPOSE_FILE` values that select another target, and it has no host, database, URL, or force option. The scanner is not started, because nothing is scanned.
+
+**What exists afterward.**
+
+| Where | Content |
+| --- | --- |
+| `xsyncrai_demo` | Only what onboarding writes: users, credentials, organizations, memberships, verification tokens, send events, and pre-login contexts. **No intake data is persisted**, and there are no batches, documents, or cases |
+| `.env.compose-demo` | Private profile, capability exports, claim, and random per-environment passwords in `demo-owners.json`. Passwords are never printed or committed, and they can't sign in until story 012 exists |
+| `output/demo/` | Prepared input files per organization. **They are prepared, not submitted.** Nothing reads them yet |
+
+The owners are `owner@alder-demo.test` (Alder Demo Supply) and `owner@birch-demo.test` (Birch Demo Traders), created through the real registration, email, and verification routes. This command does not provide login, intake, case handling, or an end-to-end workflow.
+
+**Setup.** A preflight checks the private folder and tools, a fresh fixture build, the Docker tools, the target, and account state. The only things that come before the target check are creating a new demo private folder, building images, and starting `postgres`, `mailpit`, and `api`. Migrations, accounts, mail, passwords, and `output/demo` wait until every check passes. Setup refuses, without changing them, demo accounts that were modified, including a stored password hash that no longer matches the saved password.
+
+**Target proof.** Each database write needs the private claim, the database marker, and the matching cluster identifier. Anything absent or different refuses. A cluster can be claimed only when it is pristine, so setup never adopts an existing database.
+
+**Reset.** Reset stops `api`, `workflow`, and `frontend`, checks that no other writer runs, denies all connections to `xsyncrai_demo`, and counts evidence files. It then replaces that one database and checks again before any login gets access. Runtime logins receive connect rights only after all migrations succeed. Reset removes everything in `xsyncrai_demo`, including accounts you added by hand, and reports how many of those it removed. Other databases, roles, volumes, and private files stay as they were. Run `setup` afterward to recreate the owners with the same addresses and passwords.
+
+**Refusals and recovery.**
+
+| Message or situation | What to do |
+| --- | --- |
+| `busy` | Another demo command holds the lock. Wait for it. A lock whose process no longer exists is replaced automatically |
+| `reset incomplete; run reset` | An earlier reset stopped partway. Run reset again; setup and accounts refuse until it finishes |
+| `N evidence files exist` | Reset changed nothing and restored services. It never deletes files; see the handoff below |
+| `evidence files appeared; no login has access` | A file arrived during the replacement. Remove it from the demo volume yourself, then run reset again |
+| `modified demo account` | Run reset, then setup |
+| `retry after about 60 seconds` | The verification resend limit applies. Run the command again after the wait |
+| `a lock takeover was interrupted` | Confirm that no demo command runs, then remove the named file |
+
+**The bound on the race protection.** The stopped services, the database fence, and the lock mean the supported tools can't write between the final file count and the drop. A person deliberately writing into a volume with their own tool during those seconds is detected by the post-check, not prevented.
+
+**Handoff to 022.** Reset refuses while either demo evidence volume holds a file. Before any story writes a demo file, it must extend reset [as the design requires](../openspec/changes/demo-seed-and-reset/design.md#handoff-to-022), and keep the rule that no file is written without a successful database transaction first.
+
+**Removing the demo.** No tool does this. For this project only, stop it and delete its volumes and private folder yourself:
+
+```sh
+SYNCRAI_CONFIG_DIR="$PWD/.env.compose-demo" docker compose --project-name xsyncrai-demo --profile tools down --volumes
+rm -rf .env.compose-demo output/demo
+```
+
+Never use that command with another project name.
+
+**Verification.** `backend/.venv/bin/python scripts/verify_demo.py` runs the disposable acceptance on uniquely named projects and removes only those. It accepts no target, runs a copy of `scripts/demo.sh` with only its project and folder constants replaced, and fails if Docker is unavailable. `backend/.venv/bin/python -m pytest localdev/tests -c localdev/pyproject.toml --rootdir localdev` runs the fast tests with a stub `docker`. Automated tests never use `xsyncrai-demo`.
+
 ## Registration capability
 
 The API receives only `/run/secrets/account_auth`, a read-only export of the auth capability; it receives no migration/admin profile. Preparation preserves the original private `auth.json` (0600) and creates `api-auth.json` (0644) within the private 0700 profile directory so container UID 10001 can read the single mounted file. The directory and other capability files are never mounted into the API. Local/test HTTP account transport is explicitly opted in for loopback UI origins using `SYNCRAI_UI_PORT`. See the [registration guide](../backend/REGISTRATION.md) for real API calls and cleanup. API startup never migrates; use the explicit launcher initialization step.

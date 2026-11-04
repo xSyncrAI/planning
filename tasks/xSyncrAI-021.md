@@ -2,12 +2,12 @@
 
 | Field | Value |
 | --- | --- |
-| Status | To Do (owner decisions approved; review findings R1–R3 on `e85261a` addressed and awaiting re-review; implementation not authorized) |
+| Status | In Progress (independent plan re-review passed at `3a9362b`; owner authorized implementation; implementation review pending) |
 | Phase / scope | Phase 1 / MVP 1 core |
 | Type / priority | Task / P0 |
 | Owner / estimate | Unassigned / Unestimated |
 | Dependencies | xSyncrAI-007, xSyncrAI-010, xSyncrAI-011, xSyncrAI-017, and xSyncrAI-018 (all Done) |
-| OpenSpec change | [`demo-seed-and-reset`](../openspec/changes/demo-seed-and-reset/proposal.md) (active, 0/29 tasks) |
+| OpenSpec change | [`demo-seed-and-reset`](../openspec/changes/demo-seed-and-reset/proposal.md) (active, 29/29 tasks) |
 
 ## Objective
 
@@ -26,7 +26,7 @@ Details are in the [design](../openspec/changes/demo-seed-and-reset/design.md) a
 
 ## Approved decisions (November 3, 2026)
 
-The owner approved [O1–O7](../openspec/changes/demo-seed-and-reset/design.md#owner-decisions), with conditions now in the design and specs. **Implementation is not authorized yet:** it follows a successful independent plan review.
+The owner approved [O1–O7](../openspec/changes/demo-seed-and-reset/design.md#owner-decisions), with conditions now in the design and specs. After the independent plan re-review passed, the owner authorized implementation, with these checkpoints: no runtime database connection between the replacement's rename and a successful post-check and initialization; the journal stays whenever release or recovery is incomplete; stale-lock recovery cannot steal a live process's lock; and coverage of concurrency, interrupted reset, and credential drift stays deterministic. The first real run of `./scripts/demo.sh` needs separate owner authorization.
 
 - **O1:** prepared files satisfy 021's scope. Submission, staging, and reconciliation are out of scope, and nothing may claim that intake data is persisted.
 - **O2:** no empty staging batches.
@@ -42,7 +42,7 @@ The backlog's acceptance text is unchanged. For this story, "synthetic intake da
 
 ## Independent plan review of `e85261a`: changes required
 
-All three findings are addressed in the plan and await re-review. O1–O7 are unchanged, and no login, intake, or reconciliation scope was added.
+All three findings were addressed in the plan. O1–O7 are unchanged, and no login, intake, or reconciliation scope was added. **Independent re-review at `3a9362b`: PASS.** R1, R2, and R3 are closed at the plan level, and the owner authorized implementation under this change.
 
 | Finding | Resolution |
 | --- | --- |
@@ -55,23 +55,77 @@ All three findings are addressed in the plan and await re-review. O1–O7 are un
 - **022:** must extend reset [as the design requires](../openspec/changes/demo-seed-and-reset/design.md#handoff-to-022) before any story writes a demo file, and must keep the rule that no file is written without a successful database transaction first. Until then, reset refuses.
 - **012, 013, 022–024, and 065:** decide how prepared files are later submitted through real routes.
 
+## Implementation
+
+- **Wrapper:** `scripts/demo.sh` has fixed project, folder, and database names, and its quiescence protocol.
+- **Admin side:** `localdev/demo.py` holds target proof, private state, preflight, normal-flow onboarding, and reset steps. `localdev/demo_inventory.py` holds the owners. `localdev/manage.py` gains the operations, and ordinary `prepare` refuses a demo folder.
+- **Host side:** `synthetic/demo/` builds, verifies, copies, and scans prepared inputs.
+- **Tests:** `localdev/tests/test_demo.py`, `localdev/tests/test_demo_wrapper.py`, `synthetic/demo/tests/`, and the disposable acceptance `scripts/verify_demo.py`.
+- **Unchanged:** `compose.yaml`, Dockerfiles, API code, migrations, roles, grants, catalogues, goldens, held-out tooling, and the commitment.
+
+### Refinements found while implementing
+
+These are recorded in the design and specs.
+
+- **Runtime logins (owner checkpoint).** Runtime logins get connect rights only in the last initialization step, after the post-check and every migration. Migrator logins are bootstrapped first.
+- **Lock (owner checkpoint).** The lock is an atomically created symbolic link holding host, process ID, and start time. Only a provably gone holder loses it, and a second atomic link stops two operators from both replacing it.
+- **Target identity.** Acceptance found that reset steps read the claim without checking the profile's target identity. They now prove it first, before any connection.
+- **Post-check.** A rerun can arrive after services restarted, so the post-check stops them again before checking.
+- **Docker probe.** Docker is probed after the fixture build, so a fixture failure makes no Docker call.
+- **Wrapper coverage.** The harness runs a copy of the real wrapper against real disposable projects, with only its project and folder constants replaced. This goes further than the planned stub tests.
+
 ## Verification
 
-Planning checks for the revised plan, recorded November 3, 2026. No implementation test has run, and no environment was started or reset.
+**Baseline before any code change (`3a9362b`), November 3, 2026:** `localdev` 10 passed; `database/tests` 11 passed; `synthetic/tests` 113 passed; 017, render, and held-out suites 246 passed, 4 deselected; adversarial 285 passed. v0.1 and v0.2 `verify` passed in a temporary folder. The digest over all 59 tracked goldens, catalogues, and held-out files was `171c4c9e…8035`. No demo, ordinary, or developer resource was used.
+
+Results below are on Python 3.13.18, ReportLab 4.4.10, Docker 24.0.2, and Compose 2.19.1.
 
 | Check | Result |
 | --- | --- |
-| `openspec validate demo-seed-and-reset --strict` | Valid |
-| `openspec validate --specs --strict` | 20 passed, 0 failed |
-| `openspec status --change demo-seed-and-reset` | 4/4 artifacts done; 0/29 tasks |
-| `python3 scripts/render_backlog.py --check` | Backlog Markdown matches JSON; 021 stays To Do |
-| Local Markdown link and anchor check (tracked and new files) | 169 files, 542 local links, 0 issues |
+| `backend/.venv/bin/python scripts/verify_demo.py` (disposable projects only) | 43 of 43 acceptance checks passed, exit 0. Containers, volumes, and networks equal the baseline listing, and no harness image remained |
+| `backend/.venv/bin/python -m pytest localdev/tests -c localdev/pyproject.toml --rootdir localdev` | 306 passed |
+| `synthetic/.venv/bin/python -m pytest synthetic/demo/tests` | 42 passed |
+| `backend/.venv/bin/python -m pytest database/tests` | 11 passed |
+| `backend/.venv/bin/python -m pytest synthetic/tests` | 113 passed |
+| `synthetic/.venv/bin/python -m pytest synthetic/tests synthetic/render/tests synthetic/heldout/tests` | 246 passed, 4 container tests deselected |
+| `synthetic/.venv/bin/python -m pytest synthetic/heldout/tests -m containers` (Docker) | 4 passed |
+| `synthetic/.venv/bin/python -m pytest synthetic/adversarial/tests` | 285 passed |
+| `backend` `pytest` | 184 passed |
+| 017 and render `verify` in a temporary folder | v0.1: 200 files, tier 1 exact. v0.2: 90 files, tier 1 exact. Semantic checks passed |
+| Fresh v0.1 build for O6 | Matches the approved inventory; PDF bytes matched the recorded golden on this toolchain |
+| `verify_demo.py` with Docker unavailable | Exit 1, not skipped |
+| Unmodified `scripts/compose-verify.sh` | **Fails, exit 1**, the same way at `3a9362b` and on this code: `Invalid account origin port`. See Limits |
+| Scratch copy of `compose-verify.sh` using real free ports, on this code before the last `demo.py` change | Exit 0. Its two `FAIL` lines are its deliberate stopped-workflow and stopped-scanner checks. Later changes did not touch `manage.py` |
+| `ruff check` and `ruff format --check` on `localdev` and `synthetic`; `ruff check` on `scripts/verify_demo.py` | Clean |
+| `openspec validate demo-seed-and-reset --strict`; `openspec validate --specs --strict` | Valid; 20 passed, 0 failed |
+| `openspec list` | 29/29 tasks |
+| `python3 scripts/render_backlog.py --check` | Backlog Markdown matches JSON |
+| Local Markdown link and anchor check (a scratch script, not a repository tool) | 169 files, 547 local links, 0 issues |
 | `git diff --check` | Clean |
-| Diff against `15bfce7` outside this change, this record, the task index, and the backlog dependency lines | Empty |
+| `git diff 3a9362b` | Empty for `compose.yaml`, `backend`, `database`, `agentic-workflow`, `frontend`, ordinary Compose scripts, catalogues, goldens, held-out tooling, render code, and `docs/product` |
+| `git diff 279136c` | Empty for the v0.1 catalogues, goldens, and manifest, `templates.py`, `plan.py`, `seal.py`, and the `v0.1-heldout-1` record |
+| Digest of 59 protected files | Equals the baseline, `171c4c9e…8035` |
+
+**Change after the acceptance run:** one over-long string in `localdev/demo.py` was split for lint. Its parsed AST is identical before and after, so the run still describes this code.
+
+**Not run:** the real `./scripts/demo.sh` against `xsyncrai-demo`, `database.verify_evaluation`, and `database.verify`. Database and API code are byte-identical to `3a9362b`. The private held-out root and `~/.xsyncrai` were not accessed.
+
+| Owner checkpoint | Evidence in `scripts/verify_demo.py` |
+| --- | --- |
+| No runtime connection between rename and successful post-check and initialization | Every runtime login is denied after a kill at the rename and at the post-check, and at faults after migrations and before the final grant. `PUBLIC` holds no connect right |
+| Journal kept when release or recovery is incomplete | A kill after lifting the fence, and one before the release finishes, each keep the journal. Setup refuses until a rerun completes the release |
+| Stale-lock recovery can't steal a live lock | A live holder keeps its lock against reset, setup, accounts, and down. Fast tests cover a reused process ID, uncertain holders, a takeover in progress, and four wrappers racing for one stale lock, where exactly one proceeds |
+| Deterministic coverage | Races use fixed fault points or planted actions, not timing. Credential drift uses a same-parameter Argon2id replacement. Reset kills cover 16 points |
+
+## OpenSpec and backlog state
+
+Spec sync and archive haven't run. 021 stays In Progress, with independent implementation review pending.
 
 ## Limits
 
-- **Not implemented or independently reviewed.** The plan's tests do not exist yet, and the revised plan is awaiting review.
-- **Real wrapper run not automated.** Destructive tests must not use `xsyncrai-demo`, so the first real `./scripts/demo.sh` run is a manual step that needs the owner's authorization.
+- **Implementation review pending.** No independent reviewer has seen this implementation. 021 is not Done.
+- **Real demo project never run.** Destructive tests must not use `xsyncrai-demo`. A copy of the wrapper ran on disposable projects, differing only in its project and folder constants. Its fixed default ports, and the first real `./scripts/demo.sh` run, are still unexercised and need the owner's authorization.
+- **`compose-verify.sh` already fails.** The unmodified script fails the same way at `3a9362b`, because it publishes UI port `0` and the API refuses that account origin (`Invalid account origin port`). It predates this story and was not changed. A scratch copy using real free ports passed on this code.
+- **Interrupted lock takeover.** A crash during the brief takeover step leaves a file that refuses further commands and names itself, so it needs a manual check and removal.
+- **Local test runs.** `.pytest_cache` under `localdev` and stale bytecode are scanned by the existing held-out isolation test, so demo tests avoid spelling forbidden names in test IDs or compiled constants.
 - **Quiescence bound.** A developer deliberately writing into a volume with their own tool during a reset is detected, not prevented.
-- **Read-only inspection.** Fixture observations came from the existing ignored `output/synthetic/v0.1/` tree. Implementation must re-prove them from a fresh build.

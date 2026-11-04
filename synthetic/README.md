@@ -191,6 +191,23 @@ synthetic/.venv/bin/python -m pytest synthetic/adversarial/tests         # dispo
 - **The email-removal comparison shows fixture consistency only.** It proves that authored expectations do not depend on message text. It is not evidence of runtime or model safety, since no service, rule, or model runs in it. That evidence belongs to 049, 050, and 064.
 - **Rule-boundary controls.** DC83, DC84, and DC93 show what current rules state, including limitation L3. They are not claims that those outcomes are safe in production.
 
+## Prepared demo inputs (xSyncrAI-021)
+
+`synthetic/demo/` prepares input files for the [demo environment](../localdev/README.md#demo-environment). **The files are prepared, not submitted:** nothing uploads them, and no intake data is persisted. Actual submission waits for stories 012, 013, and 022–024.
+
+| Organization | Source | Files |
+| --- | --- | --- |
+| `alder` | v0.1 DB1 CSV run, initial occurrence only | 4 CSV and 2 EML |
+| `birch` | v0.1 DB2 PDF run | 3 CSV and 1 invoice PDF |
+
+- **Fresh build.** Each run generates and verifies 017 and render output in a temporary folder, through the existing commands. If verification or the expected inventory fails, it stops and writes nothing. It never rewrites a golden, and it does not substitute another batch.
+- **Allowlist.** Only the files that the selected plan names are copied, and each must match its plan's digest. DB1's scripted later occurrence is excluded. `plan-map.json` is read to find the batch folder, and no evaluation file is copied.
+- **Scan.** Output is scanned with the renderer's `leak_problems` for plan, batch, and step identifiers, label vocabulary, and the development seed and its ID. A file that the manifest doesn't list also fails. The two organizations must share no identifier.
+- **Output.** `output/demo/` is Git-ignored and outside every Docker build context and mount, so services can't reach it. The command refuses to replace content that it did not write.
+- **Toolchain.** The manifest records `pdf_bytes_compared_with_golden`. It is `false` when this toolchain's PDF bytes could not be compared with the recorded ones.
+
+This package uses only the public v0.1 development dataset. It has no dataset, seed, split, or held-out option, and it imports nothing from `synthetic.heldout`. Run it through `./scripts/demo.sh files`. Its tests are in `synthetic/demo/tests` (`synthetic/.venv/bin/python -m pytest synthetic/demo/tests`).
+
 ## Held-out sealing (xSyncrAI-019)
 
 `synthetic/heldout/` generates and seals the held-out acceptance cohort planned in manifest §7.2, §7.3, and §9.
