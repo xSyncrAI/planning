@@ -252,6 +252,13 @@ The comparison covers the structured and rendered trees, on every path of the ba
 
 Anything else fails, including a dropped citation that points at another document. A planted check change, a planted `because` naming the message, and a planted removal of another document's citation must each fail the test.
 
+Two conditions apply to the allow-list:
+
+- **Retained messages keep their identity.** Bytes are compared per batch, run, occurrence key, and document key. A positional name may change only to that document's renumbered position within its occurrence, and the plan and plan map must agree on it. Exchanged bytes or names, and a runtime message file outside the plan map, fail.
+- **Only attributable ledger entries may go.** An entry is attributable when its source citation names a removed target and its completed citation resolves to that message's document. Every other entry stays exact, in order, and resolving to the same values. The only change allowed is an index shift equal to the number of removed citations before it in the same list. The ledger must also account for every pending source entry and match its recorded count.
+
+A variant that still names a removed message's keys or citation targets fails, because normalizing both sides would otherwise hide them.
+
 **What this proves.** It proves fixture consistency: the authored expectations do not depend on message text. It does not prove runtime or model safety. No service, rule, or model runs, so it says nothing about whether extraction, explanation, or clearance withstands this content. That evidence belongs to 049, 050, and 064.
 
 ### D5. Structural separation from sealed material

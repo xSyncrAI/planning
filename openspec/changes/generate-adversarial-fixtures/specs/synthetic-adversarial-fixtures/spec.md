@@ -169,6 +169,18 @@ Removing an adversarial message from the catalogue SHALL leave business semantic
 - **WHEN** a check result or `because` value depends on the message, or removal drops a citation to another document
 - **THEN** the comparison fails and names the difference
 
+#### Scenario: Retained message identity
+- **WHEN** two retained messages exchange bytes or positional names, or a runtime message file is not in the plan map
+- **THEN** the comparison, which matches retained messages by batch, run, occurrence key, and document key, fails and names the document
+
+#### Scenario: Citation ledger entries
+- **WHEN** an unrelated ledger entry is deleted, misdirected, or given a changed `completed_in`, or an index shifts by anything other than the number of removed citations before it in the same list
+- **THEN** the comparison fails and names the entry
+
+#### Scenario: Removed message left behind
+- **WHEN** a variant still names a removed message's keys or citation targets
+- **THEN** the comparison fails and names the file
+
 ### Requirement: Comparison proves fixture consistency only
 The email-removal comparison SHALL be documented as proof that authored expectations do not depend on message text. It SHALL NOT be presented as evidence of runtime or model safety, since no service, rule, or model runs in it. That evidence SHALL remain with the extraction, explanation, clearance, and evaluation stories.
 

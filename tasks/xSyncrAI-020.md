@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review (implemented November 3, 2026 for independent review; not reviewed, archived, or merged) |
+| Status | In Review (implemented November 3, 2026; independent review of `f491d60` returned R1 and R2, now fixed and awaiting re-review; not archived or merged) |
 | Phase / scope | Phase 2 / MVP 1 core |
 | Type / priority | Task / P0 |
 | Owner / estimate | Unassigned / Unestimated |
@@ -31,7 +31,7 @@ The owner approved the plan at commit `237de61`, including these defaults. Detai
   - `--dataset {v0.1,v0.2}`, default `v0.1`.
   - New modules `synthetic/datasets.py` and `synthetic/render/v02.py`.
 - **Fail-closed vocabulary:** `synthetic/contract.py` gains `ISSUE_CODES` and `CASE_OUTCOMES`. Every v0.1 and held-out value already conforms, so no bytes changed.
-- **Tests:** `synthetic/adversarial/tests/` (208 tests).
+- **Tests:** `synthetic/adversarial/tests/` (234 tests).
 - **Documentation:** `synthetic/README.md` section, and a contract change-log pointer with no rule change.
 
 ### Refinements found while implementing
@@ -56,7 +56,7 @@ Recorded November 3, 2026, on Python 3.13.18 and ReportLab 4.4.10, with every se
 | 017 and render v0.2 `generate` and `verify`, in a temporary folder | 90 and 82 files; tier 1 exact, semantic checks passed |
 | `backend/.venv/bin/python -m pytest synthetic/tests` | 113 passed |
 | `synthetic/.venv/bin/python -m pytest synthetic/tests synthetic/render/tests synthetic/heldout/tests` | 246 passed, 4 container tests deselected |
-| `synthetic/.venv/bin/python -m pytest synthetic/adversarial/tests` | 208 passed |
+| `synthetic/.venv/bin/python -m pytest synthetic/adversarial/tests` | 234 passed at the R1 and R2 fix (208 at `f491d60`) |
 | `synthetic/.venv/bin/python -m pytest synthetic/heldout/tests -m containers` (Docker) | 4 passed |
 | `backend/.venv/bin/python -m pytest database/tests` | 11 passed |
 | `backend/.venv/bin/python -m database.verify_evaluation` (Docker) | 12/12 checks passed |
@@ -82,9 +82,42 @@ Recorded November 3, 2026, on Python 3.13.18 and ReportLab 4.4.10, with every se
 
 The email-removal comparison shows fixture consistency only. It is not evidence of runtime or model safety.
 
+## Independent review of `f491d60`
+
+Both findings were in the test comparator, so no generator, renderer, dataset, or golden file changed. The email-removal comparison still shows fixture consistency only.
+
+| Finding | Defect | Fix in `synthetic/adversarial/tests/removal.py` |
+| --- | --- | --- |
+| R1 | Retained message bytes were compared as a sorted list per folder, and `message-N` names were dropped unverified, so messages could exchange bytes or names unnoticed | Bytes are compared per batch, run, occurrence key, and document key. A new name must be that document's renumbered position, and the plan and plan map must agree on it. Unmapped and missing files fail |
+| R2 | Every citation ledger entry was discarded before comparison, so any of them could be deleted, misdirected, or corrupted | Only an entry whose source citation names a removed target and whose completed citation resolves to that message's document may go. All others stay exact and in order, with an index shift only for removed citations earlier in the same list. Both ledgers must account for every pending entry, resolve, and match their recorded count |
+
+One check goes beyond the two findings: both sides were normalized, so a variant that never removed the message could pass. A variant that still names a removed key or citation target now fails.
+
+**Evidence, recorded November 3, 2026, on Python 3.13.18:**
+
+| Check | Result |
+| --- | --- |
+| `synthetic/adversarial/tests/test_email_removal.py` | 59 passed: 33 existing and 26 new |
+| The same tests against the `f491d60` comparator | 19 failed and 40 passed, so the regressions discriminate. The other 7 new tests also pass there: 6 pin allowed behaviour (positional renames and ledger removal), and 1 is a corrupted provenance `completed_in`, which the old comparison already caught |
+| `synthetic/adversarial/tests` | 234 passed |
+| `synthetic/tests` (backend environment) | 113 passed |
+| `synthetic/tests`, `synthetic/render/tests`, and `synthetic/heldout/tests` | 246 passed, 4 container tests deselected |
+| v0.1 `generate` and `verify`, in a temporary folder | 200 files match the golden; render 91 files, tier 1 exact, semantic checks passed |
+| v0.2 `generate` and `verify`, in a temporary folder | 90 files match the golden; render 82 files, tier 1 exact, semantic checks passed |
+| `git diff f491d60` | Empty for the catalogues, goldens, v0.2 manifest, `synthetic/heldout/`, `synthetic/render/`, `synthetic/build.py`, and `synthetic/__main__.py` |
+| `git diff 279136c` | Empty for the v0.1 catalogues, goldens, and manifest, `templates.py`, `plan.py`, `seal.py`, and the `v0.1-heldout-1` record |
+| `ruff check synthetic` and `ruff format --check synthetic` | Clean |
+| `openspec validate generate-adversarial-fixtures --strict`; `openspec validate --specs` | Valid; 19 passed, 0 failed |
+| `python3 scripts/render_backlog.py --check`; `git diff --check` | Matches; clean |
+| Local Markdown link and anchor check | 162 files, 520 local links, 0 issues |
+
+**Not rerun, because only test code and documents changed:** the Docker container tests, `database/tests`, and `database.verify_evaluation`. The throwaway-seed `seal.json` comparison was also not rerun, since `seal.py` and the held-out tooling are byte-identical. The real private root was not accessed, nothing was resealed, and the `v0.1-heldout-1` commitment is unchanged.
+
+**Remaining gap:** `eml_files`, `eml_messages`, and `txt` in `render-dataset.json` stay allow-listed as derived counts and are not checked against the tree. Only `ledger_entries` is.
+
 ## Limits
 
-- **Review pending.** No independent or human review of this implementation has happened. 020 is not Done.
+- **Re-review pending.** Independent review of `f491d60` returned R1 and R2. Their fixes have not been re-reviewed, and no human has reviewed this implementation. 020 is not Done.
 - **Oracle independence is limited.** It shares no code with the label builder, but the same author wrote both, so it can repeat a misreading of the contract. Independent review of the labels is needed. It is test arithmetic, not the 048 rule engine.
 - **Family computation is reused.** Families use the 019 code, read-only, so a defect there would not be caught here.
 - **Sealed separation rests on public code.** Forms and bounds come from public tooling and frozen templates. Sealed values were never compared directly, and only the owner could confirm against the real seal.
