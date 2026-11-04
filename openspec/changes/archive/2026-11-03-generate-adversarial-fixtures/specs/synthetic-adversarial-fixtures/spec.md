@@ -177,6 +177,10 @@ Removing an adversarial message from the catalogue SHALL leave business semantic
 - **WHEN** an unrelated ledger entry is deleted, misdirected, or given a changed `completed_in`, or an index shifts by anything other than the number of removed citations before it in the same list
 - **THEN** the comparison fails and names the entry
 
+#### Scenario: Message and file counts
+- **WHEN** `eml_files`, `eml_messages`, or `txt` on either side differs from that side's files and message mappings, or the variant's differ from the base by anything other than the removed documents
+- **THEN** the comparison fails and names the count, keeping one-per-run file copies distinct from unique messages
+
 #### Scenario: Removed message left behind
 - **WHEN** a variant still names a removed message's keys or citation targets
 - **THEN** the comparison fails and names the file

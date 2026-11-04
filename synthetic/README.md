@@ -153,7 +153,7 @@ synthetic/.venv/bin/ruff check synthetic && synthetic/.venv/bin/ruff format --ch
 `v0.2` is an additive development dataset of repeated and adversarial exceptions. It holds new cases only, under the unchanged rules of fixture contract v0.1.
 
 - **Inventory:** [manifest v0.2](../docs/product/xSyncrAI-Fixture-Manifest-v0.2.md), with 30 cases (DC70–DC99), 1 file control (FC02), 8 batches, 18 computed families, and 1 split lock.
-- **Plan:** OpenSpec change [`generate-adversarial-fixtures`](../openspec/changes/generate-adversarial-fixtures/design.md).
+- **Plan:** OpenSpec change [`generate-adversarial-fixtures`](../openspec/changes/archive/2026-11-03-generate-adversarial-fixtures/design.md).
 - **Story record:** [xSyncrAI-020](../tasks/xSyncrAI-020.md).
 
 ### Commands

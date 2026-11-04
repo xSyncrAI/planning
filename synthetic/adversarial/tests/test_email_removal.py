@@ -352,6 +352,137 @@ def test_planted_ledger_count_mismatch_fails(base, variants):
     assert any("counts 1 entries" in p for p in _message_problems(base, variant, planted, {"E90A"}))
 
 
+# Literal on purpose: 14 file copies of 9 messages, because DB27's five EML messages are ingested in both runs.
+BASE_COUNTS = {"eml_files": 14, "eml_messages": 9, "txt": 1}
+COUNTS_AFTER = {
+    ("E85",): {"eml_files": 13, "eml_messages": 8, "txt": 1},
+    ("E90A",): {"eml_files": 12, "eml_messages": 8, "txt": 1},
+    ("E90B",): {"eml_files": 12, "eml_messages": 8, "txt": 1},
+    ("E90A", "E90B"): {"eml_files": 10, "eml_messages": 7, "txt": 1},
+    ("E91",): {"eml_files": 12, "eml_messages": 8, "txt": 1},
+    ("E92",): {"eml_files": 12, "eml_messages": 8, "txt": 1},
+    ("E93",): {"eml_files": 12, "eml_messages": 8, "txt": 1},
+    ("E94",): {"eml_files": 13, "eml_messages": 8, "txt": 1},
+    ("F02",): {"eml_files": 14, "eml_messages": 9, "txt": 0},
+}
+COUNT_FIELDS = sorted(BASE_COUNTS)
+
+
+def _counts(rendered):
+    return json.loads(rendered["render-dataset.json"])["counts"]
+
+
+def _with_count(rendered, field, value):
+    return _labels_edit(rendered, "render-dataset.json", lambda v: v["counts"].update({field: value}))
+
+
+def _count_problem(problems, side, field):
+    return [p for p in problems if p.startswith(f"{side} render-dataset counts/{field}:")]
+
+
+def test_base_counts_separate_file_copies_from_messages(base):
+    assert {field: _counts(base[1])[field] for field in COUNT_FIELDS} == BASE_COUNTS
+
+
+@pytest.mark.parametrize("messages", CASES, ids="+".join)
+def test_count_changes_are_those_the_removal_justifies(messages, variants):
+    assert set(COUNTS_AFTER) == set(CASES)
+    recorded = _counts(variants[messages][1])
+    assert {field: recorded[field] for field in COUNT_FIELDS} == COUNTS_AFTER[messages]
+
+
+@pytest.mark.parametrize("value", [999, 0, -1, None, "14"], ids=repr)
+@pytest.mark.parametrize("field", COUNT_FIELDS)
+def test_planted_variant_count_fails(field, value, base, variants):
+    variant = variants[("E90A",)]
+    problems = _message_problems(base, variant, _with_count(variant[1], field, value), {"E90A"})
+    assert _count_problem(problems, "variant", field)
+    assert not _count_problem(problems, "base", field)
+
+
+@pytest.mark.parametrize("value", [999, 0, -1, None, "14"], ids=repr)
+@pytest.mark.parametrize("field", COUNT_FIELDS)
+def test_planted_base_count_fails(field, value, base, variants):
+    variant = variants[("E90A",)]
+    assert compare(base, variant, {"E90A"}) == []
+    problems = compare((base[0], _with_count(base[1], field, value)), variant, {"E90A"})
+    assert _count_problem(problems, "base", field)
+    assert not _count_problem(problems, "variant", field)
+
+
+@pytest.mark.parametrize("field", COUNT_FIELDS)
+def test_planted_count_on_both_sides_fails(field, base, variants):
+    """Normalizing the field away made this pass: equal, wrong values on both sides."""
+    variant = variants[("E90A",)]
+    problems = compare(
+        (base[0], _with_count(base[1], field, 999)),
+        (variant[0], _with_count(variant[1], field, 999)),
+        {"E90A"},
+    )
+    assert _count_problem(problems, "base", field) and _count_problem(problems, "variant", field)
+
+
+@pytest.mark.parametrize("field", COUNT_FIELDS)
+def test_deleted_count_fails(field, base, variants):
+    variant = variants[("E90A",)]
+    planted = _labels_edit(variant[1], "render-dataset.json", lambda v: v["counts"].pop(field))
+    assert _count_problem(_message_problems(base, variant, planted, {"E90A"}), "variant", field)
+
+
+def test_unchanged_count_after_removal_fails(base, variants):
+    """The base's value is wrong on the variant: removing E90A takes away two EML copies."""
+    variant = variants[("E90A",)]
+    planted = _with_count(variant[1], "eml_files", BASE_COUNTS["eml_files"])
+    assert _count_problem(_message_problems(base, variant, planted, {"E90A"}), "variant", "eml_files")
+
+
+def test_counting_a_message_as_one_file_fails(base, variants):
+    """E90A leaves two file copies but one message, so the two counts cannot be exchanged."""
+    variant = variants[("E90A",)]
+    wrong_files = _with_count(variant[1], "eml_files", BASE_COUNTS["eml_files"] - 1)
+    wrong_messages = _with_count(variant[1], "eml_messages", BASE_COUNTS["eml_messages"] - 2)
+    assert _count_problem(_message_problems(base, variant, wrong_files, {"E90A"}), "variant", "eml_files")
+    assert _count_problem(_message_problems(base, variant, wrong_messages, {"E90A"}), "variant", "eml_messages")
+
+
+def test_count_lowered_to_match_a_deleted_retained_file_fails(base, variants):
+    """The record agrees with the tree here, so only the justification from the base can expose it."""
+    variant = variants[("E90A",)]
+    token, okey, documents = _run_documents(variant[1], "DB27", "csv")
+    planted = dict(variant[1])
+    del planted[f"runtime/{token}/{okey}/{documents['E91']['file_name']}"]
+    planted = _with_count(planted, "eml_files", _counts(variant[1])["eml_files"] - 1)
+    problems = _message_problems(base, variant, planted, {"E90A"})
+    assert not _count_problem(problems, "variant", "eml_files")
+    assert "variant counts/eml_files: files and mappings give 11, removal justifies 12" in problems
+
+
+def test_stray_file_outside_runtime_is_counted(base, variants):
+    variant = variants[("F02",)]
+    planted = {**variant[1], "evaluation/stray.txt": b"stray"}
+    problems = _message_problems(base, variant, planted, {"F02"})
+    assert _count_problem(problems, "variant", "txt")
+    assert "variant counts/txt: files and mappings give 1, removal justifies 0" in problems
+
+
+def _relabel_listing(rendered, run, message, other):
+    def mutate(value):
+        for occurrence in value["batches"]["DB27"]["runs"][run]["occurrences"]:
+            for document in occurrence["documents"]:
+                if document.get("message") == message:
+                    document["message"] = other
+
+    return _labels_edit(rendered, "evaluation/plan-map.json", mutate)
+
+
+def test_message_map_disagreeing_with_run_listing_fails(base, variants):
+    variant = variants[("E90A",)]
+    planted = _relabel_listing(variant[1], "pdf", "E91", "E92")
+    problems = _message_problems(base, variant, planted, {"E90A"})
+    assert any(p.startswith("variant run listing E92/DB27/pdf") and "not in the message map" in p for p in problems)
+    assert any(p.startswith("variant message map E91/DB27/pdf") and "not in the run listings" in p for p in problems)
+
+
 def test_module_states_what_the_comparison_does_not_prove():
     from synthetic.adversarial.tests import test_email_removal
 

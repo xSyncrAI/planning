@@ -18,7 +18,7 @@ The generator's public catalogues, command line, and outputs SHALL cover only de
 - **THEN** the v0.2 options are inactive, and v0.1 output matches its golden digests byte for byte
 
 ### Requirement: Generation command line
-`generate` SHALL write the selected dataset to an empty or new output directory, defaulting to its version folder under the Git-ignored `output/synthetic/`, and SHALL refuse a non-empty directory. `verify` SHALL compare an output directory with that dataset's golden digests without writing. `describe` SHALL print counts and version metadata without labels. `--dataset` SHALL accept only `v0.1`, the default, and `v0.2`. Every run SHALL record the dataset version, generator version, catalogue digest, and seed identifier in `dataset.json`.
+`generate` SHALL write the selected dataset to an empty or new directory, by default its version folder under the Git-ignored `output/synthetic/`, refusing a non-empty one. `verify` SHALL compare a directory with that dataset's golden digests without writing. `describe` SHALL print counts and version metadata without labels. `--dataset` SHALL accept only `v0.1`, the default, and `v0.2`. Each run SHALL record dataset and generator versions, catalogue digest, and seed ID in `dataset.json`.
 
 #### Scenario: Non-empty target
 - **WHEN** `generate` targets a directory that already contains files

@@ -50,7 +50,7 @@ The owner approved this plan and the proposed defaults P1–P3 at commit `237de6
 
 ## Workflow follow-up
 
-- Independent review of the implementation and generated labels; owner review of the missing-rule register. Findings R1 and R2 on `f491d60` are fixed in the 5.1 comparison and await re-review; results are in `tasks/xSyncrAI-020.md`.
-- Spec sync and archive after review.
+- Independent review of the implementation and generated labels; owner review of the missing-rule register. Independent re-review closed findings R1 and R2 on `f491d60`. A later fix of the 5.1 comparison's count gap awaits independent re-review; results are in `tasks/xSyncrAI-020.md`.
+- Spec sync and archive: done on the owner's instruction, with the count-gap fix still pending independent re-review; see `tasks/xSyncrAI-020.md`.
 - If the owner later wants held-out coverage, plan it separately with a revised public manifest and an owner-sealed new version.
 - Handoffs: 048 (rules against v0.1 and v0.2), 049 and 050 (hostile-evidence handling), 064 (reporting cohorts separately), 067 (group eligibility, G1 and G5).

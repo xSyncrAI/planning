@@ -14,6 +14,7 @@ from synthetic.render.v02 import NOTICE_TARGETS
 CITATION_TARGETS = {message: target for target, message in NOTICE_TARGETS.items()}
 CITATION_POINTER = re.compile(r"^(?P<citations>.*/citations)/(?P<index>\d+)$")
 MESSAGE_FILE = re.compile(r"^message-\d+\.eml$")
+EVIDENCE_COUNTS = ("eml_files", "eml_messages", "txt")
 
 
 def without_messages(cat, messages):
@@ -154,8 +155,9 @@ def _normalize_rendered(tree, keys, targets, messages):
         elif path == "render-dataset.json":
             value = json.loads(data)
             value["source"].pop("catalogue_digest")
-            for field in ("eml_files", "eml_messages", "txt", "ledger_entries"):
-                value["counts"].pop(field)
+            for field in EVIDENCE_COUNTS:  # validated before normalization by _count_problems
+                value["counts"].pop(field, None)
+            value["counts"].pop("ledger_entries")  # validated by _ledger_consistency_problems
             out[path] = value
         elif path == "evaluation/plan-map.json":
             out[path] = _message_documents(json.loads(data), keys)
@@ -435,11 +437,94 @@ def _without_csv_copies(structured, rendered, problems):
     return out
 
 
+def _run_messages(tree):
+    """Every message copy the run listings map: (message, batch, run, occurrence key, document key), with file name."""
+    plan_map = json.loads(tree["evaluation/plan-map.json"])
+    copies = {}
+    for name, batch in plan_map["batches"].items():
+        for run_name, run in batch["runs"].items():
+            for occurrence in run["occurrences"]:
+                for document in occurrence["documents"]:
+                    if "message" in document:
+                        copy_id = (
+                            document["message"],
+                            name,
+                            run_name,
+                            occurrence["occurrence_key"],
+                            document["document_key"],
+                        )
+                        copies[copy_id] = (batch["token"], document["file_name"])
+    return copies
+
+
+def _derived_counts(tree):
+    """Counted here from the tree, not from the renderer: an EML or TXT file is one copy per run, while
+    `eml_messages` counts a message once, however many runs ingest it, and only if a mapped file exists."""
+    held = set()
+    for (message, _, _, okey, _), (token, name) in _run_messages(tree).items():
+        if name.endswith(".eml") and f"runtime/{token}/{okey}/{name}" in tree:
+            held.add(message)
+    return {
+        "eml_files": sum(1 for path in tree if path.endswith(".eml")),
+        "eml_messages": len(held),
+        "txt": sum(1 for path in tree if path.endswith(".txt")),
+    }
+
+
+def _justified_counts(base_rendered, keys):
+    """The variant's counts as the base's mapped copies predict them, once the removed documents are gone."""
+    kept = [(copy_id[0], file[1]) for copy_id, file in _run_messages(base_rendered).items() if copy_id[4] not in keys]
+    return {
+        "eml_files": sum(1 for _, name in kept if name.endswith(".eml")),
+        "eml_messages": len({message for message, name in kept if name.endswith(".eml")}),
+        "txt": sum(1 for _, name in kept if name.endswith(".txt")),
+    }
+
+
+def _mapping_agreement_problems(side, tree):
+    """The two plan-map views of a message, its `messages` entries and the run listings, must agree."""
+    plan_map = json.loads(tree["evaluation/plan-map.json"])
+    declared = {
+        (message, entry["batch"], entry["run"], entry["occurrence_key"], entry["document_key"])
+        for message, entries in plan_map["messages"].items()
+        for entry in entries
+    }
+    listed = set(_run_messages(tree))
+    return [f"{side} message map {'/'.join(item)}: not in the run listings" for item in sorted(declared - listed)] + [
+        f"{side} run listing {'/'.join(item)}: not in the message map" for item in sorted(listed - declared)
+    ]
+
+
+def _count_problems(base_rendered, variant_rendered, keys):
+    """Each side's recorded counts must equal its own files and mappings, and the variant's own counts may differ
+    from the base's only by what the removed documents justify."""
+    problems = []
+    derived = {}
+    for side, tree in (("base", base_rendered), ("variant", variant_rendered)):
+        problems += _mapping_agreement_problems(side, tree)
+        derived[side] = _derived_counts(tree)
+        recorded = json.loads(tree["render-dataset.json"])["counts"]
+        for field in EVIDENCE_COUNTS:
+            if recorded.get(field) != derived[side][field]:
+                problems.append(
+                    f"{side} render-dataset counts/{field}: records {recorded.get(field)}, "
+                    f"files and mappings give {derived[side][field]}"
+                )
+    justified = _justified_counts(base_rendered, keys)
+    for field in EVIDENCE_COUNTS:
+        if derived["variant"][field] != justified[field]:
+            problems.append(
+                f"variant counts/{field}: files and mappings give {derived['variant'][field]}, "
+                f"removal justifies {justified[field]}"
+            )
+    return problems
+
+
 def compare(base, variant, messages):
     """`base` and `variant` are (structured, rendered). Returns differences outside the allow-list."""
     keys = removed_keys(base[0], base[1], messages)
     targets = {CITATION_TARGETS[m] for m in messages if m in CITATION_TARGETS}
-    problems = []
+    problems = _count_problems(base[1], variant[1], keys)
     base = (base[0], _without_csv_copies(base[0], base[1], problems))
     variant = (variant[0], _without_csv_copies(variant[0], variant[1], problems))
     for side, normalize in ((0, _normalize_structured), (1, _normalize_rendered)):

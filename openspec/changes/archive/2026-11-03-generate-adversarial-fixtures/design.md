@@ -4,7 +4,7 @@
 
 See [proposal.md](proposal.md) for motivation. These facts shape the approach:
 
-- **Authority.** [Contract v0.1](../../../docs/product/xSyncrAI-Fixture-Contract-v0.1.md) §10–§14 owns the rules. §15 and §17.3 assign the combinations in this story to 020 but define no new rule for them.
+- **Authority.** [Contract v0.1](../../../../docs/product/xSyncrAI-Fixture-Contract-v0.1.md) §10–§14 owns the rules. §15 and §17.3 assign the combinations in this story to 020 but define no new rule for them.
 - **Hard-coded version.** `synthetic/__init__.py` fixes `DATASET_VERSION = "v0.1"`. `synthetic/build.py` and `synthetic/render/build.py` write it into labels and metadata, and the render golden and verifier assume it.
 - **Sealed cohort.** The `v0.1-heldout-1` seal records digests of `templates.py`, the v0.1 manifest, and the development catalogue. A later owner reseal reproduces its commitment only if those inputs stay byte-identical. None of them has changed since the sealing commit `9272bb4`.
 - **Same identity forms.** Held-out generation uses the 017 identifier forms, the same key and Message-ID lengths, and the v0.1 vocabulary. A new development value in that space could collide with a sealed value, and nobody could check, because the private root must stay unread.
@@ -256,6 +256,7 @@ Two conditions apply to the allow-list:
 
 - **Retained messages keep their identity.** Bytes are compared per batch, run, occurrence key, and document key. A positional name may change only to that document's renumbered position within its occurrence, and the plan and plan map must agree on it. Exchanged bytes or names, and a runtime message file outside the plan map, fail.
 - **Only attributable ledger entries may go.** An entry is attributable when its source citation names a removed target and its completed citation resolves to that message's document. Every other entry stays exact, in order, and resolving to the same values. The only change allowed is an index shift equal to the number of removed citations before it in the same list. The ledger must also account for every pending source entry and match its recorded count.
+- **Message and file counts are derived, not trusted.** Before normalization, `eml_files` and `txt` on each side must equal that side's files, counting one per run copy, and `eml_messages` must equal its distinct mapped messages that have an EML file. The plan map's message entries and run listings must agree. The variant may differ from the base only by the removed documents.
 
 A variant that still names a removed message's keys or citation targets fails, because normalizing both sides would otherwise hide them.
 
@@ -305,7 +306,7 @@ A later held-out version must add v0.2 to its reserved development reference. Th
 
 ### D7. Grouping controls assert exclusions only
 
-The only sources are [product context](../../../docs/product/SyncrAI_Product_Context_and_Roadmap.md) ("outside the effective period, with a different item, or with an additional quantity issue must be excluded or reviewed separately"), the 067 acceptance criterion, and the contract §19.1 pricing-event definition.
+The only sources are [product context](../../../../docs/product/SyncrAI_Product_Context_and_Roadmap.md) ("outside the effective period, with a different item, or with an additional quantity issue must be excluded or reviewed separately"), the 067 acceptance criterion, and the contract §19.1 pricing-event definition.
 
 Those sources justify exclusions. They do not define what makes a cause "validated" or a group valid. So anchors stay `not_established`, and a test scans for any positive group label.
 

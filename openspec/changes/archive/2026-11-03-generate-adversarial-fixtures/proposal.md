@@ -2,7 +2,7 @@
 
 ## Why
 
-[xSyncrAI-020](../../../tasks/xSyncrAI-020.md) must add the fixtures that [contract](../../../docs/product/xSyncrAI-Fixture-Contract-v0.1.md) §15 and §17.3 leave to it: multiple-blocker combinations, conflicting or injected emails, ambiguous identity groups, and similar-but-ineligible groups. Reconciliation rules (048) and evaluation (064) depend on this story, so these traps must exist before those rules are written, and without disturbing the frozen v0.1 fixtures or the sealed `v0.1-heldout-1` cohort.
+[xSyncrAI-020](../../../../tasks/xSyncrAI-020.md) must add the fixtures that [contract](../../../../docs/product/xSyncrAI-Fixture-Contract-v0.1.md) §15 and §17.3 leave to it: multiple-blocker combinations, conflicting or injected emails, ambiguous identity groups, and similar-but-ineligible groups. Reconciliation rules (048) and evaluation (064) depend on this story, so these traps must exist before those rules are written, and without disturbing the frozen v0.1 fixtures or the sealed `v0.1-heldout-1` cohort.
 
 ## What Changes
 
