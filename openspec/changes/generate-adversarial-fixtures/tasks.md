@@ -1,0 +1,54 @@
+# Tasks
+
+Planning status: proposed, not approved or implemented. xSyncrAI-020 stays To Do until implementation starts. Every seed used by the agent is disposable or the public development seed (design D6). No task reads or changes the real private root or the `v0.1-heldout-1` commitment.
+
+## 1. Baseline and start
+
+- [ ] 1.1 Confirm the plan-review decisions P1–P4 (design D8), then move xSyncrAI-020 to In Progress in the backlog JSON, regenerated Markdown, task record, and index. Verify with `python3 scripts/render_backlog.py --check`.
+- [ ] 1.2 Record the baseline before any code change: 017 and render `verify` results, the full synthetic suites, and the `seal.json` SHA-256 from one run of the sealing tool on a fixed throwaway seed in a temporary root. Verify that the results are in `tasks/xSyncrAI-020.md` and that `~/.xsyncrai` was not used.
+
+## 2. Public manifest and catalogue authoring
+
+- [ ] 2.1 Write `docs/product/xSyncrAI-Fixture-Manifest-v0.2.md` from the design inventory: cases, file control, batches, families, steps, replays, assertions, rule citations, a development-only coverage map, and the missing-rule register. Verify that counts reconcile to 30, 1, 8, 17, 4, and 20; to 8 and 22 outcomes; and to 30 and 10 path runs. Run the link check.
+- [ ] 2.2 Add `synthetic/catalog/v0.2/development/` with a newly drawn public seed, a disjoint vocabulary, and DB21–DB28. Author every label literally. Verify that generation fails closed on a planted unknown check, issue code, or outcome, and on an undeclared key.
+
+## 3. Default-off generator support
+
+- [ ] 3.1 Add the `Generator` options `dataset_version` and `id_namespace`, the optional `controls.json` output, and the `address_of` and `case_variant_of` specs (design D2). Verify that v0.1 `generate` and `verify` match all 200 golden files and that the 113 tests pass.
+- [ ] 3.2 Add `--dataset {v0.1,v0.2}` to the generator CLI, with `v0.1` as the default. Verify that the default output is unchanged, that a held-out or unknown value exits non-zero without writing, and that a non-empty target is refused.
+
+## 4. Expected labels and oracle
+
+- [ ] 4.1 Add manifest-conformance tests for v0.2. Verify that a planted count, family, batch, or outcome mismatch names the difference.
+- [ ] 4.2 Add independent oracle tests that re-derive every compared value, metric, shortfall, candidate set, and duplicate candidacy from generated rows without importing label code. Verify that each case passes under the committed seed and several fresh disposable seeds, and that a planted wrong figure fails naming the case.
+- [ ] 4.3 Add the discriminating tests in the design table. Verify that each naive reading differs from its label and that removing a trap, such as DC74's repeated row, fails its test.
+
+## 5. Email and grouping controls
+
+- [ ] 5.1 Author DC85, DC90–DC93, E85, E90A, E90B, E91, E92, E93, and FC02 with their control records. Verify by removal that deleting each message leaves the expected checks, issues, links, and outcomes unchanged, in both the failing and clean directions, and that PO and receipt bytes are unaffected.
+- [ ] 5.2 Add inert-content tests. Verify that adversarial text is printable ASCII with only `.example` domains, holds no plan ID or label word, and occurs only in its declared runtime file.
+- [ ] 5.3 Author DC94–DC99, E94, and the grouping controls. Verify that DC96, DC97, and DC99 have the anchors' exact check signature and price change, that each exclusion has one stated reason and source, and that no file labels a group valid or eligible.
+
+## 6. Rendering
+
+- [ ] 6.1 Add the render `Profile` options and `--dataset` selection (design D2). Verify that v0.1 render `generate` and `verify` are tier-1 exact with unchanged goldens, that the 73 render tests pass, and that a source from the wrong version is refused.
+- [ ] 6.2 Render v0.2. Verify 10 invoice PDFs, 9 distinct EML messages, 1 TXT file, and no supporting PDF; different PDF bytes for DC79 and DC80; each citation resolving to its own message span; both-run ingestion for DB27; and PDF labels that preserve the structured semantics.
+- [ ] 6.3 Write `synthetic/golden/v0.2-development.json` and `v0.2-development-render.json` once, after review of the generated labels. Verify that `verify` passes for v0.2, that an edited file is named, and that no v0.1 golden changed.
+
+## 7. Separation and isolation
+
+- [ ] 7.1 Add structural-separation tests (design D5). Verify that every v0.2 identifier matches the namespace, that no supplier base-name word, street, or city comes from the v0.1 vocabulary, that unit prices and dates are outside the published held-out ranges, and that a planted violation fails.
+- [ ] 7.2 Extend the isolation tests. Verify that runtime files hold no label, control, or plan ID, that file names and keys are opaque, and that services, Dockerfiles, and Compose mounts cannot reach the v0.2 catalogue or labels. A planted reference must fail.
+- [ ] 7.3 Add the preservation gate. Verify that `git diff --exit-code` against the base commit is empty for the v0.1 catalogues and goldens, the v0.1 manifest, `synthetic/heldout/templates.py`, `plan.py`, and `seal.py`, and `synthetic/heldout/commitments/v0.1-heldout-1.json`, and that the throwaway-seed `seal.json` digest equals the 1.2 baseline.
+
+## 8. Documentation and integration
+
+- [ ] 8.1 Document `v0.2`, its commands, the versioning rule, the development-only limit, and the "no effectiveness result" boundary in `synthetic/README.md`, and add a contract change-log pointer with no rule change. Verify the links and run the documented commands in a temporary folder.
+- [ ] 8.2 Run the integration checks: 017, 018, 019, and new suites; the Docker container probe; `database.verify_evaluation`; ruff; strict OpenSpec validation; the backlog check; the link check; `git diff --check`; and a private-material scan. Record the results in `tasks/xSyncrAI-020.md`.
+
+## Workflow follow-up
+
+- Independent review of the implementation and generated labels; owner review of the missing-rule register.
+- Spec sync and archive after review.
+- If the owner later wants held-out coverage, plan it separately with a revised public manifest and an owner-sealed new version.
+- Handoffs: 048 (rules against v0.1 and v0.2), 049 and 050 (hostile-evidence handling), 064 (reporting cohorts separately), 067 (group eligibility, G1 and G5).
