@@ -51,13 +51,17 @@ See [proposal](proposal.md). These current facts shape the approach:
 
 The wrapper fixes the project and folder and rejects overrides, including `SYNCRAI_CONFIG_DIR`, `COMPOSE_PROJECT_NAME`, and `COMPOSE_FILE`. `SYNCRAI_DB_ADMIN_URL` is not read. A refusal names the failed check and never prints values.
 
-**Claiming.** Setup may record a cluster only when it is pristine: databases are limited to `postgres`, templates, and the default `xsyncrai`; no role starts with `xs_`; and no non-system schema or user table exists in those databases. A fresh volume can therefore be claimed safely, and a populated cluster cannot. There is no force option.
+**Fail closed.** An absent, unreadable, malformed, or mismatched item is a refusal, including a claim with no cluster identifier, a claim file with loose permissions, or a failed marker or identifier query. No error path falls through to a write. A private folder that has files but no claim also refuses; only an absent or empty folder starts a new environment.
+
+**Never the ordinary database.** Destructive statements use only the two constants `xsyncrai_demo` and `xsyncrai_demo_next`. A guard rejects any other name, and `xsyncrai` specifically, before a statement is built. The default `xsyncrai` database in the demo cluster is never written or replaced.
+
+**Claiming.** Setup may record a cluster only when it is pristine: databases are limited to `postgres`, templates, and the default `xsyncrai`; no role starts with `xs_`; and no non-system schema or user table exists in those databases. A fresh volume can therefore be claimed safely, and a populated cluster cannot. There is no force option. Setup alone may claim; reset never does. This is the one case where a cluster identifier may differ: a replaced volume has no data to protect, so setup records the new identifier if the cluster is pristine. The first database is created through the same replacement steps as D7, so a crash cannot leave an unmarked `xsyncrai_demo`. If that crash leaves an empty, unmarked `xsyncrai_demo_next` under a matching identifier, setup still treats the cluster as pristine and removes it.
 
 ### D3. Accounts use the real HTTP flow, so no bootstrap mechanism exists
 
 `localdev/demo.py` runs in the one-shot admin container as an ordinary HTTP client of `http://api:8000`, using the standard library:
 
-1. Read the state of both owners in a read-only transaction, and refuse drift (D6) before any mutation.
+1. Use the account states read by the preflight (D6). A modified account has already stopped the run.
 2. For an absent owner: `GET /api/v1/auth/csrf`, then `POST /api/v1/auth/register`, with the exact local Origin, cookie, and proof.
 3. For an unverified owner: `POST /api/v1/auth/verification/request`, read the newest message for that recipient from the project's Mailpit, then `POST /api/v1/auth/verification/confirm`.
 4. Read the state again. Because new, duplicate, and suppressed requests all answer 202, the database read is the only success signal.
@@ -93,41 +97,69 @@ DB1's deferred occurrence is excluded because a scripted step (AS10) introduces 
 
 A test counts every table from the catalog, so a new row anywhere fails rather than going unnoticed.
 
-### D6. Repeat runs and failure are a state machine
+### D6. Preflight, repeat runs, and failure
+
+**Preflight.** Setup validates everything it can before any write. A failure exits non-zero, names the check, and leaves the database, inbox, and `output/demo` unchanged.
+
+| Order | Check | Details |
+| --- | --- | --- |
+| 1 | Dependencies | Docker and Compose, `synthetic/.venv` for fixture work, port numbers, and no ordinary profile in the private folder. Any existing claim and password file must be readable, private, and complete |
+| 2 | Fixture inventory | Fresh v0.1 build in a temporary folder, both `verify` steps, the expected file inventory, digests, the evaluator scan, and disjoint organizations. Nothing is published yet |
+| 3 | Services | Demo `postgres`, `api`, and `mailpit` healthy |
+| 4 | Target | Classified read-only as **fresh** (pristine, may be claimed), **claimed** (every D2 proof holds), or **interrupted** (D7). Anything else refuses |
+| 5 | Account state | On a claimed target with an application schema, both owners are read in one read-only transaction |
+
+Steps 1 and 2 touch no Docker resource. Reading the target needs running services, so the only actions before steps 3–5 are creating the demo private folder and starting containers in the demo project. Neither touches a database. Writes begin only after step 5: claim, database creation, migration, publishing `output/demo`, registration, and mail. `accounts` runs every step except the fixture inventory, and `files` runs steps 1 and 2.
+
+**Modified accounts are rejected and not changed.** A demo email counts as modified if the user is disabled; its display name or address differs; its organization name differs; it has a missing, revoked, non-owner, or additional membership; another demo owner shares its organization; its credential is not `argon2id`; or its user or credential version is not 1. An existing owner with a missing password file also refuses, because a new password would not match the stored hash.
 
 | Observed owner state | Action |
 | --- | --- |
 | Absent | Register, then verify |
 | Registered, unverified, consistent | Verify only |
 | Verified, consistent | Nothing, and no mail |
-| Disabled, other organization name, missing or extra membership, or credential not `argon2id` | Refuse both owners before mutating; point to `reset` |
+| Modified (list below) | Refuse both owners before any write and change neither; point to `reset` |
 
 Identity means the normalized email address. Row IDs are stable across repeats but not across resets. Registration is already atomic, so every interruption leaves one of the first three states, and a rerun continues. A suppressed resend is reported as "retry after about 60 seconds" with a non-zero exit. The per-email and per-source hourly limits can require waiting or `reset`, and the message says so. A session advisory lock taken in the `postgres` database serializes setup and reset.
 
-`setup` prepares files first, so a missing `synthetic/.venv` or failed verification stops before any Docker or database change. Preparation builds in a new temporary folder, verifies, then replaces `output/demo` only when its own manifest is present or the folder is absent. It refuses unknown content there. Repeated runs give identical bytes.
+Publishing replaces `output/demo` only when its own manifest is present or the folder is absent, and it refuses unknown content there. Repeated runs give identical bytes.
 
 ### D7. Reset replaces one database through a recoverable sequence
 
-After `--confirm xsyncrai_demo`, the proofs, and the evidence check, connected to the `postgres` maintenance database:
+Reset runs only after `--confirm xsyncrai_demo`, the D2 proofs, and the evidence check. It connects to the `postgres` maintenance database and then:
 
-1. Drop any leftover `xsyncrai_demo_next`, which only this tool creates.
+1. Remove a leftover `xsyncrai_demo_next` only if it holds this claim's marker, or is unmarked and has no non-system schema or user table. Any other leftover refuses.
 2. `CREATE DATABASE xsyncrai_demo_next TEMPLATE template0`, then add the marker.
 3. `DROP DATABASE xsyncrai_demo WITH (FORCE)`.
 4. `ALTER DATABASE xsyncrai_demo_next RENAME TO xsyncrai_demo`; the comment follows the database.
 5. Run the existing `initialize`, which grants connect rights again and migrates all three histories.
 6. Restart `api` so that it drops its stale pooled connection.
 
-| Interrupted state | Rerun does |
+| State on rerun, with claim and cluster identifier matching | Result |
 | --- | --- |
-| Old database present, next database absent or partial | Starts again at step 1 |
-| Old and marked next databases present | Same |
-| Old absent, next marked | Renames, then continues. Cluster identifier and claim must still match |
-| Marked `xsyncrai_demo`, not migrated | `initialize` is idempotent. `setup` also refuses until it is at head |
-| `xsyncrai_demo` present but **unmarked** | Refuses. This is never treated as recoverable |
+| Marked main; next absent, marked, or unmarked and empty | Starts again at step 1 |
+| Main absent; next marked | Renames, then continues. **This is the only state without a marker on main.** It drops nothing, and the marker on next must match |
+| Marked main, not migrated | `initialize` is idempotent |
+| Main present but unmarked or foreign | Refuses |
+| Main absent and next absent, unmarked, or foreign | Refuses. Reset never creates a target from nothing |
+| Next holds data without this claim's marker | Refuses |
+| Claim absent, malformed, or without an identifier, or identifier mismatched | Refuses before any database statement |
 
 Roles and passwords are cluster-level and are kept. `bootstrap` already validates them without rotating. Reset does not reseed, so `setup` remains the one way to create owners.
 
-**Evidence files.** 021 writes none. The wrapper counts files in `/data/quarantine` and `/data/evidence` through `compose exec api`, and refuses if there are any. **Handoff to 022:** before demo files can exist, extend reset to remove them, or this refusal blocks reset.
+**Evidence files.** 021 writes none. The wrapper counts files in `/data/quarantine` and `/data/evidence` through `compose exec api`, and refuses if there are any or if the count fails.
+
+### Handoff to 022
+
+022 must extend reset before any story can write a file to a demo volume. Until then, reset refuses. The extension must:
+
+- Keep every D2 proof and the exact confirmation ahead of any file or database change.
+- Remove files only from this project's `quarantine` and `evidence` volumes, and never by a path taken from database rows or the caller.
+- Define an order that recovers from interruption, so that files and rows cannot silently diverge after a rerun.
+- Add its own containment tests for sentinels in a neighbor project's volumes and for interruption between file and database steps.
+- Keep the refusal for anything that it cannot attribute to the demo project.
+
+The same applies to any later story that writes demo files first. 021 adds no removal code.
 
 ### D8. Fixture preparation stays on the host, separate from services
 
@@ -144,17 +176,18 @@ Destructive tests use only the unique project of `scripts/verify_demo.py` (`xs02
 
 | Area | Test |
 | --- | --- |
-| Wrong target | Stub-based override refusals, ordinary profile, wrong confirmation, plus real checks for an unmarked database, a foreign token, a disposable marker, a copied marker on the neighbor cluster, and a populated cluster. Each proves that sentinels did not change |
+| Wrong target | Stub-based override refusals, ordinary profile, wrong confirmation, the name guard for `xsyncrai`, plus real checks for each absent or mismatched item: claim, identifier, marker, foreign token, disposable marker, a copied marker on the neighbor cluster, and a populated cluster. Each proves that sentinels did not change |
+| Preflight | One failure per check, each proving no database, inbox, or `output/demo` change |
 | Repeat runs | IDs, hashes, verification times, and Mailpit counts are unchanged, an unrelated account is untouched, and prepared bytes are identical |
 | Isolation | Real `xs_app` transactions deny cross-organization reads and a rolled-back batch insert. Prepared identifiers are disjoint |
-| Partial failure | API stopped between owners, Mailpit stopped, cooldown rerun, drift, failed preparation, and reset stopped at each step through an internal fault hook not exposed on the command line |
+| Partial failure | API stopped between owners, Mailpit stopped, cooldown rerun, modified accounts, failed preparation, and reset stopped after every step through an internal fault hook not exposed on the command line, followed by recovery and by each row of the D7 table |
 | Reset containment | Sentinels in a sibling database, the default database, the neighbor project, roles, and the private folder. Evidence file refuses |
 | Boundaries | Catalog-driven table counts, role and grant comparison, output scan for secrets, and static checks that `compose.yaml`, Dockerfiles, and ordinary scripts do not invoke the demo |
 | Preservation | Goldens, catalogues, held-out tooling, the commitment, and the ordinary project's resources are unchanged |
 
 ## Risks / Trade-offs
 
-- **[Prepared files may not satisfy "synthetic intake data"]** → Owner decision O1. Status and documents state the limit plainly.
+- **[Prepared files read as persisted intake data]** → O1 settles the scope. Status and documents say that files are prepared, not submitted or persisted.
 - **[Extra resource use while both stacks run]** → Different ports and no scanner. `down` retains volumes.
 - **[Mail limits slow a failing rerun]** → The message gives the wait. `reset` clears the limits with the rest of the database.
 - **[`output/demo` diverges from a later fixture change]** → Each run regenerates and verifies; the manifest records dataset and renderer versions.
@@ -167,16 +200,20 @@ Destructive tests use only the unique project of `scripts/verify_demo.py` (`xs02
 
 No schema or data migration. Rollback removes the new files. A developer can then stop the demo with `./scripts/demo.sh down` and, if wanted, delete the demo project's volumes and `.env.compose-demo` manually. The documentation will print that exact command for this project only. No tool runs it.
 
-## Owner decisions needed before implementation
+## Owner decisions
 
-These would change specs or tasks, so they are not deferred. Each has a proposed default, and task 1.1 records the answers.
+The owner approved O1–O7 on November 3, 2026, with these conditions. Implementation still needs a successful independent plan review and separate authorization.
 
-| # | Decision | Proposed default | Alternative |
-| --- | --- | --- | --- |
-| O1 | Do prepared files satisfy the backlog's "synthetic intake data"? | Yes for 021, with no intake rows. Submitting through real routes moves to a follow-up after 012, 013, 022, 023, and 024, or to 065 | Hold 021 open until those stories exist |
-| O2 | Create an empty `staging` batch per organization? | No. Batch creation belongs to authenticated 022, and a row now pre-empts its idempotency and state rules | One empty batch per organization, through `xs_app` under real RLS |
-| O3 | Is a separate demo project the "named development database"? | Yes. Only `xsyncrai_demo` is resettable, and the ordinary `xsyncrai` never is | A reset for a marked database in the ordinary cluster, which this design advises against |
-| O4 | Both owners verified? | Yes, through the real flow | Leave one unverified to demonstrate that gate |
-| O5 | Fixed, documented demo passwords for presenters? | No. Random per environment, stored privately | Fixed values, which would also need a decision on the policy and on exposure |
-| O6 | Is the fixture selection right? | v0.1 DB1 CSV and DB2 PDF | Different batches, or hostile v0.2 inputs later |
-| O7 | Update `depends_on` for 021? | Add 011 and 018, which this plan uses and which are Done. Backlog JSON is unchanged until approved | Leave as is, with the dependency recorded only in the task |
+| # | Decision | Approved outcome |
+| --- | --- | --- |
+| O1 | Scope of "synthetic intake data" | Prepared files satisfy 021. Submission, staging, and reconciliation are out of scope, and nothing may claim that intake data is persisted |
+| O2 | Empty batches | None are created |
+| O3 | Named development database | The dedicated `xsyncrai_demo`. Reset must never target the ordinary `xsyncrai` |
+| O4 | Verification | Both owners are verified through the existing registration and email verification flow |
+| O5 | Passwords | Random per environment and stored privately. Credentials are never committed or logged |
+| O6 | Fixtures | v0.1 DB1 CSV and DB2 PDF, subject to verification from a fresh build. A failed check stops setup and returns to the owner; there is no substitute batch |
+| O7 | Dependencies | 011 and 018 are added to the backlog |
+
+**Why the new dependencies are necessary.** 011 provides the verification routes and mail delivery that O4 requires. 018 renders the EML files for DB1 and the PDF for DB2, which O6 selects, and writes the plans that the preparer copies from. Both are Done, so neither blocks this story.
+
+**Additional conditions**, carried into the specs and tasks: reset fails closed (D2, D7); setup runs a preflight before writes (D6); modified accounts are rejected unchanged (D6); the 022 handoff is documented ([above](#handoff-to-022)); interrupted-reset recovery and wrong-target refusal are tested (D9); and database protections, onboarding rules, and evaluation-data separation are not weakened.

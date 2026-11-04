@@ -7,13 +7,15 @@
 ## What Changes
 
 - Add a separate demo environment with its own Compose project, private folder, PostgreSQL cluster, ports, and `xsyncrai_demo` database. The ordinary environment stays as it is.
-- Add `./scripts/demo.sh` with `setup`, `accounts`, `files`, `status`, `reset --confirm xsyncrai_demo`, and `down`.
+- Add `./scripts/demo.sh` with `setup`, `accounts`, `files`, `status`, `reset --confirm xsyncrai_demo`, and `down`. Setup runs a preflight of dependencies, fixtures, account state, and target before any write.
 - Create two owners through the real registration, mail, and verification API. No SQL path, flag, migration, or role change bypasses onboarding.
 - Prepare per-organization input files from verified v0.1 development fixtures, with no evaluator material. These files are **prepared, not submitted**: login, batch, and upload APIs do not exist yet.
-- Refuse any mutation unless the target proves it is the demo target through a private claim, a database marker, and a cluster identifier. A database name or loopback address alone is never accepted.
+- Fail closed unless the target proves it is the demo target through a private claim, a database marker, and a cluster identifier. An absent or mismatched item refuses, and a database name or loopback address alone is never accepted. Reset can never target the ordinary `xsyncrai` database.
 - Reset by replacing only `xsyncrai_demo`, with crash recovery. Refuse the reset if the demo evidence volumes hold files.
 
-**Not delivered:** login, sessions, batches, documents, cases, reconciliation, or an end-to-end demonstration. 021 creates no intake rows; see the [owner decisions](design.md#owner-decisions-needed-before-implementation).
+**Not delivered:** login, sessions, batches, documents, cases, submission, staging, reconciliation, or an end-to-end demonstration.
+
+**Approved acceptance reading (O1, O2).** The backlog's "synthetic intake data" means prepared synthetic input files. No intake data is persisted, and no empty batch is created. See the [owner decisions](design.md#owner-decisions).
 
 ## Capabilities
 
@@ -28,6 +30,7 @@
 ## Impact
 
 - **New:** `scripts/demo.sh`, `scripts/verify_demo.py`, `localdev/demo.py`, `localdev/demo_inventory.py`, `localdev/tests/test_demo.py`, and `synthetic/demo/`.
-- **Changed:** `localdev/manage.py` gains explicit demo operations, and its `prepare` refuses a demo folder. `localdev/README.md`, `synthetic/README.md`, and the root README gain documentation.
+- **Changed now, in this plan:** the backlog adds 011 and 018 to 021's dependencies (O7). Acceptance text and status are unchanged.
+- **Changed at implementation:** `localdev/manage.py` gains explicit demo operations, and its `prepare` refuses a demo folder. `localdev/README.md`, `synthetic/README.md`, and the root README gain documentation.
 - **Unchanged:** `compose.yaml`, Dockerfiles and their ignore files, `scripts/compose.sh`, API code, migrations, roles, catalogues, goldens, held-out tooling, and the `v0.1-heldout-1` commitment.
 - **Dependencies:** no new package. Docker runs the accounts part. File preparation also needs `synthetic/.venv`, as rendering already does.

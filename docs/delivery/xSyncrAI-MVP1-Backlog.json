@@ -343,7 +343,9 @@
       "depends_on": [
         "xSyncrAI-007",
         "xSyncrAI-010",
-        "xSyncrAI-017"
+        "xSyncrAI-011",
+        "xSyncrAI-017",
+        "xSyncrAI-018"
       ],
       "acceptance_criteria": "A repeatable local command creates two owners/orgs and synthetic intake data; reset operates only on the named development database."
     },

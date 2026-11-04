@@ -32,12 +32,53 @@ Before any write or reset, the tool SHALL prove all of the following: the privat
 - **WHEN** the demo operations run against a private folder holding an ordinary Compose profile
 - **THEN** they refuse before connecting to PostgreSQL
 
+### Requirement: Target checks fail closed
+If the target identity, database marker, cluster identifier, or private claim is absent, unreadable, malformed, or mismatched, reset and every other write SHALL refuse. An error during a check SHALL count as a refusal. The only exceptions are setup claiming a pristine cluster, and the state in `Reset recovery` that drops nothing and needs a matching marker on the replacement.
+
+#### Scenario: Each proof missing or wrong
+- **WHEN** reset runs with no claim, a malformed claim, a claim without a cluster identifier, a mismatched identifier, no marker, or a foreign marker
+- **THEN** it refuses, names the failed check, and every database is unchanged
+
+#### Scenario: Check cannot complete
+- **WHEN** the marker or identifier query fails
+- **THEN** the operation refuses and performs no later step
+
+### Requirement: Ordinary database is never a reset target
+Reset SHALL never target the ordinary `xsyncrai` database, in any project or cluster. Destructive statements SHALL use only the fixed demo names, and any other name SHALL be rejected before a statement is built.
+
+#### Scenario: Ordinary name supplied internally
+- **WHEN** the reset code is given `xsyncrai` or any other name in a test
+- **THEN** it refuses before building a statement
+
+#### Scenario: Default database in the demo cluster
+- **WHEN** reset runs while a sentinel exists in the demo cluster's `xsyncrai` database
+- **THEN** that database and sentinel are unchanged
+
+### Requirement: Setup preflight
+Setup SHALL validate dependencies, fixture inventory, the target, and account state before any write. Only creating the demo private folder and starting demo containers MAY come first, because reading the target needs them. A failed check SHALL exit non-zero, name the check, and leave the database, inbox, and prepared output unchanged.
+
+#### Scenario: Each preflight failure
+- **WHEN** a dependency is missing, the fresh fixture build fails, the target is refused, or an account is modified
+- **THEN** no claim, database, migration, account, mail, or prepared output is created or changed
+
+#### Scenario: Fresh target
+- **WHEN** the cluster is pristine and no owner can exist yet
+- **THEN** preflight classifies the target as fresh, and writes begin only after the fixture and dependency checks pass
+
 ### Requirement: Claiming only a pristine cluster
-The tool SHALL record a cluster in the demo claim only when the cluster is pristine: it has no `xsyncrai_demo` database, no project roles, and no application data in its default databases. It SHALL NEVER adopt an existing database or offer a force option.
+The tool SHALL record a cluster in the demo claim only when the cluster is pristine: it has no `xsyncrai_demo` database, no project roles, and no application data in its default databases. It SHALL NEVER adopt an existing database or offer a force option. Only setup MAY claim. An empty, unmarked replacement left by an interrupted first creation does not affect a pristine result.
 
 #### Scenario: Populated cluster
 - **WHEN** the cluster holds project roles, another database, or any user table
 - **THEN** the claim is refused and the cluster is unchanged
+
+#### Scenario: Private folder without a claim
+- **WHEN** the demo private folder holds files but no claim
+- **THEN** setup and reset refuse and create no claim
+
+#### Scenario: Interrupted first creation
+- **WHEN** first creation stopped and left an empty, unmarked replacement under a matching identifier
+- **THEN** setup removes it and completes, and reset still refuses
 
 #### Scenario: Demo volume replaced
 - **WHEN** the demo PostgreSQL volume was removed and the new cluster is pristine
@@ -55,7 +96,7 @@ Demo owners SHALL be created only through the public CSRF bootstrap and registra
 - **THEN** the API rejects it and the command fails, naming the owner alias and not the password
 
 ### Requirement: Explicit verification state
-A finished demo owner SHALL be verified, and only through the normal flow: a verification request, a single-use token delivered to the demo project's local inbox, and the confirm route. No other mechanism SHALL set the verified state. The tool SHALL report an owner it could not verify as unverified and exit non-zero.
+Both demo owners SHALL be verified, and only through the existing flow: a verification request, a single-use token delivered to the demo project's local inbox, and the confirm route. No other mechanism SHALL set the verified state. The tool SHALL report an owner it could not verify as unverified and exit non-zero.
 
 #### Scenario: Owner verified
 - **WHEN** setup succeeds
@@ -77,14 +118,14 @@ The demo SHALL hold exactly two owners with stable synthetic `.test` email addre
 - **THEN** the email addresses, organization names, and passwords are the same, and database-generated row IDs may differ
 
 ### Requirement: Persisted records are enumerated
-Setup SHALL persist only what normal onboarding writes: users, credentials, organizations, memberships, verification tokens, send events, and pre-login contexts. It SHALL create no batch, occurrence, document, client, source, supplier, purchase order, case, analysis, decision, or audit row.
+Setup SHALL persist only what normal onboarding writes: users, credentials, organizations, memberships, verification tokens, send events, and pre-login contexts. It SHALL persist no intake data, including empty batches, and no occurrence, document, client, source, supplier, purchase order, case, analysis, decision, or audit row.
 
 #### Scenario: Intake and case tables stay empty
 - **WHEN** setup completes
 - **THEN** a catalog-driven count of every other application, workflow, and evaluation table is zero, apart from the migration version tables
 
 ### Requirement: Prepared input files
-File preparation SHALL write, per organization, only the initial-occurrence runtime files of its assigned development batch, from a freshly generated and verified v0.1 source. Files are prepared only: the tool SHALL NOT submit them, store them in a demo volume, or mount them into any service.
+File preparation SHALL write, per organization, only the initial-occurrence runtime files of its assigned batch (v0.1 DB1 CSV or DB2 PDF), from a freshly built and verified source. Files are prepared only: the tool SHALL NOT submit them, store them in a demo volume, or mount them into any service.
 
 #### Scenario: Prepared inventory
 - **WHEN** preparation completes
@@ -92,7 +133,7 @@ File preparation SHALL write, per organization, only the initial-occurrence runt
 
 #### Scenario: Source fails verification
 - **WHEN** the generated source fails `verify`, or render verification reports a defect
-- **THEN** nothing is written and the command names the failure, and no golden is rewritten
+- **THEN** nothing is written and the command names the failure, no golden is rewritten, and no other batch is substituted
 
 #### Scenario: Different PDF toolchain
 - **WHEN** render verification passes on a different toolchain, so tier-2 bytes could not be compared
@@ -120,12 +161,16 @@ Repeating setup SHALL leave existing demo identities unchanged: no duplicate acc
 - **WHEN** an unrelated account registers between runs
 - **THEN** it is unchanged after the next run
 
-### Requirement: Drift is refused
-If an account with a demo email exists but differs from the inventory, including a disabled user, another organization name, or a missing or extra membership, setup SHALL refuse to change it, name the alias and difference, and exit non-zero.
+### Requirement: Modified demo accounts are refused
+If an account with a demo email differs from the inventory, or exists without its private password, setup SHALL change neither owner, name the alias and difference without values, and exit non-zero. Differences include a disabled user, changed name or address, other organization, any non-matching membership, changed credential, or another demo owner in its organization.
 
 #### Scenario: Altered demo account
 - **WHEN** a demo owner's organization name differs from the inventory
-- **THEN** setup checks both owners first, changes nothing, and points to `reset`
+- **THEN** setup checks both owners first, changes neither, and points to `reset`
+
+#### Scenario: Password file lost
+- **WHEN** a demo owner exists and the private password file is missing
+- **THEN** setup refuses and does not generate a new password
 
 ### Requirement: Partial failure and recovery
 An interrupted setup SHALL exit non-zero and leave each owner absent, registered but unverified, or verified. Rerunning the same command SHALL finish the remaining steps without duplicates. A suppressed resend SHALL be reported as a retry with its wait, not as success.
@@ -139,7 +184,7 @@ An interrupted setup SHALL exit non-zero and leave each owner absent, registered
 - **THEN** setup exits non-zero, says when to retry, and a later rerun verifies that owner
 
 #### Scenario: Preparation fails first
-- **WHEN** `synthetic/.venv` is missing or preparation fails during `setup`
+- **WHEN** `synthetic/.venv` is missing or the fresh fixture build fails during `setup`
 - **THEN** the command exits non-zero before any Docker or database change
 
 ### Requirement: Contained reset
@@ -154,14 +199,22 @@ Reset SHALL require `--confirm xsyncrai_demo` and the target proof, and SHALL re
 - **THEN** every sentinel is unchanged, and only `xsyncrai_demo` has been replaced
 
 ### Requirement: Reset recovery
-A reset interrupted at any step SHALL leave a state that rerunning the same command completes. The tool SHALL NOT need a manual repair or a force option, and SHALL NOT treat an unmarked `xsyncrai_demo` as recoverable.
+A reset interrupted at any step SHALL leave a state that rerunning the same command completes, with no manual repair or force option. An unmarked or foreign `xsyncrai_demo`, or a replacement that holds data without this claim's marker, SHALL refuse. If `xsyncrai_demo` is absent, the marked replacement MAY be renamed, and nothing is dropped.
 
 #### Scenario: Interrupted at each step
 - **WHEN** reset is stopped after creating the replacement, after dropping the old database, and after renaming the replacement
 - **THEN** rerunning reset gives one marked, migrated `xsyncrai_demo` and no leftover database
 
+#### Scenario: Nothing recoverable remains
+- **WHEN** neither `xsyncrai_demo` nor a marked replacement exists
+- **THEN** reset refuses and creates nothing
+
+#### Scenario: Foreign replacement
+- **WHEN** a database named as the replacement holds data or another marker
+- **THEN** reset refuses, and that database is unchanged
+
 ### Requirement: Reset refuses evidence files
-Reset SHALL refuse while the demo quarantine or evidence volume holds any file, because database rows and files would diverge. It SHALL NOT delete files. The story that first writes demo files owns extending reset to remove them.
+Reset SHALL refuse while the demo quarantine or evidence volume holds any file, or if the count fails, because rows and files would diverge. It SHALL NOT delete files. Before any demo file can exist, 022 or the first story that writes one SHALL extend reset, keeping these proofs, containment, and recovery.
 
 #### Scenario: Evidence file present
 - **WHEN** a file exists in the demo evidence volume
@@ -200,14 +253,14 @@ The demo SHALL use only the public v0.1 development dataset. It SHALL NOT read o
 - **THEN** demo sources name no held-out location, tool, or seed input, and catalogues, goldens, held-out tooling, and commitments are byte-identical
 
 ### Requirement: Truthful status
-Status and documentation SHALL say that files are prepared and not submitted, and that login, intake, case handling, and end-to-end workflows are not provided by this command until their stories deliver them.
+Status and documentation SHALL say that files are prepared and not submitted, and that no intake data is persisted. They SHALL say that login, intake, case handling, and end-to-end workflows are not provided by this command until their stories deliver them.
 
 #### Scenario: Status output
 - **WHEN** status runs after setup
-- **THEN** it reports owners, verification state, and prepared file counts, and states that no file has been submitted
+- **THEN** it reports owners, verification state, and prepared file counts, and states that no file has been submitted and no intake data is persisted
 
 ### Requirement: Destructive verification uses disposable targets
-Automated destructive tests SHALL create their own uniquely named project, private folder, and volumes, and SHALL remove only those. They SHALL NOT use the demo project or an ordinary project, and an unavailable Docker SHALL fail acceptance rather than skip it.
+Automated destructive tests SHALL create their own uniquely named project, private folder, and volumes, and SHALL remove only those. They SHALL NOT use the demo project or an ordinary project, and an unavailable Docker SHALL fail acceptance rather than skip it. They SHALL cover wrong-target refusal and recovery from each interrupted reset step.
 
 #### Scenario: Developer resources present
 - **WHEN** verification runs while ordinary and demo projects exist

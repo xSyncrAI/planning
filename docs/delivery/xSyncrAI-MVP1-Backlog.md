@@ -374,7 +374,7 @@ Task · Phase 1 · Core · P0 · To Do
 
 **Acceptance:** A repeatable local command creates two owners/orgs and synthetic intake data; reset operates only on the named development database.
 
-**Depends on:** xSyncrAI-007, xSyncrAI-010, xSyncrAI-017
+**Depends on:** xSyncrAI-007, xSyncrAI-010, xSyncrAI-011, xSyncrAI-017, xSyncrAI-018
 
 **Owner:** Unassigned. **Estimate:** Unestimated.
 
