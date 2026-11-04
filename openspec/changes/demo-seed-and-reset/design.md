@@ -167,9 +167,9 @@ Publishing replaces `output/demo` only when its own manifest is present or the f
 | Step | Action | Failure |
 | --- | --- | --- |
 | 1 | Check the confirmation, D2 proofs, and any journal, read-only, with `postgres` running | Refuse. Nothing changed |
-| 2 | Write journal `reset-state.json`, phase `quiescing`, listing the services now running | Refuse |
+| 2 | Write journal `reset-state.json`, phase `quiescing`, listing the services now running, with no account count yet, because writers still run | Refuse |
 | 3 | Stop `api`, `workflow`, and `frontend`. **Quiet check:** running project containers, including one-shot ones, are a subset of `postgres` and `mailpit`, and no running container of any project mounts the demo `quarantine` or `evidence` volume | Release |
-| 4 | **Fence:** `ALTER DATABASE xsyncrai_demo ALLOW_CONNECTIONS false`, terminate its sessions, and confirm no session and no prepared transaction, within a time limit | Release |
+| 4 | **Fence and count:** set `CONNECTION LIMIT 0`, hold one read-only connection, then `ALLOW_CONNECTIONS false`. End every other session, confirm no prepared transaction, **count accounts outside the inventory on the held connection**, and record the count in the journal. Close the connection and confirm no session remains, within a time limit | Release |
 | 5 | **Final evidence check:** count files through a one-shot container with both volumes read-only, then repeat the quiet check | Release |
 | 6 | Journal phase `replacing` | No release from here |
 | 7 | `CREATE DATABASE xsyncrai_demo_next TEMPLATE template0`, add the marker, and `REVOKE CONNECT ... FROM PUBLIC`. A leftover is first removed only if it holds this claim's marker, or is unmarked and has no non-system schema or user table. Any other leftover refuses | Stay fenced |
@@ -179,7 +179,9 @@ Publishing replaces `output/demo` only when its own manifest is present or the f
 | 11 | Run the existing `initialize`, which grants connect rights and migrates all three histories | Rerun |
 | 12 | Start the recorded services, delete the journal, and release the lock | Rerun |
 
-**Release** means: lift the fence, restart the recorded services, and delete the journal, in that order. The database and files are then unchanged. If any part fails or is interrupted, the journal stays, setup keeps refusing, and a rerun resolves it.
+**The removal count.** Reset reports accounts removed from the state it actually deleted. A fenced database accepts no connection, even from a superuser, so the held connection opens first. `CONNECTION LIMIT 0` admits only a superuser while it opens, including on a rerun that must briefly reopen an already fenced database, so a runtime login is never admitted. The count runs after new connections are denied and every other session has ended, so nothing can change it before the drop, and an uncommitted transaction has rolled back. In phase `quiescing`, each attempt measures again, because services may have run since an earlier attempt. From phase `replacing`, the count is kept and never re-measured, because the original is fenced or gone, and a rerun may see only the empty replacement. The replacement can't start without a measured count.
+
+**Release** means: restore the connection limit, lift the fence, restart the recorded services, and delete the journal, in that order. The database and files are then unchanged. If any part fails or is interrupted, the journal stays, setup keeps refusing, and a rerun resolves it.
 
 **Why no write can land between step 5 and step 8.**
 - Every container that could write has stopped, and the quiet check runs after the count.
@@ -190,12 +192,12 @@ Publishing replaces `output/demo` only when its own manifest is present or the f
 | State on rerun, with claim and cluster identifier matching | Result |
 | --- | --- |
 | No journal; marked, unfenced main; next absent, marked, or unmarked and empty | A new reset from step 1 |
-| Journal `quiescing`; main fenced or unfenced | Resumes from step 3. A refusal releases |
+| Journal `quiescing`; main fenced or unfenced | Resumes from step 3 and counts again. A refusal releases |
 | Journal `replacing`; marked main present | Repeats steps 3–5, fencing again if needed, then step 7. This also covers a crash just after step 9, where main is the empty new database. A refusal stays fenced, because this reset already passed its point of no return |
 | Journal `replacing`; main absent, next marked | Renames, then continues. **This is the only state without a marker on main.** It drops nothing, and the marker on next must match |
 | Journal `replaced`; files or unquiet | Refuses again and grants no access until resolved. 021 deletes nothing |
 | Journal `replaced`; quiet and no files | Continues at step 11 |
-| Fenced main without a journal | Refuses. The tool did not leave that state |
+| Fenced main, or a leftover connection limit, without a journal | Refuses. The tool did not leave that state |
 | Main present but unmarked or foreign | Refuses |
 | Main absent and next absent, unmarked, or foreign | Refuses. Reset never creates a target from nothing |
 | Next holds data without this claim's marker | Refuses |
@@ -241,6 +243,7 @@ Wrapper behavior is tested two ways, and the real `xsyncrai-demo` is never used.
 | Wrong target | Stub-based override refusals, ordinary profile, wrong confirmation, the name guard for `xsyncrai`, plus real checks for each absent or mismatched item: claim, identifier, marker, foreign token, disposable marker, a copied marker on the neighbor cluster, and a populated cluster. Each proves that sentinels did not change |
 | Preflight boundary | **Prohibited:** a recording fake fails on any Class C call during preflight, and a planted write in an inspection transaction fails. A real failure at each step leaves logical database content, private folder bytes and modes, inbox count, and `output/demo` digests equal before and after. **Permitted:** a failure after step 3 on a fresh project leaves exactly the listed Class B effects, with a claim without an identifier, no `xs_` role, no `xsyncrai_demo`, and no password file. A failure at step 1 or 2 leaves no folder, volume, or container |
 | Credential drift | Replace a stored hash with a valid Argon2id hash of another password, using the same parameters, and keep versions at 1. Setup refuses both owners, and every row is unchanged with no mail. Also: altered saved password, disabled user, and an unchanged account that verifies. Hash and password never appear in output |
+| Removal count | Planted accounts at fixed points: committed after step 2, committed after step 3, added after an interrupted release, and an open transaction that the fence rolls back. A kill at each later step, and a fault inside the fence's own sequence, keep the count right |
 | Reset race | Deterministic, at planted points: an open transaction at step 4 is rolled back; a prepared transaction refuses and releases; a one-shot container or `api` restarted between steps 4 and 5 refuses and releases; a capability login after step 4 is denied; a restarted `api` returns an error for registration with no row created; a file planted before step 5 refuses and releases; a file planted between steps 5 and 8 is caught at step 10 with access withheld; a concurrent reset or setup gets `busy`; a stale lock is replaced |
 | Repeat runs | IDs, hashes, verification times, and Mailpit counts are unchanged, an unrelated account is untouched, and prepared bytes are identical |
 | Isolation | Real `xs_app` transactions deny cross-organization reads and a rolled-back batch insert. Prepared identifiers are disjoint |

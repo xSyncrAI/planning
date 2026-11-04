@@ -182,7 +182,10 @@ def read_journal(private):
         not isinstance(value, dict)
         or set(value) != {"phase", "services", "unrelated_accounts"}
         or value["phase"] not in PHASES
-        or type(value["unrelated_accounts"]) is not int
+        or not (
+            value["unrelated_accounts"] is None
+            or type(value["unrelated_accounts"]) is int
+        )
         or not isinstance(value["services"], list)
         or not set(value["services"]) <= set(RESTARTABLE)
     ):
@@ -228,6 +231,7 @@ def generate_passwords(private):
 class DatabaseFact:
     comment: str | None
     allow_connections: bool
+    connection_limit: int = -1
 
 
 @dataclass(frozen=True)
@@ -254,7 +258,7 @@ def prove_main(claim, facts, *, allow_fence=False):
         raise Refusal("target database")
     if main.comment != claim.marker:
         raise Refusal("database marker")
-    if not allow_fence and not main.allow_connections:
+    if not allow_fence and (not main.allow_connections or main.connection_limit != -1):
         raise Refusal("reset fence without journal")
 
 
@@ -455,9 +459,9 @@ class Inspector:
                 "SELECT system_identifier::text FROM pg_control_system()"
             ).fetchone()[0]
             databases = {
-                name: DatabaseFact(comment, allow)
-                for name, allow, comment in c.execute(
-                    "SELECT datname,datallowconn,"
+                name: DatabaseFact(comment, allow, limit)
+                for name, allow, limit, comment in c.execute(
+                    "SELECT datname,datallowconn,datconnlimit,"
                     "shobj_description(oid,'pg_database') FROM pg_database "
                     "WHERE NOT datistemplate"
                 ).fetchall()
@@ -485,16 +489,6 @@ class Inspector:
             return (
                 c.execute("SELECT to_regclass('app.users')").fetchone()[0] is not None
             )
-
-    def unrelated_accounts(self):
-        """Accounts outside the inventory, which replacing the database also removes."""
-        if not self.has_schema():
-            return 0
-        with self.connect(DATABASE) as c:
-            return c.execute(
-                "SELECT count(*) FROM app.users WHERE email_key <> ALL(%s)",
-                ([owner.email.lower() for owner in OWNERS],),
-            ).fetchone()[0]
 
     def records(self):
         records = {}
@@ -671,22 +665,26 @@ def guarded_initialize(target, fault=None):
     bootstrap(target, admin_url)
 
 
-def fence(cluster):
-    """Step 4. Deny every connection, end sessions, and prove none remain."""
-    name = database_identifier(DATABASE)
-    cluster.execute(sql.SQL("ALTER DATABASE {} ALLOW_CONNECTIONS false").format(name))
+def _refuse_prepared_transaction(cluster):
     if cluster.execute(
         "SELECT count(*) FROM pg_prepared_xacts WHERE database=%s", (DATABASE,)
     ).fetchone()[0]:
         raise Refusal("prepared transaction")
+
+
+def _end_sessions(cluster, keep=None):
+    """End every session on the demo database except a held one, and prove it."""
     deadline = time.monotonic() + FENCE_WAIT_SECONDS
     while True:
         cluster.execute(
-            "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname=%s",
-            (DATABASE,),
+            "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+            "WHERE datname=%s AND pid IS DISTINCT FROM %s",
+            (DATABASE, keep),
         )
         if not cluster.execute(
-            "SELECT count(*) FROM pg_stat_activity WHERE datname=%s", (DATABASE,)
+            "SELECT count(*) FROM pg_stat_activity "
+            "WHERE datname=%s AND pid IS DISTINCT FROM %s",
+            (DATABASE, keep),
         ).fetchone()[0]:
             return
         if time.monotonic() > deadline:
@@ -694,12 +692,58 @@ def fence(cluster):
         time.sleep(0.2)
 
 
-def lift_fence(cluster):
-    cluster.execute(
-        sql.SQL("ALTER DATABASE {} ALLOW_CONNECTIONS true").format(
-            database_identifier(DATABASE)
+def fence(cluster):
+    """Fence only, for a database whose accounts were counted or are already gone."""
+    name = database_identifier(DATABASE)
+    cluster.execute(sql.SQL("ALTER DATABASE {} ALLOW_CONNECTIONS false").format(name))
+    _refuse_prepared_transaction(cluster)
+    _end_sessions(cluster)
+
+
+def count_unrelated(connection):
+    """Accounts outside the inventory, on a connection the caller already holds."""
+    if connection.execute("SELECT to_regclass('app.users')").fetchone()[0] is None:
+        return 0
+    return connection.execute(
+        "SELECT count(*) FROM app.users WHERE email_key <> ALL(%s)",
+        ([owner.email.lower() for owner in OWNERS],),
+    ).fetchone()[0]
+
+
+def fence_and_count(cluster, inspector, fault=None):
+    """Step 4. Exclude every writer, then count what the replacement will remove.
+
+    A fenced database accepts no connection, so one read-only connection opens first.
+    `CONNECTION LIMIT 0` admits only a superuser while it opens, including on a rerun
+    that must briefly reopen an already fenced database. The count runs only after new
+    connections are denied and every other session has ended, so nothing can change it.
+    """
+    name = database_identifier(DATABASE)
+    cluster.execute(sql.SQL("ALTER DATABASE {} CONNECTION LIMIT 0").format(name))
+    if fault:
+        fault("after-limit")
+    cluster.execute(sql.SQL("ALTER DATABASE {} ALLOW_CONNECTIONS true").format(name))
+    with inspector.connect(DATABASE) as held:
+        if fault:
+            fault("after-hold")
+        cluster.execute(
+            sql.SQL("ALTER DATABASE {} ALLOW_CONNECTIONS false").format(name)
         )
-    )
+        if fault:
+            fault("after-fence")
+        _refuse_prepared_transaction(cluster)
+        keep = held.execute("SELECT pg_backend_pid()").fetchone()[0]
+        _end_sessions(cluster, keep)
+        count = count_unrelated(held)
+    _end_sessions(cluster)
+    return count
+
+
+def lift_fence(cluster):
+    """Restore connections, limit first. The journal stays until a release finishes."""
+    name = database_identifier(DATABASE)
+    cluster.execute(sql.SQL("ALTER DATABASE {} CONNECTION LIMIT -1").format(name))
+    cluster.execute(sql.SQL("ALTER DATABASE {} ALLOW_CONNECTIONS true").format(name))
 
 
 def drop_main(cluster):
@@ -749,20 +793,22 @@ def reset_step(private, step, *, services=(), fault=None):
         return
     if step == "begin":
         if journal is None:
-            write_journal(
-                private,
-                "quiescing",
-                sorted(set(services)),
-                Inspector(private).unrelated_accounts(),
-            )
+            # Writers still run here, so the count waits for the fence.
+            write_journal(private, "quiescing", sorted(set(services)), None)
         return
     if journal is None:
         raise Refusal("reset journal")
     with Cluster(private) as cluster:
         if step == "fence":
-            if action not in ("quiesce", "redo"):
+            if action == "quiesce":
+                count = fence_and_count(cluster, Inspector(private), fault)
+                write_journal(private, "quiescing", journal["services"], count)
+            elif action == "redo":
+                # The original has been fenced since it was counted, and may already
+                # be gone, so the empty replacement must not overwrite that count.
+                fence(cluster)
+            else:
                 raise Refusal("reset order")
-            fence(cluster)
         elif step == "lift":
             if action != "quiesce":
                 raise Refusal("reset order")
@@ -772,6 +818,8 @@ def reset_step(private, step, *, services=(), fault=None):
                 raise Refusal("reset order")
             if facts.databases[DATABASE].allow_connections:
                 raise Refusal("reset fence")
+            if journal["unrelated_accounts"] is None:
+                raise Refusal("reset journal")
             write_journal(
                 private,
                 "replacing",
@@ -821,7 +869,10 @@ def reset_finish(private):
     if journal is None:
         raise Refusal("reset journal")
     action = reset_action(claim, facts, journal, empty)
-    if action == "quiesce" and not facts.databases[DATABASE].allow_connections:
+    main = facts.databases.get(DATABASE)
+    if action == "quiesce" and (
+        not main.allow_connections or main.connection_limit != -1
+    ):
         raise Refusal("reset fence")
     if action not in ("quiesce", "postcheck"):
         raise Refusal("reset order")

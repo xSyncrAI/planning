@@ -295,6 +295,25 @@ Setup, accounts, reset, and stop SHALL exclude each other through a lock held by
 - **WHEN** several commands start together against one stale lock
 - **THEN** exactly one proceeds, and the others refuse without changing its lock
 
+### Requirement: Accurate removal count
+The number of non-demo accounts that reset reports SHALL be measured after new connections are denied and every other session has ended, on the database it then deletes. Each attempt before the destructive point SHALL measure again. Once the original may be gone, the measured count SHALL be kept. The replacement SHALL NOT start without a measured count, and no runtime login SHALL be admitted while measuring.
+
+#### Scenario: Account committed after reset begins
+- **WHEN** an account commits after the reset's journal is written and before the fence
+- **THEN** the reported count includes it
+
+#### Scenario: Uncommitted account
+- **WHEN** a transaction holding a new account is open as reset reaches the fence
+- **THEN** it rolls back, and the reported count excludes it
+
+#### Scenario: Account added after an interrupted release
+- **WHEN** a release stops after services restart, an account is added, and reset is run again
+- **THEN** the reported count includes that account
+
+#### Scenario: Interrupted after the count
+- **WHEN** reset stops at any later step, including after the rename to an empty replacement, and is run again
+- **THEN** the reported count is the one measured on the deleted database
+
 ### Requirement: Reset recovery
 A reset interrupted at any step SHALL leave a state that rerunning the same command completes, with no manual repair or force option, and setup SHALL refuse until then. A refusal before the destructive point SHALL restore access and services. After that point, reset SHALL NOT release its old state. Unmarked or foreign databases SHALL refuse.
 
@@ -315,7 +334,7 @@ A reset interrupted at any step SHALL leave a state that rerunning the same comm
 - **THEN** the journal remains, setup refuses, and a rerun completes the release
 
 #### Scenario: Fence without a journal
-- **WHEN** `xsyncrai_demo` denies connections and no journal exists
+- **WHEN** `xsyncrai_demo` denies connections, or still has the connection limit, and no journal exists
 - **THEN** reset and setup refuse
 
 #### Scenario: Original database already dropped

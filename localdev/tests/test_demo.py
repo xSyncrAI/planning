@@ -662,11 +662,201 @@ def test_finish_refuses_before_the_post_check_phase(reset_private):
     assert (private / demo.JOURNAL).exists()
 
 
-def test_begin_records_the_accounts_outside_the_inventory(reset_private, monkeypatch):
+def test_begin_records_no_count_while_writers_still_run(reset_private, monkeypatch):
     private, *_ = reset_private
-    monkeypatch.setattr(demo.Inspector, "unrelated_accounts", lambda self: 3)
+
+    def no_connection(*_, **__):
+        raise AssertionError("counted before the fence")
+
+    monkeypatch.setattr(psycopg, "connect", no_connection)
     demo.reset_step(private, "begin", services=["api"])
-    assert demo.read_journal(private) == journal("quiescing", ["api"], 3)
+    assert demo.read_journal(private) == journal("quiescing", ["api"], None)
+
+
+class FenceLog:
+    """A cluster and a held connection that record their order in one list."""
+
+    def __init__(self, count=2, prepared=0, schema=True):
+        self.log, self.count, self.prepared, self.schema = [], count, prepared, schema
+        self.sessions = 1
+
+    def _result(self, value):
+        class Result:
+            @staticmethod
+            def fetchone():
+                return (value,)
+
+        return Result()
+
+    def execute(self, statement, parameters=None):
+        text = statement.as_string() if hasattr(statement, "as_string") else statement
+        if "pg_prepared_xacts" in text:
+            self.log.append("prepared")
+            return self._result(self.prepared)
+        if "pg_terminate_backend" in text:
+            self.log.append(f"terminate keep={parameters[1]}")
+            return self._result(1)
+        if "pg_stat_activity" in text:
+            return self._result(0)
+        self.log.append(text)
+        return self._result(0)
+
+    def connect(self, database):
+        assert database == DATABASE
+        self.log.append("hold")
+        log = self
+
+        class Held:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                log.log.append("release")
+                return False
+
+            def execute(self, statement, parameters=None):
+                if "pg_backend_pid" in statement:
+                    return log._result(77)
+                if "to_regclass" in statement:
+                    return log._result("app.users" if log.schema else None)
+                log.log.append("count")
+                return log._result(log.count)
+
+        return Held()
+
+
+def test_count_runs_only_after_new_connections_are_denied_and_sessions_end():
+    log = FenceLog()
+    assert demo.fence_and_count(log, log) == 2
+    order = log.log
+    limit = next(i for i, s in enumerate(order) if "CONNECTION LIMIT 0" in s)
+    hold = order.index("hold")
+    denied = next(i for i, s in enumerate(order) if "ALLOW_CONNECTIONS false" in s)
+    ended = order.index("terminate keep=77")
+    assert limit < hold < denied < ended < order.index("count") < order.index("release")
+    assert order[-1] == "terminate keep=None"
+
+
+def test_connections_reopen_only_under_the_superuser_only_limit():
+    log = FenceLog()
+    demo.fence_and_count(log, log)
+    reopen = next(i for i, s in enumerate(log.log) if "ALLOW_CONNECTIONS true" in s)
+    limit = next(i for i, s in enumerate(log.log) if "CONNECTION LIMIT 0" in s)
+    assert limit < reopen
+
+
+def test_prepared_transaction_refuses_before_any_count():
+    log = FenceLog(prepared=1)
+    with pytest.raises(Refusal, match="prepared transaction"):
+        demo.fence_and_count(log, log)
+    assert "count" not in log.log and "release" in log.log
+
+
+def test_database_without_a_schema_counts_zero():
+    log = FenceLog(schema=False)
+    assert demo.fence_and_count(log, log) == 0
+    assert "count" not in log.log
+
+
+def test_lift_restores_the_limit_before_connections():
+    log = FenceLog()
+    demo.lift_fence(log)
+    assert (
+        "CONNECTION LIMIT -1" in log.log[0] and "ALLOW_CONNECTIONS true" in log.log[1]
+    )
+
+
+@pytest.mark.parametrize("point", ["after-limit", "after-hold", "after-fence"])
+def test_fence_faults_stop_at_each_point(point):
+    class Stop(Exception):
+        pass
+
+    def fault(reached):
+        if reached == point:
+            raise Stop
+
+    log = FenceLog()
+    with pytest.raises(Stop):
+        demo.fence_and_count(log, log, fault)
+    assert "count" not in log.log
+
+
+def test_limit_without_a_journal_counts_as_a_leftover_fence():
+    observed = Facts(
+        "42",
+        {DATABASE: DatabaseFact(MARKER, True, 0)},
+        frozenset(("x",)),
+        True,
+    )
+    with pytest.raises(Refusal, match="reset fence without journal"):
+        demo.prove_main(CLAIMED, observed)
+    with pytest.raises(Refusal, match="reset fence without journal"):
+        demo.reset_action(CLAIMED, observed, None, True)
+    assert demo.reset_action(CLAIMED, observed, journal("quiescing"), True) == "quiesce"
+
+
+def _fence_step(private, claim, observed, monkeypatch, count):
+    class NoLock:
+        def __init__(self, _):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+    monkeypatch.setattr(demo, "Cluster", NoLock)
+    monkeypatch.setattr(demo, "fence_and_count", lambda *_: count)
+    calls = []
+    monkeypatch.setattr(demo, "fence", lambda _: calls.append("fence"))
+    return calls
+
+
+def test_fence_step_replaces_a_stale_count_after_an_interrupted_release(
+    reset_private, monkeypatch
+):
+    """Services ran again after the first count, so the rerun must measure again."""
+    private, claim, observed = reset_private
+    demo.write_journal(private, "quiescing", ["api"], 0)
+    _fence_step(private, claim, observed, monkeypatch, 4)
+    demo.reset_step(private, "fence")
+    assert demo.read_journal(private) == journal("quiescing", ["api"], 4)
+
+
+def test_fence_step_keeps_the_count_once_the_original_may_be_gone(
+    reset_private, monkeypatch
+):
+    """An empty replacement after a crash must not overwrite the real count."""
+    private, claim, observed = reset_private
+    demo.write_journal(private, "replacing", ["api"], 4)
+    calls = _fence_step(private, claim, observed, monkeypatch, 0)
+    demo.reset_step(private, "fence")
+    assert calls == ["fence"]
+    assert demo.read_journal(private) == journal("replacing", ["api"], 4)
+
+
+def test_replacement_cannot_start_without_a_measured_count(reset_private, monkeypatch):
+    private, claim, observed = reset_private
+    demo.write_journal(private, "quiescing", ["api"], None)
+    observed(
+        Facts("42", {DATABASE: DatabaseFact(claim.marker, False)}, frozenset(), True)
+    )
+    _fence_step(private, claim, observed, monkeypatch, 0)
+    with pytest.raises(Refusal, match="reset journal"):
+        demo.reset_step(private, "mark-replacing")
+    assert demo.read_journal(private)["phase"] == "quiescing"
+
+
+def test_finish_refuses_while_the_limit_remains(reset_private):
+    private, claim, observed = reset_private
+    demo.write_journal(private, "quiescing", [], 0)
+    observed(
+        Facts("42", {DATABASE: DatabaseFact(claim.marker, True, 0)}, frozenset(), True)
+    )
+    with pytest.raises(Refusal, match="reset fence"):
+        demo.reset_finish(private)
+    assert (private / demo.JOURNAL).exists()
 
 
 def test_finish_reports_removed_accounts_only_after_a_replacement(

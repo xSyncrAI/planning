@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Progress (independent plan re-review passed at `3a9362b`; owner authorized implementation; implementation review pending) |
+| Status | In Progress (independent plan re-review passed at `3a9362b`; owner authorized implementation; implementation review of `0cf8ace` returned R1, now fixed and awaiting re-review) |
 | Phase / scope | Phase 1 / MVP 1 core |
 | Type / priority | Task / P0 |
 | Owner / estimate | Unassigned / Unestimated |
@@ -117,13 +117,45 @@ Results below are on Python 3.13.18, ReportLab 4.4.10, Docker 24.0.2, and Compos
 | Stale-lock recovery can't steal a live lock | A live holder keeps its lock against reset, setup, accounts, and down. Fast tests cover a reused process ID, uncertain holders, a takeover in progress, and four wrappers racing for one stale lock, where exactly one proceeds |
 | Deterministic coverage | Races use fixed fault points or planted actions, not timing. Credential drift uses a same-parameter Argon2id replacement. Reset kills cover 16 points |
 
+## Independent implementation review of `0cf8ace`: R1
+
+**Finding.** `unrelated_accounts` was captured when reset began, before writers stopped, and stayed unchanged across recovery, so reset could delete more accounts than it reported.
+
+**Fix, in `localdev/demo.py` and awaiting re-review.** The count is now measured in `fence_and_count`, on the database that is then deleted, with every writer excluded:
+
+1. `CONNECTION LIMIT 0` admits only a superuser, and one read-only connection is held, because a fenced database accepts no connection at all.
+2. `ALLOW_CONNECTIONS false` denies new connections, and every other session ends, so uncommitted work rolls back.
+3. The count runs on the held connection and is written to the journal atomically. The journal holds `null` until then, and the replacement refuses to start without a measured count.
+
+Recovery follows the journal phase. In `quiescing`, each attempt measures again, because services may have run since an earlier attempt. From `replacing`, the count is kept, because the original is fenced or gone and a rerun may see only the empty replacement. Release restores the connection limit, and a leftover limit without a journal refuses like a leftover fence. The fence itself isn't weakened: on a rerun that must reopen a fenced database, runtime logins stay denied by the limit, and a test checks this at each fault point.
+
+| Check, recorded November 4, 2026 | Result |
+| --- | --- |
+| `localdev/tests` | 319 passed (306 at `0cf8ace`) |
+| `verify_demo.py --only faults denied races counts`, on this code | 30 of 30 acceptance checks passed, exit 0 |
+| **Regression 1** on this code: an account committed after reset-begin, before quiescence | Reports `Removed 1` |
+| **Regression 2** on this code: interrupted release after services restart, then an added account and recovery | Reports `Removed 1` |
+| Regression 1 against an export of `0cf8ace`, with only the new harness added | **Fails as required:** `Removed 0` |
+| Regression 2 against an export of `0cf8ace`, with only the new harness added | **Fails as required:** `Removed 0` |
+| Also on this code | A commit just before the fence is counted, and an open transaction that the fence rolls back is not. The count stays right after a kill at 9 later steps, including an empty replacement after the rename, and after a fault at 3 points inside the fence, where runtime logins stay denied and setup refuses |
+| `synthetic/demo/tests`; `database/tests` | 42 passed; 11 passed |
+| `synthetic/tests`, render, and held-out suites; adversarial suite | 246 passed, 4 deselected; 285 passed |
+| `ruff` on `localdev` and `scripts/verify_demo.py` | Clean |
+| Containers, volumes, networks, and harness images | Equal the baseline; no harness image remained |
+| Digest of 59 protected files; `git diff 0cf8ace` for `compose.yaml`, service code, `scripts/demo.sh`, `synthetic`, `docs`, and `localdev/manage.py` | Equals the baseline, `171c4c9e…8035`; empty |
+
+**Docker evidence rerun, because the changed logic reaches it:** setup, repeat runs, wrong-target refusals, normal reset containment, the 16 reset kill points, runtime denial, every race, and the new count scenarios. The core flow always runs, so proof changes are covered.
+
+**Docker evidence reused from the 43-check run at `0cf8ace`, because these paths run no fence, release, or journal step:** cross-organization isolation, modified accounts, credential drift, preflight comparisons, the copied marker, the populated cluster, first creation, partial onboarding failures, and schema and grant boundaries. The changed code adds one connection-limit read to each proof, which the rerun setup and wrong-target checks exercise. The fence adds no role, grant, or schema object.
+
 ## OpenSpec and backlog state
 
-Spec sync and archive haven't run. 021 stays In Progress, with independent implementation review pending.
+Spec sync and archive haven't run. 021 stays In Progress, with independent re-review pending.
 
 ## Limits
 
-- **Implementation review pending.** No independent reviewer has seen this implementation. 021 is not Done.
+- **Re-review pending.** No independent reviewer has seen the R1 fix. 021 is not Done.
+- **Commit message correction.** The message of `0cf8ace` says 354 fast tests. The correct figure at that commit was 338 new tests: 296 in `localdev` and 42 in `synthetic/demo`.
 - **Real demo project never run.** Destructive tests must not use `xsyncrai-demo`. A copy of the wrapper ran on disposable projects, differing only in its project and folder constants. Its fixed default ports, and the first real `./scripts/demo.sh` run, are still unexercised and need the owner's authorization.
 - **`compose-verify.sh` already fails.** The unmodified script fails the same way at `3a9362b`, because it publishes UI port `0` and the API refuses that account origin (`Invalid account origin port`). It predates this story and was not changed. A scratch copy using real free ports passed on this code.
 - **Interrupted lock takeover.** A crash during the brief takeover step leaves a file that refuses further commands and names itself, so it needs a manual check and removal.

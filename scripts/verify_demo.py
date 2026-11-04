@@ -283,6 +283,7 @@ class Project:
                 for reason in (
                     "permission denied",
                     "not currently accepting",
+                    "too many connections",
                     "does not exist",
                     # A login that bootstrap has not created yet cannot authenticate.
                     "password authentication failed",
@@ -347,10 +348,12 @@ class Project:
                 "xsyncrai_demo_next" not in databases,
                 f"{name}: no leftover replacement",
             )
-            allow = c.execute(
-                "SELECT datallowconn FROM pg_database WHERE datname='xsyncrai_demo'"
-            ).fetchone()[0]
+            allow, limit = c.execute(
+                "SELECT datallowconn,datconnlimit FROM pg_database "
+                "WHERE datname='xsyncrai_demo'"
+            ).fetchone()
             check(allow, f"{name}: fence lifted")
+            check(limit == -1, f"{name}: connection limit restored")
         check(
             not (self.config / "reset-state.json").exists(), f"{name}: journal removed"
         )
@@ -1254,6 +1257,193 @@ def scenario_runtime_denied(main):
     )
 
 
+REGISTER_HOOK = """
+import sys
+import httpx
+api, origin, email = sys.argv[1:4]
+with httpx.Client(timeout=30) as client:
+    proof = client.get(api + "csrf", headers={"Origin": origin}).json()["csrf_token"]
+    response = client.post(
+        api + "register",
+        headers={"Origin": origin, "X-CSRF-Token": proof},
+        json={
+            "name": "Planted",
+            "organization_name": "Planted Org",
+            "email": email,
+            "password": "synthetic planted account 81",
+        },
+    )
+sys.exit(0 if response.status_code == 202 else 7)
+"""
+COMMIT_HOOK = """
+import sys
+import psycopg
+port, password, email = sys.argv[1:4]
+with psycopg.connect(
+    host="127.0.0.1", port=int(port), dbname="xsyncrai_demo", user="postgres", password=password
+) as c:
+    c.execute(
+        "INSERT INTO app.users(id,email_display,email_key,display_name) "
+        "VALUES(gen_random_uuid(),%s,%s,'Planted')",
+        (email, email),
+    )
+"""
+
+
+def planted_account(main, email, script):
+    """A shell command for a fault point: it fails the wrapper copy if the plant fails."""
+    path = main.base / f"hook-{secrets.token_hex(4)}.py"
+    path.write_text(script)
+    if script is REGISTER_HOOK:
+        arguments = [
+            f"http://127.0.0.1:{main.ports['API']}/api/v1/auth/",
+            main.origin,
+            email,
+        ]
+    else:
+        arguments = [str(main.ports["DB"]), main.admin_password(), email]
+    command = " ".join(shlex.quote(a) for a in [sys.executable, str(path), *arguments])
+    return f"{command} >/dev/null 2>&1 || exit 97"
+
+
+def removed_line(count):
+    return f"Removed {count} accounts outside the demo inventory."
+
+
+def reset_reports(main, count, name, **options):
+    result = main.demo("reset", "--confirm", "xsyncrai_demo", ok=True, **options)
+    check(removed_line(count) in result.stdout, f"{name}: {result.stdout[-300:]}")
+    main.assert_reset_finished(name)
+    with main.db() as c:
+        check(
+            c.execute("SELECT count(*) FROM app.users").fetchone()[0] == 0,
+            f"{name}: every account removed",
+        )
+
+
+def scenario_removal_counts(main):
+    # Regression 1: an account committed after reset-begin, before quiescence.
+    main.demo("reset", "--confirm", "xsyncrai_demo", ok=True)
+    main.demo("setup", ok=True)
+    reset_reports(
+        main,
+        1,
+        "account after begin",
+        faults={
+            "step-2": planted_account(main, "after-begin@other.test", REGISTER_HOOK)
+        },
+    )
+    passed("removal count: an account committed after reset-begin is counted")
+
+    # A commit after services stop, and an open transaction the fence rolls back.
+    main.demo("setup", ok=True)
+    holder = main.db(autocommit=False)
+    holder.execute(
+        "INSERT INTO app.users(id,email_display,email_key,display_name) "
+        "VALUES(gen_random_uuid(),'open@other.test','open@other.test','Open')"
+    )
+    reset_reports(
+        main,
+        2,
+        "commit before fence, open transaction",
+        faults={
+            "step-2": planted_account(main, "before-stop@other.test", REGISTER_HOOK),
+            "step-3": planted_account(main, "after-stop@other.test", COMMIT_HOOK),
+        },
+    )
+    holder.close()
+    passed(
+        "removal count: a commit just before the fence is counted, and an open "
+        "transaction it rolls back is not"
+    )
+
+    # Regression 2: interrupted release after services restart, then an added account.
+    main.demo("setup", ok=True)
+    main.write_evidence()
+    main.kill_at("before-release-finish", "reset", "--confirm", "xsyncrai_demo")
+    journal = json.loads((main.config / "reset-state.json").read_text())
+    check(
+        journal["unrelated_accounts"] == 0, "first attempt counted no unrelated account"
+    )
+    check("api" in main.services(), "services restarted before the interruption")
+    check(register_named(main, "after-release@other.test") == 202, "added account")
+    main.clear_evidence()
+    reset_reports(main, 1, "account after interrupted release")
+    passed(
+        "removal count: an account added after an interrupted release is counted on recovery"
+    )
+
+    # The first count survives a crash at each step, without a recount of an empty database.
+    for point in (
+        "step-4",
+        "step-5",
+        "step-6",
+        "step-7",
+        "step-8",
+        "step-9",
+        "step-10-marked",
+        "step-10",
+        "step-11",
+    ):
+        main.demo("setup", ok=True)
+        check(register_named(main, "counted@other.test") == 202, f"{point}: account")
+        main.kill_at(point, "reset", "--confirm", "xsyncrai_demo")
+        reset_reports(main, 1, f"count after a kill at {point}")
+        print(f"  count kept after a kill at {point}", flush=True)
+    passed("removal count: the count stays correct after a kill at each later step")
+
+    # Inside the fence's own sequence.
+    for point in ("after-limit", "after-hold", "after-fence"):
+        main.demo("setup", ok=True)
+        check(register_named(main, "counted@other.test") == 202, f"{point}: account")
+        main.kill_at("step-3", "reset", "--confirm", "xsyncrai_demo")
+        code = (
+            "from pathlib import Path\nfrom localdev import demo\np = Path('/private')\n"
+            f"def fault(point):\n    if point == {point!r}: raise SystemExit(9)\n"
+            "demo.reset_step(p, 'fence', fault=fault)"
+        )
+        result = main.compose(
+            "run",
+            "--rm",
+            "--no-deps",
+            "-T",
+            "--entrypoint",
+            "python",
+            "admin",
+            "-c",
+            code,
+            check_result=False,
+        )
+        check(result.returncode == 9, f"{point} reached: {result.stderr[-300:]}")
+        check(all(main.denied(p) for p in RUNTIME), f"{point}: runtime logins denied")
+        check(
+            "reset incomplete" in main.demo("setup", ok=False).stderr,
+            f"{point}: setup refuses",
+        )
+        reset_reports(main, 1, f"count after a fault at {point}")
+    passed(
+        "removal count: runtime logins stay denied and the count is right after a fault inside the fence"
+    )
+
+
+def register_named(main, email):
+    prefix = f"http://127.0.0.1:{main.ports['API']}/api/v1/auth/"
+    with httpx.Client(timeout=30) as client:
+        proof = client.get(prefix + "csrf", headers={"Origin": main.origin}).json()[
+            "csrf_token"
+        ]
+        return client.post(
+            prefix + "register",
+            headers={"Origin": main.origin, "X-CSRF-Token": proof},
+            json={
+                "name": "Planted",
+                "organization_name": "Planted Org",
+                "email": email,
+                "password": "synthetic planted account 81",
+            },
+        ).status_code
+
+
 def admin_step(main, step, *extra):
     return main.compose(
         "run",
@@ -1786,6 +1976,7 @@ SCENARIOS = (
     "faults",
     "denied",
     "races",
+    "counts",
     "failures",
     "boundaries",
 )
@@ -1857,6 +2048,8 @@ def run(only):
                 scenario_runtime_denied(main)
             if want("races"):
                 scenario_races(main)
+            if want("counts"):
+                scenario_removal_counts(main)
             main.demo("reset", "--confirm", "xsyncrai_demo", ok=True)
             main.demo("setup", ok=True)
             if want("boundaries"):
