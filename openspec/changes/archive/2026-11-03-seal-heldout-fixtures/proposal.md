@@ -2,7 +2,7 @@
 
 ## Why
 
-[xSyncrAI-019](../../../tasks/xSyncrAI-019.md) must make the held-out acceptance cohort real without leaking it. The cohort is planned publicly in [manifest](../../../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md) §7.2, §7.3, and §9–§11 (18 cases, 15 families, 3 batches, 36 CSV/PDF path runs, 5 auto-clear and 13 review, 6 action steps). Today no held-out inputs, labels, seed, or sealed record exist. Only the database denies runtime roles access to the empty `evaluation` schema (006, contract §17.4 M5), and filesystem, container, model-input, seed-custody, and freezing boundaries are unowned. 020, 042, 059, and 064 depend on this story. Backlog acceptance: *"Keep ground truth inaccessible to runtime roles; split related pricing events/scenario families to prevent development/evaluation leakage."*
+[xSyncrAI-019](../../../../tasks/xSyncrAI-019.md) must make the held-out acceptance cohort real without leaking it. The cohort is planned publicly in [manifest](../../../../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md) §7.2, §7.3, and §9–§11 (18 cases, 15 families, 3 batches, 36 CSV/PDF path runs, 5 auto-clear and 13 review, 6 action steps). Today no held-out inputs, labels, seed, or sealed record exist. Only the database denies runtime roles access to the empty `evaluation` schema (006, contract §17.4 M5), and filesystem, container, model-input, seed-custody, and freezing boundaries are unowned. 020, 042, 059, and 064 depend on this story. Backlog acceptance: *"Keep ground truth inaccessible to runtime roles; split related pricing events/scenario families to prevent development/evaluation leakage."*
 
 ## What Changes
 

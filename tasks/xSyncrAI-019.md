@@ -2,12 +2,12 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review (both independent-review findings closed; owner sealing verified and public commitment committed; OpenSpec sync/archive pending) |
+| Status | In Review (both independent-review findings closed; owner sealing verified and public commitment committed; OpenSpec change synced and archived; final PR review pending) |
 | Phase / scope | Phase 2 / MVP 1 core |
 | Type / priority | Task / P0 |
 | Owner / estimate | Unassigned / Unestimated |
 | Dependencies | xSyncrAI-006 (Done), xSyncrAI-016 (Done), xSyncrAI-017 (Done); reuses xSyncrAI-018 (Done) |
-| OpenSpec change | [`seal-heldout-fixtures`](../openspec/changes/seal-heldout-fixtures/proposal.md) (active, 17/17 tasks) |
+| OpenSpec change | [`2026-11-03-seal-heldout-fixtures`](../openspec/changes/archive/2026-11-03-seal-heldout-fixtures/proposal.md) (archived, 17/17 tasks) |
 
 ## Objective
 
@@ -15,7 +15,7 @@ Generate and seal the held-out acceptance cohort planned in [manifest](../docs/p
 
 ## Approved decisions (November 3, 2026)
 
-Details are in the [design](../openspec/changes/seal-heldout-fixtures/design.md) and [requirements](../openspec/changes/seal-heldout-fixtures/specs/synthetic-heldout-sealing/spec.md). They were updated before coding.
+Details are in the [design](../openspec/changes/archive/2026-11-03-seal-heldout-fixtures/design.md) and [requirements](../openspec/changes/archive/2026-11-03-seal-heldout-fixtures/specs/synthetic-heldout-sealing/spec.md). They were updated before coding.
 
 1. Public scenario templates with private generation. The agent uses disposable seeds only; the owner runs the real seal. The owner completed the real seal; the agent has not read the private root.
 2. Genuinely new business values (quantities, prices, increases, receipt compositions, shortfalls, discrepancies, dates), with a novelty check against development signatures and an independently authored oracle.
@@ -131,12 +131,35 @@ Against the `12e38ac` versions of `seal.py` and `render/build.py`, the tests tha
 - **Commitment:** `4889146088e9cfb894c6dae509cc54008b0afd4e244567987ff1ea3c935870bc`.
 - **Public counts:** 18 cases, 15 families, 3 batches, 36 path runs, 6 action steps; initial outcomes are 5 auto-cleared and 13 awaiting review. Python minor 3.13, ReportLab 4.4.10, and generator/renderer/held-out tool 0.1.0 are recorded. The public record contains no seed, seed digest, private path, labels, sealed-ID mapping, or per-file digests.
 - **Review boundary:** the public record matches the owner's reported commitment and counts. Private seal integrity is owner-verified; it cannot be independently recomputed from the public record alone. No real labels have been loaded into a database.
-- **Delivery state:** In Review pending OpenSpec closeout and PR review/merge. The active change has 17 checked implementation tasks; this is not a substitute for the CLI's completion and validation checks.
+- **Delivery state:** In Review pending final review of draft PR #5. OpenSpec closeout is recorded below.
+
+## OpenSpec closeout (November 3, 2026)
+
+Run on top of `2a58928`, using the `xsyncrai-archive` wrapper and `openspec-archive-change`. The closeout did not read or change the private root, reseal, change the public commitment, or change goldens or code.
+
+- **Completion (CLI):** `openspec status` reported 4/4 artifacts done, and `openspec list` reported 17/17 tasks.
+- **Specification sync:**
+  - New maintained [synthetic-heldout-sealing](../openspec/specs/synthetic-heldout-sealing/spec.md) specification (15 requirements).
+  - [synthetic-fixture-generation](../openspec/specs/synthetic-fixture-generation/spec.md): `Development-only generation` modified; 24 requirements in total.
+  - [synthetic-fixture-rendering](../openspec/specs/synthetic-fixture-rendering/spec.md): `Verified source and preserved 017 output` and `Rendered inventory` modified; 25 requirements in total.
+  - After the sync, each of the 18 delta requirements matched its maintained text exactly. All earlier scenarios were kept.
+- **Purpose text left unchanged:** the maintained rendering and generation `## Purpose` sections still describe development fixtures, because the sync rules leave an existing Purpose untouched. The requirements above carry the 019 boundary.
+- **Archive:** [`2026-11-03-seal-heldout-fixtures`](../openspec/changes/archive/2026-11-03-seal-heldout-fixtures/proposal.md). Relative links in the archived proposal were deepened by one level, and the follow-up note in its tasks was updated to record the closeout. This task record and `synthetic/README.md` now link to the archive path.
+
+| Check | Result |
+| --- | --- |
+| `openspec validate --all --strict` | 19 passed, 0 failed (all maintained specifications; no active changes remain) |
+| `openspec list --json` | No active changes |
+| `python3 scripts/render_backlog.py --check` | Backlog Markdown matches JSON |
+| Local Markdown link and anchor check (tracked and new files) | 154 files, 496 local links, 0 issues |
+| `git diff --check` | Clean |
+| Diff against `2a58928` for `synthetic/golden`, `synthetic/heldout/commitments`, and `docs/delivery` | Empty |
+
+Test suites were not rerun, because the closeout changes only specifications, archived artifacts, links, and this record.
 
 ## Remaining limits
 
-- **OpenSpec closeout pending.** Independent re-review closed both findings and the owner completed sealing. The change remains active until specification sync/archive and final checks run in an environment with the OpenSpec CLI. This environment has no OpenSpec CLI; none was installed and no archive or maintained specification was changed.
-
+- **Final review pending.** 019 stays In Review and PR #5 stays a draft until final review. Archiving is not acceptance and does not mark the story Done.
 - **Bounded isolation evidence.** It covers today's images, Compose file, grants, and service source. It does not prove isolation of future model prompts (043/049), and it does not cover hosts or deployments other than local Compose.
 - **Seed holder can reseal.** Anyone with the seed can reseal under a new commitment; Git history of the commitment dates the evaluated version.
 - **Tier-2 bytes are toolchain-bound.** PDF and plan bytes depend on the toolchain, so a reseal on a different fingerprint gives a different commitment. The record shows the fingerprint used.

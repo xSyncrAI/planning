@@ -152,7 +152,7 @@ synthetic/.venv/bin/ruff check synthetic && synthetic/.venv/bin/ruff format --ch
 
 `synthetic/heldout/` generates and seals the held-out acceptance cohort planned in manifest §7.2, §7.3, and §9.
 
-- **Plan:** OpenSpec change [`seal-heldout-fixtures`](../openspec/changes/seal-heldout-fixtures/design.md).
+- **Plan:** OpenSpec change [`seal-heldout-fixtures`](../openspec/changes/archive/2026-11-03-seal-heldout-fixtures/design.md).
 - **Story record:** [xSyncrAI-019](../tasks/xSyncrAI-019.md).
 - **What is public:** the structure plan (read from the manifest at run time), scenario-type templates with value ranges, the tooling, and a commitment per sealed version.
 - **What is private:** the seed, concrete inputs, labels, and the sealed-ID mapping. They exist only in an owner-only directory outside the checkout.
