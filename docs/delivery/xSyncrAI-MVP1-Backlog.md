@@ -126,7 +126,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-018 | Generate invoice PDFs and supplier emails | Synthetic data | Phase 2 | Task | P0 | Core | Done |
 | xSyncrAI-019 | Separate development and held-out labels | Synthetic data | Phase 2 | Task | P0 | Core | Done |
 | xSyncrAI-020 | Generate repeated and adversarial exceptions | Synthetic data | Phase 2 | Task | P0 | Core | Done |
-| xSyncrAI-021 | Provide seed, reset, and demo fixtures | Synthetic data | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-021 | Provide seed, reset, and demo fixtures | Synthetic data | Phase 1 | Task | P0 | Core | In Review |
 | xSyncrAI-022 | Implement owner batches and file staging | Evidence intake API | Phase 1 | Story | P0 | Core | To Do |
 | xSyncrAI-023 | Validate and quarantine uploaded files | Evidence intake API | Phase 1 | Story | P0 | Core | To Do |
 | xSyncrAI-024 | Normalize structured records and source metadata | Evidence intake API | Phase 1 | Story | P0 | Core | To Do |
@@ -370,11 +370,11 @@ Task · Phase 2 · Core · P0 · Done
 
 ### xSyncrAI-021 — Provide seed, reset, and demo fixtures
 
-Task · Phase 1 · Core · P0 · To Do
+Task · Phase 1 · Core · P0 · In Review
 
 **Acceptance:** A repeatable local command creates two owners/orgs and synthetic intake data; reset operates only on the named development database.
 
-**Depends on:** xSyncrAI-007, xSyncrAI-010, xSyncrAI-017
+**Depends on:** xSyncrAI-007, xSyncrAI-010, xSyncrAI-011, xSyncrAI-017, xSyncrAI-018
 
 **Owner:** Unassigned. **Estimate:** Unestimated.
 
