@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Progress (tooling implemented; independent review fixes for commit `12e38ac` prepared for re-review November 3, 2026; owner-run sealing pending) |
+| Status | In Review (both independent-review findings closed; owner sealing verified and public commitment committed; OpenSpec sync/archive pending) |
 | Phase / scope | Phase 2 / MVP 1 core |
 | Type / priority | Task / P0 |
 | Owner / estimate | Unassigned / Unestimated |
@@ -17,7 +17,7 @@ Generate and seal the held-out acceptance cohort planned in [manifest](../docs/p
 
 Details are in the [design](../openspec/changes/seal-heldout-fixtures/design.md) and [requirements](../openspec/changes/seal-heldout-fixtures/specs/synthetic-heldout-sealing/spec.md). They were updated before coding.
 
-1. Public scenario templates with private generation. The agent uses disposable seeds only; the owner runs the real seal. No real sealed directory was read or created.
+1. Public scenario templates with private generation. The agent uses disposable seeds only; the owner runs the real seal. The owner completed the real seal; the agent has not read the private root.
 2. Genuinely new business values (quantities, prices, increases, receipt compositions, shortfalls, discrepancies, dates), with a novelty check against development signatures and an independently authored oracle.
 3. An owner-only root outside the checkout; encrypted backup is the owner's responsibility. The commitment is exactly defined and exposes no seed, seed digest, path, or per-file digest.
 4. Narrow 017/018 injection points. Development commands, catalogues, bytes, and goldens are preserved, and the public CLIs have no held-out mode.
@@ -123,16 +123,19 @@ Against the `12e38ac` versions of `seal.py` and `render/build.py`, the tests tha
 | `openspec validate seal-heldout-fixtures --strict`, `scripts/render_backlog.py --check`, `git diff --check`, link check of changed Markdown | Valid; matches; clean; 0 link issues |
 | Private-material scan | No seed or sealed artifact in the repository; no `~/.xsyncrai` directory; no test directory left in `output/` |
 
+## Independent re-review and owner sealing (November 3, 2026)
+
+- **Code reviewed:** [`0e97f9f`](https://github.com/xSyncrAI/planning/commit/0e97f9fe5ffe00b788422381b70ec14b08a6e94f). Both findings above are closed. Independent execution recorded 245 passed, one toolchain-version failure, and four Docker tests not run. The failure was `toolchain.json` recording Python 3.13.17 rather than the golden's 3.13.18, reproduced on the pre-fix code. All 200 development generator hashes matched; renderer outputs matched except that toolchain record. Goldens were not regenerated. Docker/database results above remain implementer-reported evidence, not an independent rerun.
+- **Owner execution (reported terminal output):** `init`, `seal --publish`, and `verify` succeeded for `v0.1-heldout-1`. Verification reported that files match the seal and the seal matches the public commitment. The private root was not opened by the reviewer. Encrypted backup remains the owner's responsibility; its creation has not been verified.
+- **Public record:** [`v0.1-heldout-1.json`](../synthetic/heldout/commitments/v0.1-heldout-1.json), committed in [`9272bb4`](https://github.com/xSyncrAI/planning/commit/9272bb49883cb73affc0f7214ec5156376834828). GitHub comparison against `0e97f9f` confirms that this commit only adds that 29-line file; code and goldens are unchanged.
+- **Commitment:** `4889146088e9cfb894c6dae509cc54008b0afd4e244567987ff1ea3c935870bc`.
+- **Public counts:** 18 cases, 15 families, 3 batches, 36 path runs, 6 action steps; initial outcomes are 5 auto-cleared and 13 awaiting review. Python minor 3.13, ReportLab 4.4.10, and generator/renderer/held-out tool 0.1.0 are recorded. The public record contains no seed, seed digest, private path, labels, sealed-ID mapping, or per-file digests.
+- **Review boundary:** the public record matches the owner's reported commitment and counts. Private seal integrity is owner-verified; it cannot be independently recomputed from the public record alone. No real labels have been loaded into a database.
+- **Delivery state:** In Review pending OpenSpec closeout and PR review/merge. The active change has 17 checked implementation tasks; this is not a substitute for the CLI's completion and validation checks.
+
 ## Remaining limits
 
-- **Owner sealing not done.** The real cohort has not been generated. 019 cannot be Done until the owner seals, commits the public record, and `verify` passes. Run this from the repository root:
-
-  ```sh
-  synthetic/.venv/bin/python -m synthetic.heldout init   --version v0.1-heldout-1
-  synthetic/.venv/bin/python -m synthetic.heldout seal   --version v0.1-heldout-1 --publish
-  synthetic/.venv/bin/python -m synthetic.heldout verify --version v0.1-heldout-1
-  git add synthetic/heldout/commitments/v0.1-heldout-1.json
-  ```
+- **OpenSpec closeout pending.** Independent re-review closed both findings and the owner completed sealing. The change remains active until specification sync/archive and final checks run in an environment with the OpenSpec CLI. This environment has no OpenSpec CLI; none was installed and no archive or maintained specification was changed.
 
 - **Bounded isolation evidence.** It covers today's images, Compose file, grants, and service source. It does not prove isolation of future model prompts (043/049), and it does not cover hosts or deployments other than local Compose.
 - **Seed holder can reseal.** Anyone with the seed can reseal under a new commitment; Git history of the commitment dates the evaluated version.

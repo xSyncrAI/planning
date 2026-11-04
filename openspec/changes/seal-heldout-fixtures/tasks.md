@@ -54,6 +54,7 @@ The user approved the plan on November 3, 2026, with safeguards (design D1–D7)
 
 ## Workflow follow-up
 
-- **Owner-run sealing (not done by the agent):** `init`, `seal --publish`, and `verify` on the private root, then commit `synthetic/heldout/commitments/<version>.json`.
-- Independent review without reading the sealed root; archive after review.
+- **Owner-run sealing completed (November 3, 2026):** the owner reported successful `init`, `seal --publish`, and `verify` for `v0.1-heldout-1`; its public record was committed as `9272bb4`. The reviewer did not read the private root.
+- **Independent re-review:** both findings on `12e38ac` closed at `0e97f9f`; public-record review at `9272bb4` passed. See `tasks/xSyncrAI-019.md` for evidence and limits.
+- **Pending closeout:** sync and archive after CLI completion/validation checks. The review environment has no OpenSpec CLI; no archive or maintained-spec update was performed.
 - Handoffs: 020 (held-out additions as new versions), 042 and 064 (registration and label loading after processing).
