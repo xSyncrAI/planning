@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review (both independent-review findings closed; owner sealing verified and public commitment committed; OpenSpec change synced and archived; final PR review pending) |
+| Status | Done (final review passed at `a657a68`; PR #5 merged as `86d0798`) |
 | Phase / scope | Phase 2 / MVP 1 core |
 | Type / priority | Task / P0 |
 | Owner / estimate | Unassigned / Unestimated |
@@ -131,7 +131,7 @@ Against the `12e38ac` versions of `seal.py` and `render/build.py`, the tests tha
 - **Commitment:** `4889146088e9cfb894c6dae509cc54008b0afd4e244567987ff1ea3c935870bc`.
 - **Public counts:** 18 cases, 15 families, 3 batches, 36 path runs, 6 action steps; initial outcomes are 5 auto-cleared and 13 awaiting review. Python minor 3.13, ReportLab 4.4.10, and generator/renderer/held-out tool 0.1.0 are recorded. The public record contains no seed, seed digest, private path, labels, sealed-ID mapping, or per-file digests.
 - **Review boundary:** the public record matches the owner's reported commitment and counts. Private seal integrity is owner-verified; it cannot be independently recomputed from the public record alone. No real labels have been loaded into a database.
-- **Delivery state:** In Review pending final review of draft PR #5. OpenSpec closeout is recorded below.
+- **Delivery state:** Done. Final review passed at `a657a68`; [PR #5](https://github.com/xSyncrAI/planning/pull/5) was merged as [`86d0798`](https://github.com/xSyncrAI/planning/commit/86d0798927cb87afa17acd6078e63ad95340b856) after owner authorization. OpenSpec closeout is recorded below.
 
 ## OpenSpec closeout (November 3, 2026)
 
@@ -159,7 +159,7 @@ Test suites were not rerun, because the closeout changes only specifications, ar
 
 ## Remaining limits
 
-- **Final review pending.** 019 stays In Review and PR #5 stays a draft until final review. Archiving is not acceptance and does not mark the story Done.
+- **Verification boundary.** Final review independently confirmed all 18 delta requirements match the maintained specifications, unrelated requirement blocks and existing Purpose sections are preserved, the archive has no active predecessor, and closeout changes no code, goldens, public commitment, or backlog. Strict CLI validation and Docker/database execution remain attributed to the previously recorded owner/implementer runs; they were not independently rerun for this documentation-only completion update.
 - **Bounded isolation evidence.** It covers today's images, Compose file, grants, and service source. It does not prove isolation of future model prompts (043/049), and it does not cover hosts or deployments other than local Compose.
 - **Seed holder can reseal.** Anyone with the seed can reseal under a new commitment; Git history of the commitment dates the evaluated version.
 - **Tier-2 bytes are toolchain-bound.** PDF and plan bytes depend on the toolchain, so a reseal on a different fingerprint gives a different commitment. The record shows the fingerprint used.

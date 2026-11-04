@@ -22,7 +22,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-016](xSyncrAI-016.md) | Define the synthetic scenario and label contract | Done | Hao Huynh |
 | [xSyncrAI-017](xSyncrAI-017.md) | Generate deterministic structured records | Done | Unassigned |
 | [xSyncrAI-018](xSyncrAI-018.md) | Generate invoice PDFs and supplier emails | Done | Unassigned |
-| [xSyncrAI-019](xSyncrAI-019.md) | Separate development and held-out labels | In Review | Unassigned |
+| [xSyncrAI-019](xSyncrAI-019.md) | Separate development and held-out labels | Done | Unassigned |
 | [xSyncrAI-052](xSyncrAI-052.md) | Build account and organization onboarding pages | To Do | Unassigned |
 
 For work planned through OpenSpec, link the corresponding change from the task file. OpenSpec proposals, specifications, designs, and implementation checklists remain under `openspec/`; link to those artifacts rather than duplicating their checklists here.
