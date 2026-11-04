@@ -1,0 +1,29 @@
+{
+  "algorithm": "HMAC-SHA256(key=HMAC-SHA256(seed, 'xsyncrai/heldout/commitment/v1'), message=canonical evaluator/seal.json)",
+  "commitment": "4889146088e9cfb894c6dae509cc54008b0afd4e244567987ff1ea3c935870bc",
+  "dataset_version": "v0.1",
+  "format": "xsyncrai-heldout-commitment/v1",
+  "plan_counts": {
+    "action_steps": 6,
+    "batches": 3,
+    "cases": 18,
+    "families": 15,
+    "initial_outcomes": {
+      "auto_cleared": 5,
+      "awaiting_review": 13
+    },
+    "path_runs": 36
+  },
+  "sealed_version": "v0.1-heldout-1",
+  "toolchain": {
+    "metrics_sha256": "f9a3eecd40cf9b469382c2152055bb5a1b7bf7c1c16539c318837f09f7765c5f",
+    "python_minor": "3.13",
+    "renderer_version": "0.1.0",
+    "reportlab": "4.4.10"
+  },
+  "versions": {
+    "generator": "0.1.0",
+    "heldout_tool": "0.1.0",
+    "renderer": "0.1.0"
+  }
+}

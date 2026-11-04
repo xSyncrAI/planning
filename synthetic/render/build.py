@@ -48,6 +48,37 @@ EVIDENCE_SPANS = {
     "E10": lambda body: body.split(". ")[0] + ".",
 }
 EMAIL_HEADERS = ("From", "To", "Date", "Subject", "Message-ID")
+
+
+class Profile:
+    """What differs between the development render and the xSyncrAI-019 sealed render (design D3).
+
+    The default is the development profile: 017 golden verification, the DB4/DB16 overlay, the
+    development message placement, spans, notice and step evidence. Only `synthetic.heldout`
+    constructs another profile; the public render CLI always uses the default.
+    """
+
+    def __init__(
+        self,
+        name="development",
+        verify=None,
+        overlay=OVERLAY,
+        placement=None,
+        spans=None,
+        notice="E04",
+        step_evidence="development",
+        generator_kwargs=None,
+    ):
+        self.name = name
+        self.verify = verify or verify_source
+        self.overlay = overlay
+        self.placement = MESSAGE_PLACEMENT if placement is None else placement
+        self.spans = EVIDENCE_SPANS if spans is None else spans
+        self.notice = notice
+        self.step_evidence = step_evidence
+        self.generator_kwargs = generator_kwargs or {}
+
+
 INTAKE_HANDOFF = [
     "Only invoice documents create invoice cases. Supporting-evidence PDFs, email evidence and unsupported "
     "controls ingested in the same occurrence must not become additional invoice cases.",
@@ -123,9 +154,12 @@ def verify_source(source: Path):
 
 
 class Source:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, profile=None):
         self.root = Path(root)
-        self.catalogue, self.dataset, self.golden = verify_source(self.root)
+        self.profile = profile or Profile()
+        self.catalogue, self.dataset, self.golden = self.profile.verify(self.root)
+        if self.dataset.get("split") != self.profile.name:
+            _fail("the source split differs from the render profile")
         self.plan_map = self.json("evaluation/plan-map.json")
         self.registry = self.json("evaluation/registry.json")
         self.handoff = self.json("handoff-018.json")
@@ -157,7 +191,9 @@ class Renderer:
     def __init__(self, source: Source):
         self.src = source
         self.stream = Stream(bytes.fromhex(source.catalogue["seed"]["seed_hex"]))
-        self.base = Generator(copy.deepcopy(source.catalogue))
+        self.profile = source.profile
+        self.injected = {}
+        self.base = Generator(copy.deepcopy(source.catalogue), **self.profile.generator_kwargs)
         self.base.generate()  # deterministic; used for display-only descriptions and as a cross-check
         self.descriptions = {v["item_code"]: v["description"] for v in self.base.items.values()}
         self.files = {}
@@ -272,8 +308,8 @@ class Renderer:
             if name in EMAIL_HEADERS:
                 headers[name] = {"occurrence_key": okey, "document_key": dkey, "header": name, "text_raw": value}
         spans = []
-        if message_id in EVIDENCE_SPANS:
-            text = EVIDENCE_SPANS[message_id](body)
+        if message_id in self.profile.spans:
+            text = self.profile.spans[message_id](body)
             if body.count(text) != 1:
                 _fail(f"{message_id}: evidence span is not unique")
             start = body.index(text)
@@ -433,9 +469,8 @@ class Renderer:
         self._plan_file(token, "csv", occurrences)
         return self._evaluation_run("csv", rel, occurrences, supplements=True)
 
-    @staticmethod
-    def _placement_matches(message_id, occurrence_meta, occurrence_ref):
-        where, step = MESSAGE_PLACEMENT[message_id]
+    def _placement_matches(self, message_id, occurrence_meta, occurrence_ref):
+        where, step = self.profile.placement[message_id]
         if where == "initial":
             return occurrence_meta["introduced_by"] is None and occurrence_meta["submission_index"] == 0
         return occurrence_meta["introduced_by"] == step
@@ -555,7 +590,6 @@ class Renderer:
         self.files[f"controlled/{token}/{dkey}.json"] = json_bytes(
             {"document_key": dkey, "pages": 1, "fields": fields, "lines": lines}
         )
-        self.injected = getattr(self, "injected", {})
         self.injected[plan] = {
             "mode": spec["mode"],
             "document_key": dkey,
@@ -660,7 +694,8 @@ class Labeler:
         return mapping
 
     def _notice(self, run):
-        entries = [e for e in self.r.plan_map["messages"].get("E04", []) if e["run"] == run]
+        notice = self.r.profile.notice
+        entries = [e for e in self.r.plan_map["messages"].get(notice, []) if e["run"] == run] if notice else []
         if len(entries) != 1:
             return None
         return copy.deepcopy(self.r.targets[entries[0]["document_key"]]["spans"][0])
@@ -668,9 +703,13 @@ class Labeler:
     def build(self):
         self._pdf_real()
         self._csv_completion()
-        self._controlled()
+        if self.r.profile.overlay is not None:
+            self._controlled()
         self._ledger()
-        self._steps()
+        if self.r.profile.step_evidence == "development":
+            self._steps()
+        elif self.r.profile.step_evidence:
+            self.out["evaluation/step-evidence.json"] = self.r.profile.step_evidence(self.r)
         return self.out
 
     def _pdf_real(self):
@@ -881,8 +920,8 @@ def tier(path, data):
     return 1
 
 
-def generate(source_dir):
-    source = Source(source_dir)
+def generate(source_dir, profile=None):
+    source = Source(source_dir, profile)
     renderer = Renderer(source).render()
     labels = Labeler(renderer).build()
     files = dict(renderer.files)
@@ -901,7 +940,7 @@ def generate(source_dir):
         "supporting_pdfs": sum(1 for p in files if p.endswith("/document.pdf")),
         "eml_files": sum(1 for p in files if p.endswith(".eml")),
         "eml_messages": len(
-            {m for m, entries in renderer.plan_map["messages"].items() if entries and m in EVIDENCE_SPANS}
+            {m for m, entries in renderer.plan_map["messages"].items() if entries and m in renderer.profile.spans}
         ),
         "txt": sum(1 for p in files if p.endswith(".txt")),
         "pdf_real_labels": sum(1 for p in labels if p.startswith("evaluation/labels/pdf_real/")),
@@ -912,14 +951,14 @@ def generate(source_dir):
         {
             "dataset_version": DATASET_VERSION,
             "renderer_version": RENDERER_VERSION,
-            "split": "development",
+            "split": source.dataset["split"],
             "source": {
                 "generator_version": source.dataset["generator_version"],
                 "catalogue_digest": source.dataset["catalogue_digest"],
                 "seed_id": source.dataset["seed_id"],
-                "golden_sha256": _sha(GOLDEN_017.read_bytes()),
+                "golden_sha256": _sha(GOLDEN_017.read_bytes()) if renderer.profile.name == "development" else None,
             },
-            "overlay_sha256": _sha(OVERLAY.read_bytes()),
+            "overlay_sha256": _sha(OVERLAY.read_bytes()) if renderer.profile.overlay is not None else None,
             "counts": counts,
             "conventions": CONVENTIONS,
             "tiers": {
