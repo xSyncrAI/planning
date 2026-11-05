@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CssBaseline, ThemeProvider, Typography, Button } from '@mui/material'
 import { Provider } from 'react-redux'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
@@ -7,25 +7,23 @@ import { ConnectivityPanel } from '../components/ConnectivityPanel'
 import { PlaceholderPage } from '../components/PlaceholderPage'
 import { theme } from '../theme/theme'
 import { workspaceRoutes } from './routes'
-import { RuntimeContext, safeReturnTarget } from '../session/context'
+import { RuntimeContext } from '../session/context'
 import { createSessionRuntime, type SessionRuntime } from '../session/runtime'
+import { AccountPage } from '../account/AccountPage'
+import { accountTokens } from '../account/tokens'
 import { PublicPage, SessionBoundary } from '../session/SessionBoundary'
-function LoginHandoff() {
+function AccountTokenLifecycle() {
   const location = useLocation()
-  const state = location.state as { ended?: boolean; returnTo?: unknown } | null
-  return <PublicPage title="Sign in">
-    {state?.ended && <Typography role="status">Your session has ended. Sign in again to continue.</Typography>}
-    <Typography>Account sign-in and registration pages are coming in xSyncrAI-052. This workspace requires a real account session.</Typography>
-    <Typography color="text.secondary">After sign-in, continue to {safeReturnTarget(state?.returnTo)}.</Typography>
-    <Button component={Link} to="/diagnostics">Development diagnostics</Button>
-  </PublicPage>
+  useEffect(() => { if (!['/verify-email', '/reset-password'].includes(location.pathname)) accountTokens.clear() }, [location.pathname])
+  return null
 }
 export function App({ runtime: supplied }: { runtime?: SessionRuntime }) {
   const [runtime] = useState(() => supplied ?? createSessionRuntime())
   return <Provider store={runtime.store}><RuntimeContext.Provider value={runtime}><ThemeProvider theme={theme}>
     <CssBaseline />
+    <AccountTokenLifecycle />
     <Routes>
-      <Route path="/login" element={<LoginHandoff />} />
+      {['/login', '/register', '/verify-email/request', '/verify-email', '/forgot-password', '/reset-password'].map(path => <Route key={path} path={path} element={<AccountPage key={path} />} />)}
       <Route path="/diagnostics" element={<PublicPage title="Development diagnostics"><Typography>Credential-free service connectivity. This does not run business reconciliation.</Typography><ConnectivityPanel /></PublicPage>} />
       <Route index element={<Navigate to="/overview" replace />} />
       <Route element={<SessionBoundary />}><Route element={<WorkspaceLayout />}>

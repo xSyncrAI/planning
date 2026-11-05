@@ -3,7 +3,7 @@
 The API now accepts registration into PostgreSQL. It creates a pending, unverified
 user, password credential, organization and owner membership atomically. No email,
 verification token or owner session is issued by registration. The separate [011 verification API](VERIFICATION.md) sends email; sessions remain 012.
-Account pages remain 052; the mock has no owner signup screen.
+Account pages are implemented in 052 from the current owner account mock; see the [account-page guide](../frontend/ACCOUNTS.md).
 
 ## Configure and exercise
 
@@ -105,3 +105,7 @@ database for destructive tests. Keep deployed account records on application
 rollback; schema rollback requires a reviewed forward fix.
 
 Real network/container acceptance: from the repository root run `backend/.venv/bin/python scripts/verify_registration.py`. It creates and removes its own Compose project and volumes; it accepts no existing target. Docker must be available. HTTPS deployments must configure a trusted TLS terminator and trusted proxy headers explicitly; direct insecure requests with an HTTPS Origin are rejected.
+
+## Referer-free bootstrap (052)
+
+POST `/api/v1/auth/csrf` takes an empty body and requires one exact trusted browser Origin before persistence. No prior proof is required only for issuance; registration and every other account mutation retain matching proof plus Origin. POST has no Referer fallback. A nonempty body returns safe 422; untrusted/missing/null/duplicate Origin returns 403 without cookie/proof mutation. Proof shape, no-store, owner rotation without renewal and 15-minute pre-login cookie rules match GET, whose behavior is preserved. Use POST on no-referrer account pages and for shared shell logout. No database migration is needed.

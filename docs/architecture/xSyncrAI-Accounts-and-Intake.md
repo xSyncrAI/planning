@@ -152,3 +152,7 @@ Story 010 implementation and verification are tracked in [its task record](../..
 Story 012 session APIs, concurrent reservation limits, CSRF rotation and explicit migration/cleanup are documented in [Owner sessions](../../backend/SESSIONS.md). Runtime verification evidence is tracked in [012](../../tasks/xSyncrAI-012.md); browser account pages remain 052.
 
 Story 014 recovery request/confirmation, Mailpit reset links, durable limits and atomic session invalidation are documented in the [recovery guide](../../backend/RECOVERY.md), with verification in [014](../../tasks/xSyncrAI-014.md). Browser fragment handling and recovery pages remain 052.
+
+### Referer-free owner proof bootstrap (052)
+
+POST `/api/v1/auth/csrf` is the narrow proof-issuance exception to requiring an existing proof: it requires an exact trusted Origin and valid transport, an empty body and no Referer fallback before issuance. It confers no owner or token authority. All account mutations retain their matching proof and exact Origin requirements. GET bootstrap remains compatible. This supports no-referrer verification/reset documents without weakening their privacy policy.

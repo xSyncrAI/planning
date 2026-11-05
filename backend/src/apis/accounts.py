@@ -155,6 +155,22 @@ def cookie(request, owner=False):
 
 @router.get("/csrf", response_model=CsrfProof, responses=ERRORS)
 async def csrf(request: Request):
+    return await issue_csrf(request)
+
+
+@router.post("/csrf", response_model=CsrfProof, responses=ERRORS)
+async def csrf_post(request: Request):
+    # Bootstrap has no prior proof. Exact browser Origin is mandatory before
+    # persistence; account mutations still require their bound synchronizer proof.
+    if not trusted(request):
+        return error(request, 403, "forbidden")
+    async for chunk in request.stream():
+        if chunk:
+            return error(request, 422, "validation_error")
+    return await issue_csrf(request)
+
+
+async def issue_csrf(request: Request):
     runtime = request.app.state.accounts
     try:
         store = await run_in_threadpool(runtime.get_store)

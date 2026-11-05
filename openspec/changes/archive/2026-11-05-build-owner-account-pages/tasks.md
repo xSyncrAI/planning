@@ -1,0 +1,31 @@
+# Tasks
+
+## 1. Referer-free bootstrap and HTTP consumers
+
+- [x] 1.1 Add the empty-body POST auth/csrf using shared issuance with exact single-Origin/transport validation before persistence, no prior proof and no Referer fallback; verify 200 proof shape/no-store, 403 missing/null/duplicate/untrusted Origin with no cookie/proof mutation, 422 nonempty body, safe dependency errors, pre-login/owner cookie selection, unchanged fixed expiry and preserved GET/mutation tests; document the narrow bootstrap exception in the account guides/policy.
+- [x] 1.2 Export and publish the additive candidate through existing compatibility tooling (2.3.0 if CURRENT remains 2.2.0), advance consumer pins through the publisher and add no-referrer-bootstrap wire coverage; verify all independent/aggregate consumer checks, previous release immutability and no unrelated workflow/foundation contract changes; document backend-first rollout and candidate status.
+
+## 2. Account transport, token boundary and session integration
+
+- [x] 2.1 Extend the shared closure-owned account client for register, verification request/confirm, login and recovery request/confirm, migrating shared shell logout bootstrap to POST; test validated status/error shapes, safe field/code/correlation/Retry-After mapping, ten-second body-inclusive timeout, abort/stale generations, duplicate prevention, proof rotation and explicit 403 retry without automatic POST replay or secrets in actions/state/logs; document client ownership.
+- [x] 2.2 Add early no-referrer/no-store document handling for dev/preview and a pre-React token capsule with prompt history scrubbing; verify canonical/missing/malformed/duplicate/query tokens, StrictMode remount, same-route hash replacement, back/forward, reload, route exit, bfcache/pagehide and late-result cleanup without token disclosure/storage; document hosted header requirements without claiming hosted deployment.
+- [x] 2.3 Connect login to existing refreshAfterLogin and safe-return helpers, and add reset-success invalidation to the same runtime; test authoritative me success/error/no-access/revoked selection, existing-cookie switch-account flow, explicit shared logout failure/retry, token retention during explicit sign-out, reset clearing/proof removal/cross-tab revalidation and no automatic login after verification/reset; document the 051/052 integration.
+
+## 3. Mock-aligned forms and account journeys
+
+- [x] 3.1 Build the shared responsive account layout and accessible form/password primitives from the scoped mock using first-party assets; verify desktop/390px structure, keyboard/Enter/focus, labels/error associations, busy/status feedback, autofill hints, visibility state, Caps Lock and paste, Unicode 14/15/128/129 boundaries and exact surrounding spaces, matching reset confirmation and safe long-field handling; document real 15–128 policy versus preview-only five-character behavior.
+- [x] 3.2 Replace `/login` handoff with the real form and shared session entry; test generic credential 401 with cleared password, verification-required 403, forbidden-proof refresh, 429 bounded/malformed Retry-After, dependency/timeout/invalid-200 states, safe return routing, signed-in continuation/switch-account and no private-content flash or fake account; update route/setup documentation.
+- [x] 3.3 Add `/register` and `/verify-email/request` with neutral registration acceptance, explicit initial send, editable email and resend cooldown; test name/organization/email validation, new/duplicate-neutral copy, suppressed/SMTP-neutral 202, cooldown clocks, explicit retry, active-owner sign-out gate and no automatic send/login; update onboarding/verification guide wording and preserve historical evidence.
+- [x] 3.4 Add `/verify-email` explicit confirmation and result/recovery views using the capsule and pre-login proof; test no mutation on navigation/GET/prefetch/remount, missing/invalid/expired/replaced/replayed/wrong-purpose links, success without session, signed-in explicit sign-out path, 403/503/timeout and stale-link replacement; document reopening scrubbed links and confirmation semantics.
+- [x] 3.5 Add `/forgot-password` and `/reset-password` with neutral request/inbox, advisory resend cooldown and exact confirmed-password submission; test unknown/eligible-neutral copy, signed-in/signed-out proof, safe 422 password correction without false token consumption, unusable link, 429/403/503, token/password cleanup and reset invalidation/fresh login without changing verification/membership state; update recovery documentation.
+
+## 4. Combined integration and review evidence
+
+- [x] 4.1 Run frontend `npm run check`/build, backend `make check`, aggregate HTTP checks and applicable disposable bootstrap/account API verification; verify existing session/diagnostic regressions, lock/runtime compatibility, historical snapshots and no database migration or unscoped code changes, recording material preexisting failures accurately.
+- [x] 4.2 Exercise the real browser-to-Mailpit account journey on isolated dev and built preview using synthetic identities: registration, explicit initial send/resend, real verification link/explicit confirm, login/current organization, logout, recovery/reset and fresh login with old password/second-session rejection; record the combined review deferred from 011, with no fixture login shortcut used as account-page acceptance evidence.
+- [x] 4.3 Verify desktop/390px visual and keyboard behavior against the scoped mock plus live expiry/no-access/CSRF-proof retry/service outage/throttle/link-error states; inspect initial document headers, clean history, actual bootstrap Origin with absent Referer, explicit-only token POSTs, no third-party requests or secrets in storage/Redux/logs, and credential-free diagnostics success/failure; retain screenshots and honest limitations.
+- [x] 4.4 Record outcomes in task 052 and align its exact task/index/backlog status; verify strict change validation, generated backlog consistency, all local links/anchors, preserved modified-scenario coverage and scoped diffs, keeping 013/015/business-page acceptance separate.
+
+## Workflow follow-up
+
+- Review the completed account slice and evidence before requesting sync/archive; do not archive, commit, push or start another story automatically.

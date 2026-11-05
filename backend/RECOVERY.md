@@ -1,6 +1,6 @@
 # Owner password recovery
 
-Story [014](../tasks/xSyncrAI-014.md) delivers recovery API/email under the [account policy](../docs/architecture/xSyncrAI-Accounts-and-Intake.md). Browser pages and actual fragment removal/accessible link states remain 052. The [mock walkthrough](../mocks/README.md#owner-login-and-account-preview) shows the intended forgot-password → check-inbox → new-password → sign-in flow. Its five-character minimum is preview-only; real passwords remain 15–128 Unicode characters.
+Story [014](../tasks/xSyncrAI-014.md) delivers recovery API/email under the [account policy](../docs/architecture/xSyncrAI-Accounts-and-Intake.md). 052 implements browser pages with fragment scrubbing and accessible link states; see the [account-page guide](../frontend/ACCOUNTS.md). The [mock walkthrough](../mocks/README.md#owner-login-and-account-preview) shows the intended forgot-password → check-inbox → new-password → sign-in flow. Its five-character minimum is preview-only; real passwords remain 15–128 Unicode characters.
 
 ## Setup and request
 
@@ -24,7 +24,7 @@ POST `/api/v1/auth/recovery/confirm` with `{token,password}`, exact Origin, matc
 
 Passwords preserve their complete input, including spaces, and use the existing offline compromised-password list and bounded Argon2id provisioner. Hashing runs outside database transactions. Length/policy failures return safe 422 without consuming the token; missing/corrupt blocklist or hash capacity returns 503. Invalid/expired/replaced/consumed/wrong-purpose links and disabled identities return 400 invalid_reset_token. Invalid Origin/CSRF/transport returns 403 forbidden. Missing persistence/mail configuration returns safe 503. Every response uses no-store and shared request correlation; errors contain codes rather than submitted values.
 
-The future 052 reset page must remove the URL fragment promptly, retain the token only in memory, load no third-party resources, use no-referrer and submit only after explicit user action. Opening a link or issuing GET never sends mail or resets a password. There is no runtime token-return, time-control or verification-bypass endpoint.
+The 052 reset page removes the URL fragment promptly, retains the token only in memory, loads no third-party resources, uses no-referrer and submits only after explicit user action. Opening a link or issuing GET never sends mail or resets a password. There is no runtime token-return, time-control or verification-bypass endpoint.
 
 ## Limits, cleanup and rollback
 

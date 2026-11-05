@@ -21,6 +21,7 @@ export function WorkspaceLayout() {
   const initials = profile.user.display_name.trim().split(/\s+/).slice(0, 2).map(n => n[0]).join('').toUpperCase()
 
   useEffect(() => {
+    document.title = `xSyncrAI · ${workspaceRoutes.find(route => route.path === location.pathname)?.label ?? 'Workspace'}`
     document.querySelector<HTMLElement>('main h1')?.focus()
   }, [location.pathname])
 

@@ -100,17 +100,17 @@ describe('session UI boundary', () => {
     expect(await screen.findByRole('heading', { name: 'Overview' })).toBeVisible()
     await userEvent.click(screen.getByRole('button', { name: 'Open navigation menu' })); expect(screen.getByText('Synthetic Owner')).toBeVisible()
   })
-  it('keeps public diagnostics and login free of auth requests', () => {
+  it('keeps public diagnostics free of auth requests and login free of credentials until checked', async () => {
     const f = fixture(); const view = renderApp(f.runtime, '/diagnostics')
     expect(screen.getByRole('heading', { name: 'Development diagnostics' })).toBeVisible(); expect(f.me).not.toHaveBeenCalled()
-    view.unmount(); renderApp(f.runtime, '/login'); expect(f.me).not.toHaveBeenCalled(); expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    view.unmount(); renderApp(f.runtime, '/login'); await screen.findByRole('heading', { name: 'Welcome back.' }); expect(f.me).toHaveBeenCalled(); expect(screen.queryByLabelText('Password', { exact: true })).not.toBeInTheDocument()
   })
   it('shows no-access with signout, no navigation, and no fabricated identity', async () => {
     const f = fixture(); f.me.mockResolvedValue({ profile: { ...profile(), memberships: [] }, deadline: Date.now() + 3600000 })
     renderApp(f.runtime); expect(await screen.findByRole('heading', { name: 'No workspace access' })).toBeVisible()
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeVisible()
   })
   it('clears visible chrome on foreground failure and recovers through retry', async () => {
     const f = fixture(); renderApp(f.runtime); await screen.findByRole('heading', { name: 'Overview' })
@@ -129,7 +129,7 @@ describe('same-origin session client', () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ status: 'logged_out' })))
     const client = createSessionClient(fetcher); await client.me(); await client.logout()
     expect(fetcher.mock.calls.map(c => c[0])).toEqual(['/api/v1/auth/me', '/api/v1/auth/csrf', '/api/v1/auth/logout'])
-    expect(fetcher.mock.calls[0][1]).toMatchObject({ credentials: 'same-origin', cache: 'no-store', headers: { 'X-Request-ID': expect.any(String) } })
+    expect(fetcher.mock.calls[0][1]).toMatchObject({ credentials: 'same-origin', cache: 'no-store', headers: { 'X-Correlation-ID': expect.any(String) } })
     expect(fetcher.mock.calls[2][1].headers).toMatchObject({ 'X-CSRF-Token': 'a'.repeat(43) })
     expect(fetcher.mock.calls[2][1].headers).not.toHaveProperty('Origin')
     expect(JSON.stringify(createAppStore().getState())).not.toContain('csrf')

@@ -1,0 +1,27 @@
+# Owner account pages (052)
+
+The real browser entry is `/login`; `/register` creates the initial owner and organization through the API, `/verify-email/request` requests verification explicitly, `/verify-email` confirms a real emailed link, `/forgot-password` requests recovery and `/reset-password` submits a new password. Registration, verification and recovery acceptance never automatically signs in. `/diagnostics` remains public without authentication requests.
+
+The account layout follows the [mock](../mocks/README.md#owner-login-and-account-preview) with first-party evidence illustrations and responsive brand/form panels. No sample-login, sample-mail or scenario controls ship. Passwords use the real **15–128 Unicode-character** policy, preserve spaces and paste, and receive offline blocklist checks at the API. The mock's five-character minimum remains a preview mechanic. The initial organization is created by registration; team and additional-organization administration are outside this flow.
+
+## Start and exercise
+
+Use Node 24, the frontend lockfile and the initialized API/account database/Mailpit setup in the [registration](../backend/REGISTRATION.md), [verification](../backend/VERIFICATION.md), [sessions](../backend/SESSIONS.md) and [recovery](../backend/RECOVERY.md) guides. The application database must already include app_0006; this UI adds no migration. Start backend/workflow and `npm run dev`, then open the same exact trusted origin configured as the account public origin. Use synthetic `.test` identities only for local acceptance.
+
+Register → explicitly send verification → inspect the real Mailpit inbox → open the email link → explicitly Verify email → sign in → inspect the real organization → sign out. For recovery, request a link, follow the real Mailpit message, enter matching new passwords and submit; then sign in again. Request acceptance is deliberately neutral and does not prove account existence or delivery. Mail requests show an advisory 60-second cooldown; the API's durable limits remain authority. Login/reset confirmation honor bounded Retry-After, without automatic POST replay.
+
+A valid existing owner context offers workspace continuation or explicit shared sign-out before pre-login registration/login/verification. A verification link stays only in page memory while that explicit sign-out completes. Recovery accepts either matching context. Sign-out failure stays guarded. Successful login refetches me through 051 before private entry, including its real no-access/selection states and safe return target. Reset clears local session/workspace/proof state and tells other tabs only to revalidate; it never logs in automatically.
+
+## Privacy and transport
+
+POST `/api/v1/auth/csrf` requires a single exact trusted browser Origin and empty body, with no prior proof or Referer fallback. All subsequent account mutations retain their bound proof, Origin and credential/token checks. GET bootstrap remains compatible. Deploy backend candidate **2.3.0** before this frontend and use exact dev/preview origins; no permissive CORS or forged Origin header is needed. An older API yields safe unavailable/retry feedback rather than an insecure fallback.
+
+Initial HTML has an early no-referrer meta policy. Vite dev and built preview set `Referrer-Policy: no-referrer` and `Cache-Control: no-store`; future hosting must set equivalent document headers before asset loading and return SPA HTML for account routes. Account resources are first-party. The shared shell logout client also uses POST bootstrap, since no-referrer applies throughout the SPA.
+
+The small entry loader scrubs a single canonical fragment token before importing/rendering React. Its closure capsule survives rendering/StrictMode remount, reacts to replacement links and clears on route exit, pagehide, success or unusable-link response. Refreshing a scrubbed link cannot restore its secret: reopen the original mail or request a new link. Query-string tokens are not accepted. Tokens never enter router state, Redux, web storage or hidden input fields. Passwords stay in local form state, proofs in operation closures; safe display errors allowlist codes/fields and correlation only. Abort/generation checks suppress stale UI results, but cancellation cannot undo a committed server operation.
+
+## Verification
+
+Run `npm run check`, `npm run build`, backend `make check` from its activated environment, and `backend/.venv/bin/python scripts/contracts.py check` from the repository root. Component/client tests cover real request shapes with synthetic fixtures, form validation, secret stripping, token lifecycle, race handling and the existing diagnostic/session regressions.
+
+For a disposable real browser environment run `backend/.venv/bin/python scripts/verify_account_pages.py` from the root. It owns a uniquely named Compose project and database, prints the API target and Mailpit port, and waits until Ctrl+C to clean up only its resources. Start dev on 5191 and built preview on 5192 with the printed `SYNCRAI_DEV_API_TARGET`; the email public origin is dev 5191. The harness exposes no token-return, expiry or test-login endpoint: use the actual forms and messages. Keep privileged fixture mutations inside this disposable project only. Record browser evidence and material limitations in [task 052](../tasks/xSyncrAI-052.md); automated API acceptance alone is not the complete account-page review.

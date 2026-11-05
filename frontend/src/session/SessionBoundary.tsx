@@ -5,7 +5,7 @@ import { useSessionRuntime, safeReturnTarget } from './context'
 import { useAppSelector } from './store'
 export function PublicPage({ title, children }: { title: string; children: React.ReactNode }) {
   const location = useLocation()
-  useEffect(() => { document.querySelector<HTMLElement>('h1')?.focus() }, [title, location.pathname])
+  useEffect(() => { document.title = `xSyncrAI · ${title}`; document.querySelector<HTMLElement>('h1')?.focus() }, [title, location.pathname])
   return <Box component="main" sx={{ maxWidth: 640, mx: 'auto', p: { xs: 3, sm: 6 }, overflowWrap: 'anywhere' }}>
     <Typography color="primary" sx={{ mb: 5, fontWeight: 700 }}>xSyncrAI</Typography>
     <Stack spacing={3}><Typography component="h1" variant="h1" tabIndex={-1}>{title}</Typography>{children}</Stack>

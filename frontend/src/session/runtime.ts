@@ -1,7 +1,8 @@
 import { createSessionClient, SessionError } from '../api/session'
 import { createAppStore, sessionActions as s, workspaceActions as w } from './store'
 import type { AppStore } from './store'
-export function createSessionRuntime(store: AppStore = createAppStore(), client = createSessionClient()) {
+type SessionTransport = Pick<ReturnType<typeof createSessionClient>, 'me' | 'logout' | 'clear'>
+export function createSessionRuntime(store: AppStore = createAppStore(), client: SessionTransport = createSessionClient()) {
   let operation: AbortController | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   let channel: BroadcastChannel | undefined
@@ -54,17 +55,20 @@ export function createSessionRuntime(store: AppStore = createAppStore(), client 
       else store.dispatch(s.failed({ logout: true, correlation: error instanceof SessionError ? error.correlation : '', error: error instanceof SessionError && error.status === 403 ? 'Sign out was not confirmed. The security proof changed. Retry sign out to obtain a fresh proof.' : 'Sign out could not be confirmed. Retry sign out.' }))
     } finally { signingOut = false }
   }
+  const hide = () => clear(!!store.getState().session.profile)
   const foreground = () => { if (document.visibilityState !== 'hidden') void check() }
   return {
     store, check, logout,
+    accountClient: client as ReturnType<typeof createSessionClient>,
+    invalidateAfterReset() { clear(false); broadcast() },
     selectOrganization(id: string) { if (store.getState().session.profile?.memberships.some(m => m.organization_id === id)) { store.dispatch(w.select(id)); void check() } },
     async refreshAfterLogin() { invalidate(); store.dispatch(w.reset()); store.dispatch(s.cleared(false)); broadcast(); await check() },
     attach() {
       if (++listeners === 1) {
-        window.addEventListener('focus', foreground); document.addEventListener('visibilitychange', foreground)
+        window.addEventListener('pagehide', hide); window.addEventListener('pageshow', foreground); window.addEventListener('focus', foreground); document.addEventListener('visibilitychange', foreground)
         if (typeof BroadcastChannel !== 'undefined') { channel = new BroadcastChannel('xsyncrai-session'); channel.onmessage = e => { if (e.data === 'invalidate') void check() } }
       }
-      return () => { if (--listeners === 0) { window.removeEventListener('focus', foreground); document.removeEventListener('visibilitychange', foreground); channel?.close(); channel = undefined; invalidate() } }
+      return () => { if (--listeners === 0) { window.removeEventListener('pagehide', hide); window.removeEventListener('pageshow', foreground); window.removeEventListener('focus', foreground); document.removeEventListener('visibilitychange', foreground); channel?.close(); channel = undefined; invalidate() } }
     },
   }
 }

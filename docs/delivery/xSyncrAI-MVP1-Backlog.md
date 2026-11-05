@@ -2,7 +2,7 @@
 
 Story data is maintained in [the JSON source](xSyncrAI-MVP1-Backlog.json). The story index, details, progress, and totals below are generated; edit JSON and run `python3 scripts/render_backlog.py` from the repository root. Milestone guidance outside generated sections remains editable here. The PowerPoint is a presentation snapshot. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
 
-Current progress: **20 of 68 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
+Current progress: **21 of 68 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
 
 ## Tracking conventions
 
@@ -31,12 +31,12 @@ Mock data, fixed sample outcomes, browser-only authentication, refresh resets an
 
 | Delivery group | Items | Done |
 | --- | --- | --- |
-| Phase 1 | 42 | 17 |
+| Phase 1 | 42 | 18 |
 | Phase 2 | 21 | 3 |
 | Phase 3 | 2 | 0 |
 | After core | 3 | 0 |
-| Total core | 65 | 20 |
-| Total including stretch | 68 | 20 |
+| Total core | 65 | 21 |
+| Total including stretch | 68 | 21 |
 
 ## Phase 1 — Foundations and Secure Intake
 
@@ -157,7 +157,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-049 | Generate grounded explanations with a fallback | Agentic workflow | Phase 2 | Story | P0 | Core | To Do |
 | xSyncrAI-050 | Integrate workflow output and auto-clear policy | Agentic workflow | Phase 2 | Story | P0 | Core | To Do |
 | xSyncrAI-051 | Build the authenticated Material UI shell | React UI pages | Phase 1 | Story | P0 | Core | Done |
-| xSyncrAI-052 | Build account and organization onboarding pages | React UI pages | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-052 | Build account and organization onboarding pages | React UI pages | Phase 1 | Story | P0 | Core | Done |
 | xSyncrAI-053 | Build the overview page | React UI pages | Phase 2 | Story | P0 | Core | To Do |
 | xSyncrAI-054 | Build batches and evidence-library pages | React UI pages | Phase 1 | Story | P0 | Core | To Do |
 | xSyncrAI-055 | Build client-request management and inbox pages | React UI pages | Phase 1 | Story | P1 | Core | To Do |
@@ -680,7 +680,7 @@ Story · Phase 1 · Core · P0 · Done
 
 ### xSyncrAI-052 — Build account and organization onboarding pages
 
-Story · Phase 1 · Core · P0 · To Do
+Story · Phase 1 · Core · P0 · Done
 
 **Acceptance:** Register, verify email, login, logout, and password-recovery pages connect to real local APIs with accessible validation and no embedded secrets. Story 011 delivers API/email only; 052 retains the verification landing page, fragment removal, explicit CSRF-protected confirmation, initial send/resend interactions, and accessible success/error states.
 

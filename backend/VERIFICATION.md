@@ -1,8 +1,7 @@
 # Owner email verification (011)
 
 Story 011 delivers API/email only. Story [052](../tasks/xSyncrAI-052.md) owns
-all account pages, including `/verify-email`. Clicking the emailed link does
-not yet complete verification in a browser. No verification bypass is provided.
+all account pages, including `/verify-email`. The real page scrubs the fragment and requires explicit confirmation. No verification bypass is provided.
 
 ## Local setup and API contract
 
@@ -26,7 +25,7 @@ startup; missing mail config makes send requests fail safely with 503.
    Initial send and resend use the same route. Registration itself sends no mail.
 3. Expect 202 `{"status":"verification_requested"}` for every valid account
    state and suppression outcome. Inspect the real local message in Mailpit.
-4. The future page receives `/verify-email#token=<secret>`. For API acceptance,
+4. The page receives `/verify-email#token=<secret>`. For API acceptance,
    retain the secret privately in memory and POST it as `{"token":"..."}` to
    `/api/v1/auth/verification/confirm` with the same browser protections.
    Never print tokens or put them in query strings, command arguments or logs.
@@ -78,3 +77,5 @@ scripts/verify_owner_verification.py` builds a disposable Compose project and
 checks real Mailpit/proxy HTTP and recovery. Both clean up only their own targets;
 neither accepts a developer database for reset. No token/expiry bypass endpoints
 exist; clock adjustments are privileged test fixtures inside disposable databases.
+
+052 no-referrer pages use the additive exact-Origin POST bootstrap; GET remains available. The browser confirmation uses pre-login proof, so an active owner must explicitly sign out first. See the [account-page guide](../frontend/ACCOUNTS.md).

@@ -1,6 +1,9 @@
 export interface Membership { organization_id: string; organization_name: string; role: 'owner' | 'reviewer' | 'viewer' }
 export interface Profile { user: { id: string; display_name: string; email: string }; expires_at: string; memberships: Membership[] }
 export class SessionError extends Error {
+  code = ''
+  field = ''
+  retryAfter: number | null = null
   status: number
   correlation: string
   constructor(status = 0, correlation = '') { super('The account service could not confirm this operation. Please retry.'); this.status = status; this.correlation = correlation }
@@ -28,8 +31,8 @@ export function validateProfile(v: unknown): Profile {
     expires_at: value.expires_at, memberships: value.memberships.map(m => ({ organization_id: m.organization_id, organization_name: m.organization_name, role: m.role })) }
 }
 export function createSessionClient(fetcher: typeof fetch = (...args) => fetch(...args)) {
-  let proof: string | undefined
-  async function request(path: string, signal?: AbortSignal, mutation = false) {
+  let generation = 0
+  async function request(path: string, signal?: AbortSignal, method = 'GET', payload?: Record<string, string>, proof?: string) {
     const controller = new AbortController()
     const abort = () => controller.abort()
     signal?.addEventListener('abort', abort, { once: true })
@@ -37,10 +40,26 @@ export function createSessionClient(fetcher: typeof fetch = (...args) => fetch(.
     const timer = setTimeout(abort, 10_000)
     const correlation = crypto.randomUUID()
     try {
-      const response = await fetcher(`/api/v1/auth/${path}`, { method: mutation ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
-        headers: { 'X-Request-ID': correlation, ...(mutation && proof ? { 'X-CSRF-Token': proof } : {}) } })
-      if (!response.ok) throw new SessionError(response.status, correlation)
-      const body: unknown = await response.json()
+      const response = await fetcher(`/api/v1/auth/${path}`, {
+        method, credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
+        headers: { 'X-Correlation-ID': correlation, ...(payload ? { 'Content-Type': 'application/json' } : {}), ...(proof ? { 'X-CSRF-Token': proof } : {}) },
+        ...(payload ? { body: JSON.stringify(payload) } : {}),
+      })
+      let body: unknown
+      try { body = await response.json() } catch { body = null }
+      if (!response.ok) {
+        const safe = object(body) && object(body.error) ? body.error : {}
+        const error = new SessionError(response.status, correlation)
+        if (typeof safe.code === 'string' && ['unauthenticated', 'forbidden', 'email_verification_required', 'validation_error', 'invalid_verification_token', 'invalid_reset_token', 'rate_limited', 'dependency_unavailable'].includes(safe.code)) error.code = safe.code
+        if (Array.isArray(safe.details)) {
+          const detail = safe.details.find(d => object(d) && typeof d.field === 'string' && ['name', 'organization_name', 'email', 'password'].includes(d.field))
+          if (detail) error.field = detail.field
+        }
+        const retry = response.headers.get('Retry-After') ?? ''
+        if (/^[0-9]{1,3}$/.test(retry) && Number(retry) >= 1 && Number(retry) <= 900) error.retryAfter = Number(retry)
+        throw error
+      }
+      if (controller.signal.aborted) throw new SessionError(0, correlation)
       return { response, body }
     } catch (error) {
       if (signal?.aborted) throw new DOMException('Superseded', 'AbortError')
@@ -48,8 +67,19 @@ export function createSessionClient(fetcher: typeof fetch = (...args) => fetch(.
       throw new SessionError(0, correlation)
     } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort) }
   }
+  async function mutate(path: string, payload: Record<string, string> | undefined, status: string, signal?: AbortSignal) {
+    const current = generation
+    const { body: value } = await request('csrf', signal, 'POST')
+    if (!object(value) || typeof value.csrf_token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(value.csrf_token)) throw new SessionError()
+    if (current !== generation || signal?.aborted) throw new DOMException('Superseded', 'AbortError')
+    // Proof exists only in this operation closure. Nothing secret is returned.
+    const { body } = await request(path, signal, 'POST', payload, value.csrf_token)
+    if (current !== generation || signal?.aborted) throw new DOMException('Superseded', 'AbortError')
+    if (!object(body) || body.status !== status) throw new SessionError()
+    if (path === 'login' && (!validExpiry(body.expires_at) || typeof body.csrf_token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(body.csrf_token))) throw new SessionError()
+  }
   return {
-    clear() { proof = undefined },
+    clear() { generation++ },
     async me(signal?: AbortSignal) {
       const { response, body } = await request('me', signal)
       try {
@@ -57,16 +87,14 @@ export function createSessionClient(fetcher: typeof fetch = (...args) => fetch(.
         const date = Date.parse(response.headers.get('Date') ?? '')
         const remaining = Date.parse(profile.expires_at) - (Number.isFinite(date) ? date : Date.now())
         return { profile, deadline: Date.now() + Math.min(Math.max(remaining, 0), 8 * 60 * 60 * 1000) }
-      } catch { throw new SessionError(0, response.headers.get('X-Request-ID') ?? '') }
+      } catch { throw new SessionError(0, response.headers.get('X-Correlation-ID') ?? '') }
     },
-    async logout(signal?: AbortSignal) {
-      try {
-        const { body: value } = await request('csrf', signal)
-        if (!object(value) || typeof value.csrf_token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(value.csrf_token)) throw new SessionError()
-        proof = value.csrf_token
-        const { body } = await request('logout', signal, true)
-        if (!object(body) || body.status !== 'logged_out') throw new SessionError()
-      } finally { proof = undefined }
-    },
+    logout: (signal?: AbortSignal) => mutate('logout', undefined, 'logged_out', signal),
+    login: (input: { email: string; password: string }, signal?: AbortSignal) => mutate('login', input, 'authenticated', signal),
+    register: (input: { name: string; organization_name: string; email: string; password: string }, signal?: AbortSignal) => mutate('register', input, 'registration_received', signal),
+    requestVerification: (email: string, signal?: AbortSignal) => mutate('verification/request', { email }, 'verification_requested', signal),
+    confirmVerification: (token: string, signal?: AbortSignal) => mutate('verification/confirm', { token }, 'email_verified', signal),
+    requestRecovery: (email: string, signal?: AbortSignal) => mutate('recovery/request', { email }, 'recovery_requested', signal),
+    confirmRecovery: (token: string, password: string, signal?: AbortSignal) => mutate('recovery/confirm', { token, password }, 'password_reset', signal),
   }
 }

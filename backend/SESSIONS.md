@@ -1,6 +1,6 @@
 # Owner sessions
 
-Story [012](../tasks/xSyncrAI-012.md) implements login/logout/current owner identity under the [account policy](../docs/architecture/xSyncrAI-Accounts-and-Intake.md). Account pages and authenticated navigation remain 051/052; full record/file route coverage remains 013, and password recovery remains 014. The mock contains workspace/client flows but no owner login screen.
+Story [012](../tasks/xSyncrAI-012.md) implements login/logout/current owner identity under the [account policy](../docs/architecture/xSyncrAI-Accounts-and-Intake.md). Authenticated navigation is delivered by 051, account pages by 052 and recovery API/email by 014; full record/file route coverage remains 013. The current mock includes owner account screens.
 
 ## Explicit setup and API flow
 
@@ -39,3 +39,5 @@ backend/.venv/bin/python scripts/verify_owner_sessions.py
 ```
 
 These commands own their disposable PostgreSQL/Compose targets; they never accept a developer reset target. The first checks fresh/upgrade/downgrade catalog parity, concurrent admission, interrupted/expired finalization, credential and membership fences, one-use pre-login proof, independent sessions and real restricted-role isolation. The second checks real HTTP through the local UI proxy, restart persistence and safe logs. Controlled expiry tests change only disposable fixture rows through admin access; there is no runtime clock or auth-bypass endpoint. Run backend `make check` and the aggregate contract check for regression/export validation. Browser account page acceptance remains pending 052.
+
+052 uses POST auth/csrf under no-referrer throughout the SPA, including shared shell logout. GET retains existing Origin/Referer compatibility. See the [account-page guide](../frontend/ACCOUNTS.md) for real login/verification/recovery and safe session entry.

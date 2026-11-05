@@ -99,6 +99,10 @@ Private routes SHALL validate the cookie-backed current account before rendering
 - **WHEN** a handoff is given an external, unknown or token-bearing return target
 - **THEN** it falls back to Overview and never redirects to that target or persists secrets
 
+#### Scenario: Account pages available
+- **WHEN** a signed-out user reaches `/login` after account-page delivery
+- **THEN** a real sign-in form replaces the temporary handoff, and successful credential submission still requires current-account validation before safe internal navigation; existing no-access, organization-selection and expiry behavior remains authoritative
+
 ### Requirement: Expiry and stale-session safety
 The UI SHALL honor fixed server expiry without renewal, revalidate on protected navigation and foreground resume, and clear private state when the session ends or identity changes. Late responses from an earlier session, organization or sign-out operation SHALL NOT restore stale context. Cross-tab notifications SHALL trigger invalidation/revalidation, never confer authority.
 

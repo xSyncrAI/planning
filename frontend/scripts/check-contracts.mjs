@@ -19,6 +19,16 @@ export function checkRelease(release) {
     const digest = crypto.createHash('sha256').update(fs.readFileSync(path.join(release, name))).digest('hex')
     if (digest !== record.sha256) throw new Error(`Consumer digest drift: ${name}`)
   }
+  const [major, minor] = manifest.version.split('.').map(Number)
+  if (major > 2 || (major === 2 && minor >= 3)) {
+    const application = read('application.openapi.json')
+    const bootstrap = application.paths['/api/v1/auth/csrf']?.post
+    if (!bootstrap || bootstrap.requestBody || !bootstrap.parameters.some(p => p.name === 'Origin' && p.required) || bootstrap.parameters.some(p => p.name === 'X-CSRF-Token')) throw new Error('Missing referer-free bootstrap contract')
+    const validator = new Ajv2020({ strict: false })
+    const schema = { ...bootstrap.responses['200'].content['application/json'].schema, components: application.components }
+    const validate = validator.compile(schema)
+    if (!validate({ csrf_token: 'a'.repeat(43) }) || validate({ csrf_token: 'short' })) throw new Error('Invalid bootstrap wire proof schema')
+  }
   const foundation = read('business-foundation.openapi.json')
   if (Object.keys(foundation.paths).length || foundation['x-contract-status'] !== 'planned') throw new Error('Planned foundation falsely advertises routes')
   const ajv = new Ajv2020({ strict: false, allErrors: true })

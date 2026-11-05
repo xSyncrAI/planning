@@ -150,6 +150,22 @@ def install_http_contracts(app):
             operation["responses"]["429"]["headers"]["Retry-After"] = {
                 "schema": {"type": "integer", "minimum": 1, "maximum": 900}
             }
+        bootstrap = schema["paths"]["/api/v1/auth/csrf"]["post"]
+        bootstrap["parameters"].append(
+            {
+                "name": "Origin",
+                "in": "header",
+                "required": True,
+                "schema": {"type": "string"},
+                "description": (
+                    "Exact trusted browser Origin; no Referer fallback or prior proof."
+                ),
+            }
+        )
+        for response in bootstrap["responses"].values():
+            response.setdefault("headers", {})["Cache-Control"] = {
+                "schema": {"type": "string", "const": "no-store"}
+            }
         app.openapi_schema = schema
         return schema
 
