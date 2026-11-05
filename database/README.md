@@ -99,3 +99,5 @@ preserves accounts; this revision requires a reviewed forward fix for schema
 rollback rather than deleting developer identities.
 
 Owner verification adds `app_0004` after registration, with durable send admission and restricted token lifecycle helpers. See the [verification guide](../backend/VERIFICATION.md) for explicit upgrade/cleanup and disposable acceptance commands.
+
+Owner sessions add app_0005 after verification, with session-bound CSRF and durable login reservations. See [Owner sessions](../backend/SESSIONS.md) for explicit migration, cleanup and disposable verification.

@@ -1,10 +1,10 @@
 # xSyncrAI — Accounts and Secure Intake
 
-This is the maintained design for owner access and restricted external submissions. Owner authentication and client upload verification are separate security boundaries. Owner registration and pre-login CSRF are implemented in 010; owner authentication sessions and client upload verification remain downstream.
+This is the maintained design for owner access and restricted external submissions. Owner authentication and client upload verification are separate security boundaries. Owner registration and pre-login CSRF are implemented in 010; owner login/logout and session APIs are implemented in 012; client upload verification remains downstream.
 
 ## Owner accounts
 
-Status: owner policy adopted through [xSyncrAI-009](../../tasks/xSyncrAI-009.md) on November 1, 2026 after the user requested apply of the plan. The user authorized archival after confirming its documentation-only scope; the policy spike is complete. Registration now persists pending accounts through [xSyncrAI-010](../../tasks/xSyncrAI-010.md); verification API/email is implemented in [011](../../tasks/xSyncrAI-011.md); login sessions and recovery remain downstream. This is separate from client upload-code verification.
+Status: owner policy adopted through [xSyncrAI-009](../../tasks/xSyncrAI-009.md) on November 1, 2026 after the user requested apply of the plan. The user authorized archival after confirming its documentation-only scope; the policy spike is complete. Registration now persists pending accounts through [xSyncrAI-010](../../tasks/xSyncrAI-010.md); verification API/email is implemented in [011](../../tasks/xSyncrAI-011.md); login sessions are implemented in [012](../../tasks/xSyncrAI-012.md); recovery remains downstream. This is separate from client upload-code verification.
 
 ### Owner experience and identity
 
@@ -36,9 +36,9 @@ Application users do not each receive a PostgreSQL login. Restricted service rol
 | Send limits | 60-second cooldown and five sends/hour for each normalized-email and source-IP bucket. Enforce limits without exposing whether an account exists. |
 | Login limits | Ten failures per 15 minutes for each normalized-email and source-IP bucket; no permanent lockout. |
 
-The existing [application DDL](ddl/002-app.sql) already contains `users` with verified/disabled state and credential version, `user_credentials`, `owner_sessions` with 32-byte digests/expiry/revocation/version, and `account_tokens` with purpose/digest/expiry/consumption. Fixed session expiry fits these fields; idle expiry would require a separate design. 011 adds durable owner verification send events and restricted lifecycle helpers in app_0004, with socket-peer IP by default and explicit trusted proxy handling. 012/014 must extend the required durable limits for login and recovery. They cannot use process memory as the authority. 009 installs no dependencies and changes no schema.
+The existing [application DDL](ddl/002-app.sql) already contains `users` with verified/disabled state and credential version, `user_credentials`, `owner_sessions` with 32-byte digests/expiry/revocation/version, and `account_tokens` with purpose/digest/expiry/consumption. Fixed session expiry fits these fields; idle expiry would require a separate design. 011 adds durable owner verification send events and restricted lifecycle helpers in app_0004, with socket-peer IP by default and explicit trusted proxy handling. 012 adds durable login-attempt reservations and restricted session helpers in app_0005; 014 must extend durable limits for recovery. They cannot use process memory as the authority. 009 installs no dependencies and changes no schema.
 
-Use PostgreSQL/server time for expiry and lock/consume tokens atomically. Commit registration before email delivery; delivery failure leaves a recoverable pending account with resend support. Do not pass secrets to workflow, logs or audit. Registration and verification request/confirmation are live APIs; login/logout/current account and recovery request/confirmation remain planned. The application API owns them; 008's immutable HTTP releases do not claim these routes are live.
+Use PostgreSQL/server time for expiry and lock/consume tokens atomically. Commit registration before email delivery; delivery failure leaves a recoverable pending account with resend support. Do not pass secrets to workflow, logs or audit. Registration and verification request/confirmation are live APIs; login/logout/current account are live in 012; recovery request/confirmation remain planned. The application API owns them; 008's immutable HTTP releases do not claim these routes are live.
 
 ### Browser session and local transport
 
@@ -71,7 +71,7 @@ The [009 design](../../openspec/changes/archive/2026-11-01-decide-owner-onboardi
 | [015 lifecycle](../delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-015--test-the-complete-owner-account-lifecycle) | Two synthetic organizations: register/verify/login/recover/logout; controlled-clock expiry, concurrent token use, CSRF/Origin failures and cross-organization denial. |
 | [051 shell](../delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-051--build-the-authenticated-material-ui-shell) / [052 account UI](../delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-052--build-account-and-organization-onboarding-pages) | Accessible account validation and expiry states, safe token pages and API integration. The mock covers workspace/client intake but lacks owner signup/login/recovery screens; explicitly resolve that UI reference gap in 052 planning. |
 
-Policy checks cover the seven [owner requirements](../../openspec/changes/archive/2026-11-01-decide-owner-onboarding-session-policy/specs/owner-account-policy/spec.md): identity, verification/recovery, password handling, revocable sessions, browser/CSRF, local transport and abuse resistance. All runtime checks in this matrix remain pending in their owning stories. Story 009 records these decisions without marking those stories delivered.
+Policy checks cover the seven [owner requirements](../../openspec/changes/archive/2026-11-01-decide-owner-onboarding-session-policy/specs/owner-account-policy/spec.md): identity, verification/recovery, password handling, revocable sessions, browser/CSRF, local transport and abuse resistance. Runtime evidence for registration, verification and sessions is linked from 010–012; remaining checks stay with their owning stories. Story 009 records policy decisions without itself implementing those runtime stories.
 
 ## Secure client intake
 
@@ -148,3 +148,5 @@ The HTML mock demonstrates only the interaction. A displayed demo code and brows
 ## Registration implementation reference
 
 Story 010 implementation and verification are tracked in [its task record](../../tasks/xSyncrAI-010.md). The [backend registration guide](../../backend/REGISTRATION.md) documents the pending-account API, pre-login CSRF, restricted persistence, hashing/blocklist evidence and cleanup. Verification API/email is documented in the [011 guide](../../backend/VERIFICATION.md); login sessions and account pages remain separate work.
+
+Story 012 session APIs, concurrent reservation limits, CSRF rotation and explicit migration/cleanup are documented in [Owner sessions](../../backend/SESSIONS.md). Runtime verification evidence is tracked in [012](../../tasks/xSyncrAI-012.md); browser account pages remain 052.

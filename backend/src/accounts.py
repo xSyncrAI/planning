@@ -77,3 +77,67 @@ class AccountStore:
     def cleanup_verification(self):
         with transaction(self.engine, self.settings) as c:
             return c.scalar(text("SELECT app.cleanup_verification()"))
+
+    def begin_login(self, email, ip):
+        with transaction(self.engine, self.settings) as c:
+            return c.scalar(
+                text("SELECT app.begin_login(:email,CAST(:ip AS inet))"),
+                {"email": email, "ip": ip},
+            )
+
+    def finish_login(self, attempt, correct, cookie, proof, session, newproof):
+        with transaction(self.engine, self.settings) as c:
+            return c.scalar(
+                text(
+                    "SELECT app.finish_login(CAST(:attempt AS uuid),:correct,"
+                    ":cookie,:proof,:session,:newproof)"
+                ),
+                dict(
+                    attempt=attempt,
+                    correct=correct,
+                    cookie=digest(cookie),
+                    proof=digest(proof),
+                    session=digest(session),
+                    newproof=digest(newproof),
+                ),
+            )
+
+    def owner_context(self, session, organization_id=None):
+        with transaction(self.engine, self.settings) as c:
+            context = c.scalar(
+                text("SELECT app.owner_context(:session)"), {"session": digest(session)}
+            )
+        if context is not None and organization_id is not None:
+            if not any(
+                m["organization_id"] == str(organization_id)
+                for m in context["memberships"]
+            ):
+                return None
+        return context
+
+    def rotate_owner_proof(self, session, proof):
+        with transaction(self.engine, self.settings) as c:
+            return c.scalar(
+                text("SELECT app.rotate_owner_proof(:session,:proof)"),
+                {"session": digest(session), "proof": digest(proof)},
+            )
+
+    def valid_owner_proof(self, session, proof):
+        with transaction(self.engine, self.settings) as c:
+            expected = c.scalar(
+                text("SELECT app.owner_proof(:session)"), {"session": digest(session)}
+            )
+        return expected is not None and hmac.compare_digest(
+            bytes(expected), digest(proof)
+        )
+
+    def logout_owner(self, session, proof):
+        with transaction(self.engine, self.settings) as c:
+            return c.scalar(
+                text("SELECT app.logout_owner(:session,:proof)"),
+                {"session": digest(session), "proof": digest(proof)},
+            )
+
+    def cleanup_login(self):
+        with transaction(self.engine, self.settings) as c:
+            return c.scalar(text("SELECT app.cleanup_login()"))

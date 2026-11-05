@@ -1,0 +1,10 @@
+DROP FUNCTION app.cleanup_login();
+DROP FUNCTION app.logout_owner(bytea,bytea);
+DROP FUNCTION app.owner_proof(bytea);
+DROP FUNCTION app.rotate_owner_proof(bytea,bytea);
+DROP FUNCTION app.owner_context(bytea);
+DROP FUNCTION app.finish_login(uuid,boolean,bytea,bytea,bytea,bytea);
+DROP FUNCTION app.begin_login(text,inet);
+DROP TABLE app.owner_login_attempts;
+ALTER TABLE app.owner_sessions DROP COLUMN proof_digest;
+REVOKE INSERT,UPDATE ON app.owner_sessions FROM xs_gate;

@@ -10,6 +10,25 @@ This mock is the source of truth for the expected final MVP 1 appearance, naviga
 
 The simulation limits below describe prototype mechanics; real services must implement the specified persistence, authorization, validation and processing.
 
+## Owner login and account preview
+
+The mock now opens on **Sign in**. The design uses the workspace’s navy, warm neutral and terracotta palette, with an evidence illustration alongside the form. On narrow screens the illustration collapses to a compact brand header.
+
+1. Expand **Explore this prototype**, choose **Fill sample sign-in**, then **Sign in**. Sample credentials are `jamie@acme.example.test` / `Synthetic glacier 81`. Never enter a real password. Successful sign-in opens the existing Acme Industries review workspace.
+2. Try blank/invalid email, a short password, password visibility, paste, keyboard Enter and Caps Lock feedback. Fields have labels, inline errors, focus handling and autofill hints. Submitting shows a loading state and prevents duplicate submission.
+3. Fill the sample, then choose the next result in **Explore this prototype**: incorrect credentials, email verification required, too many attempts, service unavailable, expired sign-in page, or no active organizations. These preview controls are separate from the proposed product form. Wrong credentials use a generic error and clear the password; outage feedback allows retry; expired-page feedback offers a refresh; no-membership feedback offers sign-out without workspace access.
+4. The **Too many attempts** preview uses a shortened 30-second countdown. Ten actual incorrect attempts in this browser preview also produce a 15-minute pause. **Fill sample sign-in** resets the simulated throttle. The real service’s shared email/IP limits remain defined by the account policy; browser counters cannot enforce them.
+5. From verification-required feedback, request a verification link, inspect the 60-second resend cooldown, and open the clearly labelled sample mail link. Verification requires an explicit confirmation and returns to sign-in; it does not automatically sign in.
+6. **Forgot password?** opens email entry and a generic confirmation that does not disclose account existence. The prototype mail shortcut opens a new-password form with length/matching validation. Saving returns to sign-in and changes only this preview’s in-memory sample password; **Fill sample sign-in** uses the updated value. Real recovery APIs remain story 014.
+7. **Create an account** previews name, organization, email and password entry, followed by email verification. This is a layout/interaction concept, not account provisioning: every successful sign-in still opens the fixed synthetic Acme Industries workspace. A newly entered email/password becomes the in-memory sample identity for this preview.
+8. In the workspace, use **Sign out**, or open the sidebar and choose **Preview session expiry**. Both return to sign-in with appropriate feedback and clear the password. Sessions also expire after eight hours in the preview; no remember-me or automatic renewal is offered. Workspace sample changes survive a simulated sign-out but disappear on page refresh.
+
+Password creation and reset accept **5–128 characters** in this mock, and sample sign-in accepts those passwords. This preview-only minimum differs from the maintained API policy of 15–128 characters.
+
+The account preview makes no API calls, sends no mail, creates no cookies or accounts, and stores nothing in local/session storage. Mail links are labelled simulation shortcuts, not real token URLs. It does not demonstrate real CSRF, token-fragment removal, single-use links, compromised-password rejection, recovery-session revocation or authorization; those remain required in the owning implementation stories. Existing workspace and restricted client-intake interactions remain available after sample sign-in.
+
+Validation: the complete inline JavaScript passed `node --check`; HTML structure and scoped whitespace were checked. Interactive browser/visual QA is pending: the connected browser’s policy refused the local `file:` URL. Open this file locally to review the design and walkthrough above.
+
 ## Review-workflow update walkthrough
 
 This update incorporates teammate feedback and the new business-scenario draft. To review the changes:

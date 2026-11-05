@@ -81,6 +81,50 @@ def install_http_contracts(app):
                 )
                 for response in operation["responses"].values():
                     response.setdefault("headers", {})["X-Correlation-ID"] = header
+        schema.setdefault("components", {}).setdefault("securitySchemes", {})[
+            "OwnerCookie"
+        ] = {
+            "type": "apiKey",
+            "in": "cookie",
+            "name": "__Host-xs_owner",
+            "description": (
+                "Host-only HttpOnly Secure SameSite=Lax Path=/; explicit "
+                "local/test loopback HTTP uses xs_owner_local."
+            ),
+        }
+        for endpoint in ("login", "logout", "me"):
+            operation = schema["paths"]["/api/v1/auth/" + endpoint][
+                "get" if endpoint == "me" else "post"
+            ]
+            if endpoint != "login":
+                operation["security"] = [{"OwnerCookie": []}]
+            if endpoint != "me":
+                operation["parameters"].extend(
+                    [
+                        {
+                            "name": "Origin",
+                            "in": "header",
+                            "required": True,
+                            "schema": {"type": "string"},
+                        },
+                        {
+                            "name": "X-CSRF-Token",
+                            "in": "header",
+                            "required": True,
+                            "schema": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_-]{43}$",
+                            },
+                        },
+                    ]
+                )
+            for response in operation["responses"].values():
+                response.setdefault("headers", {})["Cache-Control"] = {
+                    "schema": {"type": "string", "const": "no-store"}
+                }
+        schema["paths"]["/api/v1/auth/login"]["post"]["responses"]["429"]["headers"][
+            "Retry-After"
+        ] = {"schema": {"type": "integer", "minimum": 1, "maximum": 900}}
         app.openapi_schema = schema
         return schema
 

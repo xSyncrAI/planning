@@ -604,6 +604,9 @@ def run():
         from database.verify_verification import run as verify_verification
 
         verify_verification(migrated, passed)
+        from database.verify_sessions import run as verify_sessions
+
+        verify_sessions(migrated, passed)
         print(
             json.dumps(
                 {
@@ -611,7 +614,7 @@ def run():
                     "postgres": "18.6",
                     "reviewed_tables": 51,
                     "migration_tables": 3,
-                    "current_business_tables": 53,
+                    "current_business_tables": 54,
                     "result": "passed",
                 }
             )

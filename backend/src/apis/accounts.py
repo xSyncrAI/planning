@@ -3,6 +3,7 @@
 import re
 import secrets
 import threading
+from datetime import datetime, timezone
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -133,12 +134,16 @@ def cookie_name(settings):
     return "xs_prelogin_local" if settings.account_local_http else "__Host-xs_prelogin"
 
 
-def cookie(request):
+def cookie(request, owner=False):
     # Reject ambiguous duplicate cookie headers and duplicate security cookies.
     raw = single(request, "cookie")
     if not raw:
         return None
-    name = cookie_name(request.app.state.settings)
+    name = (
+        owner_cookie_name(request.app.state.settings)
+        if owner
+        else cookie_name(request.app.state.settings)
+    )
     matches = [
         v.strip()
         for part in raw.split(";")
@@ -155,7 +160,13 @@ async def csrf(request: Request):
         store = await run_in_threadpool(runtime.get_store)
         if not trusted(request, True):
             return error(request, 403, "forbidden")
-        secret, proof = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+        proof = secrets.token_urlsafe(32)
+        owner = cookie(request, owner=True)
+        if owner and await run_in_threadpool(store.rotate_owner_proof, owner, proof):
+            return JSONResponse(
+                {"csrf_token": proof}, headers={"Cache-Control": "no-store"}
+            )
+        secret = secrets.token_urlsafe(32)
         await run_in_threadpool(store.bootstrap, secret, proof, cookie(request))
         response = JSONResponse(
             {"csrf_token": proof}, headers={"Cache-Control": "no-store"}
@@ -351,6 +362,216 @@ async def confirm_verification(request: Request):
         return JSONResponse(
             {"status": "email_verified"}, headers={"Cache-Control": "no-store"}
         )
+    except (SQLAlchemyError, PasswordUnavailable):
+        return error(request, 503, "dependency_unavailable")
+    except Exception:
+        return error(request, 500, "internal_error")
+
+
+class Login(VerificationRequest):
+    password: SecretStr = Field(min_length=15, max_length=128)
+
+
+class Authenticated(BaseModel):
+    status: Literal["authenticated"] = "authenticated"
+    expires_at: str
+    csrf_token: str = Field(pattern=r"^[A-Za-z0-9_-]{43}$")
+
+
+class OwnerUser(BaseModel):
+    id: str
+    display_name: str
+    email: str
+
+
+class OwnerMembership(BaseModel):
+    organization_id: str
+    organization_name: str
+    role: Literal["owner", "reviewer", "viewer"]
+
+
+class OwnerContext(BaseModel):
+    user: OwnerUser
+    expires_at: str
+    memberships: list[OwnerMembership]
+
+
+class LoggedOut(BaseModel):
+    status: Literal["logged_out"] = "logged_out"
+
+
+class SessionError(BusinessError):
+    code: Literal[
+        "unauthenticated",
+        "forbidden",
+        "email_verification_required",
+        "rate_limited",
+        "validation_error",
+        "dependency_unavailable",
+        "internal_error",
+    ]
+
+
+class SessionErrorEnvelope(BaseModel):
+    error: SessionError
+
+
+SESSION_ERRORS = {
+    s: {"model": SessionErrorEnvelope} for s in (401, 403, 422, 429, 500, 503)
+}
+
+
+def owner_cookie_name(settings):
+    return "xs_owner_local" if settings.account_local_http else "__Host-xs_owner"
+
+
+def clear_cookie(response, settings, name):
+    response.delete_cookie(
+        name,
+        path="/",
+        secure=not settings.account_local_http,
+        httponly=True,
+        samesite="lax",
+    )
+
+
+async def owner_principal(request, organization_id=None):
+    """Resolve current authority; business writes must recheck in their transaction."""
+    if (
+        not request.app.state.settings.account_local_http
+        and request.url.scheme != "https"
+    ):
+        return None
+    secret = cookie(request, owner=True)
+    if not secret:
+        return None
+    store = await run_in_threadpool(request.app.state.accounts.get_store)
+    return await run_in_threadpool(store.owner_context, secret, organization_id)
+
+
+@router.post(
+    "/login",
+    response_model=Authenticated,
+    responses=SESSION_ERRORS,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {"application/json": {"schema": Login.model_json_schema()}},
+        }
+    },
+)
+async def login(request: Request):
+    try:
+        store, data, failure = await verification_input(request, Login)
+        if failure is not None:
+            return failure
+        try:
+            ip = source_ip(request)
+        except ValueError:
+            return error(request, 403, "forbidden")
+        attempt = await run_in_threadpool(store.begin_login, data.email.lower(), ip)
+        if "retry_after" in attempt:
+            response = error(request, 429, "rate_limited")
+            response.headers["Retry-After"] = str(attempt["retry_after"])
+            return response
+        correct = await run_in_threadpool(
+            request.app.state.accounts.passwords.verify,
+            data.password.get_secret_value(),
+            attempt["password_hash"],
+        )
+        secret, proof = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+        result = await run_in_threadpool(
+            store.finish_login,
+            attempt["attempt_id"],
+            correct,
+            cookie(request),
+            single(request, "x-csrf-token"),
+            secret,
+            proof,
+        )
+        status = result["status"]
+        if status != "authenticated":
+            return error(
+                request,
+                403 if status in ("forbidden", "email_verification_required") else 401,
+                status,
+            )
+        response = JSONResponse(
+            {**result, "csrf_token": proof}, headers={"Cache-Control": "no-store"}
+        )
+        settings = request.app.state.settings
+        response.set_cookie(
+            owner_cookie_name(settings),
+            secret,
+            max_age=max(
+                0,
+                min(
+                    28800,
+                    int(
+                        (
+                            datetime.fromisoformat(result["expires_at"])
+                            - datetime.now(timezone.utc)
+                        ).total_seconds()
+                    ),
+                ),
+            ),
+            secure=not settings.account_local_http,
+            httponly=True,
+            samesite="lax",
+            path="/",
+        )
+        clear_cookie(response, settings, cookie_name(settings))
+        return response
+    except (SQLAlchemyError, PasswordUnavailable):
+        return error(request, 503, "dependency_unavailable")
+    except Exception:
+        return error(request, 500, "internal_error")
+
+
+@router.get("/me", response_model=OwnerContext, responses=SESSION_ERRORS)
+async def me(request: Request):
+    try:
+        context = await owner_principal(request)
+        if context is None:
+            return error(request, 401, "unauthenticated")
+        return JSONResponse(context, headers={"Cache-Control": "no-store"})
+    except (SQLAlchemyError, PasswordUnavailable):
+        return error(request, 503, "dependency_unavailable")
+    except Exception:
+        return error(request, 500, "internal_error")
+
+
+@router.post("/logout", response_model=LoggedOut, responses=SESSION_ERRORS)
+async def logout(request: Request):
+    try:
+        if not trusted(request):
+            return error(request, 403, "forbidden")
+        secret, proof = cookie(request, owner=True), single(request, "x-csrf-token")
+        if not secret:
+            return error(request, 401, "unauthenticated")
+        if not proof or not TOKEN.fullmatch(proof):
+            return error(request, 403, "forbidden")
+        store = await run_in_threadpool(request.app.state.accounts.get_store)
+        # Constant-time comparison outside SQL, with an atomic recheck at revocation.
+        if not await run_in_threadpool(store.valid_owner_proof, secret, proof):
+            code = (
+                "forbidden"
+                if await run_in_threadpool(store.owner_context, secret)
+                else "unauthenticated"
+            )
+            return error(request, 403 if code == "forbidden" else 401, code)
+        status = await run_in_threadpool(store.logout_owner, secret, proof)
+        if status != "logged_out":
+            return error(request, 403 if status == "forbidden" else 401, status)
+        response = JSONResponse(
+            {"status": status}, headers={"Cache-Control": "no-store"}
+        )
+        clear_cookie(
+            response,
+            request.app.state.settings,
+            owner_cookie_name(request.app.state.settings),
+        )
+        return response
     except (SQLAlchemyError, PasswordUnavailable):
         return error(request, 503, "dependency_unavailable")
     except Exception:

@@ -52,3 +52,19 @@ class PasswordService:
             return HASHER.hash(password)
         finally:
             self.slots.release()
+
+    def verify(self, password, encoded=None):
+        if not self.slots.acquire(blocking=False):
+            raise PasswordUnavailable
+        try:
+            # Same cost as provisioned hashes; never disclose unknown identities.
+            dummy = (
+                "$argon2id$v=19$m=65536,t=3,p=4$33p6sVHOUCdpoL++jRQcDw$"
+                "Z+PPLTOc24GTIe/HYp5Q7L/xG12LAPdZg3vpsfLpW5M"
+            )
+            result = HASHER.verify(password, encoded or dummy)
+            return bool(encoded) and result
+        except Exception:
+            raise PasswordUnavailable from None
+        finally:
+            self.slots.release()

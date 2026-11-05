@@ -48,6 +48,7 @@ def make_engine(settings):
         hide_parameters=True,
         pool_size=1,
         max_overflow=0,
+        pool_pre_ping=True,
     )
 
 
