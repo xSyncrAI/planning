@@ -141,3 +141,63 @@ class AccountStore:
     def cleanup_login(self):
         with transaction(self.engine, self.settings) as c:
             return c.scalar(text("SELECT app.cleanup_login()"))
+
+    def recovery_browser(self, owner, context, proof):
+        with transaction(self.engine, self.settings) as c:
+            return c.scalar(
+                text("SELECT app.recovery_browser(:owner,:context,:proof)"),
+                dict(owner=owner, context=digest(context), proof=digest(proof)),
+            )
+
+    def request_recovery(self, email, ip, token, owner, context, proof):
+        with transaction(self.engine, self.settings) as c:
+            return c.scalar(
+                text(
+                    "SELECT app.request_recovery(:email,CAST(:ip AS inet),"
+                    ":token,:owner,:context,:proof)"
+                ),
+                dict(
+                    email=email,
+                    ip=ip,
+                    token=digest(token),
+                    owner=owner,
+                    context=digest(context),
+                    proof=digest(proof),
+                ),
+            )
+
+    def begin_recovery(self, token, ip, owner, context, proof):
+        with transaction(self.engine, self.settings) as c:
+            return c.scalar(
+                text(
+                    "SELECT app.begin_recovery(:token,CAST(:ip AS inet),"
+                    ":owner,:context,:proof)"
+                ),
+                dict(
+                    token=digest(token),
+                    ip=ip,
+                    owner=owner,
+                    context=digest(context),
+                    proof=digest(proof),
+                ),
+            )
+
+    def finish_recovery(self, attempt, encoded, owner, context, proof):
+        with transaction(self.engine, self.settings) as c:
+            return c.scalar(
+                text(
+                    "SELECT app.finish_recovery(CAST(:attempt AS uuid),"
+                    ":encoded,:owner,:context,:proof)"
+                ),
+                dict(
+                    attempt=attempt,
+                    encoded=encoded,
+                    owner=owner,
+                    context=digest(context),
+                    proof=digest(proof),
+                ),
+            )
+
+    def cleanup_recovery(self):
+        with transaction(self.engine, self.settings) as c:
+            return c.scalar(text("SELECT app.cleanup_recovery()"))

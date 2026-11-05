@@ -145,3 +145,5 @@ Archived change [`clarify-intake-document-mapping`](../../openspec/changes/archi
 - **Checks:** `examples/intake-mapping.json` and `examples/citations.json` are required for 2.0.0 and later releases, including by the workflow consumer. `check.py` evaluates them against synthetic sources. Schema-only consumers cannot enforce slice equality.
 
 Owner session candidate 2.1.0 adds login/logout/me, owner-cookie security metadata, CSRF/Origin headers and bounded Retry-After. The existing publisher advances CURRENT and consumer copies to the immutable candidate; its manifest remains candidate pending review. See [session API guide](../../backend/SESSIONS.md) and [012 evidence](../../tasks/xSyncrAI-012.md). Historical releases remain immutable.
+
+Recovery candidate 2.2.0 adds protected request/confirmation APIs, generic request responses, invalid-reset-token errors and bounded confirmation Retry-After. CURRENT and consumer copies track the immutable candidate under the existing publisher. See [recovery API guide](../../backend/RECOVERY.md) and [014 evidence](../../tasks/xSyncrAI-014.md).

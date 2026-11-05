@@ -101,3 +101,5 @@ rollback rather than deleting developer identities.
 Owner verification adds `app_0004` after registration, with durable send admission and restricted token lifecycle helpers. See the [verification guide](../backend/VERIFICATION.md) for explicit upgrade/cleanup and disposable acceptance commands.
 
 Owner sessions add app_0005 after verification, with session-bound CSRF and durable login reservations. See [Owner sessions](../backend/SESSIONS.md) for explicit migration, cleanup and disposable verification.
+
+Owner password recovery adds app_0006 with separate durable send/confirmation admission, narrow reset helpers and explicit cleanup. See [recovery guide](../backend/RECOVERY.md) for migration, guarded rollback and disposable acceptance.

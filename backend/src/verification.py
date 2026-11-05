@@ -65,3 +65,31 @@ class VerificationMail:
             LOG.warning("Owner verification delivery failed; resend is available")
             return False
         return True
+
+    def send_recovery(self, recipient, token):
+        settings = self.settings
+        message = EmailMessage()
+        message["From"] = settings.account_smtp_sender
+        message["To"] = recipient
+        message["Subject"] = "Reset your xSyncrAI password"
+        message.set_content(
+            "Reset your xSyncrAI password using this link within 30 minutes:\n"
+            + settings.account_public_origin
+            + "/reset-password#token="
+            + token
+            + "\nThis link can be used once. "
+            "A new request replaces earlier reset links. "
+            "Resetting ends all existing owner sessions; sign in again afterward. "
+            "If you did not request this, you can ignore this message."
+        )
+        try:
+            with smtplib.SMTP(
+                settings.account_smtp_host,
+                settings.account_smtp_port,
+                timeout=settings.account_smtp_timeout,
+            ) as smtp:
+                smtp.send_message(message)
+        except (OSError, smtplib.SMTPException):
+            LOG.warning("Owner recovery delivery failed; resend is available")
+            return False
+        return True

@@ -576,3 +576,191 @@ async def logout(request: Request):
         return error(request, 503, "dependency_unavailable")
     except Exception:
         return error(request, 500, "internal_error")
+
+
+class RecoveryConfirmation(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+    token: SecretStr
+    password: SecretStr = Field(min_length=15, max_length=128)
+
+
+class RecoveryRequested(BaseModel):
+    status: Literal["recovery_requested"] = "recovery_requested"
+
+
+class PasswordReset(BaseModel):
+    status: Literal["password_reset"] = "password_reset"
+
+
+class RecoveryTokenError(BusinessError):
+    code: Literal["invalid_reset_token"]
+
+
+class RecoveryTokenErrorEnvelope(BaseModel):
+    error: RecoveryTokenError
+
+
+RECOVERY_ERRORS = {
+    **ERRORS,
+    400: {"model": RecoveryTokenErrorEnvelope},
+    429: {"model": SessionErrorEnvelope},
+}
+
+
+def ambiguous_security_cookie(request):
+    """Reject ambiguity instead of downgrading an owner cookie to pre-login."""
+    if len(request.headers.getlist("cookie")) > 1:
+        return True
+    raw = single(request, "cookie") or ""
+    for name in (
+        owner_cookie_name(request.app.state.settings),
+        cookie_name(request.app.state.settings),
+    ):
+        if sum(part.strip().partition("=")[0] == name for part in raw.split(";")) > 1:
+            return True
+    return False
+
+
+async def recovery_input(request, model):
+    if not trusted(request) or ambiguous_security_cookie(request):
+        return None, None, None, error(request, 403, "forbidden")
+    proof = single(request, "x-csrf-token")
+    if not proof or not TOKEN.fullmatch(proof):
+        return None, None, None, error(request, 403, "forbidden")
+    store = await run_in_threadpool(request.app.state.accounts.get_store)
+    owner_secret = cookie(request, owner=True)
+    owner = bool(
+        owner_secret and await run_in_threadpool(store.owner_context, owner_secret)
+    )
+    secret = owner_secret if owner else cookie(request)
+    if not secret:
+        return None, None, None, error(request, 403, "forbidden")
+    valid = await run_in_threadpool(
+        store.valid_owner_proof if owner else store.valid, secret, proof
+    )
+    if not valid:
+        return None, None, None, error(request, 403, "forbidden")
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(raw) + len(chunk) > 65536:
+            return None, None, None, error(request, 422, "validation_error")
+        raw.extend(chunk)
+    try:
+        data = model.model_validate_json(raw)
+    except ValidationError:
+        return None, None, None, error(request, 422, "validation_error")
+    return store, data, (owner, secret, proof), None
+
+
+def recovery_dependency_error(request, exc):
+    # A browser context can expire while a request waits on a bucket lock.
+    if getattr(getattr(exc, "orig", None), "sqlstate", None) == "42501":
+        return error(request, 403, "forbidden")
+    return error(request, 503, "dependency_unavailable")
+
+
+@router.post(
+    "/recovery/request",
+    status_code=202,
+    response_model=RecoveryRequested,
+    responses=RECOVERY_ERRORS,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {"schema": VerificationRequest.model_json_schema()}
+            },
+        }
+    },
+)
+async def request_recovery(request: Request):
+    try:
+        store, data, browser, failure = await recovery_input(
+            request, VerificationRequest
+        )
+        if failure is not None:
+            return failure
+        runtime = request.app.state.accounts
+        if not runtime.mail.configured():
+            return error(request, 503, "dependency_unavailable")
+        try:
+            ip = source_ip(request)
+        except ValueError:
+            return error(request, 403, "forbidden")
+        token = secrets.token_urlsafe(32)
+        recipient = await run_in_threadpool(
+            store.request_recovery, data.email.lower(), ip, token, *browser
+        )
+        if recipient:
+            await run_in_threadpool(runtime.mail.send_recovery, recipient, token)
+        return JSONResponse(
+            {"status": "recovery_requested"},
+            status_code=202,
+            headers={"Cache-Control": "no-store"},
+        )
+    except SQLAlchemyError as exc:
+        return recovery_dependency_error(request, exc)
+    except PasswordUnavailable:
+        return error(request, 503, "dependency_unavailable")
+    except Exception:
+        return error(request, 500, "internal_error")
+
+
+@router.post(
+    "/recovery/confirm",
+    response_model=PasswordReset,
+    responses=RECOVERY_ERRORS,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {"schema": RecoveryConfirmation.model_json_schema()}
+            },
+        }
+    },
+)
+async def confirm_recovery(request: Request):
+    try:
+        store, data, browser, failure = await recovery_input(
+            request, RecoveryConfirmation
+        )
+        if failure is not None:
+            return failure
+        token = data.token.get_secret_value()
+        if not TOKEN.fullmatch(token):
+            return error(request, 400, "invalid_reset_token")
+        try:
+            ip = source_ip(request)
+        except ValueError:
+            return error(request, 403, "forbidden")
+        attempt = await run_in_threadpool(store.begin_recovery, token, ip, *browser)
+        if "retry_after" in attempt:
+            response = error(request, 429, "rate_limited")
+            response.headers["Retry-After"] = str(attempt["retry_after"])
+            return response
+        encoded = await run_in_threadpool(
+            request.app.state.accounts.passwords.hash, data.password.get_secret_value()
+        )
+        status = await run_in_threadpool(
+            store.finish_recovery, attempt["attempt_id"], encoded, *browser
+        )
+        if status != "password_reset":
+            return error(request, 403 if status == "forbidden" else 400, status)
+        response = JSONResponse(
+            {"status": "password_reset"}, headers={"Cache-Control": "no-store"}
+        )
+        settings = request.app.state.settings
+        if single(request, "cookie") and any(
+            part.strip().partition("=")[0] == owner_cookie_name(settings)
+            for part in single(request, "cookie").split(";")
+        ):
+            clear_cookie(response, settings, owner_cookie_name(settings))
+        return response
+    except PasswordRejected:
+        return error(request, 422, "validation_error", "password")
+    except SQLAlchemyError as exc:
+        return recovery_dependency_error(request, exc)
+    except PasswordUnavailable:
+        return error(request, 503, "dependency_unavailable")
+    except Exception:
+        return error(request, 500, "internal_error")

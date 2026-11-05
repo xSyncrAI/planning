@@ -1,0 +1,10 @@
+UPDATE app.account_tokens SET consumed_at=coalesce(consumed_at,clock_timestamp()) WHERE purpose='reset_password';
+DROP FUNCTION app.cleanup_recovery();
+DROP FUNCTION app.finish_recovery(uuid,text,boolean,bytea,bytea);
+DROP FUNCTION app.begin_recovery(bytea,inet,boolean,bytea,bytea);
+DROP FUNCTION app.request_recovery(text,inet,bytea,boolean,bytea,bytea);
+DROP FUNCTION app.recovery_browser(boolean,bytea,bytea);
+DROP TABLE app.recovery_attempts;
+DROP TABLE app.recovery_send_events;
+REVOKE UPDATE(credential_version) ON app.users FROM xs_gate;
+REVOKE UPDATE(password_hash,version) ON app.user_credentials FROM xs_gate;

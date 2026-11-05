@@ -125,6 +125,31 @@ def install_http_contracts(app):
         schema["paths"]["/api/v1/auth/login"]["post"]["responses"]["429"]["headers"][
             "Retry-After"
         ] = {"schema": {"type": "integer", "minimum": 1, "maximum": 900}}
+        for endpoint in ("request", "confirm"):
+            operation = schema["paths"]["/api/v1/auth/recovery/" + endpoint]["post"]
+            operation["parameters"].extend(
+                [
+                    {
+                        "name": "Origin",
+                        "in": "header",
+                        "required": True,
+                        "schema": {"type": "string"},
+                    },
+                    {
+                        "name": "X-CSRF-Token",
+                        "in": "header",
+                        "required": True,
+                        "schema": {"type": "string", "pattern": "^[A-Za-z0-9_-]{43}$"},
+                    },
+                ]
+            )
+            for response in operation["responses"].values():
+                response.setdefault("headers", {})["Cache-Control"] = {
+                    "schema": {"type": "string", "const": "no-store"}
+                }
+            operation["responses"]["429"]["headers"]["Retry-After"] = {
+                "schema": {"type": "integer", "minimum": 1, "maximum": 900}
+            }
         app.openapi_schema = schema
         return schema
 

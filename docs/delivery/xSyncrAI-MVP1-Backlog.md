@@ -2,7 +2,7 @@
 
 Story data is maintained in [the JSON source](xSyncrAI-MVP1-Backlog.json). The story index, details, progress, and totals below are generated; edit JSON and run `python3 scripts/render_backlog.py` from the repository root. Milestone guidance outside generated sections remains editable here. The PowerPoint is a presentation snapshot. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
 
-Current progress: **18 of 68 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
+Current progress: **19 of 68 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
 
 ## Tracking conventions
 
@@ -31,12 +31,12 @@ Mock data, fixed sample outcomes, browser-only authentication, refresh resets an
 
 | Delivery group | Items | Done |
 | --- | --- | --- |
-| Phase 1 | 42 | 15 |
+| Phase 1 | 42 | 16 |
 | Phase 2 | 21 | 3 |
 | Phase 3 | 2 | 0 |
 | After core | 3 | 0 |
-| Total core | 65 | 18 |
-| Total including stretch | 68 | 18 |
+| Total core | 65 | 19 |
+| Total including stretch | 68 | 19 |
 
 ## Phase 1 — Foundations and Secure Intake
 
@@ -174,7 +174,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-066 | Export reconciliation results as CSV | Stretch scope | After core | Story | P2 | Stretch | To Do |
 | xSyncrAI-067 | Suggest equivalent exception groups | Stretch scope | After core | Story | P2 | Stretch | To Do |
 | xSyncrAI-068 | Apply scoped batch review decisions | Stretch scope | After core | Story | P2 | Stretch | To Do |
-| xSyncrAI-014 | Implement local password recovery | Accounts and authorization | Phase 1 | Story | P1 | Core | To Do |
+| xSyncrAI-014 | Implement local password recovery | Accounts and authorization | Phase 1 | Story | P1 | Core | Done |
 
 ## Story acceptance and dependencies
 
@@ -850,7 +850,7 @@ Story · After core · Stretch · P2 · To Do
 
 ### xSyncrAI-014 — Implement local password recovery
 
-Story · Phase 1 · Core · P1 · To Do
+Story · Phase 1 · Core · P1 · Done
 
 **Acceptance:** Mailpit receives an expiring single-use reset link; generic responses resist enumeration, reset invalidates old sessions, and attempts are limited.
 
