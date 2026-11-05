@@ -37,7 +37,7 @@ The launcher uses `SYNCRAI_CONFIG_DIR` from the shell environment, defaulting to
 
 | Component | Default host URL / endpoint |
 | --- | --- |
-| UI | http://127.0.0.1:5173/overview |
+| UI | http://127.0.0.1:5173/diagnostics |
 | Application API docs | http://127.0.0.1:8000/docs |
 | Workflow API docs | http://127.0.0.1:8001/docs |
 | PostgreSQL | 127.0.0.1:5433, database `xsyncrai` |
@@ -118,7 +118,7 @@ Story [021](../tasks/xSyncrAI-021.md) adds a separate demo environment with two 
 
 | Component | Demo host URL / endpoint |
 | --- | --- |
-| UI | http://127.0.0.1:5183/overview |
+| UI | http://127.0.0.1:5183/diagnostics |
 | Application API | http://127.0.0.1:8010 |
 | Workflow API | http://127.0.0.1:8011 |
 | PostgreSQL | 127.0.0.1:5443, database `xsyncrai_demo` |

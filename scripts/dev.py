@@ -195,7 +195,7 @@ def main():
         )
         print(f"Starting xSyncrAI. Logs: {logs}", flush=True)
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        pending = {workflow + "/health", api + "/health", frontend + "/overview"}
+        pending = {workflow + "/health", api + "/health", frontend + "/diagnostics"}
         deadline = time.monotonic() + 30
         while pending and not stopped.is_set():
             for name, process in services:
@@ -222,7 +222,7 @@ def main():
                 stopped.wait(0.2)
         if not stopped.is_set():
             print(
-                f"\nReady. Open {frontend}/overview\nApplication API docs: {api}/docs\nWorkflow API docs: {workflow}/docs\n\nClick Run demo under Development connectivity.\nPress Ctrl+C here to stop all three services.\nLogs: {logs}",
+                f"\nReady. Open {frontend}/diagnostics\nApplication API docs: {api}/docs\nWorkflow API docs: {workflow}/docs\n\nClick Run demo under Development connectivity.\nPress Ctrl+C here to stop all three services.\nLogs: {logs}",
                 flush=True,
             )
         while not stopped.wait(0.5):

@@ -7,26 +7,26 @@ Give teammates a locally runnable xSyncrAI workspace shell with consistent navig
 ## Requirements
 
 ### Requirement: Workspace destinations
-The shell SHALL identify the product as xSyncrAI and provide Overview (`/overview`), Review queue (`/review`), Batches (`/batches`), Client requests (`/clients`), Evidence library (`/evidence`), and Evaluation (`/evaluation`). Each destination SHALL have a distinct heading and an indication that its functionality is not implemented.
+The shell SHALL identify the product as xSyncrAI and provide Overview (`/overview`), Review queue (`/review`), Batches (`/batches`), Client requests (`/clients`), Evidence library (`/evidence`), and Evaluation (`/evaluation`). After session and active-membership validation, each destination SHALL have a distinct heading and an indication that its business functionality is not implemented.
 
 #### Scenario: Open the application root
 - **WHEN** a user opens `/`
-- **THEN** the application navigates to `/overview` and displays its placeholder inside the workspace shell
+- **THEN** a validated owner with active membership reaches `/overview` inside the shell; a signed-out visitor reaches `/login`, and uncertain session state shows loading/error without private content
 
 #### Scenario: Select a destination
 - **WHEN** a user activates any workspace navigation link
-- **THEN** the URL and page heading identify that destination and the current link is distinguishable visually and programmatically
+- **THEN** a currently validated owner reaches that destination, and its URL, heading and current navigation link agree visually and programmatically
 
 ### Requirement: Predictable URL navigation
-Supported URLs SHALL work when opened directly or refreshed on the documented local development and preview servers. Browser back and forward SHALL restore the corresponding destination. Unknown paths SHALL show an understandable not-found view with a link back to Overview.
+Supported URLs SHALL work when opened directly or refreshed on the documented local development and preview servers. Browser back and forward SHALL restore the corresponding destination. Session checks SHALL gate private navigation. Unknown paths SHALL show an understandable not-found view with a guarded link back to Overview.
 
 #### Scenario: Direct link and refresh
 - **WHEN** a user opens or refreshes `/clients` on a documented local server
-- **THEN** Client requests is displayed inside the shell without a server error
+- **THEN** the URL resolves without a server error, and Client requests appears only after valid session/membership checks; signed-out visitors receive the account handoff
 
 #### Scenario: Browser history
 - **WHEN** a user visits Overview, then Batches, then uses back and forward
-- **THEN** the displayed destination and current navigation indication follow the URL
+- **THEN** the displayed destination and current navigation indication follow the URL while session guards continue to apply
 
 #### Scenario: Unknown destination
 - **WHEN** a user opens an unsupported path
@@ -52,19 +52,82 @@ The shell SHALL identify itself as unfinished. Business placeholders SHALL NOT i
 
 #### Scenario: Inspect placeholder pages
 - **WHEN** a user visits any destination before business features are implemented
-- **THEN** the page describes its planned purpose and unavailable functionality without fabricated results; Overview's diagnostic panel claims only the outcome of its current verified round trip
+- **THEN** the page describes its planned purpose and unavailable functionality without fabricated results; real account context is separately session-validated, and Overview's diagnostic panel claims only the outcome of its current verified round trip
 
 #### Scenario: Diagnostic does not complete the product
-- **WHEN** the Development connectivity panel displays a successful result
-- **THEN** the business placeholder and unfinished-scaffold indication remain visible and no reconciliation, authenticated workspace, or dependency-readiness claim is made
+- **WHEN** the Development connectivity panel on authenticated Overview displays a successful result
+- **THEN** the business placeholder and unfinished-scaffold indication remain visible and no reconciliation or dependency-readiness claim is made, and diagnostic success alone never establishes authentication
 
 ### Requirement: Independent reproducible frontend
-The frontend SHALL run without the application API or workflow services. It SHALL provide documented install, development, check, build, and local preview commands, a package lockfile, and a supported runtime declaration.
+The frontend SHALL start without the application API or workflow services; public diagnostics and safe session-error views SHALL remain available, but private workspace content SHALL require verified session context. It SHALL provide documented install, development, check, build, and local preview commands, a package lockfile, and a supported runtime declaration.
 
 #### Scenario: Fresh setup
 - **WHEN** a teammate uses the documented supported runtime and installs from the lockfile
-- **THEN** the documented checks and build succeed and the shell runs locally without backend configuration
+- **THEN** the documented checks/build succeed, and the frontend runs with public diagnostics and a retryable session-service error without inventing an authenticated workspace
 
 #### Scenario: Preview the build
 - **WHEN** a teammate builds and starts the documented local preview
-- **THEN** supported routes and placeholder navigation remain usable
+- **THEN** public routes resolve, and private placeholder navigation works after valid session/membership checks
+
+### Requirement: Current owner and organization context
+The workspace SHALL display identity and organization/role only from a validated current-account response. Selection SHALL be limited to active memberships, kept in memory and revalidated on session changes. Empty memberships SHALL show a no-access state outside owner navigation. Client selection SHALL NOT grant server authority or imply unimplemented business permissions.
+
+#### Scenario: Initial membership and switching
+- **WHEN** a valid owner has one or multiple active memberships
+- **THEN** the initial organization is chosen deterministically from returned memberships, additional memberships can be selected explicitly, and prior organization content/state is cleared on a switch
+
+#### Scenario: Membership disappears
+- **WHEN** revalidation removes the selected membership
+- **THEN** its content/state is cleared and the user must choose a remaining membership or receives the empty-access state, without silently displaying a different organization's records
+
+#### Scenario: No membership or malformed response
+- **WHEN** the API returns no memberships or an invalid account-context structure
+- **THEN** no workspace data/navigation is shown; the former offers account sign-out and the latter shows a safe retryable service error
+
+### Requirement: Safe session checking and account handoff
+Private routes SHALL validate the cookie-backed current account before rendering. Initial 401 SHALL lead to `/login`; a later 401 SHALL clear private state with session-ended feedback. Network, timeout, malformed-response and 5xx failures SHALL remain retryable service errors rather than successful authentication or sign-out. Only allowlisted internal destinations SHALL survive an account handoff.
+
+#### Scenario: Slow startup and retry
+- **WHEN** current-account validation is pending or fails with an unavailable dependency
+- **THEN** an accessible loading or retry state appears without cached identity, owner navigation or a fabricated successful session
+
+#### Scenario: Account pages not delivered yet
+- **WHEN** a signed-out user reaches `/login` before 052
+- **THEN** the page honestly identifies the pending sign-in UI and links to public diagnostics, without a sample-login bypass or credential form
+
+#### Scenario: Return target cannot escape the application
+- **WHEN** a handoff is given an external, unknown or token-bearing return target
+- **THEN** it falls back to Overview and never redirects to that target or persists secrets
+
+### Requirement: Expiry and stale-session safety
+The UI SHALL honor fixed server expiry without renewal, revalidate on protected navigation and foreground resume, and clear private state when the session ends or identity changes. Late responses from an earlier session, organization or sign-out operation SHALL NOT restore stale context. Cross-tab notifications SHALL trigger invalidation/revalidation, never confer authority.
+
+#### Scenario: Expired or revoked session
+- **WHEN** expiry is reached or revalidation reports revocation, disablement, password-reset fencing or another session change
+- **THEN** private content is removed, the correct account handoff/error state appears and no timer or browser history restores previous authority
+
+#### Scenario: Late response after logout or switching
+- **WHEN** an older request resolves after sign-out, identity change or organization selection
+- **THEN** its result cannot repopulate cleared account or organization state
+
+### Requirement: Shared shell sign-out and secret handling
+Sign-out SHALL use the owner cookie, exact same-origin browser context and matching in-memory CSRF proof, prevent duplicate submission and clear private state on confirmed success or 401. A 403 SHALL offer proof recovery and explicit retry; dependency failure SHALL NOT claim successful revocation. Passwords, cookies and CSRF/token secrets SHALL NOT enter persisted state, URLs, logs or state-inspection history.
+
+#### Scenario: Successful or already-ended session
+- **WHEN** sign-out returns success or confirms the session is already invalid
+- **THEN** the UI removes account/organization data and reaches the signed-out account destination without replaying protected work
+
+#### Scenario: Failed revocation or rotated proof
+- **WHEN** sign-out receives a dependency error or proof-related 403
+- **THEN** it presents an actionable retry state, preserves no false success indication and never automatically replays an unsafe request
+
+### Requirement: Mock-aligned shell and honest content states
+The shell SHALL follow the mock's navy navigation, warm neutral surfaces, terracotta emphasis, organization header and account footer, using real context. Loading/error/no-access views SHALL be accessible and responsive. Unimplemented business destinations SHALL explain their pending functionality without sample metrics/actions. Prototype reset/expiry controls SHALL NOT appear in runtime product navigation.
+
+#### Scenario: Desktop and narrow-screen review
+- **WHEN** the shell is inspected at desktop and 390-pixel widths with keyboard navigation
+- **THEN** it matches the scoped mock structure/theme, supports visible focus, heading focus, menu dismissal and readable wrapping without page overflow
+
+#### Scenario: Account versus business delivery
+- **WHEN** authenticated navigation works before the business-page stories
+- **THEN** current account context is real while business content remains explicitly unavailable, with no copied Acme/Jamie identity or synthetic reconciliation results

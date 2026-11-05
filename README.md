@@ -24,7 +24,7 @@ After the [prerequisites](#install-the-prerequisites) and each service's one-tim
 ./scripts/dev.sh
 ```
 
-Open **http://127.0.0.1:5173/overview**, find **Development connectivity**, and click **Run demo**. Expect `Hello xSyncrAI`, a request UUID, `demo-v1`, and the executed steps. Try a different message and verify its whitespace is normalized. Empty/blank messages should show validation feedback. Other workspace pages remain placeholders.
+Open **http://127.0.0.1:5173/diagnostics**, find **Development connectivity**, and click **Run demo**. Expect `Hello xSyncrAI`, a request UUID, `demo-v1`, and the executed steps. Try a different message and verify its whitespace is normalized. Empty/blank messages should show validation feedback. Other workspace pages remain placeholders.
 
 Keep the terminal open. **Ctrl+C stops all three services together**, including Python reload workers. Source edits reload automatically. The launcher prints API documentation links and a temporary directory containing separate frontend, API, and workflow logs. If a service exits, it stops the others. It does not install dependencies or stop existing processes; occupied ports produce an actionable error.
 

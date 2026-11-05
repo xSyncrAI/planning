@@ -55,7 +55,7 @@ The application SHALL support a configured workflow HTTP base URL and finite pos
 - **THEN** application startup fails configuration validation
 
 ### Requirement: Truthful diagnostic browser interaction
-Overview SHALL offer a labeled Development connectivity panel with message input and Run demo action. It SHALL send a new UUID per submission through the application API only, show loading, prevent duplicate submissions while pending, and display validated result fields or an accessible error. It SHALL clear previous success on a new attempt and never claim business processing or persistent history.
+Public `/diagnostics` and authenticated Overview SHALL offer a labeled Development connectivity panel with message input and Run demo action. It SHALL send a new UUID per submission through the application API only, show loading, prevent duplicate submissions while pending, and display validated result fields or an accessible error. It SHALL clear previous success on a new attempt and never claim business processing or persistent history.
 
 #### Scenario: Display actual success
 - **WHEN** a valid diagnostic response matches the current submission
@@ -66,16 +66,16 @@ Overview SHALL offer a labeled Development connectivity panel with message input
 - **THEN** no previous success remains presented as current, an accessible error is shown, and the user can explicitly retry
 
 #### Scenario: Do not call services on page load
-- **WHEN** a user opens Overview with no services running
-- **THEN** navigation and placeholders remain usable without an automatic diagnostic request
+- **WHEN** a user opens `/diagnostics` with no services running
+- **THEN** the public diagnostic view remains usable without authentication or an automatic diagnostic request; private navigation still requires owner validation
 
 ### Requirement: Reproducible local connectivity verification
-The project SHALL document separate startup commands and the request path for frontend development and built preview through the application API. Focused checks SHALL cover validation, dispatch/correlation, error handling, browser states, and unchanged navigation. Completion evidence SHALL include a real browser-triggered three-service success and visible dependency failure.
+The project SHALL document separate startup commands and the request path for frontend development and built preview through the application API. Focused checks SHALL cover validation, dispatch/correlation, error handling, browser states, and session-gated navigation with a public diagnostic entry. Completion evidence SHALL include a real browser-triggered three-service success and visible dependency failure.
 
 #### Scenario: Follow local setup
 - **WHEN** a teammate follows the three-terminal setup with current locked dependencies and no database or model credentials
-- **THEN** submitting the sample message in development and built preview reaches the real graph and displays the correlated result
+- **THEN** opening `/diagnostics` and submitting the sample message in development and built preview reaches the real graph and displays the correlated result
 
 #### Scenario: Stop a dependency
 - **WHEN** the workflow is stopped and the user submits another message
-- **THEN** the panel shows a failure rather than successful processing, while navigation remains usable
+- **THEN** the panel shows a failure rather than successful processing, while public diagnostics remains usable and private routes retain session guards

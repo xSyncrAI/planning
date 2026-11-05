@@ -1,18 +1,24 @@
 import { useEffect, useState } from 'react'
-import { AppBar, Box, Chip, Divider, Drawer, IconButton, List, ListItemButton,
+import { AppBar, Avatar, Box, Divider, Drawer, IconButton, List, ListItemButton,
   ListItemIcon, ListItemText, Stack, Toolbar, Typography, useMediaQuery, useTheme } from '@mui/material'
 import MenuOutlined from '@mui/icons-material/MenuOutlined'
 import CloseOutlined from '@mui/icons-material/CloseOutlined'
 import SyncAltOutlined from '@mui/icons-material/SyncAltOutlined'
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { OrganizationSelector, SignOutButton } from '../session/SessionBoundary'
+import { useAppSelector } from '../session/store'
 import { workspaceRoutes } from '../app/routes'
 
-const drawerWidth = 248
+const drawerWidth = 224
 
 export function WorkspaceLayout() {
   const desktop = useMediaQuery(useTheme().breakpoints.up('md'))
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
+  const profile = useAppSelector(s => s.session.profile)!
+  const selected = useAppSelector(s => s.workspace.selectedOrganization)
+  const membership = profile.memberships.find(m => m.organization_id === selected)!
+  const initials = profile.user.display_name.trim().split(/\s+/).slice(0, 2).map(n => n[0]).join('').toUpperCase()
 
   useEffect(() => {
     document.querySelector<HTMLElement>('main h1')?.focus()
@@ -23,8 +29,9 @@ export function WorkspaceLayout() {
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', px: 1.5, py: 2.5 }}>
         <SyncAltOutlined sx={{ color: '#edab8c', border: '1px solid #70838b', borderRadius: 1, p: .5, fontSize: 36 }} />
         <Typography component="span" sx={{ color: '#fff', fontWeight: 700, fontSize: 25, letterSpacing: '-1px' }}>xSyncrAI</Typography>
-        {!desktop && <IconButton aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} sx={{ color: '#c6d2d5' }}><CloseOutlined /></IconButton>}
+        {!desktop && <IconButton aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} sx={{ color: '#c6d2d5', position: 'absolute', top: 0, right: 0 }}><CloseOutlined /></IconButton>}
       </Stack>
+      <Box sx={{ px: 1, py: 2, overflowWrap: 'anywhere', color: '#fff' }}><Typography variant="caption" sx={{ color: '#b4c6ce' }}>Organization</Typography><Typography sx={{ fontWeight: 600 }}>{membership.organization_name}</Typography><Typography variant="caption" sx={{ textTransform: 'capitalize' }}>{membership.role}</Typography></Box>
       <Typography variant="overline" sx={{ px: 2, mt: 2, color: '#b4c6ce', letterSpacing: '.16em', fontSize: 10 }}>Workspace</Typography>
       <List component="nav" aria-label="Workspace navigation" id="workspace-navigation" sx={{ mt: .5 }}>
         {workspaceRoutes.map(({ path, label, icon: Icon }) => (
@@ -39,8 +46,11 @@ export function WorkspaceLayout() {
       </List>
       <Box sx={{ mt: 'auto', px: 2, pb: 2, pt: 5 }}>
         <Divider sx={{ borderColor: '#ffffff25', mb: 2 }} />
-        <Typography variant="body2" sx={{ color: '#d2dfd9', fontSize: 12 }}>Built for evidence. Designed for clarity.</Typography>
-        <Typography sx={{ color: '#acbec5', fontSize: 11, mt: 1, lineHeight: 1.7 }}>Procure-to-pay is the first Business Pack.</Typography>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
+          <Avatar sx={{ bgcolor: '#a9442d', width: 32, height: 32, fontSize: 13 }}>{initials}</Avatar>
+          <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}><Typography variant="body2" sx={{ color: '#fff' }}>{profile.user.display_name}</Typography><Typography variant="caption" sx={{ color: '#c6d2d5' }}>{profile.user.email}</Typography></Box>
+        </Stack>
+        <SignOutButton />
       </Box>
     </Box>
   )
@@ -54,8 +64,8 @@ export function WorkspaceLayout() {
         <Toolbar sx={{ gap: 1.5, minHeight: { xs: 64, md: 76 } }}>
           {!desktop && <IconButton edge="start" aria-label="Open navigation menu" aria-expanded={menuOpen}
             aria-controls={menuOpen ? 'workspace-navigation' : undefined} onClick={() => setMenuOpen(true)}><MenuOutlined /></IconButton>}
-          <Typography variant="body2" sx={{ flexGrow: 1, fontWeight: 500 }}>Procure-to-pay workspace</Typography>
-          <Chip label="UI scaffold" size="small" variant="outlined" sx={{ fontSize: 10, letterSpacing: '.05em' }} />
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}><Typography variant="body2" noWrap title={membership.organization_name} sx={{ fontWeight: 600 }}>{membership.organization_name}</Typography><Typography variant="caption" color="text.secondary">Procure-to-pay workspace</Typography></Box>
+          {profile.memberships.length > 1 && <Box sx={{ width: { xs: 160, md: 260 }, minWidth: 0 }}><OrganizationSelector /></Box>}
         </Toolbar>
       </AppBar>
       <Drawer variant={desktop ? 'permanent' : 'temporary'} open={desktop || menuOpen} onClose={() => setMenuOpen(false)} slotProps={{ paper: { 'aria-label': 'Workspace menu' } }}
@@ -65,9 +75,9 @@ export function WorkspaceLayout() {
       <Box component="main" id="main-content" tabIndex={-1} sx={{ ml: desktop ? `${drawerWidth}px` : 0,
         pt: { xs: '96px', md: '112px' }, px: { xs: 3, md: 5 }, pb: 4, minWidth: 0 }}>
         <Box sx={{ maxWidth: 1160, mx: 'auto' }}>
-          <Outlet />
+          <Box aria-live="polite" sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}>{workspaceRoutes.find(r => r.path === location.pathname)?.label}</Box><Outlet />
           <Box component="footer" sx={{ borderTop: '1px solid #dfe6e2', mt: 5, pt: 2 }}>
-            <Typography variant="caption" color="text.secondary">UI scaffold. Business features remain unimplemented; the Overview diagnostic can verify a local service round trip.</Typography>
+            <Typography variant="caption" color="text.secondary">Business features remain unimplemented. Development connectivity verifies a service round trip only.</Typography>
           </Box>
         </Box>
       </Box>

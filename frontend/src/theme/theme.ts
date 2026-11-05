@@ -1,10 +1,11 @@
 import { createTheme } from '@mui/material/styles'
 
 export const theme = createTheme({
+  breakpoints: { values: { xs: 0, sm: 600, md: 800, lg: 1200, xl: 1536 } },
   palette: {
     primary: { main: '#a9442d' },
-    background: { default: '#f5f7f6', paper: '#ffffff' },
-    text: { primary: '#20313b', secondary: '#687980' },
+    background: { default: '#f7f5f1', paper: '#ffffff' },
+    text: { primary: '#20313b', secondary: '#596970' },
   },
   typography: {
     fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
@@ -16,7 +17,7 @@ export const theme = createTheme({
   components: {
     MuiButtonBase: {
       styleOverrides: {
-        root: { '&:focus-visible': { outline: '3px solid #d88456', outlineOffset: 3 } },
+        root: { '&:focus-visible': { outline: '3px solid #ba6b41', outlineOffset: 3 } },
       },
     },
   },

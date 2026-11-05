@@ -1,8 +1,7 @@
 # xSyncrAI frontend
 
 React, TypeScript, Vite, and Material UI foundation for **xSyncrAI-002**.
-This application currently provides a responsive navigation shell and placeholder
-pages. Business features are not implemented. Overview provides a local diagnostic connection through the application API to the workflow demo.
+The authenticated shell uses live cookie sessions and active organization memberships. Business destinations remain placeholders. Overview provides a local diagnostic connection through the application API to the workflow demo.
 
 ## Setup
 
@@ -20,8 +19,7 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. No backend, database, API keys, or environment file is
-required for the navigation shell; the optional diagnostic requires both APIs. Run commands from `frontend/`. If a port is occupied, select one explicitly:
+Open http://127.0.0.1:5173. Private routes require the application API, initialized account database and a real owner session. Public `/diagnostics` requires both APIs only when Run demo is selected. Run commands from `frontend/`. If a port is occupied, select one explicitly:
 
 ```bash
 npm run dev -- --port 5174 --strictPort
@@ -45,8 +43,7 @@ npm run preview
 - `node_modules/` and `dist/` are ignored; keep `package-lock.json` in version control.
 
 The scaffold uses the official Vite React TypeScript template's Oxlint setup,
-Material UI with Emotion, and React Router's declarative routing. There are no paid
-MUI components, authentication guards, or domain state stores. A small application API client supports the connectivity diagnostic.
+Material UI with Emotion, and React Router's declarative routing. Session guards and Redux session/workspace slices provide the account boundary. There are no paid MUI components. A small application API client supports the connectivity diagnostic.
 
 ## Routes and layout
 
@@ -62,10 +59,10 @@ MUI components, authentication guards, or domain state stores. A small applicati
 `/` redirects to Overview. Unknown routes show a recovery link to Overview.
 The shared route manifest keeps labels, headings, and navigation consistent.
 Every destination is explicitly marked **Not implemented**, with no sample counts,
-processing results, authenticated identities, or working business actions.
+processing results or working business actions. Current account identity comes only from auth/me.
 
 The shared theme uses navy navigation, a restrained warm accent, and system fonts.
-Desktop navigation is persistent; below the MUI `md` breakpoint it becomes a
+Desktop navigation is persistent; below the 800px `md` breakpoint it becomes a
 keyboard-accessible temporary drawer. Escape dismisses the drawer and returns
 focus to its trigger. Selecting a destination closes it. Current links expose
 `aria-current="page"`; focus indicators and a skip-to-content link support keyboard use.
@@ -90,7 +87,7 @@ simulated business interactions that this scaffold does not implement.
 
 **Quick start:** after installing all three services’ dependencies, run `./scripts/dev.sh` from the repository root (or `bash scripts/dev.sh`). Open the printed URL and press Ctrl+C in that terminal to stop everything. See [launcher instructions](../README.md#run-all-three-services-for-manual-testing). The separate-terminal instructions below remain useful when testing individual dependency failures.
 
-Overview retains its business placeholder and adds a **Development connectivity** panel. Click **Run demo** to send a message through the application API to the real LangGraph demo and back. The panel displays only validated diagnostic results; all business features remain unfinished. No request runs on page load and the shell still works with both APIs stopped.
+Overview retains its business placeholder and adds a **Development connectivity** panel. Click **Run demo** to send a message through the application API to the real LangGraph demo and back. The panel displays only validated diagnostic results; all business features remain unfinished. No diagnostic request runs on page load; public diagnostics works without an account database. Private navigation requires confirmed account access.
 
 Start each application in a separate terminal. From this repository root, use the Python environments described in the [backend](../backend/README.md) and [workflow](../agentic-workflow/README.md) READMEs (Python 3.13, Poetry 2.x, and locked installs):
 
@@ -115,7 +112,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173/overview`. Submit `  Hello   xSyncrAI  ` and expect `Hello xSyncrAI`, a request UUID, workflow version `demo-v1`, and the two executed steps. A new UUID is generated for every submission. The pending state prevents duplicate submission; a retry clears old success. Stop the workflow and submit again to see an error instead of successful processing. Stop the backend to see an application-unavailable error; navigation remains usable.
+Open `http://127.0.0.1:5173/diagnostics`. Submit `  Hello   xSyncrAI  ` and expect `Hello xSyncrAI`, a request UUID, workflow version `demo-v1`, and the two executed steps. A new UUID is generated for every submission. The pending state prevents duplicate submission; a retry clears old success. Stop the workflow and submit again to see an error instead of successful processing. Stop the backend to see an application-unavailable error; navigation remains usable.
 
 The browser calls only `/api/v1/demo-runs`. Vite proxies `/api` (without rewriting the prefix) to `http://127.0.0.1:8000` in **both development and built preview**. The application API calls the workflow on 8001; its address is never sent to the browser. No wildcard CORS is required.
 
@@ -126,7 +123,7 @@ npm run build
 npm run preview
 ```
 
-Open `http://127.0.0.1:4173/overview` and repeat the same test. These proxies are local tooling; hosted deployments will need explicit routing.
+Open `http://127.0.0.1:4173/diagnostics` and repeat the same test. These proxies are local tooling; hosted deployments will need explicit routing.
 
 To use different API ports, start workflow with `make start PORT=8002`, backend with `SYNCRAI_WORKFLOW_BASE_URL=http://127.0.0.1:8002 make start PORT=8081`, and frontend with:
 
@@ -148,4 +145,20 @@ See the [local Compose guide](../localdev/README.md) for container builds, persi
 
 ## HTTP contracts
 
-See the [HTTP contract guide](../docs/architecture/xSyncrAI-HTTP-Contracts.md) for live Swagger schemas, reviewed contract release 1.0.1, transport correlation, planned business components, and independent/aggregate contract checks. Normal checks verify local released artifacts; checking never rewrites a snapshot.
+See the [HTTP contract guide](../docs/architecture/xSyncrAI-HTTP-Contracts.md) for live Swagger schemas, reviewed contract release 2.2.0, transport correlation, planned business components, and independent/aggregate contract checks. Normal checks verify local released artifacts; checking never rewrites a snapshot.
+
+## Authenticated session foundation (051)
+
+Delivered scope: [archived shell change](../openspec/changes/archive/2026-11-05-build-authenticated-workspace-shell/proposal.md).
+
+All six business routes require a validated `/api/v1/auth/me` response before the private shell mounts. `/login` currently explains the 052 account-page handoff; it supplies no credential form. `/diagnostics` and unknown-route recovery are public and make no authentication requests. Root targets guarded Overview. Return targets accept only exact workspace paths, held in router state; queries, fragments and external URLs fall back to Overview.
+
+`src/session/store.ts` creates a fresh Redux Toolkit store with typed session and workspace slices. Only validated profile, memberships, fixed expiry, safe status/error/correlation metadata and selected organization enter Redux. Drawer state remains component-local. There is no persistence middleware; state inspection is development-only. CSRF proofs live only in a session-client closure, never actions, storage or URLs. This delivers the state foundation requested in 002 prospectively, preserving its historical completion record.
+
+`createSessionRuntime` supplies `check`, `logout`, `selectOrganization` and `refreshAfterLogin`. 052 should call `refreshAfterLogin` after real login and await the authoritative me result rather than importing membership authority from the login response. Checks abort superseded work, reject older results, hide private content during validation, and reset organization context on session replacement. Active selection stays in memory; revoked selection requires an explicit replacement. No membership gives a no-access page with sign-out. Fixed expiry uses server Date when present and an at-most-eight-hour fallback. Foreground and invalidation-only BroadcastChannel events revalidate server authority.
+
+Sign-out obtains a fresh owner proof immediately before POST, prevents duplicates, clears context on success/401 and broadcasts invalidation. A 403 requires an explicit retry with fresh proof; a 503/network failure remains guarded and does not claim logout. The browser owns the HttpOnly cookie.
+
+Session requests use relative same-origin paths, same-origin credentials, no-store, UUID correlation and a ten-second abort deadline. GET CSRF bootstrap relies on the ordinary same-origin Referer: do not manually set browser Origin. POST uses browser Origin plus X-CSRF-Token. Configure exact development/preview origins in backend account settings (including http://127.0.0.1:4173 for default preview); never use a wildcard. Both Vite modes proxy `/api` to SYNCRAI_DEV_API_TARGET. 052 must reconcile no-referrer token landing pages with this trusted bootstrap requirement before claiming that flow complete. Server organization authorization remains story 013.
+
+For a disposable real-session browser fixture, run `backend/.venv/bin/python scripts/verify_workspace_shell.py` from the root. It creates its own Compose project and synthetic verified owner, then prints an API target. With that target, start dev on 5191 and built preview on 5192. Visit the fixture at http://127.0.0.1:5193 and use its synthetic-session button, then inspect the actual app. The fixture forwards a real API-issued cookie; it is separate from application images/routes. Stop it with Ctrl+C to remove only its own project/volumes. Never point it at a developer database. See [051 evidence](../tasks/xSyncrAI-051.md) for the completed review matrix and remaining scope.
