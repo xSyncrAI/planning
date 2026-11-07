@@ -145,3 +145,5 @@ Owner verification API/email and its disposable checks: [verification guide](VER
 Owner login/logout, current account, session CSRF and durable login limits are documented in [Owner sessions](SESSIONS.md). Account browser pages remain 051/052.
 
 Owner recovery APIs and Mailpit reset links are documented in [Password recovery](RECOVERY.md); browser recovery pages remain 052.
+
+Shared owner business route registration, separate app-capability setup and transaction-bound permissions: [Authorization guide](AUTHORIZATION.md). Existing account and public diagnostic contracts are preserved.

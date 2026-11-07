@@ -119,7 +119,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-010 | Implement owner registration and organization creation | Accounts and authorization | Phase 1 | Story | P0 | Core | Done |
 | xSyncrAI-011 | Verify owner email through the local inbox | Accounts and authorization | Phase 1 | Story | P0 | Core | Done |
 | xSyncrAI-012 | Implement owner login, logout, and sessions | Accounts and authorization | Phase 1 | Story | P0 | Core | Done |
-| xSyncrAI-013 | Enforce organization and role authorization | Accounts and authorization | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-013 | Enforce organization and role authorization | Accounts and authorization | Phase 1 | Story | P0 | Core | In Review |
 | xSyncrAI-015 | Test the complete owner account lifecycle | Accounts and authorization | Phase 1 | Task | P0 | Core | To Do |
 | xSyncrAI-016 | Define the synthetic scenario and label contract | Synthetic data | Phase 1 | Spike | P0 | Core | Done |
 | xSyncrAI-017 | Generate deterministic structured records | Synthetic data | Phase 1 | Task | P0 | Core | Done |
@@ -300,7 +300,7 @@ Story · Phase 1 · Core · P0 · Done
 
 ### xSyncrAI-013 — Enforce organization and role authorization
 
-Story · Phase 1 · Core · P0 · To Do
+Story · Phase 1 · Core · P0 · In Review
 
 **Acceptance:** Every owner record/file route enforces organization membership; upload-only clients cannot call owner or workflow endpoints.
 

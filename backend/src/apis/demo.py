@@ -5,6 +5,7 @@ from typing import Literal
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
+from src.access_policy import DiagnosticRoute
 from src.clients.workflow import WorkflowFailure, execute_demo
 from src.contracts.demo import (
     DEMO_RESULT_EXAMPLE,
@@ -13,7 +14,9 @@ from src.contracts.demo import (
     FailureResponse,
 )
 
-router = APIRouter(prefix="/api/v1", tags=["development diagnostics"])
+router = APIRouter(
+    route_class=DiagnosticRoute, prefix="/api/v1", tags=["development diagnostics"]
+)
 
 
 @router.post(

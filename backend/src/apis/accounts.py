@@ -21,12 +21,15 @@ from pydantic import (
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 
+from src.access_policy import AccountRoute
 from src.accounts import AccountStore
 from src.contracts.foundation import BusinessError, ErrorEnvelope
 from src.passwords import PasswordRejected, PasswordService, PasswordUnavailable
 from src.verification import VerificationMail, source_ip
 
-router = APIRouter(prefix="/api/v1/auth", tags=["Owner registration"])
+router = APIRouter(
+    route_class=AccountRoute, prefix="/api/v1/auth", tags=["Owner registration"]
+)
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
 ERRORS = {s: {"model": ErrorEnvelope} for s in (403, 422, 500, 503)}
 

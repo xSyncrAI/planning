@@ -610,6 +610,9 @@ def run():
         from database.verify_recovery import run as verify_recovery
 
         verify_recovery(migrated, passed)
+        from database.verify_authorization import run as verify_authorization
+
+        verify_authorization(migrated, passed)
         print(
             json.dumps(
                 {

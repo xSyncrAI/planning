@@ -78,6 +78,7 @@ class Settings(BaseSettings):
                 raise ValueError("Explicit proxy networks required")
         return values
 
+    business_database_file: str | None = None
     account_database_file: str | None = None
     account_public_origin: str = "https://localhost"
     account_trusted_origins: list[str] = ["https://localhost"]

@@ -5,7 +5,9 @@ from typing import Literal
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-router = APIRouter(tags=["health"])
+from src.access_policy import InfrastructureRoute
+
+router = APIRouter(route_class=InfrastructureRoute, tags=["health"])
 
 
 class HealthResponse(BaseModel):

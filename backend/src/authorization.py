@@ -1,0 +1,174 @@
+"""Owner business operations: authority and database work share one transaction."""
+
+import threading
+from dataclasses import dataclass
+from enum import StrEnum
+from uuid import UUID
+
+from fastapi import APIRouter, Request
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from starlette.concurrency import run_in_threadpool
+
+from src.access_policy import OwnerRoute
+from src.account_config import load_database
+from src.accounts import digest
+from src.database import make_engine, transaction
+
+
+class Permission(StrEnum):
+    READ = "read"
+    WRITE = "write"
+
+
+class AccessDenied(Exception):
+    def __init__(self, status, code):
+        self.status, self.code = status, code
+
+
+@dataclass(frozen=True)
+class Principal:
+    user_id: UUID
+    organization_id: UUID
+    role: str
+
+
+def membership(context, organization_id, permission):
+    if context is None:
+        raise AccessDenied(401, "unauthenticated")
+    allowed = {
+        Permission.READ: {"owner", "reviewer", "viewer"},
+        Permission.WRITE: {"owner", "reviewer"},
+    }.get(permission, set())
+    for member in context["memberships"]:
+        if member["organization_id"] == str(organization_id):
+            if member["role"] in allowed:
+                return Principal(
+                    UUID(context["user"]["id"]), organization_id, member["role"]
+                )
+    raise AccessDenied(403, "forbidden")
+
+
+class BusinessStore:
+    def __init__(self, path):
+        self.settings = load_database(path, capability="app")
+        self.engine = make_engine(self.settings)
+
+    def close(self):
+        self.engine.dispose()
+
+    def run(self, secret, organization_id, permission, proof, operation):
+        if permission not in Permission:
+            raise AccessDenied(403, "forbidden")
+        with transaction(self.engine, self.settings) as connection:
+            result = connection.scalar(
+                text(
+                    "SELECT app.authorize_business(:session,CAST(:org AS uuid),"
+                    ":permission,:proof)"
+                ),
+                dict(
+                    session=digest(secret),
+                    org=str(organization_id),
+                    permission=str(permission),
+                    proof=digest(proof) if proof else None,
+                ),
+            )
+            status = result["status"]
+            if status != "authorized":
+                raise AccessDenied(401 if status == "unauthenticated" else 403, status)
+            principal = Principal(
+                UUID(result["user_id"]), organization_id, result["role"]
+            )
+            return operation(connection, principal)
+
+
+class BusinessRuntime:
+    def __init__(self, settings):
+        self.settings, self.store = settings, None
+        self.lock = threading.Lock()
+
+    def get_store(self):
+        with self.lock:
+            if self.store is None:
+                if not self.settings.business_database_file:
+                    raise ValueError("Business persistence is unconfigured")
+                self.store = BusinessStore(self.settings.business_database_file)
+            return self.store
+
+    def close(self):
+        if self.store:
+            self.store.close()
+
+
+class OwnerRouter(APIRouter):
+    """Register synchronous (request, connection, principal) business callbacks."""
+
+    def __init__(self, **kwargs):
+        super().__init__(route_class=OwnerRoute, **kwargs)
+
+    def operation(self, path, *, permission, methods):
+        permission = Permission(permission)
+        if (
+            not methods
+            or any(m.upper() not in {"GET", "HEAD"} for m in methods)
+            and permission != Permission.WRITE
+        ):
+            raise ValueError("Unsafe business methods require write permission")
+
+        def register(handler):
+            async def endpoint(request: Request):
+                from src.apis.accounts import TOKEN, cookie, error, single, trusted
+
+                try:
+                    settings = request.app.state.settings
+                    secret = cookie(request, owner=True)
+                    if not secret or (
+                        not settings.account_local_http
+                        and request.url.scheme != "https"
+                    ):
+                        raise AccessDenied(401, "unauthenticated")
+                    try:
+                        org = UUID(request.path_params["organization_id"])
+                    except (ValueError, KeyError):
+                        raise AccessDenied(403, "forbidden") from None
+                    proof = None
+                    if permission == Permission.WRITE:
+                        proof = single(request, "x-csrf-token")
+                        if (
+                            not trusted(request)
+                            or not proof
+                            or not TOKEN.fullmatch(proof)
+                        ):
+                            raise AccessDenied(403, "forbidden")
+
+                    def execute():
+                        store = request.app.state.business.get_store()
+                        return store.run(
+                            secret,
+                            org,
+                            permission,
+                            proof,
+                            lambda c, p: handler(request, c, p),
+                        )
+
+                    result = await run_in_threadpool(execute)
+                    from fastapi.encoders import jsonable_encoder
+                    from starlette.responses import JSONResponse, Response
+
+                    response = (
+                        result
+                        if isinstance(result, Response)
+                        else JSONResponse(jsonable_encoder(result))
+                    )
+                    response.headers["Cache-Control"] = "no-store"
+                    return response
+                except AccessDenied as failure:
+                    return error(request, failure.status, failure.code)
+                except (SQLAlchemyError, ValueError):
+                    return error(request, 503, "dependency_unavailable")
+
+            endpoint.owner_operation = True
+            self.add_api_route(path, endpoint, methods=methods, name=handler.__name__)
+            return handler
+
+        return register

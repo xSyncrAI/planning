@@ -5,10 +5,12 @@ from contextlib import asynccontextmanager
 import httpx
 from fastapi import FastAPI
 
+from src.access_policy import install_policy
 from src.apis.accounts import AccountRuntime
 from src.apis.accounts import router as account_router
 from src.apis.demo import router as demo_router
 from src.apis.health import router as health_router
+from src.authorization import BusinessRuntime
 from src.config import Settings
 from src.http_contracts import install_http_contracts
 
@@ -34,6 +36,7 @@ def create_app(
                 yield
             finally:
                 app.state.accounts.close()
+                app.state.business.close()
 
     app = FastAPI(
         title=settings.app_name,
@@ -43,8 +46,10 @@ def create_app(
     )
     app.state.settings = settings
     app.state.accounts = AccountRuntime(settings)
+    app.state.business = BusinessRuntime(settings)
     app.include_router(account_router)
     app.include_router(health_router)
     app.include_router(demo_router)
+    install_policy(app)
     install_http_contracts(app)
     return app

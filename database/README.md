@@ -103,3 +103,7 @@ Owner verification adds `app_0004` after registration, with durable send admissi
 Owner sessions add app_0005 after verification, with session-bound CSRF and durable login reservations. See [Owner sessions](../backend/SESSIONS.md) for explicit migration, cleanup and disposable verification.
 
 Owner password recovery adds app_0006 with separate durable send/confirmation admission, narrow reset helpers and explicit cleanup. See [recovery guide](../backend/RECOVERY.md) for migration, guarded rollback and disposable acceptance.
+
+## Owner business authorization
+
+Application revision app_0007 adds a narrow xs_app-executable session/membership/role helper and transaction-held authorization locks. Use the [authorization guide](../backend/AUTHORIZATION.md) for separate app capability configuration, explicit upgrades, guarded rollback and concurrency semantics. Run `backend/.venv/bin/python -m database.verify_authorization` from the repository root for disposable prior-head/fresh-head, round-trip migration, role, pool, HTTP and revocation-race checks. It never targets the persistent developer database.

@@ -53,10 +53,10 @@ def validate_transport(settings):
             raise ValueError("HTTP accounts require explicit loopback opt-in")
 
 
-def load_database(path):
+def load_database(path, *, capability="auth"):
     try:
         data = json.loads(Path(path).read_text())
-        if data["capability"] != "auth":
+        if capability not in {"auth", "app"} or data["capability"] != capability:
             raise ValueError
         url = URL.create(
             "postgresql+psycopg",
@@ -68,7 +68,7 @@ def load_database(path):
             query={"connect_timeout": "3", "options": "-c statement_timeout=5000"},
         )
         return DatabaseSettings(
-            url=url.render_as_string(hide_password=False), capability="auth"
+            url=url.render_as_string(hide_password=False), capability=capability
         )
     except Exception:
         raise ValueError("Invalid account capability file") from None
