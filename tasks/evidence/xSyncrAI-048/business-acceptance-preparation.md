@@ -766,9 +766,22 @@ The [closure addendum](independent-closure-addendum.md) and its [retained eviden
 - **Anchor document.** `Dataset.case_rows` groups by source record ID without filtering on the anchor document. The closure review found no extra or omitted rows for the 38 selected cases, but this would matter on another dataset containing the same ID in another document. Any wider reuse needs a new review.
 - **Sealed compatibility.** Public tooling shows unchanged bytes and direct digest inputs only. Whether unseen sealed labels fit PR1's semantics stays unverified.
 
-**Reviewed identity.** The closure review inspected this note at SHA-256 `63acff15eb4bb332e22874f853b1443be2ef938086b650ffc8ea23287b8150a9`. After that review, only this closure status and its links were added here and in the [task record](../../xSyncrAI-048.md).
+**Reviewed identities.** These historical identities stay as reviewed:
 
-**Rerunning the validator.** It was not expanded after the closure review. Its allowed-file list predates the closure files, so a full rerun reports `closure-evidence/` and the closure addendum as outside its scope. That is expected and is not a new finding.
+- The closure review inspected this note at SHA-256 `63acff15eb4bb332e22874f853b1443be2ef938086b650ffc8ea23287b8150a9`, and `validate_preparation.py` at `0ee18bb15c159e91066ccf06a1af4ea9fef57fd70e13c4b13fe93e2667cf0739`.
+- After that review, commit `350356d` added only this closure status and its links, here and in the [task record](../../xSyncrAI-048.md).
+- A later maintenance commit changed only the validator's scope list and whitespace exemption, and this section. It changed no calculation, policy proposal, or independent report, and the closure review did not inspect it.
+
+**Rerunning on this checkout.** From the repository root:
+
+```sh
+synthetic/.venv/bin/python tasks/evidence/xSyncrAI-048/validate_preparation.py
+synthetic/.venv/bin/python tasks/evidence/xSyncrAI-048/mutation_regressions.py
+```
+
+- **Scope.** The validator's allowed-file list names the closure addendum and each retained closure-evidence file by exact path, and pins their hashes. No directory is allowed by wildcard.
+- **Whitespace.** The validator checks every preparation file except `closure-evidence/candidate-validator.diff` and `closure-evidence/tracked.diff`. These are the reviewer's verbatim diffs, whose diff-format whitespace is part of their recorded bytes, so their hashes guard them instead. An unscoped `git diff --check` against the base still flags those two files. That is an expected failure of the unscoped command, not a defect in the evidence.
+- **Other limits.** These commands regenerate fixtures in a temporary directory, and they do not measure runtime behavior. Section 11's result records the run before closure; the maintenance commit's own run is reported with that commit.
 
 [contract]: ../../../docs/product/xSyncrAI-Fixture-Contract-v0.1.md
 [m01]: ../../../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md

@@ -64,8 +64,22 @@ PRESERVED = {
     "rereview-evidence/validator-before-review-output.txt": "f7e2bc4010596c982d52bc4ad42f52fc101ab85ae830b878a0a9fcc218f9f687",
     "baseline/validate_preparation.r2.py": "b35233c34364d73e0f22ad7a0afee69d14233d27a76e11e730630f045c6c134f",
     "baseline/validate_preparation.r3.py": "bc12b25dc53044ce1428c13e11801d91acdb74e2f1a33dfb8490a1db8fca809c",
+    "independent-closure-addendum.md": "f7def4d64e444f92cb9adfda466c6204da85e88520173019a428bbeee3f78a27",
+    "closure-evidence/candidate-validator.diff": "19c257f6567e10950baf9c92ad50ba288793e5621d2b5b821f0b816333ee11f8",
+    "closure-evidence/final_checks.py": "bed8768968a2da329dd15e2c9d9d151532e865636b500ef9c49ddd0179fdc13e",
+    "closure-evidence/preservation-check.json": "fed4485eb78e1b70db0a5de636f930b18cb49d520300234bb7dae56e9bf86652",
+    "closure-evidence/probes.py": "b4a79b280bcf7e2c9244fdd2cb27fc77e1442adaed793ebbfda0c64c974b0323",
+    "closure-evidence/results.json": "7419fcc2a5ab5fe3d6c52f69f1b3984c5473d1c8e5a4e46d34e5a270658c4432",
+    "closure-evidence/reviewed-files.json": "9b208bd82d666be6b3133d89c689d0a2f483b7d957262ea8968f538a41d9a933",
+    "closure-evidence/tracked.diff": "73d590059a3e13710902ffc9bfa787f8b2e295ab3adcf74f111b1747c3ff168e",
 }
 ALLOWED_CHANGES |= {f"tasks/evidence/xSyncrAI-048/{name}" for name in PRESERVED}
+# The reviewer's verbatim diffs carry diff-format whitespace ("+ " lines and a blank final line). Editing them would
+# break their recorded hashes, so these exact paths skip the whitespace check, and PRESERVED still pins their bytes.
+WHITESPACE_EXEMPT = (
+    "tasks/evidence/xSyncrAI-048/closure-evidence/candidate-validator.diff",
+    "tasks/evidence/xSyncrAI-048/closure-evidence/tracked.diff",
+)
 
 UNABLE = "unable_to_evaluate"
 LEXICAL = re.compile(r"^-?(0|[1-9][0-9]*)(\.[0-9]+)?$")  # contract §5.1
@@ -1616,10 +1630,11 @@ def check_delivery(checks: Checks) -> None:
     untracked = run(["git", "ls-files", "--others", "--exclude-standard"]).stdout.split()
     changed = set(tracked) | set(untracked)
     checks.ok(changed <= ALLOWED_CHANGES, f"changes outside the preparation scope: {sorted(changed - ALLOWED_CHANGES)}")
-    diff = run(["git", "diff", "--check", merge_base], check=False)
+    exclusions = [f":(exclude){name}" for name in WHITESPACE_EXEMPT]
+    diff = run(["git", "diff", "--check", merge_base, "--", ".", *exclusions], check=False)
     checks.ok(diff.returncode == 0, f"whitespace: {diff.stdout}")
     for name in untracked:
-        if name in ALLOWED_CHANGES:
+        if name in ALLOWED_CHANGES and name not in WHITESPACE_EXEMPT:
             result = run(["git", "diff", "--no-index", "--check", "/dev/null", name], check=False)
             checks.ok(not result.stdout.strip(), f"whitespace: {result.stdout}")
 
