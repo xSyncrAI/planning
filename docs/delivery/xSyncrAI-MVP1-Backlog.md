@@ -120,7 +120,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-011 | Verify owner email through the local inbox | Accounts and authorization | Phase 1 | Story | P0 | Core | Done |
 | xSyncrAI-012 | Implement owner login, logout, and sessions | Accounts and authorization | Phase 1 | Story | P0 | Core | Done |
 | xSyncrAI-013 | Enforce organization and role authorization | Accounts and authorization | Phase 1 | Story | P0 | Core | In Review |
-| xSyncrAI-015 | Test the complete owner account lifecycle | Accounts and authorization | Phase 1 | Task | P0 | Core | To Do |
+| xSyncrAI-015 | Test the complete owner account lifecycle | Accounts and authorization | Phase 1 | Task | P0 | Core | In Review |
 | xSyncrAI-016 | Define the synthetic scenario and label contract | Synthetic data | Phase 1 | Spike | P0 | Core | Done |
 | xSyncrAI-017 | Generate deterministic structured records | Synthetic data | Phase 1 | Task | P0 | Core | Done |
 | xSyncrAI-018 | Generate invoice PDFs and supplier emails | Synthetic data | Phase 2 | Task | P0 | Core | Done |
@@ -310,7 +310,7 @@ Story · Phase 1 · Core · P0 · In Review
 
 ### xSyncrAI-015 — Test the complete owner account lifecycle
 
-Task · Phase 1 · Core · P0 · To Do
+Task · Phase 1 · Core · P0 · In Review
 
 **Acceptance:** Register, verify, log in, recover, and log out across two synthetic organizations; cross-org access, expired sessions, and CSRF attempts fail.
 

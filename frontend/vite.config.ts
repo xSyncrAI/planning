@@ -9,5 +9,5 @@ export default defineConfig({
   server: { proxy, headers },
   preview: { proxy, headers },
   plugins: [react()],
-  test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'] },
+  test: { include: ['src/**/*.test.{ts,tsx}'], environment: 'jsdom', setupFiles: ['./src/test/setup.ts'] },
 })

@@ -22,6 +22,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-012](xSyncrAI-012.md) | Implement owner login, logout, and sessions | Done | Unassigned |
 | [xSyncrAI-013](xSyncrAI-013.md) | Enforce organization and role authorization | In Review | Unassigned |
 | [xSyncrAI-014](xSyncrAI-014.md) | Implement local password recovery | Done | Unassigned |
+| [xSyncrAI-015](xSyncrAI-015.md) | Test the complete owner account lifecycle | In Review | Unassigned |
 | [xSyncrAI-016](xSyncrAI-016.md) | Define the synthetic scenario and label contract | Done | Hao Huynh |
 | [xSyncrAI-017](xSyncrAI-017.md) | Generate deterministic structured records | Done | Unassigned |
 | [xSyncrAI-018](xSyncrAI-018.md) | Generate invoice PDFs and supplier emails | Done | Unassigned |
