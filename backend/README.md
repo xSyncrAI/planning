@@ -147,3 +147,7 @@ Owner login/logout, current account, session CSRF and durable login limits are d
 Owner recovery APIs and Mailpit reset links are documented in [Password recovery](RECOVERY.md); browser recovery pages remain 052.
 
 Shared owner business route registration, separate app-capability setup and transaction-bound permissions: [Authorization guide](AUTHORIZATION.md). Existing account and public diagnostic contracts are preserved.
+
+## Owner evidence intake
+
+See [batch creation, private staging, retries and maintenance](INTAKE.md) for the 022 API and configuration. Newly admitted files remain staged until downstream validation; no parsing or analysis is started by uploading.

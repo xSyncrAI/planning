@@ -2028,6 +2028,7 @@ def run(only):
                     main.admin_password()
                 )
                 (neighbor.config / "api-auth.json").write_text("{}")
+                (neighbor.config / "api-app.json").write_text("{}")
                 neighbor.compose("up", "-d", "--wait", "postgres")
                 with neighbor.db("postgres") as c:
                     c.execute("CREATE DATABASE xsyncrai_demo")

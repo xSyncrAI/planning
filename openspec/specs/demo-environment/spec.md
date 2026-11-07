@@ -229,7 +229,7 @@ An interrupted setup SHALL exit non-zero and leave each owner absent, registered
 - **THEN** the command exits non-zero before any Docker or database change
 
 ### Requirement: Contained reset
-Reset SHALL require `--confirm xsyncrai_demo` and the target proof, and SHALL replace only `xsyncrai_demo` with an empty, marked, migrated database. It removes everything in that database, including unrelated records there, and SHALL report how many non-demo accounts it removed. Every other database, role, volume, and private file SHALL be unchanged.
+Reset SHALL require `--confirm xsyncrai_demo` and the target proof, and SHALL replace only `xsyncrai_demo` with an empty, marked, migrated database. It removes everything in that database, including unrelated records there, and SHALL report how many non-demo accounts it removed. It SHALL remove only attributable files from this project's verified quarantine and evidence volumes. Every other database, role, volume, and private file SHALL be unchanged.
 
 #### Scenario: Missing or wrong confirmation
 - **WHEN** reset runs without the exact confirmation
@@ -237,7 +237,7 @@ Reset SHALL require `--confirm xsyncrai_demo` and the target proof, and SHALL re
 
 #### Scenario: Containment
 - **WHEN** reset runs while sentinels exist in another database of the demo cluster, in the default database, in another Compose project, in cluster roles, and in the private folder
-- **THEN** every sentinel is unchanged, and only `xsyncrai_demo` has been replaced
+- **THEN** every sentinel is unchanged, only `xsyncrai_demo` has been replaced, and file removal is confined to verified attributable demo evidence
 
 ### Requirement: Reset quiescence
 Before any destructive statement, reset SHALL stop every demo service that can write, confirm that only `postgres` and `mailpit` run in the project and that no running container mounts a demo evidence volume, deny all connections to `xsyncrai_demo`, and confirm no session or prepared transaction remains. A failed check SHALL refuse.
@@ -255,19 +255,19 @@ Before any destructive statement, reset SHALL stop every demo service that can w
 - **THEN** reset refuses, lifts the fence, and the database is unchanged
 
 ### Requirement: No write after the final evidence check
-The final evidence count SHALL run after the fence, using read-only mounts, and the running-container check SHALL repeat after it. Reset SHALL count again after the replacement and before granting access. The supported tools SHALL NOT be able to write between the count and the drop, and a write by other means SHALL be detected.
+The final evidence inventory SHALL run after the fence, using read-only mounts, and the running-container check SHALL repeat after it. Reset SHALL count again after file removal and replacement and before granting access. Supported tools SHALL NOT write between inventory and completion; a write by other means SHALL be detected. Every new file writer SHALL participate in quiescence and require a successful database reservation before writing.
 
 #### Scenario: Service restarted after the fence
 - **WHEN** `api` is restarted between the fence and the final check
-- **THEN** it cannot reach the database, a registration creates no row, and reset refuses and releases
+- **THEN** it cannot reach the database, registration creates no row, upload cannot reserve or write a file, and reset refuses and releases before destruction
 
 #### Scenario: File appears before the final count
-- **WHEN** a file is planted before the final count
+- **WHEN** an unattributable file is planted before the final inventory
 - **THEN** reset refuses, the database is unchanged, and the file remains
 
 #### Scenario: File appears after the final count
-- **WHEN** a file is planted between the final count and the drop
-- **THEN** the post-replacement count detects it, no login gets access, reset exits non-zero, and the file remains
+- **WHEN** a file outside the captured inventory is planted between the final inventory and the drop
+- **THEN** reset detects it before granting access, exits non-zero and leaves the file; if destruction has begun it keeps the fence and recovery journal
 
 ### Requirement: No runtime connection before initialization succeeds
 From the replacement's rename until the post-check and every migration have succeeded, no runtime login SHALL be able to connect to `xsyncrai_demo`. Runtime logins SHALL receive connect rights only in the final step of initialization. Migration logins MAY connect earlier.
@@ -350,11 +350,23 @@ A reset interrupted at any step SHALL leave a state that rerunning the same comm
 - **THEN** reset refuses, and that database is unchanged
 
 ### Requirement: Reset refuses evidence files
-Reset SHALL refuse while the demo quarantine or evidence volume holds any file, or if the count fails, because rows and files would diverge. It SHALL NOT delete files. Before any demo file can exist, 022 or the first story that writes one SHALL extend reset, keeping these proofs, quiescence, containment, and recovery.
+Reset SHALL refuse when evidence inventory, attribution or containment cannot be proved. Attributable demo files SHALL be removable only after target proofs, exact confirmation, writer quiescence and a durable recovery journal. Removal SHALL use fixed verified project roots, never caller or database paths. Interruption SHALL preserve enough information to finish removal and database replacement without releasing inconsistent state.
 
 #### Scenario: Evidence file present
-- **WHEN** a file exists in the demo evidence volume
-- **THEN** reset refuses, reports the count without file names, and the database and file are unchanged
+- **WHEN** a file exists in a demo evidence volume but cannot be attributed to this project's generated intake storage layout
+- **THEN** reset refuses, reports a safe count without file names, and the database and file are unchanged
+
+#### Scenario: Admitted and abandoned demo files
+- **WHEN** the verified inventory contains attributable admitted evidence and abandoned attempt files
+- **THEN** reset journals the inventory and removes those files only within the verified demo volumes before releasing a fresh database
+
+#### Scenario: Interrupted after file removal
+- **WHEN** reset stops after removing some files and before database replacement
+- **THEN** runtime access stays fenced, setup refuses, and rerunning reset completes the recorded removal and database replacement
+
+#### Scenario: Neighbor project volume
+- **WHEN** another project's volume contains identically named directories and sentinel files
+- **THEN** reset never mounts it for removal and every sentinel is unchanged
 
 ### Requirement: Nothing destructive is implicit
 Setup, reset, and migration SHALL run only from the explicit demo command. API startup, Compose startup, `scripts/compose.sh`, the disposable harnesses, and tests SHALL NOT invoke them against a persistent target.

@@ -25,11 +25,14 @@ services:
       SYNCRAI_WORKFLOW_BASE_URL: http://workflow:8001
       SYNCRAI_ACCOUNT_SMTP_HOST: mailpit
       SYNCRAI_ACCOUNT_DATABASE_FILE: /run/secrets/account_auth
+      SYNCRAI_BUSINESS_DATABASE_FILE: /run/secrets/business_app
+      SYNCRAI_INTAKE_QUARANTINE_ROOT: /data/quarantine
       SYNCRAI_ACCOUNT_LOCAL_HTTP: "true"
       SYNCRAI_ACCOUNT_PUBLIC_ORIGIN: http://127.0.0.1:${SYNCRAI_UI_PORT:-5173}
       SYNCRAI_ACCOUNT_TRUSTED_ORIGINS: '["http://127.0.0.1:${SYNCRAI_UI_PORT:-5173}","http://localhost:${SYNCRAI_UI_PORT:-5173}"]'
     secrets:
       - account_auth
+      - business_app
     ports:
       - "127.0.0.1:${SYNCRAI_API_PORT:-8000}:8000"
     volumes:
@@ -93,6 +96,8 @@ services:
       SYNCRAI_SCANNER_TIMEOUT: ${SYNCRAI_SCANNER_TIMEOUT:-600}
 
 secrets:
+  business_app:
+    file: ${SYNCRAI_CONFIG_DIR:-./.env.compose}/api-app.json
   account_auth:
     file: ${SYNCRAI_CONFIG_DIR:-./.env.compose}/api-auth.json
   postgres_password:

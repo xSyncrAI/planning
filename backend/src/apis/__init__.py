@@ -10,6 +10,7 @@ from src.apis.accounts import AccountRuntime
 from src.apis.accounts import router as account_router
 from src.apis.demo import router as demo_router
 from src.apis.health import router as health_router
+from src.apis.intake import router as intake_router
 from src.authorization import BusinessRuntime
 from src.config import Settings
 from src.http_contracts import install_http_contracts
@@ -48,6 +49,7 @@ def create_app(
     app.state.accounts = AccountRuntime(settings)
     app.state.business = BusinessRuntime(settings)
     app.include_router(account_router)
+    app.include_router(intake_router)
     app.include_router(health_router)
     app.include_router(demo_router)
     install_policy(app)

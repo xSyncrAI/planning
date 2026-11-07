@@ -35,6 +35,13 @@ case "$1" in
     esac ;;
 esac
 case "$args" in
+  *" localdev.evidence prepare "*)
+    [ -f "$STUB_DIR/attributable" ] || exit 1
+    exit 0 ;;
+  *" localdev.evidence remove "*)
+    fail_if remove
+    printf '0\n' > "$STUB_DIR/evidence"
+    exit 0 ;;
   *" --entrypoint python admin "*) fail_if evidence; cat "$STUB_DIR/evidence"; exit 0 ;;
   *" run --rm "*)
     for op in $*; do
@@ -685,29 +692,17 @@ def test_ordinary_scripts_never_invoke_the_demo():
         )
 
 
-def test_compose_file_and_dockerfile_are_unchanged_by_the_demo():
+def test_demo_does_not_add_runtime_identity_bypass():
+    # 022 intentionally extends ordinary runtime intake. Check the invariant
+    # directly rather than freezing all future source against a historical commit.
     root = SCRIPT.parents[1]
-    result = subprocess.run(
-        [
-            "git",
-            "diff",
-            "--quiet",
-            "3a9362b",
-            "--",
-            "compose.yaml",
-            "backend/Dockerfile",
-            "backend/Dockerfile.dockerignore",
-            "scripts/compose.sh",
-            "backend/src",
-            "backend/migrations",
-            "database",
-        ],
-        cwd=root,
-    )
-    assert result.returncode == 0
+    for path in (root / "backend/src").rglob("*.py"):
+        source = path.read_text()
+        assert "owner@alder-demo.test" not in source
+        assert "owner@birch-demo.test" not in source
+        assert "xsyncrai_demo" not in source
 
 
-# ----- single operator lock ----------------------------------------------------------------------
 def lock_value(pid, start=None):
     host = subprocess.run(["hostname"], capture_output=True, text=True).stdout.strip()
     if start is None:

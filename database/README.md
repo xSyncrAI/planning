@@ -107,3 +107,7 @@ Owner password recovery adds app_0006 with separate durable send/confirmation ad
 ## Owner business authorization
 
 Application revision app_0007 adds a narrow xs_app-executable session/membership/role helper and transaction-held authorization locks. Use the [authorization guide](../backend/AUTHORIZATION.md) for separate app capability configuration, explicit upgrades, guarded rollback and concurrency semantics. Run `backend/.venv/bin/python -m database.verify_authorization` from the repository root for disposable prior-head/fresh-head, round-trip migration, role, pool, HTTP and revocation-race checks. It never targets the persistent developer database.
+
+## Owner intake persistence
+
+Application revision `app_0008` adds tenant-scoped intake operations/attempts, nullable submitted ordinals for legacy documents, ordered uniqueness, and an intake-specific owner audit insertion policy. New admissions persist explicit order; legacy records retain unknown order and are not replayed using guesses. No runtime gains schema ownership or access to workflow/evaluation data. Apply through the existing explicit migration command; startup never migrates. See [intake setup and rollback](../backend/INTAKE.md). Verify with `backend/.venv/bin/python -m database.verify_intake` or the aggregate database verifier; both use harness-owned targets only.

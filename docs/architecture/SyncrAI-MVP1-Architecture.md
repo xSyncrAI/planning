@@ -302,3 +302,7 @@ The first implementation should establish a complete structured-data reconciliat
 The [xSyncrAI backlog](../delivery/xSyncrAI-MVP1-Backlog.md) gives stable issue IDs, phases, dependencies, acceptance criteria, and editable status. It splits foundation work, local account creation, every MVP page, application API functions, bounded graph design, and integration/evaluation gates. Three phases here are implementation phases inside MVP 1, not MVP 2 or MVP 3 releases.
 
 The proposed [owner account model](xSyncrAI-Accounts-and-Intake.md#owner-accounts) adds users, organizations/memberships, owner sessions, and protected email-verification/recovery tokens to the application schema. Mailpit supplies local delivery capture. Server code generation, expiry, attempt limits, and revocation remain real. External SMTP-provider setup is not required for the local acceptance run.
+
+### Owner intake runtime routes
+
+022 implements the planned batch operations under `/api/v1/organizations/{organization_id}/batches`, with POST creation, GET `/{batch_id}` inspection and POST `/{batch_id}/documents` for ordered whole-request staging. Organization selection is explicit and every phase uses current server authority. See [the intake guide](../../backend/INTAKE.md) for admission/replay/failure contracts; earlier unqualified route examples above describe the conceptual operations. Admission does not start validation, normalization or analysis.

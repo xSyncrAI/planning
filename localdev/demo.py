@@ -42,7 +42,7 @@ PASSWORDS = "demo-owners.json"
 JOURNAL = "reset-state.json"
 LOCK_NAMES = {".demo-lock", ".demo-lock.takeover"}
 
-PHASES = ("quiescing", "replacing", "replaced")
+PHASES = ("quiescing", "removing-files", "replacing", "replaced")
 RESTARTABLE = ("api", "workflow", "frontend")
 TOKEN_PATTERN = re.compile(r"[0-9a-f]{32,}")
 MAIL_TOKEN = re.compile(r"/verify-email#token=([A-Za-z0-9_-]{43})")
@@ -144,7 +144,8 @@ def bootstrap_private(private):
     if claim.cluster_identifier is not None:
         if not all(path.exists() for path in required):
             raise Refusal("private folder incomplete")
-        load_target(private)
+        target = load_target(private)
+        manage.capability_exports(private, target)
         return
     if not profile.exists():
         Target.generate(HOST, PORT, DATABASE).save(profile)
@@ -324,6 +325,8 @@ def reset_action(claim, facts, journal, replacement_empty):
         raise Refusal("replacement database")
     if phase is None:
         return "start"
+    if phase == "removing-files":
+        return "remove"
     return "quiesce" if phase == "quiescing" else "redo"
 
 
@@ -710,7 +713,7 @@ def count_unrelated(connection):
     ).fetchone()[0]
 
 
-def fence_and_count(cluster, inspector, fault=None):
+def fence_and_count(cluster, inspector, fault=None, capture=None):
     """Step 4. Exclude every writer, then count what the replacement will remove.
 
     A fenced database accepts no connection, so one read-only connection opens first.
@@ -735,6 +738,8 @@ def fence_and_count(cluster, inspector, fault=None):
         keep = held.execute("SELECT pg_backend_pid()").fetchone()[0]
         _end_sessions(cluster, keep)
         count = count_unrelated(held)
+        if capture:
+            capture(held)
     _end_sessions(cluster)
     return count
 
@@ -801,9 +806,26 @@ def reset_step(private, step, *, services=(), fault=None):
     with Cluster(private) as cluster:
         if step == "fence":
             if action == "quiesce":
-                count = fence_and_count(cluster, Inspector(private), fault)
+
+                def capture(held):
+                    attempts = []
+                    if held.execute(
+                        "SELECT to_regclass('app.intake_attempts')"
+                    ).fetchone()[0]:
+                        attempts = [
+                            str(row[0])
+                            for row in held.execute(
+                                "SELECT id FROM app.intake_attempts"
+                            ).fetchall()
+                        ]
+                    _replace_private(
+                        private / "evidence-attempts.json",
+                        {"token": claim.token, "attempts": attempts},
+                    )
+
+                count = fence_and_count(cluster, Inspector(private), fault, capture)
                 write_journal(private, "quiescing", journal["services"], count)
-            elif action == "redo":
+            elif action in ("redo", "remove"):
                 # The original has been fenced since it was counted, and may already
                 # be gone, so the empty replacement must not overwrite that count.
                 fence(cluster)
@@ -813,8 +835,25 @@ def reset_step(private, step, *, services=(), fault=None):
             if action != "quiesce":
                 raise Refusal("reset order")
             lift_fence(cluster)
+        elif step == "mark-removing":
+            if action not in ("quiesce", "remove"):
+                raise Refusal("reset order")
+            if (
+                facts.databases[DATABASE].allow_connections
+                or journal["unrelated_accounts"] is None
+            ):
+                raise Refusal("reset fence")
+            evidence = private / "evidence-reset.json"
+            if evidence.is_symlink() or not evidence.is_file():
+                raise Refusal("evidence inventory")
+            write_journal(
+                private,
+                "removing-files",
+                journal["services"],
+                journal["unrelated_accounts"],
+            )
         elif step == "mark-replacing":
-            if action not in ("quiesce", "redo"):
+            if action not in ("quiesce", "redo", "remove"):
                 raise Refusal("reset order")
             if facts.databases[DATABASE].allow_connections:
                 raise Refusal("reset fence")
@@ -876,6 +915,10 @@ def reset_finish(private):
         raise Refusal("reset fence")
     if action not in ("quiesce", "postcheck"):
         raise Refusal("reset order")
+    for name in ("evidence-reset.json", "evidence-attempts.json"):
+        inventory = private / name
+        if inventory.exists():
+            inventory.unlink()
     (private / JOURNAL).unlink()
     if action == "postcheck":
         print(
@@ -1064,6 +1107,7 @@ def run(operation, private, *, confirm=None, services=(), origin=None):
         "demo-reset-fence": "fence",
         "demo-reset-lift": "lift",
         "demo-reset-mark-replacing": "mark-replacing",
+        "demo-reset-mark-removing": "mark-removing",
         "demo-reset-create": "create",
         "demo-reset-drop": "drop",
         "demo-reset-rename": "rename",

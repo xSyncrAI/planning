@@ -106,7 +106,7 @@ class OwnerRouter(APIRouter):
     def __init__(self, **kwargs):
         super().__init__(route_class=OwnerRoute, **kwargs)
 
-    def operation(self, path, *, permission, methods):
+    def operation(self, path, *, permission, methods, transfer=None, **route_options):
         permission = Permission(permission)
         if (
             not methods
@@ -141,17 +141,22 @@ class OwnerRouter(APIRouter):
                         ):
                             raise AccessDenied(403, "forbidden")
 
-                    def execute():
+                    def execute(callback):
                         store = request.app.state.business.get_store()
                         return store.run(
                             secret,
                             org,
                             permission,
                             proof,
-                            lambda c, p: handler(request, c, p),
+                            callback,
                         )
 
-                    result = await run_in_threadpool(execute)
+                    async def run(callback):
+                        return await run_in_threadpool(execute, callback)
+
+                    result = await run(lambda c, p: handler(request, c, p))
+                    if transfer is not None:
+                        result = await transfer(request, run, result)
                     from fastapi.encoders import jsonable_encoder
                     from starlette.responses import JSONResponse, Response
 
@@ -164,11 +169,27 @@ class OwnerRouter(APIRouter):
                     return response
                 except AccessDenied as failure:
                     return error(request, failure.status, failure.code)
-                except (SQLAlchemyError, ValueError):
+                except (SQLAlchemyError, ValueError, OSError):
                     return error(request, 503, "dependency_unavailable")
 
             endpoint.owner_operation = True
-            self.add_api_route(path, endpoint, methods=methods, name=handler.__name__)
+            self.add_api_route(
+                path, endpoint, methods=methods, name=handler.__name__, **route_options
+            )
             return handler
 
         return register
+
+    def streaming(self, path, *, prepare, transfer, **route_options):
+        """Run preflight before consuming body, transfer outside transaction locks.
+
+        transfer receives an authorized transaction runner and MUST reauthorize
+        publication. Preflight can only commit a private transfer reservation.
+        """
+        return self.operation(
+            path,
+            permission="write",
+            methods=["POST"],
+            transfer=transfer,
+            **route_options,
+        )(prepare)

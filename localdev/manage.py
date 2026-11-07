@@ -34,6 +34,7 @@ DEMO_OPERATIONS = (
     "demo-reset-fence",
     "demo-reset-lift",
     "demo-reset-mark-replacing",
+    "demo-reset-mark-removing",
     "demo-reset-create",
     "demo-reset-drop",
     "demo-reset-rename",
@@ -75,9 +76,16 @@ def capability_exports(private, t):
     auth_data = (private / "auth.json").read_bytes()
     if not api_auth.exists():
         exclusive(api_auth, auth_data.decode())
-    elif api_auth.read_bytes() != auth_data:
+        os.chmod(api_auth, 0o644)
+    elif api_auth.read_bytes() != auth_data or api_auth.stat().st_mode & 0o777 != 0o644:
         raise ValueError("API capability export does not match auth profile")
-    os.chmod(api_auth, 0o644)
+    api_app = private / "api-app.json"
+    app_data = (private / "app.json").read_bytes()
+    if not api_app.exists():
+        exclusive(api_app, app_data.decode())
+        os.chmod(api_app, 0o644)
+    elif api_app.read_bytes() != app_data or api_app.stat().st_mode & 0o777 != 0o644:
+        raise ValueError("API business capability does not match app profile")
 
 
 def prepare(verification=False):

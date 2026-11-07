@@ -268,18 +268,22 @@ evidence_count() {
         owner=$(docker volume inspect --format '{{index .Labels "com.docker.compose.project"}}' "${PROJECT}_$volume") || return 1
         [ "$owner" = "$PROJECT" ] || return 1
     done
-    # shellcheck disable=SC2016
     output=$(compose run --rm --no-deps -T \
         -v "${PROJECT}_quarantine:/scan/quarantine:ro" -v "${PROJECT}_evidence:/scan/evidence:ro" \
-        --entrypoint python admin -c '
-import os
-def fail(error):
-    raise error
-print(sum(len(d) + len(f) for r in ("/scan/quarantine", "/scan/evidence")
-          for _, d, f in os.walk(r, onerror=fail)))
-') || return 1
+        --entrypoint python admin -m localdev.evidence count) || return 1
     last_line "$output"
 }
+evidence_prepare() {
+    compose run --rm --no-deps -T \
+        -v "${PROJECT}_quarantine:/scan/quarantine:ro" -v "${PROJECT}_evidence:/scan/evidence:ro" \
+        --entrypoint python admin -m localdev.evidence prepare
+}
+evidence_remove() {
+    compose run --rm --no-deps -T \
+        -v "${PROJECT}_quarantine:/scan/quarantine" -v "${PROJECT}_evidence:/scan/evidence" \
+        --entrypoint python admin -m localdev.evidence remove
+}
+
 release_reset() {
     # The journal goes last, so an incomplete release stays recoverable by a rerun.
     reset_admin demo-reset-lift || refuse "$1; release incomplete, journal kept; rerun reset"
@@ -312,11 +316,25 @@ quiesce() {
     # fault-point: step-4
     count=$(evidence_count) || "$on_failure" "evidence count failed"
     # fault-point: step-5-counted
-    [ "$count" = "0" ] || "$on_failure" "$count evidence files exist"
+    if [ "$plan" = "remove" ]; then
+        REMOVE_FILES=1
+    elif [ "$count" != "0" ]; then
+        evidence_prepare || "$on_failure" "$count evidence files exist; attribution failed"
+        REMOVE_FILES=1
+    fi
     quiet_check || "$on_failure" "another writer is running"
     # fault-point: step-5
 }
 replace_database() {
+    if [ "${REMOVE_FILES:-0}" = "1" ]; then
+        reset_admin demo-reset-mark-removing || stay_fenced "file journal"
+        # fault-point: before-file-removal
+        evidence_remove || stay_fenced "file removal"
+        # fault-point: after-file-removal
+        count=$(evidence_count) || stay_fenced "post-removal count"
+        [ "$count" = "0" ] || stay_fenced "unexpected files after removal"
+        quiet_check || stay_fenced "writer after file removal"
+    fi
     reset_admin demo-reset-mark-replacing || stay_fenced "journal"
     # fault-point: step-6
     reset_admin demo-reset-create || stay_fenced "replacement database"
@@ -369,6 +387,9 @@ cmd_reset() {
             replace_database ;;
         quiesce)
             quiesce release_reset
+            replace_database ;;
+        remove)
+            quiesce stay_fenced
             replace_database ;;
         redo)
             quiesce stay_fenced

@@ -78,6 +78,8 @@ class Settings(BaseSettings):
                 raise ValueError("Explicit proxy networks required")
         return values
 
+    intake_quarantine_root: str | None = None
+    intake_storage_slots: int = Field(default=20, ge=1, le=1000)
     business_database_file: str | None = None
     account_database_file: str | None = None
     account_public_origin: str = "https://localhost"

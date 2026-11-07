@@ -127,7 +127,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-019 | Separate development and held-out labels | Synthetic data | Phase 2 | Task | P0 | Core | Done |
 | xSyncrAI-020 | Generate repeated and adversarial exceptions | Synthetic data | Phase 2 | Task | P0 | Core | Done |
 | xSyncrAI-021 | Provide seed, reset, and demo fixtures | Synthetic data | Phase 1 | Task | P0 | Core | Done |
-| xSyncrAI-022 | Implement owner batches and file staging | Evidence intake API | Phase 1 | Story | P0 | Core | To Do |
+| xSyncrAI-022 | Implement owner batches and file staging | Evidence intake API | Phase 1 | Story | P0 | Core | In Review |
 | xSyncrAI-023 | Validate and quarantine uploaded files | Evidence intake API | Phase 1 | Story | P0 | Core | To Do |
 | xSyncrAI-024 | Normalize structured records and source metadata | Evidence intake API | Phase 1 | Story | P0 | Core | To Do |
 | xSyncrAI-025 | Serve scoped evidence safely | Evidence intake API | Phase 1 | Story | P0 | Core | To Do |
@@ -380,7 +380,7 @@ Task · Phase 1 · Core · P0 · Done
 
 ### xSyncrAI-022 — Implement owner batches and file staging
 
-Story · Phase 1 · Core · P0 · To Do
+Story · Phase 1 · Core · P0 · In Review
 
 **Acceptance:** Authenticated owner creates a batch and stages supported files with generated keys, org ownership, and visible intake state.
 
