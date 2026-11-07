@@ -1,0 +1,38 @@
+{
+  "tasks/README.md": {
+    "sha256": "dbdcaa0328b23e16d0da308dcfae969db5f8446dc6bf03a749b7bd376f81db07",
+    "bytes": 4136
+  },
+  "tasks/xSyncrAI-048.md": {
+    "sha256": "13adcef7819dc8ab34c193ad07691c76a7f2d7bba49a6ea02c4055726a64e5bb",
+    "bytes": 2754
+  },
+  "tasks/evidence/xSyncrAI-048/baseline/validate_preparation.r2.py": {
+    "sha256": "b35233c34364d73e0f22ad7a0afee69d14233d27a76e11e730630f045c6c134f",
+    "bytes": 50414
+  },
+  "tasks/evidence/xSyncrAI-048/business-acceptance-preparation.md": {
+    "sha256": "83ae1386b05ae049af8af4854c5bfeec156b1794788554721d45a66378aff8a2",
+    "bytes": 69472
+  },
+  "tasks/evidence/xSyncrAI-048/independent-review.md": {
+    "sha256": "3390a55b325056cbffcd716e78284a5a6b65bde725d5864c4f11630d8f34364e",
+    "bytes": 32393
+  },
+  "tasks/evidence/xSyncrAI-048/mutation-regression-report.md": {
+    "sha256": "9af73c0b1de83510c60d9bd941feed37572fd34d3db2af4e766c0f97832ad746",
+    "bytes": 4802
+  },
+  "tasks/evidence/xSyncrAI-048/mutation_regressions.py": {
+    "sha256": "0d77f4c3b4090c8b11da3ed08ce3c06d87268e2f8e18301c2f6660b571c7d550",
+    "bytes": 23689
+  },
+  "tasks/evidence/xSyncrAI-048/validate_preparation.py": {
+    "sha256": "bc12b25dc53044ce1428c13e11801d91acdb74e2f1a33dfb8490a1db8fca809c",
+    "bytes": 84395
+  },
+  "tasks/evidence/xSyncrAI-048/validation-report.md": {
+    "sha256": "9c7a02114fb7efc8c47b966cba6ae00451a1c1f2ce577287e548f1f49494083e",
+    "bytes": 11683
+  }
+}

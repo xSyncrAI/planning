@@ -1,0 +1,1038 @@
+{
+  "identity": {
+    "tasks/evidence/xSyncrAI-048/validate_preparation.py": "bc12b25dc53044ce1428c13e11801d91acdb74e2f1a33dfb8490a1db8fca809c",
+    "tasks/evidence/xSyncrAI-048/baseline/validate_preparation.r2.py": "b35233c34364d73e0f22ad7a0afee69d14233d27a76e11e730630f045c6c134f",
+    "tasks/evidence/xSyncrAI-048/independent-review.md": "3390a55b325056cbffcd716e78284a5a6b65bde725d5864c4f11630d8f34364e",
+    "tasks/evidence/xSyncrAI-048/mutation_regressions.py": "0d77f4c3b4090c8b11da3ed08ce3c06d87268e2f8e18301c2f6660b571c7d550"
+  },
+  "appendix_baseline": {
+    "baseline": [],
+    "filled DC87 PO": [
+      "DC87 raw po_number is present, expected absent"
+    ],
+    "shared demand": [
+      "DC78 L1 arithmetic differs from raw",
+      "DC78 expected",
+      "DB23 P76/1 raw coverage pass",
+      "DB23 P76/1 raw confirmed 80"
+    ],
+    "wrong coverage code": [],
+    "wrong ceiling limit": [],
+    "wrong price operand": [],
+    "missing participant": []
+  },
+  "appendix_current": {
+    "baseline": [],
+    "filled DC87 PO": [
+      "DC87 raw po_number is present, expected absent",
+      "DC87 invoice po_link result unable_to_evaluate != pass",
+      "DC87 invoice po_link code missing_po != None",
+      "DC87 pack non-passing differs from raw derivation"
+    ],
+    "shared demand": [
+      "DC76 issues [\"('business', 'receipt_coverage_shortfall', '1')\"] != []",
+      "DC76 derived outcome auto_cleared, label awaiting_review",
+      "DC76 pack states awaiting_review, raw derivation gives auto_cleared",
+      "DC77 issues [\"('business', 'receipt_coverage_shortfall', '1')\"] != []",
+      "DC77 derived outcome auto_cleared, label awaiting_review",
+      "DC77 pack states awaiting_review, raw derivation gives auto_cleared",
+      "DC78 L1 line_arithmetic result pass != fail",
+      "DC78 L1 line_arithmetic code None != line_arithmetic_mismatch",
+      "DC78 L1 line_arithmetic category None",
+      "DC78 L1 line_arithmetic compared quantity: {'display': '30', 'exact': '30'} != 20",
+      "DC78 L1 line_arithmetic compared expected_line_amount: {'display': '7500.00', 'exact': '7500'} != 5000.00",
+      "DC78 issues [\"('business', 'receipt_coverage_shortfall', '1')\"] != [\"('business', 'line_arithmetic_mismatch', '1')\"]",
+      "DC78 pack non-passing differs from raw derivation",
+      "DB23 P76/1 receipt_coverage result fail != pass",
+      "DB23 P76/1 receipt_coverage code receipt_coverage_shortfall != None",
+      "DB23 P76/1 receipt_coverage category business",
+      "DB23 P76/1 receipt_coverage compared confirmed_demand: {'display': '90', 'exact': '90'} != 80",
+      "DB23 P76/1 po_quantity_ceiling compared confirmed_demand: {'display': '90', 'exact': '90'} != 80",
+      "DB23 P76/1 ('DC76', '1', 0) receipt_coverage result fail != pass",
+      "DB23 P76/1 ('DC76', '1', 0) receipt_coverage code receipt_coverage_shortfall != None",
+      "DB23 P76/1 ('DC76', '1', 0) receipt_coverage category business",
+      "DB23 P76/1 ('DC77', '1', 0) receipt_coverage result fail != pass",
+      "DB23 P76/1 ('DC77', '1', 0) receipt_coverage code receipt_coverage_shortfall != None",
+      "DB23 P76/1 ('DC77', '1', 0) receipt_coverage category business",
+      "DB23 P76/1 ('DC78', '1', 0) quantity",
+      "DB23 P76/1 ('DC78', '1', 0) receipt_coverage result fail != pass",
+      "DB23 P76/1 ('DC78', '1', 0) receipt_coverage code receipt_coverage_shortfall != None",
+      "DB23 P76/1 ('DC78', '1', 0) receipt_coverage category business",
+      "DB23 P76/1 PO-line metrics ['coverage_shortfall_quantity']",
+      "pack DB23 P76/1 coverage pass",
+      "pack DB23 P76/1 confirmed 80"
+    ],
+    "wrong coverage code": [
+      "DB23 P76/1 receipt_coverage code po_quantity_exceeded != receipt_coverage_shortfall"
+    ],
+    "wrong ceiling limit": [
+      "DB23 P76/1 po_quantity_ceiling compared limit: {'display': '100', 'exact': '101'} != 100"
+    ],
+    "wrong price operand": [
+      "DC55 L1 unit_price_vs_po compared invoice_unit_price: {'display': '100.0001', 'exact': '100.0002'} != 100.0001"
+    ],
+    "missing participant": [
+      "DB23 P76/1 participants [('DC76', '1', 0), ('DC77', '1', 0)] != [('DC76', '1', 0), ('DC77', '1', 0), ('DC78', '1', 0)]"
+    ]
+  },
+  "baseline_current_failures": [],
+  "existing_33_regressions": [
+    {
+      "gap": "code",
+      "description": "Coverage code removed on a failing PO line (DB22 P74/1)",
+      "before": [],
+      "after": [
+        "DB22 P74/1 receipt_coverage code None != receipt_coverage_shortfall"
+      ]
+    },
+    {
+      "gap": "code",
+      "description": "Ceiling code replaced on a failing PO line (DB13 P33/1)",
+      "before": [],
+      "after": [
+        "DB13 P33/1 po_quantity_ceiling code receipt_coverage_shortfall != po_quantity_exceeded"
+      ]
+    },
+    {
+      "gap": "code",
+      "description": "Coverage category changed to input (DB23 P76/1)",
+      "before": [],
+      "after": [
+        "DB23 P76/1 receipt_coverage category input"
+      ]
+    },
+    {
+      "gap": "code",
+      "description": "Case-level price category changed to input (DC55)",
+      "before": [],
+      "after": [
+        "DC55 L1 unit_price_vs_po category input"
+      ]
+    },
+    {
+      "gap": "code",
+      "description": "Business code invented on an unavailable PO line (DB25 P85/1)",
+      "before": [],
+      "after": [
+        "DB25 P85/1 receipt_coverage code receipt_coverage_shortfall != None"
+      ]
+    },
+    {
+      "gap": "code",
+      "description": "Execution state changed on a passing check (DC01 total)",
+      "before": [],
+      "after": [
+        "DC01 invoice invoice_total_arithmetic execution state"
+      ]
+    },
+    {
+      "gap": "code",
+      "description": "Passing check removed from a label (DC01 `currency_supported`)",
+      "before": [],
+      "after": [
+        "DC01 invoice check inventory ['duplicate_detection', 'invoice_total_arithmetic', 'po_link', 'record_structure', 'required_fields', 'supplier_identity']",
+        "DC01 invoice currency_supported is missing from the label"
+      ]
+    },
+    {
+      "gap": "code",
+      "description": "Issue code changed (DC70 total issue)",
+      "before": [],
+      "after": [
+        "DC70 issues [\"('business', 'price_mismatch', '1')\", \"('business', 'price_mismatch', None)\", \"('business', 'receipt_coverage_shortfall', '2')\"] != [\"('business', 'invoice_total_mismatch', None)\", \"('business', 'price_mismatch', '1')\", \"('business', 'receipt_coverage_shortfall', '2')\"]"
+      ]
+    },
+    {
+      "gap": "code",
+      "description": "Reference finding code changed (DB14)",
+      "before": [],
+      "after": [
+        "DB14 reference findings [('input', 'reference_relationship_conflict', ('received_quantity',), 'PO-48661/1')] != [('input', 'reference_key_conflict', ('received_quantity',), 'PO-48661/1')]"
+      ]
+    },
+    {
+      "gap": "operand",
+      "description": "Ceiling demand operand changed (DB13 P33/1)",
+      "before": [],
+      "after": [
+        "DB13 P33/1 po_quantity_ceiling compared confirmed_demand: {'display': '80', 'exact': '79'} != 80"
+      ]
+    },
+    {
+      "gap": "operand",
+      "description": "Ceiling potential demand operand changed (DB26 P87B/1)",
+      "before": [],
+      "after": [
+        "DB26 P87B/1 po_quantity_ceiling compared potential_demand: {'display': '30', 'exact': '0'} != 30"
+      ]
+    },
+    {
+      "gap": "operand",
+      "description": "PO price operand changed (DC70 L1)",
+      "before": [],
+      "after": [
+        "DC70 L1 unit_price_vs_po compared po_unit_price: {'display': '205', 'exact': '205.0001'} != 205.0000"
+      ]
+    },
+    {
+      "gap": "operand",
+      "description": "Stated total operand changed while the result stays `fail` (DC70)",
+      "before": [],
+      "after": [
+        "DC70 invoice invoice_total_arithmetic compared stated_total: {'display': '14700.00', 'exact': '14800'} != 14700.00"
+      ]
+    },
+    {
+      "gap": "operand",
+      "description": "Tax operand changed (DC01)",
+      "before": [],
+      "after": [
+        "DC01 invoice invoice_total_arithmetic compared tax: {'display': '0.00', 'exact': '1'} != 0.00"
+      ]
+    },
+    {
+      "gap": "operand",
+      "description": "Line amount operand in a total changed (DC50)",
+      "before": [],
+      "after": [
+        "DC50 invoice invoice_total_arithmetic compared line_amounts: [{'display': '210.00', 'exact': '200'}, {'display': '40.00', 'exact': '40'}] != [Decimal('210.00'), Decimal('40.00')]"
+      ]
+    },
+    {
+      "gap": "operand",
+      "description": "Line quantity operand changed (DC46)",
+      "before": [],
+      "after": [
+        "DC46 L1 line_arithmetic compared quantity: {'display': '3', 'exact': '4'} != 3"
+      ]
+    },
+    {
+      "gap": "operand",
+      "description": "Unit operand changed (DC62)",
+      "before": [],
+      "after": [
+        "DC62 L1 unit_compatibility compared po_unit: {'display': 'EA', 'exact': 'BOX'} != EA"
+      ]
+    },
+    {
+      "gap": "operand",
+      "description": "Invoice value metric changed (DC70 L1)",
+      "before": [],
+      "after": [
+        "DC70 L1 invoice_value {'display': '8600.00', 'exact': '8601'} != 8600.0000"
+      ]
+    },
+    {
+      "gap": "operand",
+      "description": "PO-line shortfall metric changed (DB23 P76/1)",
+      "before": [],
+      "after": [
+        "DB23 P76/1 coverage_shortfall_quantity"
+      ]
+    },
+    {
+      "gap": "operand",
+      "description": "Per-case exposure metric invented on a shared shortfall (DC76)",
+      "before": [],
+      "after": [
+        "DC76 metric lines ['1'] != []"
+      ]
+    },
+    {
+      "gap": "operand",
+      "description": "Duplicate compared total changed (DC79)",
+      "before": [],
+      "after": [
+        "DC79 duplicate this_record"
+      ]
+    },
+    {
+      "gap": "operand",
+      "description": "Duplicate candidate renamed (DC79)",
+      "before": [],
+      "after": [
+        "DC79 duplicate candidates"
+      ]
+    },
+    {
+      "gap": "participation",
+      "description": "Participant removed from an unselected case's line (DB1 P11/1, DC12)",
+      "before": [],
+      "after": [
+        "DB1 P11/1 participants [('DC11', '1', 0)] != [('DC11', '1', 0), ('DC12', '1', 0)]"
+      ]
+    },
+    {
+      "gap": "participation",
+      "description": "Participant removed on a line outside the pack (DB20 P63/1, DC63)",
+      "before": [],
+      "after": [
+        "DB20 P63/1 participants [] != [('DC63', '1', 0)]"
+      ]
+    },
+    {
+      "gap": "participation",
+      "description": "Unselected case's demand class changed (DB19 P52/1)",
+      "before": [],
+      "after": [
+        "DB19 P52/1 ('DC52', '1', 0) demand class"
+      ]
+    },
+    {
+      "gap": "participation",
+      "description": "Participant from another batch family added (DB23 P76/1)",
+      "before": [],
+      "after": [
+        "DB23 P76/1 participants [('DC76', '1', 0), ('DC77', '1', 0), ('DC78', '1', 0), ('DC81', '1', 0)] != [('DC76', '1', 0), ('DC77', '1', 0), ('DC78', '1', 0)]"
+      ]
+    },
+    {
+      "gap": "participation",
+      "description": "Participant repeated (DB22 P72/1)",
+      "before": [],
+      "after": [
+        "DB22 P72/1 repeated participant"
+      ]
+    },
+    {
+      "gap": "participation",
+      "description": "Participant quantity changed (DB23 P76/1, DC77)",
+      "before": [],
+      "after": [
+        "DB23 P76/1 ('DC77', '1', 0) quantity"
+      ]
+    },
+    {
+      "gap": "participation",
+      "description": "Case-level result upgraded while the PO line fails (DB23 P76/1, DC76)",
+      "before": [],
+      "after": [
+        "DB23 P76/1 ('DC76', '1', 0) receipt_coverage result pass != fail",
+        "DB23 P76/1 ('DC76', '1', 0) receipt_coverage code None != receipt_coverage_shortfall",
+        "DB23 P76/1 ('DC76', '1', 0) receipt_coverage category None"
+      ]
+    },
+    {
+      "gap": "participation",
+      "description": "Potential participant's result upgraded (DB26 P87A/1, DC87)",
+      "before": [],
+      "after": [
+        "DB26 P87A/1 ('DC87', '1', 0) receipt_coverage result pass != unable_to_evaluate"
+      ]
+    },
+    {
+      "gap": "participation",
+      "description": "Contributing receipt removed (DB22 P72/1)",
+      "before": [],
+      "after": [
+        "DB22 P72/1 contributing receipts [Decimal('20'), Decimal('30')] != [Decimal('20'), Decimal('25'), Decimal('30')]"
+      ]
+    },
+    {
+      "gap": "participation",
+      "description": "Result changed on an omitted arithmetic control's PO line (DB19 P46/1)",
+      "before": [],
+      "after": [
+        "DB19 P46/1 receipt_coverage result fail != pass"
+      ]
+    },
+    {
+      "gap": "participation",
+      "description": "PO line removed from a batch label (DB22 P75/2)",
+      "before": [],
+      "after": [
+        "DB22 PO-line inventory differs"
+      ]
+    }
+  ],
+  "existing_raw_context": [
+    {
+      "description": "Unselected DC12's quantity changed in shared DB1 context",
+      "after": [
+        "DB1 P11/1 receipt_coverage result fail != pass",
+        "DB1 P11/1 receipt_coverage code receipt_coverage_shortfall != None",
+        "DB1 P11/1 receipt_coverage category business",
+        "DB1 P11/1 receipt_coverage compared confirmed_demand: {'display': '80', 'exact': '80'} != 50",
+        "DB1 P11/1 po_quantity_ceiling compared confirmed_demand: {'display': '80', 'exact': '80'} != 50",
+        "DB1 P11/1 ('DC11', '1', 0) receipt_coverage result fail != pass",
+        "DB1 P11/1 ('DC11', '1', 0) receipt_coverage code receipt_coverage_shortfall != None",
+        "DB1 P11/1 ('DC11', '1', 0) receipt_coverage category business",
+        "DB1 P11/1 ('DC12', '1', 0) quantity",
+        "DB1 P11/1 ('DC12', '1', 0) receipt_coverage result fail != pass",
+        "DB1 P11/1 ('DC12', '1', 0) receipt_coverage code receipt_coverage_shortfall != None",
+        "DB1 P11/1 ('DC12', '1', 0) receipt_coverage category business",
+        "DB1 P11/1 PO-line metrics ['coverage_shortfall_quantity']"
+      ]
+    },
+    {
+      "description": "Unselected DC60's quantity changed in shared DB20 context",
+      "after": [
+        "DB20 P60/1 receipt_coverage result pass != fail",
+        "DB20 P60/1 receipt_coverage code None != receipt_coverage_shortfall",
+        "DB20 P60/1 receipt_coverage category None",
+        "DB20 P60/1 receipt_coverage compared confirmed_demand: {'display': '4', 'exact': '4'} != 99",
+        "DB20 P60/1 po_quantity_ceiling result pass != fail",
+        "DB20 P60/1 po_quantity_ceiling code None != po_quantity_exceeded",
+        "DB20 P60/1 po_quantity_ceiling category None",
+        "DB20 P60/1 po_quantity_ceiling compared confirmed_demand: {'display': '4', 'exact': '4'} != 99",
+        "DB20 P60/1 ('DC60', '1', 0) quantity",
+        "DB20 P60/1 ('DC60', '1', 0) receipt_coverage result pass != fail",
+        "DB20 P60/1 ('DC60', '1', 0) receipt_coverage code None != receipt_coverage_shortfall",
+        "DB20 P60/1 ('DC60', '1', 0) receipt_coverage category None",
+        "DB20 P60/1 ('DC60', '1', 0) po_quantity_ceiling result pass != fail",
+        "DB20 P60/1 ('DC60', '1', 0) po_quantity_ceiling code None != po_quantity_exceeded",
+        "DB20 P60/1 ('DC60', '1', 0) po_quantity_ceiling category None",
+        "DB20 P60/1 PO-line metrics []",
+        "DB20 P60/1 coverage_shortfall_quantity"
+      ]
+    }
+  ],
+  "existing_inventory_controls": [
+    {
+      "description": "Clean inventory: 39 observations",
+      "after": [],
+      "clean": true
+    },
+    {
+      "description": "DC38 controlled-PDF source given a PO number",
+      "after": [
+        "R1 condition absent: differs by [('pdf_controlled', 'DC38', 'invoice')]",
+        "R1 condition present, PO unmatched: differs by [('pdf_controlled', 'DC38', 'invoice')]",
+        "DC38 source must omit po_number"
+      ]
+    },
+    {
+      "description": "DC18 raw `po_line_number` filled",
+      "after": [
+        "R1 condition absent: differs by [('csv', 'DC18', 'L1')]",
+        "R1 condition present, PO unmatched: differs by [('csv', 'DC18', 'L1')]"
+      ]
+    }
+  ],
+  "new_adjacent_probes": [
+    {
+      "probe": "DC35 null receipt limit: potential 0 -> 999",
+      "failures": []
+    },
+    {
+      "probe": "DC35 null receipt limit: potential operand omitted",
+      "failures": []
+    },
+    {
+      "probe": "DB23 duplicate physical PO key; hidden pass and no participants",
+      "failures": []
+    }
+  ],
+  "controlled_injections": {
+    "DC16": {
+      "controlled_output": "controlled/nuixvxvjcxi2yhr474gyl7cmq3/2czwgfks2njvptnpq3y5shw477.json",
+      "document_key": "2czwgfks2njvptnpq3y5shw477",
+      "injected": [
+        {
+          "field": "po_number",
+          "injected_value": "PO-O2574",
+          "replace": [
+            "0",
+            "O"
+          ],
+          "source_target": {
+            "bboxes": [
+              [
+                150.0,
+                162.82,
+                195.58,
+                172.07
+              ]
+            ],
+            "document_key": "2czwgfks2njvptnpq3y5shw477",
+            "occurrence_key": "jh3u4yv3zizgcrtdcs45wmbkz7",
+            "page": 1,
+            "text_normalized": "PO-02574",
+            "text_raw": "PO-02574"
+          }
+        }
+      ],
+      "mode": "misread",
+      "suite": "recovery_control"
+    },
+    "DC38": {
+      "controlled_output": "controlled/53ifoh33t6xbqxmvyk3prfrbmh/5pessrixsdyewcqlu7swj5aytm.json",
+      "document_key": "5pessrixsdyewcqlu7swj5aytm",
+      "injected": [],
+      "mode": "faithful",
+      "suite": "recovery_control"
+    },
+    "DC39": {
+      "controlled_output": "controlled/53ifoh33t6xbqxmvyk3prfrbmh/jwu3yxjv4svqmpokfpm4xqlsvw.json",
+      "document_key": "jwu3yxjv4svqmpokfpm4xqlsvw",
+      "injected": [],
+      "mode": "faithful",
+      "suite": "recovery_control"
+    }
+  },
+  "independent_R1": {
+    "observations": [
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC14",
+          "invoice"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC14",
+          "L1"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC15",
+          "invoice"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC15",
+          "L1"
+        ],
+        "absent": false,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC18",
+          "invoice"
+        ],
+        "absent": false,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC18",
+          "L1"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC20",
+          "invoice"
+        ],
+        "absent": false,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC20",
+          "L1"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC22",
+          "invoice"
+        ],
+        "absent": false,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC22",
+          "L1"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC24",
+          "invoice"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC24",
+          "L1"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "unable_to_evaluate",
+        "known_value_code": "missing_required_field"
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC26",
+          "invoice"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC26",
+          "L1"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC27",
+          "L1"
+        ],
+        "absent": false,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC27",
+          "L2"
+        ],
+        "absent": false,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC29",
+          "L1"
+        ],
+        "absent": false,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC29",
+          "L2"
+        ],
+        "absent": false,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC31",
+          "L1"
+        ],
+        "absent": false,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC31",
+          "L2"
+        ],
+        "absent": false,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC36",
+          "invoice"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC36",
+          "L1"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC43",
+          "invoice"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC43",
+          "L1"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "csv",
+          "DC61",
+          "L1"
+        ],
+        "absent": false,
+        "confirmed": false,
+        "known_value_result": "unable_to_evaluate",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "pdf_controlled",
+          "DC16",
+          "invoice"
+        ],
+        "absent": false,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "pdf_controlled",
+          "DC16",
+          "L1"
+        ],
+        "absent": false,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "pdf_controlled",
+          "DC38",
+          "invoice"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "pdf_controlled",
+          "DC38",
+          "L1"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "pdf_real",
+          "DC14",
+          "invoice"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "pdf_real",
+          "DC14",
+          "L1"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "pdf_real",
+          "DC15",
+          "invoice"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v01",
+          "pdf_real",
+          "DC15",
+          "L1"
+        ],
+        "absent": false,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v02",
+          "csv",
+          "DC85",
+          "invoice"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v02",
+          "csv",
+          "DC85",
+          "L1"
+        ],
+        "absent": false,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v02",
+          "csv",
+          "DC86",
+          "invoice"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v02",
+          "csv",
+          "DC86",
+          "L1"
+        ],
+        "absent": false,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v02",
+          "csv",
+          "DC87",
+          "invoice"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      },
+      {
+        "identity": [
+          "v02",
+          "csv",
+          "DC87",
+          "L1"
+        ],
+        "absent": true,
+        "confirmed": false,
+        "known_value_result": "pass",
+        "known_value_code": null
+      }
+    ],
+    "label_mismatches": [],
+    "presence": {
+      "changes": 22,
+      "cases": 13,
+      "paths": {
+        "csv": 17,
+        "pdf_controlled": 2,
+        "pdf_real": 3
+      }
+    },
+    "confirmation": {
+      "changes": 37,
+      "cases": 17,
+      "paths": {
+        "csv": 29,
+        "pdf_controlled": 4,
+        "pdf_real": 4
+      }
+    }
+  },
+  "R1_passing_code_probe": [],
+  "DC88_case_plus_line": {
+    "actual": "auto_cleared",
+    "own_participation_made_unbounded": "awaiting_review"
+  },
+  "raw_duplicate_identifiers": {
+    "DC79": {
+      "supplier_id": "SUP-16370300",
+      "invoice_number": "INV-57250274"
+    },
+    "DC80": {
+      "supplier_id": "SUP-16370300",
+      "invoice_number": "INV-57250274"
+    },
+    "DC81": {
+      "supplier_id": "SUP-40300355",
+      "invoice_number": "INV-10343000"
+    },
+    "DC82": {
+      "supplier_id": "SUP-71820823",
+      "invoice_number": "INV-10343000"
+    },
+    "DC83": {
+      "supplier_id": "SUP-28128383",
+      "invoice_number": "INV-47643081"
+    },
+    "DC84": {
+      "supplier_id": "SUP-28128383",
+      "invoice_number": "inv-47643081"
+    }
+  },
+  "independent_metric_samples": [
+    {
+      "case": "DC55",
+      "line": "1",
+      "derived": {
+        "price_variance": "1/10000",
+        "invoice_value": "1000001/10000"
+      }
+    },
+    {
+      "case": "DC70",
+      "line": "1",
+      "derived": {
+        "price_variance": "400",
+        "invoice_value": "8600"
+      }
+    },
+    {
+      "case": "DC70",
+      "line": "2",
+      "derived": {
+        "unsupported_quantity_value": "3000",
+        "invoice_value": "6000"
+      }
+    },
+    {
+      "case": "DC71",
+      "line": "1",
+      "derived": {
+        "price_variance": "300",
+        "invoice_value": "6450"
+      }
+    },
+    {
+      "case": "DC74",
+      "line": "1",
+      "derived": {
+        "unsupported_quantity_value": "2200",
+        "invoice_value": "13200"
+      }
+    }
+  ],
+  "integer_decimal_bounds": "passed: product scale 7, half-cent vector scale 7, invoice bound scale 2"
+}

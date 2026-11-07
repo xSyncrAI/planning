@@ -1,0 +1,34 @@
+{
+  "all_reviewed_files_unchanged": {
+    "tasks/README.md": true,
+    "tasks/xSyncrAI-048.md": true,
+    "tasks/evidence/xSyncrAI-048/baseline/validate_preparation.r2.py": true,
+    "tasks/evidence/xSyncrAI-048/business-acceptance-preparation.md": true,
+    "tasks/evidence/xSyncrAI-048/independent-review.md": true,
+    "tasks/evidence/xSyncrAI-048/mutation-regression-report.md": true,
+    "tasks/evidence/xSyncrAI-048/mutation_regressions.py": true,
+    "tasks/evidence/xSyncrAI-048/validate_preparation.py": true,
+    "tasks/evidence/xSyncrAI-048/validation-report.md": true
+  },
+  "original_appendix_sha256": "3f9f10d06d90f3e6854cf48f83acb9957a04e6ce0810fcdbe6e4a1927215161c",
+  "new_addendum_links_resolved": 9,
+  "new_evidence_whitespace_clean": {
+    "tasks/evidence/xSyncrAI-048/independent-rereview-addendum.md": true,
+    "tasks/evidence/xSyncrAI-048/rereview-evidence/probes.py": true,
+    "tasks/evidence/xSyncrAI-048/rereview-evidence/results.json": true,
+    "tasks/evidence/xSyncrAI-048/rereview-evidence/reviewed-files.json": true,
+    "tasks/evidence/xSyncrAI-048/rereview-evidence/validator-before-review-output.txt": true
+  },
+  "tracked_changed_files": [
+    "tasks/README.md"
+  ],
+  "staged_diff": "",
+  "review_evidence_sha256": {
+    "tasks/evidence/xSyncrAI-048/independent-rereview-addendum.md": "0e37ce1f5d097015e80ee52cab6c15bedbe44932b6bdece5c98becc91db773af",
+    "tasks/evidence/xSyncrAI-048/rereview-evidence/probes.py": "c6d4013894df8d0ab3935fc1620662259caa203eb8af0ec9d7deed1d08d93654",
+    "tasks/evidence/xSyncrAI-048/rereview-evidence/results.json": "2d490d04362c7eccdcd3ecd6815383828bf1d4672977bb54dac11359645d4133",
+    "tasks/evidence/xSyncrAI-048/rereview-evidence/reviewed-files.json": "831cdbfd747fe1c5691ad95597c44850bda30e92c81bbb45f4fa108b8125cf07",
+    "tasks/evidence/xSyncrAI-048/rereview-evidence/validator-before-review-output.txt": "f7e2bc4010596c982d52bc4ad42f52fc101ab85ae830b878a0a9fcc218f9f687"
+  },
+  "backlog_check": "Backlog Markdown matches JSON."
+}

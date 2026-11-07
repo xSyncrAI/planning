@@ -1,0 +1,197 @@
+--- tasks/evidence/xSyncrAI-048/baseline/validate_preparation.r3.py	2026-11-07 01:48:42
++++ tasks/evidence/xSyncrAI-048/validate_preparation.py	2026-11-07 01:48:43
+@@ -29,7 +29,7 @@
+ import subprocess
+ import sys
+ import tempfile
+-from collections import defaultdict
++from collections import Counter, defaultdict
+ from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Context, Decimal, Inexact, Rounded, localcontext
+ from pathlib import Path
+ 
+@@ -48,13 +48,24 @@
+     "tasks/evidence/xSyncrAI-048/business-acceptance-preparation.md",
+     "tasks/evidence/xSyncrAI-048/validate_preparation.py",
+     "tasks/evidence/xSyncrAI-048/validation-report.md",
+-    "tasks/evidence/xSyncrAI-048/independent-review.md",
+     "tasks/evidence/xSyncrAI-048/mutation_regressions.py",
+     "tasks/evidence/xSyncrAI-048/mutation-regression-report.md",
+     "tasks/evidence/xSyncrAI-048/baseline/validate_preparation.r2.py",
++    "tasks/evidence/xSyncrAI-048/baseline/validate_preparation.r3.py",
+ }
+-REVIEW_FILE = HERE / "independent-review.md"
+-REVIEW_SHA256 = "3390a55b325056cbffcd716e78284a5a6b65bde725d5864c4f11630d8f34364e"
++# Independent reports and probes, and the validators they reviewed. These must stay byte-identical.
++PRESERVED = {
++    "independent-review.md": "3390a55b325056cbffcd716e78284a5a6b65bde725d5864c4f11630d8f34364e",
++    "independent-rereview-addendum.md": "0e37ce1f5d097015e80ee52cab6c15bedbe44932b6bdece5c98becc91db773af",
++    "rereview-evidence/preservation-check.json": "2228de22a571d7d3cfefe5ece6d02f88d43aa4e6d239f17a521d40d2d8144f0e",
++    "rereview-evidence/probes.py": "c6d4013894df8d0ab3935fc1620662259caa203eb8af0ec9d7deed1d08d93654",
++    "rereview-evidence/results.json": "2d490d04362c7eccdcd3ecd6815383828bf1d4672977bb54dac11359645d4133",
++    "rereview-evidence/reviewed-files.json": "831cdbfd747fe1c5691ad95597c44850bda30e92c81bbb45f4fa108b8125cf07",
++    "rereview-evidence/validator-before-review-output.txt": "f7e2bc4010596c982d52bc4ad42f52fc101ab85ae830b878a0a9fcc218f9f687",
++    "baseline/validate_preparation.r2.py": "b35233c34364d73e0f22ad7a0afee69d14233d27a76e11e730630f045c6c134f",
++    "baseline/validate_preparation.r3.py": "bc12b25dc53044ce1428c13e11801d91acdb74e2f1a33dfb8490a1db8fca809c",
++}
++ALLOWED_CHANGES |= {f"tasks/evidence/xSyncrAI-048/{name}" for name in PRESERVED}
+ 
+ UNABLE = "unable_to_evaluate"
+ LEXICAL = re.compile(r"^-?(0|[1-9][0-9]*)(\.[0-9]+)?$")  # contract §5.1
+@@ -161,6 +172,20 @@
+     def batch_label(self, batch: str) -> dict:
+         return json.loads((self.root / "evaluation/batches" / f"{batch}.json").read_text(encoding="utf-8"))
+ 
++    def repeated_json_keys(self, batch: str) -> list[str]:
++        """Find object keys repeated in the file, which a plain JSON parse silently overwrites."""
++        repeated: list[str] = []
++
++        def pairs(items: list) -> dict:
++            names = [name for name, _ in items]
++            repeated.extend(sorted({name for name in names if names.count(name) > 1}))
++            return dict(items)
++
++        json.loads(
++            (self.root / "evaluation/batches" / f"{batch}.json").read_text(encoding="utf-8"), object_pairs_hook=pairs
++        )
++        return repeated
++
+     def rows(self, batch: str, *, later: bool = False) -> dict[str, list[dict]]:
+         """Raw CSV rows, tagged with their location: the initial composition, or later occurrences too."""
+         key = (batch, later)
+@@ -287,6 +312,19 @@
+     names = case_index(data, batch)
+     excluded = {key for key, case in names.items() if case in exclude_cases}
+     exact = Context(prec=80)
++
++    # §7.2: identical repeated PO rows count once. Conflicting rows are preserved and raise a finding, and §12.3 makes
++    # the ordered limit untrustworthy. The effect on other checks is not asserted here, because no fixture labels it.
++    po_groups = defaultdict(list)
++    for row in rows["purchase_orders"]:
++        po_groups[(row["po_number"], row["po_line_number"])].append(row)
++    po_findings = []
++    ordered_unknown = set()
++    for target, group in po_groups.items():
++        differing = [c for c in group[0] if not c.startswith("_") and len({r[c] for r in group}) > 1]
++        if differing:
++            ordered_unknown.add(target)
++            po_findings.append(("input", "reference_key_conflict", tuple(differing), target))
+ 
+     receipts: dict[tuple[str, str], list[dict]] = defaultdict(list)
+     for row in rows["receipts"]:
+@@ -294,7 +332,7 @@
+     limits: dict = defaultdict(lambda: Decimal(0))
+     untrustworthy = set()
+     contributing = defaultdict(list)
+-    findings = []
++    findings = list(po_findings)
+     for key, group in receipts.items():
+         target = (group[0]["po_number"], group[0]["po_line_number"])
+         differing = [c for c in RECEIPT_COLUMNS if len({r[c] for r in group}) > 1]
+@@ -381,7 +419,7 @@
+     results = {}
+     for target, reference in po_lines.items():
+         receipt_limit = None if target in untrustworthy else limits[target]
+-        ordered = Decimal(reference["ordered_quantity"])
++        ordered = None if target in ordered_unknown else Decimal(reference["ordered_quantity"])
+         results[target] = {
+             "confirmed": confirmed[target],
+             "potential": potential[target],
+@@ -681,6 +719,8 @@
+             good = (
+                 exact is not None and len(exact) == len(value) and all(same_value(x, y) for x, y in zip(exact, value))
+             )
++        elif value is None:  # An unknown operand stays null: never zero, never a number (§12.4 step 0).
++            good = name in compared and found is None
+         else:
+             good = isinstance(found, dict) and same_value(found.get("exact"), value)
+         checks.ok(good, f"{where} compared {name}: {found} != {value}")
+@@ -1036,12 +1076,26 @@
+     computed = recompute_po_lines(data, batch, domains)
+     label = data.batch_label(batch)
+     labels = label["po_lines"]
+-    by_key = {tuple(v["po_line_key"].rsplit("/", 1)): (k, v) for k, v in labels.items()}
+-    checks.ok(set(by_key) == set(computed), f"{batch} PO-line inventory differs")
+-    for seeded, raw in computed.items():
+-        if seeded not in by_key:
++    checks.ok(
++        not data.repeated_json_keys(batch), f"{batch} repeated JSON keys hide entries: {data.repeated_json_keys(batch)}"
++    )
++
++    # §19.3 keys a shared observation by snapshot, PO-line key, and check, so one physical PO line has one entry.
++    # Uniqueness is enforced before any lookup, and every admitted entry is then validated, whatever its order.
++    entries = []
++    for key, line in labels.items():
++        identity = line.get("po_line_key")
++        checks.ok(isinstance(identity, str) and "/" in identity, f"{batch} {key} has no PO-line key")
++        if isinstance(identity, str) and "/" in identity:
++            entries.append((tuple(identity.rsplit("/", 1)), key, line))
++    counts = Counter(seeded for seeded, _, _ in entries)
++    repeated = sorted("/".join(seeded) for seeded, count in counts.items() if count > 1)
++    checks.ok(not repeated, f"{batch} PO-line identity appears in more than one entry: {repeated}")
++    checks.ok(set(counts) == set(computed), f"{batch} PO-line inventory differs")
++    for seeded, key, line in entries:
++        raw = computed.get(seeded)
++        if raw is None:
+             continue
+-        key, line = by_key[seeded]
+         where = f"{batch} {key}"
+         for check, result, limit in (
+             ("receipt_coverage", raw["coverage"], raw["received"]),
+@@ -1059,19 +1113,10 @@
+                         "potential_demand": raw["potential"],
+                         "limit": limit,
+                     },
+-                }
+-                if limit is not None
+-                else {"result": result, "code": code, "category": category},
++                },
+                 f"{where} {check}",
+                 checks,
+             )
+-            if limit is None:
+-                compared = (line.get(check) or {}).get("compared") or {}
+-                checks.ok(compared.get("limit") is None, f"{where} {check} limit must be null")
+-                checks.ok(
+-                    same_value((compared.get("confirmed_demand") or {}).get("exact"), raw["confirmed"]),
+-                    f"{where} {check} demand",
+-                )
+         found = sorted(Decimal(r["received"]) for r in line.get("contributing_receipts", []))
+         checks.ok(found == raw["receipts"], f"{where} contributing receipts {found} != {raw['receipts']}")
+ 
+@@ -1670,10 +1715,10 @@
+     for line in [*focused, *r1_summary, *boundaries]:
+         if line.startswith("| ") and not line.startswith("| ---"):
+             checks.ok(line in note, f"note lacks report row: {line[:90]}")
+-    checks.ok(
+-        hashlib.sha256(REVIEW_FILE.read_bytes()).hexdigest() == REVIEW_SHA256,
+-        "independent-review.md changed; the report must be preserved",
+-    )
++    for name, digest in PRESERVED.items():
++        checks.ok(
++            hashlib.sha256((HERE / name).read_bytes()).hexdigest() == digest, f"{name} changed; it must be preserved"
++        )
+     section = note[note.index("## 4. Acceptance scenarios") : note.index("## 5. ")]
+     named = set(re.findall(r"DC\d\d", section))
+     for first, last in re.findall(r"DC(\d\d)–DC(\d\d)", section):
+@@ -1701,13 +1746,18 @@
+     ):
+         checks.ok(figure in note, f"note lacks {figure}")
+ 
+-    frozen_sources = list((ROOT / "synthetic/heldout").glob("*.py")) + [
++    # A direct-dependency fact only. Unchanged bytes and an absent digest do not show that unseen sealed labels are
++    # compatible with a changed contract, so this says nothing about semantic compatibility.
++    seal_source = (ROOT / "synthetic/heldout/seal.py").read_text(encoding="utf-8")
++    for digest_name in ('"templates":', '"manifest":', '"development_catalogue":', '"heldout_catalogue":'):
++        checks.ok(digest_name in seal_source, f"public seal digest block no longer names {digest_name}")
++    public_tooling = list((ROOT / "synthetic/heldout").glob("*.py")) + [
+         ROOT / "synthetic/adversarial/tests/test_isolation_preservation.py"
+     ]
+-    for source in frozen_sources:
++    for source in public_tooling:
+         checks.ok(
+             "xSyncrAI-Fixture-Contract" not in source.read_text(encoding="utf-8"),
+-            f"{source.name} pins the contract, so a contract edit would not be free of frozen effects",
++            f"{source.name} now references the contract directly; revisit the direct-dependency statement",
+         )
+ 
+     links = check_links(checks)

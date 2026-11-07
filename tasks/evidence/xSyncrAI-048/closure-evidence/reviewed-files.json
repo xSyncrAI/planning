@@ -1,0 +1,23 @@
+{
+  "head": "61f121681515a22367ffdc2315478bcad298cb1f",
+  "branch": "docs/xsyncrai-048-acceptance-prep",
+  "status": " M tasks/README.md\n?? tasks/evidence/xSyncrAI-048/\n?? tasks/xSyncrAI-048.md\n",
+  "sha256": {
+    "tasks/README.md": "dbdcaa0328b23e16d0da308dcfae969db5f8446dc6bf03a749b7bd376f81db07",
+    "tasks/evidence/xSyncrAI-048/baseline/validate_preparation.r2.py": "b35233c34364d73e0f22ad7a0afee69d14233d27a76e11e730630f045c6c134f",
+    "tasks/evidence/xSyncrAI-048/baseline/validate_preparation.r3.py": "bc12b25dc53044ce1428c13e11801d91acdb74e2f1a33dfb8490a1db8fca809c",
+    "tasks/evidence/xSyncrAI-048/business-acceptance-preparation.md": "63acff15eb4bb332e22874f853b1443be2ef938086b650ffc8ea23287b8150a9",
+    "tasks/evidence/xSyncrAI-048/independent-rereview-addendum.md": "0e37ce1f5d097015e80ee52cab6c15bedbe44932b6bdece5c98becc91db773af",
+    "tasks/evidence/xSyncrAI-048/independent-review.md": "3390a55b325056cbffcd716e78284a5a6b65bde725d5864c4f11630d8f34364e",
+    "tasks/evidence/xSyncrAI-048/mutation-regression-report.md": "568705cbbbe0a6350890f32e5bb5c57757b8f1119ff254f94da238c1d73a279b",
+    "tasks/evidence/xSyncrAI-048/mutation_regressions.py": "76e1fc4f26c384e5c0e13fbd47685a6ecb44ceede5b3cb6d23c322e6d6a79225",
+    "tasks/evidence/xSyncrAI-048/rereview-evidence/preservation-check.json": "2228de22a571d7d3cfefe5ece6d02f88d43aa4e6d239f17a521d40d2d8144f0e",
+    "tasks/evidence/xSyncrAI-048/rereview-evidence/probes.py": "c6d4013894df8d0ab3935fc1620662259caa203eb8af0ec9d7deed1d08d93654",
+    "tasks/evidence/xSyncrAI-048/rereview-evidence/results.json": "2d490d04362c7eccdcd3ecd6815383828bf1d4672977bb54dac11359645d4133",
+    "tasks/evidence/xSyncrAI-048/rereview-evidence/reviewed-files.json": "831cdbfd747fe1c5691ad95597c44850bda30e92c81bbb45f4fa108b8125cf07",
+    "tasks/evidence/xSyncrAI-048/rereview-evidence/validator-before-review-output.txt": "f7e2bc4010596c982d52bc4ad42f52fc101ab85ae830b878a0a9fcc218f9f687",
+    "tasks/evidence/xSyncrAI-048/validate_preparation.py": "0ee18bb15c159e91066ccf06a1af4ea9fef57fd70e13c4b13fe93e2667cf0739",
+    "tasks/evidence/xSyncrAI-048/validation-report.md": "9c7a02114fb7efc8c47b966cba6ae00451a1c1f2ce577287e548f1f49494083e",
+    "tasks/xSyncrAI-048.md": "e082a6f20c1c220bff57f9571c1e0382fd3d48ccf003a28458c859ee76ea01f8"
+  }
+}

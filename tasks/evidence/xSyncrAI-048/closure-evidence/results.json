@@ -1,0 +1,1092 @@
+{
+  "source_blocks": {
+    "adjacent": "06404147562acb06e5530acef89eb1347a53ba575fefea4672b116625b2362cf",
+    "DC38": "11d05c47f2153b7668018b2fdd02ce08502a568187a13af0c5fc39137170f711"
+  },
+  "appendix_r2": {
+    "baseline": [],
+    "filled DC87 PO": [
+      "DC87 raw po_number is present, expected absent"
+    ],
+    "shared demand": [
+      "DC78 L1 arithmetic differs from raw",
+      "DC78 expected",
+      "DB23 P76/1 raw coverage pass",
+      "DB23 P76/1 raw confirmed 80"
+    ],
+    "wrong coverage code": [],
+    "wrong ceiling limit": [],
+    "wrong price operand": [],
+    "missing participant": []
+  },
+  "appendix_current": {
+    "baseline": [],
+    "filled DC87 PO": [
+      "DC87 raw po_number is present, expected absent",
+      "DC87 invoice po_link result unable_to_evaluate != pass",
+      "DC87 invoice po_link code missing_po != None",
+      "DC87 pack non-passing differs from raw derivation"
+    ],
+    "shared demand": [
+      "DC76 issues [\"('business', 'receipt_coverage_shortfall', '1')\"] != []",
+      "DC76 derived outcome auto_cleared, label awaiting_review",
+      "DC76 pack states awaiting_review, raw derivation gives auto_cleared",
+      "DC77 issues [\"('business', 'receipt_coverage_shortfall', '1')\"] != []",
+      "DC77 derived outcome auto_cleared, label awaiting_review",
+      "DC77 pack states awaiting_review, raw derivation gives auto_cleared",
+      "DC78 L1 line_arithmetic result pass != fail",
+      "DC78 L1 line_arithmetic code None != line_arithmetic_mismatch",
+      "DC78 L1 line_arithmetic category None",
+      "DC78 L1 line_arithmetic compared quantity: {'display': '30', 'exact': '30'} != 20",
+      "DC78 L1 line_arithmetic compared expected_line_amount: {'display': '7500.00', 'exact': '7500'} != 5000.00",
+      "DC78 issues [\"('business', 'receipt_coverage_shortfall', '1')\"] != [\"('business', 'line_arithmetic_mismatch', '1')\"]",
+      "DC78 pack non-passing differs from raw derivation",
+      "DB23 P76/1 receipt_coverage result fail != pass",
+      "DB23 P76/1 receipt_coverage code receipt_coverage_shortfall != None",
+      "DB23 P76/1 receipt_coverage category business",
+      "DB23 P76/1 receipt_coverage compared confirmed_demand: {'display': '90', 'exact': '90'} != 80",
+      "DB23 P76/1 po_quantity_ceiling compared confirmed_demand: {'display': '90', 'exact': '90'} != 80",
+      "DB23 P76/1 ('DC76', '1', 0) receipt_coverage result fail != pass",
+      "DB23 P76/1 ('DC76', '1', 0) receipt_coverage code receipt_coverage_shortfall != None",
+      "DB23 P76/1 ('DC76', '1', 0) receipt_coverage category business",
+      "DB23 P76/1 ('DC77', '1', 0) receipt_coverage result fail != pass",
+      "DB23 P76/1 ('DC77', '1', 0) receipt_coverage code receipt_coverage_shortfall != None",
+      "DB23 P76/1 ('DC77', '1', 0) receipt_coverage category business",
+      "DB23 P76/1 ('DC78', '1', 0) quantity",
+      "DB23 P76/1 ('DC78', '1', 0) receipt_coverage result fail != pass",
+      "DB23 P76/1 ('DC78', '1', 0) receipt_coverage code receipt_coverage_shortfall != None",
+      "DB23 P76/1 ('DC78', '1', 0) receipt_coverage category business",
+      "DB23 P76/1 PO-line metrics ['coverage_shortfall_quantity']",
+      "pack DB23 P76/1 coverage pass",
+      "pack DB23 P76/1 confirmed 80"
+    ],
+    "wrong coverage code": [
+      "DB23 P76/1 receipt_coverage code po_quantity_exceeded != receipt_coverage_shortfall"
+    ],
+    "wrong ceiling limit": [
+      "DB23 P76/1 po_quantity_ceiling compared limit: {'display': '100', 'exact': '101'} != 100"
+    ],
+    "wrong price operand": [
+      "DC55 L1 unit_price_vs_po compared invoice_unit_price: {'display': '100.0001', 'exact': '100.0002'} != 100.0001"
+    ],
+    "missing participant": [
+      "DB23 P76/1 participants [('DC76', '1', 0), ('DC77', '1', 0)] != [('DC76', '1', 0), ('DC77', '1', 0), ('DC78', '1', 0)]"
+    ]
+  },
+  "clean_selected": [],
+  "original_probes_r3": [
+    {
+      "probe": "DC35 null receipt limit: potential 0 -> 999",
+      "failures": []
+    },
+    {
+      "probe": "DC35 null receipt limit: potential operand omitted",
+      "failures": []
+    },
+    {
+      "probe": "DB23 duplicate physical PO key; hidden pass and no participants",
+      "failures": []
+    }
+  ],
+  "original_probes_current": [
+    {
+      "probe": "DC35 null receipt limit: potential 0 -> 999",
+      "failures": [
+        "DB14 P35/1 receipt_coverage compared potential_demand: {'display': '0', 'exact': '999'} != 0"
+      ]
+    },
+    {
+      "probe": "DC35 null receipt limit: potential operand omitted",
+      "failures": [
+        "DB14 P35/1 receipt_coverage compared keys ['confirmed_demand', 'limit'] != ['confirmed_demand', 'limit', 'potential_demand']",
+        "DB14 P35/1 receipt_coverage compared potential_demand: None != 0"
+      ]
+    },
+    {
+      "probe": "DB23 duplicate physical PO key; hidden pass and no participants",
+      "failures": [
+        "DB23 PO-line identity appears in more than one entry: ['PO-9967611/1']",
+        "DB23 REVIEW_ALIAS receipt_coverage result pass != fail",
+        "DB23 REVIEW_ALIAS receipt_coverage code None != receipt_coverage_shortfall",
+        "DB23 REVIEW_ALIAS receipt_coverage category None",
+        "DB23 REVIEW_ALIAS participants [] != [('DC76', '1', 0), ('DC77', '1', 0), ('DC78', '1', 0)]"
+      ]
+    }
+  ],
+  "closure_regressions": [
+    {
+      "finding": "F1",
+      "description": "Null limit: potential demand 0 changed to 999 (DC35, the reviewer's probe)",
+      "before": [],
+      "after": [
+        "DB14 P35/1 receipt_coverage compared potential_demand: {'display': '0', 'exact': '999'} != 0"
+      ]
+    },
+    {
+      "finding": "F1",
+      "description": "Null limit: potential-demand operand omitted (DC35, the reviewer's probe)",
+      "before": [],
+      "after": [
+        "DB14 P35/1 receipt_coverage compared keys ['confirmed_demand', 'limit'] != ['confirmed_demand', 'limit', 'potential_demand']",
+        "DB14 P35/1 receipt_coverage compared potential_demand: None != 0"
+      ]
+    },
+    {
+      "finding": "F1",
+      "description": "Null limit: the `limit` key itself omitted, rather than null (DC35)",
+      "before": [],
+      "after": [
+        "DB14 P35/1 receipt_coverage compared keys ['confirmed_demand', 'potential_demand'] != ['confirmed_demand', 'limit', 'potential_demand']",
+        "DB14 P35/1 receipt_coverage compared limit: None != None"
+      ]
+    },
+    {
+      "finding": "F1",
+      "description": "Null limit: an extra operand added (DC35)",
+      "before": [],
+      "after": [
+        "DB14 P35/1 receipt_coverage compared keys ['confirmed_demand', 'estimated_limit', 'limit', 'potential_demand'] != ['confirmed_demand', 'limit', 'potential_demand']"
+      ]
+    },
+    {
+      "finding": "F1",
+      "description": "Null limit on an unselected case's line: potential demand changed (DB20 P63/1, DC63)",
+      "before": [],
+      "after": [
+        "DB20 P63/1 receipt_coverage compared potential_demand: {'display': '0', 'exact': '999'} != 0"
+      ]
+    },
+    {
+      "finding": "F2",
+      "description": "Alias first: hidden pass and no participants (DB23, the reviewer's probe)",
+      "before": [],
+      "after": [
+        "DB23 PO-line identity appears in more than one entry: ['PO-9967611/1']",
+        "DB23 REVIEW_ALIAS receipt_coverage result pass != fail",
+        "DB23 REVIEW_ALIAS receipt_coverage code None != receipt_coverage_shortfall",
+        "DB23 REVIEW_ALIAS receipt_coverage category None",
+        "DB23 REVIEW_ALIAS participants [] != [('DC76', '1', 0), ('DC77', '1', 0), ('DC78', '1', 0)]"
+      ]
+    },
+    {
+      "finding": "F2",
+      "description": "Alias first: identical copy (DB23)",
+      "before": [],
+      "after": [
+        "DB23 PO-line identity appears in more than one entry: ['PO-9967611/1']"
+      ]
+    },
+    {
+      "finding": "F2",
+      "description": "Alias last: identical copy (DB23)",
+      "before": [],
+      "after": [
+        "DB23 PO-line identity appears in more than one entry: ['PO-9967611/1']"
+      ]
+    },
+    {
+      "finding": "F2",
+      "description": "Alias first on a null-limit line: hidden numeric limit (DB14 P35/1)",
+      "before": [],
+      "after": [
+        "DB14 PO-line identity appears in more than one entry: ['PO-48661/1']",
+        "DB14 REVIEW_ALIAS receipt_coverage compared limit: {'display': '35', 'exact': '35'} != None"
+      ]
+    },
+    {
+      "finding": "F2",
+      "description": "Same key written twice in the JSON file: hidden pass (DB23)",
+      "before": [],
+      "after": [
+        "DB23 repeated JSON keys hide entries: ['P76/1']"
+      ]
+    },
+    {
+      "finding": "F2",
+      "description": "Raw PO row with the same key and a conflicting ordered quantity, placed first (\u00a77.2, DB23)",
+      "before": [],
+      "after": [
+        "DB23 P76/1 po_quantity_ceiling result pass != unable_to_evaluate",
+        "DB23 P76/1 po_quantity_ceiling compared limit: {'display': '100', 'exact': '100'} != None",
+        "DB23 P76/1 ('DC76', '1', 0) po_quantity_ceiling result pass != unable_to_evaluate",
+        "DB23 P76/1 ('DC77', '1', 0) po_quantity_ceiling result pass != unable_to_evaluate",
+        "DB23 P76/1 ('DC78', '1', 0) po_quantity_ceiling result pass != unable_to_evaluate",
+        "DB23 reference findings [] != [('input', 'reference_key_conflict', ('ordered_quantity',), 'PO-9967611/1')]",
+        "pack DB23 P76/1 ceiling unable_to_evaluate",
+        "pack DB23 P76/1 ordered"
+      ]
+    }
+  ],
+  "closure_controls": [
+    {
+      "description": "Null limit became 0 (DC35)",
+      "expected": true,
+      "before": [
+        "DB14 P35/1 receipt_coverage limit must be null"
+      ],
+      "after": [
+        "DB14 P35/1 receipt_coverage compared limit: {'display': '0', 'exact': '0'} != None"
+      ]
+    },
+    {
+      "description": "Null limit became a number, 35 (DC35)",
+      "expected": true,
+      "before": [
+        "DB14 P35/1 receipt_coverage limit must be null"
+      ],
+      "after": [
+        "DB14 P35/1 receipt_coverage compared limit: {'display': '35', 'exact': '35'} != None"
+      ]
+    },
+    {
+      "description": "Unknown limit reported as `pass` (DC35)",
+      "expected": true,
+      "before": [
+        "DB14 P35/1 receipt_coverage result pass != unable_to_evaluate"
+      ],
+      "after": [
+        "DB14 P35/1 receipt_coverage result pass != unable_to_evaluate"
+      ]
+    },
+    {
+      "description": "Unknown limit reported as a numeric failure (DC35)",
+      "expected": true,
+      "before": [
+        "DB14 P35/1 receipt_coverage result fail != unable_to_evaluate",
+        "DB14 P35/1 receipt_coverage code receipt_coverage_shortfall != None",
+        "DB14 P35/1 receipt_coverage category business"
+      ],
+      "after": [
+        "DB14 P35/1 receipt_coverage result fail != unable_to_evaluate",
+        "DB14 P35/1 receipt_coverage code receipt_coverage_shortfall != None",
+        "DB14 P35/1 receipt_coverage category business"
+      ]
+    },
+    {
+      "description": "Alias last: hidden pass and no participants (DB23)",
+      "expected": true,
+      "before": [
+        "DB23 REVIEW_ALIAS receipt_coverage result pass != fail",
+        "DB23 REVIEW_ALIAS receipt_coverage code None != receipt_coverage_shortfall",
+        "DB23 REVIEW_ALIAS receipt_coverage category None",
+        "DB23 REVIEW_ALIAS participants [] != [('DC76', '1', 0), ('DC77', '1', 0), ('DC78', '1', 0)]"
+      ],
+      "after": [
+        "DB23 PO-line identity appears in more than one entry: ['PO-9967611/1']",
+        "DB23 REVIEW_ALIAS receipt_coverage result pass != fail",
+        "DB23 REVIEW_ALIAS receipt_coverage code None != receipt_coverage_shortfall",
+        "DB23 REVIEW_ALIAS receipt_coverage category None",
+        "DB23 REVIEW_ALIAS participants [] != [('DC76', '1', 0), ('DC77', '1', 0), ('DC78', '1', 0)]"
+      ]
+    },
+    {
+      "description": "Identical raw PO row, which \u00a77.2 counts once (DB23)",
+      "expected": false,
+      "before": [],
+      "after": []
+    }
+  ],
+  "extra_unknown_operands": [
+    {
+      "operand": "confirmed_demand",
+      "change": "omitted",
+      "failures": [
+        "DB14 P35/1 receipt_coverage compared keys ['limit', 'potential_demand'] != ['confirmed_demand', 'limit', 'potential_demand']",
+        "DB14 P35/1 receipt_coverage compared confirmed_demand: None != 30"
+      ]
+    },
+    {
+      "operand": "confirmed_demand",
+      "change": "wrong",
+      "failures": [
+        "DB14 P35/1 receipt_coverage compared confirmed_demand: {'exact': '999', 'display': '999'} != 30"
+      ]
+    },
+    {
+      "operand": "potential_demand",
+      "change": "omitted",
+      "failures": [
+        "DB14 P35/1 receipt_coverage compared keys ['confirmed_demand', 'limit'] != ['confirmed_demand', 'limit', 'potential_demand']",
+        "DB14 P35/1 receipt_coverage compared potential_demand: None != 0"
+      ]
+    },
+    {
+      "operand": "potential_demand",
+      "change": "wrong",
+      "failures": [
+        "DB14 P35/1 receipt_coverage compared potential_demand: {'exact': '999', 'display': '999'} != 0"
+      ]
+    },
+    {
+      "operand": "limit",
+      "change": "omitted",
+      "failures": [
+        "DB14 P35/1 receipt_coverage compared keys ['confirmed_demand', 'potential_demand'] != ['confirmed_demand', 'limit', 'potential_demand']",
+        "DB14 P35/1 receipt_coverage compared limit: None != None"
+      ]
+    },
+    {
+      "operand": "limit",
+      "change": "wrong",
+      "failures": [
+        "DB14 P35/1 receipt_coverage compared limit: {'exact': '999', 'display': '999'} != None"
+      ]
+    }
+  ],
+  "raw_PO_orders": [
+    {
+      "field": "ordered_quantity",
+      "first": true,
+      "ordered": null,
+      "ceiling": "unable_to_evaluate",
+      "findings": [
+        [
+          "input",
+          "reference_key_conflict",
+          [
+            "ordered_quantity"
+          ],
+          [
+            "PO-9967611",
+            "1"
+          ]
+        ]
+      ]
+    },
+    {
+      "field": "ordered_quantity",
+      "first": false,
+      "ordered": null,
+      "ceiling": "unable_to_evaluate",
+      "findings": [
+        [
+          "input",
+          "reference_key_conflict",
+          [
+            "ordered_quantity"
+          ],
+          [
+            "PO-9967611",
+            "1"
+          ]
+        ]
+      ]
+    },
+    {
+      "field": "unit_price",
+      "first": true,
+      "ordered": null,
+      "ceiling": "unable_to_evaluate",
+      "findings": [
+        [
+          "input",
+          "reference_key_conflict",
+          [
+            "unit_price"
+          ],
+          [
+            "PO-9967611",
+            "1"
+          ]
+        ]
+      ]
+    },
+    {
+      "field": "unit_price",
+      "first": false,
+      "ordered": null,
+      "ceiling": "unable_to_evaluate",
+      "findings": [
+        [
+          "input",
+          "reference_key_conflict",
+          [
+            "unit_price"
+          ],
+          [
+            "PO-9967611",
+            "1"
+          ]
+        ]
+      ]
+    }
+  ],
+  "DC38_passing_code": [],
+  "selected_anchor_documents": [
+    {
+      "case": "DC01",
+      "document": "z35wnhhcvvgbp2zj77hy4ovniz",
+      "rows": 1
+    },
+    {
+      "case": "DC55",
+      "document": "34xiqp3ryx3ixwvlopg4hzbbor",
+      "rows": 1
+    },
+    {
+      "case": "DC46",
+      "document": "34xiqp3ryx3ixwvlopg4hzbbor",
+      "rows": 1
+    },
+    {
+      "case": "DC47",
+      "document": "34xiqp3ryx3ixwvlopg4hzbbor",
+      "rows": 1
+    },
+    {
+      "case": "DC48",
+      "document": "34xiqp3ryx3ixwvlopg4hzbbor",
+      "rows": 1
+    },
+    {
+      "case": "DC49",
+      "document": "34xiqp3ryx3ixwvlopg4hzbbor",
+      "rows": 2
+    },
+    {
+      "case": "DC50",
+      "document": "34xiqp3ryx3ixwvlopg4hzbbor",
+      "rows": 2
+    },
+    {
+      "case": "DC72",
+      "document": "hahzus46o7xhsewpiek2tyimakrj4l",
+      "rows": 1
+    },
+    {
+      "case": "DC73",
+      "document": "hahzus46o7xhsewpiek2tyimakrj4l",
+      "rows": 1
+    },
+    {
+      "case": "DC76",
+      "document": "6h546bpuluemdyz5dawfjbsit6kojs",
+      "rows": 1
+    },
+    {
+      "case": "DC77",
+      "document": "6h546bpuluemdyz5dawfjbsit6kojs",
+      "rows": 1
+    },
+    {
+      "case": "DC78",
+      "document": "6h546bpuluemdyz5dawfjbsit6kojs",
+      "rows": 1
+    },
+    {
+      "case": "DC33",
+      "document": "xo7hf64b635nu5rgckeoq5coxj",
+      "rows": 1
+    },
+    {
+      "case": "DC34",
+      "document": "xo7hf64b635nu5rgckeoq5coxj",
+      "rows": 1
+    },
+    {
+      "case": "DC57",
+      "document": "34xiqp3ryx3ixwvlopg4hzbbor",
+      "rows": 1
+    },
+    {
+      "case": "DC59",
+      "document": "34xiqp3ryx3ixwvlopg4hzbbor",
+      "rows": 1
+    },
+    {
+      "case": "DC74",
+      "document": "hahzus46o7xhsewpiek2tyimakrj4l",
+      "rows": 1
+    },
+    {
+      "case": "DC75",
+      "document": "hahzus46o7xhsewpiek2tyimakrj4l",
+      "rows": 1
+    },
+    {
+      "case": "DC35",
+      "document": "pvq3hmkrhzcd7pupzivlhtbizj",
+      "rows": 1
+    },
+    {
+      "case": "DC79",
+      "document": "nwwtri5iypsl5vcozpy6psc5ubxdnw",
+      "rows": 1
+    },
+    {
+      "case": "DC80",
+      "document": "nwwtri5iypsl5vcozpy6psc5ubxdnw",
+      "rows": 1
+    },
+    {
+      "case": "DC81",
+      "document": "nwwtri5iypsl5vcozpy6psc5ubxdnw",
+      "rows": 1
+    },
+    {
+      "case": "DC82",
+      "document": "nwwtri5iypsl5vcozpy6psc5ubxdnw",
+      "rows": 1
+    },
+    {
+      "case": "DC83",
+      "document": "nwwtri5iypsl5vcozpy6psc5ubxdnw",
+      "rows": 1
+    },
+    {
+      "case": "DC84",
+      "document": "nwwtri5iypsl5vcozpy6psc5ubxdnw",
+      "rows": 1
+    },
+    {
+      "case": "DC85",
+      "document": "757ph6pdb2fl6ruqmiijluqazrlzdo",
+      "rows": 1
+    },
+    {
+      "case": "DC86",
+      "document": "757ph6pdb2fl6ruqmiijluqazrlzdo",
+      "rows": 1
+    },
+    {
+      "case": "DC87",
+      "document": "i7c3uod4frxmtmrg523sggc7lk7gaq",
+      "rows": 1
+    },
+    {
+      "case": "DC88",
+      "document": "i7c3uod4frxmtmrg523sggc7lk7gaq",
+      "rows": 1
+    },
+    {
+      "case": "DC89",
+      "document": "i7c3uod4frxmtmrg523sggc7lk7gaq",
+      "rows": 1
+    },
+    {
+      "case": "DC64",
+      "document": "x42qj65ywuvncvt66rxllffjwu",
+      "rows": 1
+    },
+    {
+      "case": "DC62",
+      "document": "x42qj65ywuvncvt66rxllffjwu",
+      "rows": 1
+    },
+    {
+      "case": "DC70",
+      "document": "zefuy46ea7cvqmygktbvw2vjxuu5t5",
+      "rows": 2
+    },
+    {
+      "case": "DC71",
+      "document": "zefuy46ea7cvqmygktbvw2vjxuu5t5",
+      "rows": 2
+    },
+    {
+      "case": "DC90",
+      "document": "fjjvpiox4ez3bihy5zkukoohpaexri",
+      "rows": 1
+    },
+    {
+      "case": "DC91",
+      "document": "fjjvpiox4ez3bihy5zkukoohpaexri",
+      "rows": 1
+    },
+    {
+      "case": "DC92",
+      "document": "fjjvpiox4ez3bihy5zkukoohpaexri",
+      "rows": 1
+    },
+    {
+      "case": "DC93",
+      "document": "fjjvpiox4ez3bihy5zkukoohpaexri",
+      "rows": 1
+    }
+  ],
+  "structural_labels": {
+    "DC60": {
+      "checks": {
+        "invoice": {
+          "currency_supported": {
+            "execution_state": "completed",
+            "result": "pass"
+          },
+          "duplicate_detection": {
+            "execution_state": "completed",
+            "result": "pass"
+          },
+          "invoice_total_arithmetic": {
+            "citations": [
+              {
+                "column": "line_amount",
+                "document_key": "x42qj65ywuvncvt66rxllffjwu",
+                "occurrence_key": "q4jtpczmmzpepoci4hgilg6pjv",
+                "record_number": 2,
+                "text_raw": "20.00"
+              },
+              {
+                "column": "line_amount",
+                "document_key": "x42qj65ywuvncvt66rxllffjwu",
+                "occurrence_key": "q4jtpczmmzpepoci4hgilg6pjv",
+                "record_number": 3,
+                "text_raw": "30.00"
+              },
+              {
+                "column": "tax",
+                "document_key": "x42qj65ywuvncvt66rxllffjwu",
+                "occurrence_key": "q4jtpczmmzpepoci4hgilg6pjv",
+                "record_number": 2,
+                "text_raw": "0.00"
+              },
+              {
+                "column": "shipping",
+                "document_key": "x42qj65ywuvncvt66rxllffjwu",
+                "occurrence_key": "q4jtpczmmzpepoci4hgilg6pjv",
+                "record_number": 2,
+                "text_raw": "0.00"
+              },
+              {
+                "column": "discount",
+                "document_key": "x42qj65ywuvncvt66rxllffjwu",
+                "occurrence_key": "q4jtpczmmzpepoci4hgilg6pjv",
+                "record_number": 2,
+                "text_raw": "0.00"
+              },
+              {
+                "column": "invoice_total",
+                "document_key": "x42qj65ywuvncvt66rxllffjwu",
+                "occurrence_key": "q4jtpczmmzpepoci4hgilg6pjv",
+                "record_number": 2,
+                "text_raw": "50.00"
+              }
+            ],
+            "compared": {
+              "discount": {
+                "display": "0.00",
+                "exact": "0"
+              },
+              "expected_total": {
+                "display": "50.00",
+                "exact": "50"
+              },
+              "line_amounts": [
+                {
+                  "display": "20.00",
+                  "exact": "20"
+                },
+                {
+                  "display": "30.00",
+                  "exact": "30"
+                }
+              ],
+              "shipping": {
+                "display": "0.00",
+                "exact": "0"
+              },
+              "stated_total": {
+                "display": "50.00",
+                "exact": "50"
+              },
+              "tax": {
+                "display": "0.00",
+                "exact": "0"
+              }
+            },
+            "execution_state": "completed",
+            "result": "pass"
+          },
+          "po_link": {
+            "execution_state": "completed",
+            "result": "pass"
+          },
+          "record_structure": {
+            "category": "input",
+            "code": "record_structure_conflict",
+            "execution_state": "completed",
+            "result": "fail"
+          },
+          "required_fields": {
+            "because": [
+              "invoice_date"
+            ],
+            "code": "missing_required_field",
+            "execution_state": "completed",
+            "result": "unable_to_evaluate"
+          },
+          "supplier_identity": {
+            "execution_state": "completed",
+            "result": "pass"
+          }
+        },
+        "lines": {
+          "1": {
+            "line_arithmetic": {
+              "citations": [
+                {
+                  "column": "line_amount",
+                  "document_key": "x42qj65ywuvncvt66rxllffjwu",
+                  "occurrence_key": "q4jtpczmmzpepoci4hgilg6pjv",
+                  "record_number": 2,
+                  "text_raw": "20.00"
+                }
+              ],
+              "compared": {
+                "expected_line_amount": {
+                  "display": "20.00",
+                  "exact": "20"
+                },
+                "quantity": {
+                  "display": "4",
+                  "exact": "4"
+                },
+                "stated_line_amount": {
+                  "display": "20.00",
+                  "exact": "20"
+                },
+                "unit_price": {
+                  "display": "5",
+                  "exact": "5"
+                }
+              },
+              "execution_state": "completed",
+              "result": "pass"
+            },
+            "po_line_link": {
+              "execution_state": "completed",
+              "result": "pass"
+            },
+            "required_fields": {
+              "execution_state": "completed",
+              "result": "pass"
+            },
+            "unit_compatibility": {
+              "compared": {
+                "invoice_unit": {
+                  "display": "EA",
+                  "exact": "EA"
+                },
+                "po_unit": {
+                  "display": "EA",
+                  "exact": "EA"
+                }
+              },
+              "execution_state": "completed",
+              "result": "pass"
+            },
+            "unit_price_vs_po": {
+              "citations": [
+                {
+                  "column": "unit_price",
+                  "document_key": "x42qj65ywuvncvt66rxllffjwu",
+                  "occurrence_key": "q4jtpczmmzpepoci4hgilg6pjv",
+                  "record_number": 2,
+                  "text_raw": "5.0000"
+                },
+                {
+                  "column": "unit_price",
+                  "document_key": "fct7f2p4clzkvqbmulwpmlaxgz",
+                  "occurrence_key": "q4jtpczmmzpepoci4hgilg6pjv",
+                  "record_number": 2,
+                  "text_raw": "5.0000"
+                }
+              ],
+              "compared": {
+                "invoice_unit_price": {
+                  "display": "5",
+                  "exact": "5"
+                },
+                "po_unit_price": {
+                  "display": "5",
+                  "exact": "5"
+                }
+              },
+              "execution_state": "completed",
+              "result": "pass"
+            }
+          },
+          "2": {
+            "line_arithmetic": {
+              "citations": [
+                {
+                  "column": "line_amount",
+                  "document_key": "x42qj65ywuvncvt66rxllffjwu",
+                  "occurrence_key": "q4jtpczmmzpepoci4hgilg6pjv",
+                  "record_number": 3,
+                  "text_raw": "30.00"
+                }
+              ],
+              "compared": {
+                "expected_line_amount": {
+                  "display": "30.00",
+                  "exact": "30"
+                },
+                "quantity": {
+                  "display": "6",
+                  "exact": "6"
+                },
+                "stated_line_amount": {
+                  "display": "30.00",
+                  "exact": "30"
+                },
+                "unit_price": {
+                  "display": "5",
+                  "exact": "5"
+                }
+              },
+              "execution_state": "completed",
+              "result": "pass"
+            },
+            "po_line_link": {
+              "execution_state": "completed",
+              "result": "pass"
+            },
+            "required_fields": {
+              "execution_state": "completed",
+              "result": "pass"
+            },
+            "unit_compatibility": {
+              "compared": {
+                "invoice_unit": {
+                  "display": "EA",
+                  "exact": "EA"
+                },
+                "po_unit": {
+                  "display": "EA",
+                  "exact": "EA"
+                }
+              },
+              "execution_state": "completed",
+              "result": "pass"
+            },
+            "unit_price_vs_po": {
+              "citations": [
+                {
+                  "column": "unit_price",
+                  "document_key": "x42qj65ywuvncvt66rxllffjwu",
+                  "occurrence_key": "q4jtpczmmzpepoci4hgilg6pjv",
+                  "record_number": 3,
+                  "text_raw": "5.0000"
+                },
+                {
+                  "column": "unit_price",
+                  "document_key": "fct7f2p4clzkvqbmulwpmlaxgz",
+                  "occurrence_key": "q4jtpczmmzpepoci4hgilg6pjv",
+                  "record_number": 3,
+                  "text_raw": "5.0000"
+                }
+              ],
+              "compared": {
+                "invoice_unit_price": {
+                  "display": "5",
+                  "exact": "5"
+                },
+                "po_unit_price": {
+                  "display": "5",
+                  "exact": "5"
+                }
+              },
+              "execution_state": "completed",
+              "result": "pass"
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "input",
+          "code": "record_structure_conflict",
+          "field": "invoice_date",
+          "line": null
+        }
+      ],
+      "raw": [
+        {
+          "source_invoice_record_id": "pikv57ohhq3xmymeethfyogxtd",
+          "invoice_number": "INV-773653",
+          "supplier_id": "SUP-063835",
+          "supplier_name": "Oakridge Island Logistics",
+          "remit_to_address": "917 Station Avenue, Cliffside",
+          "po_number": "PO-12218",
+          "invoice_date": "2026-10-22",
+          "currency": "USD",
+          "tax": "0.00",
+          "shipping": "0.00",
+          "discount": "0.00",
+          "invoice_total": "50.00",
+          "line_number": "1",
+          "po_line_number": "1",
+          "item_code": "ITM-88050",
+          "quantity": "4",
+          "unit": "EA",
+          "unit_price": "5.0000",
+          "line_amount": "20.00",
+          "_document": "x42qj65ywuvncvt66rxllffjwu",
+          "_record": 2
+        },
+        {
+          "source_invoice_record_id": "pikv57ohhq3xmymeethfyogxtd",
+          "invoice_number": "INV-773653",
+          "supplier_id": "SUP-063835",
+          "supplier_name": "Oakridge Island Logistics",
+          "remit_to_address": "917 Station Avenue, Cliffside",
+          "po_number": "PO-12218",
+          "invoice_date": "2026-10-23",
+          "currency": "USD",
+          "tax": "0.00",
+          "shipping": "0.00",
+          "discount": "0.00",
+          "invoice_total": "50.00",
+          "line_number": "2",
+          "po_line_number": "2",
+          "item_code": "ITM-57084",
+          "quantity": "6",
+          "unit": "EA",
+          "unit_price": "5.0000",
+          "line_amount": "30.00",
+          "_document": "x42qj65ywuvncvt66rxllffjwu",
+          "_record": 3
+        }
+      ]
+    },
+    "DC61": {
+      "checks": {
+        "invoice": {
+          "currency_supported": {
+            "execution_state": "completed",
+            "result": "pass"
+          },
+          "duplicate_detection": {
+            "execution_state": "completed",
+            "result": "pass"
+          },
+          "invoice_total_arithmetic": {
+            "because": [
+              "record_structure"
+            ],
+            "code": null,
+            "execution_state": "completed",
+            "result": "unable_to_evaluate"
+          },
+          "po_link": {
+            "execution_state": "completed",
+            "result": "pass"
+          },
+          "record_structure": {
+            "category": "input",
+            "code": "repeated_line_number",
+            "execution_state": "completed",
+            "result": "fail"
+          },
+          "required_fields": {
+            "execution_state": "completed",
+            "result": "pass"
+          },
+          "supplier_identity": {
+            "execution_state": "completed",
+            "result": "pass"
+          }
+        },
+        "lines": {
+          "1": {
+            "line_arithmetic": {
+              "because": [
+                "record_structure"
+              ],
+              "code": null,
+              "execution_state": "completed",
+              "result": "unable_to_evaluate"
+            },
+            "po_line_link": {
+              "because": [
+                "record_structure"
+              ],
+              "code": null,
+              "execution_state": "completed",
+              "result": "unable_to_evaluate"
+            },
+            "required_fields": {
+              "because": [
+                "record_structure"
+              ],
+              "code": null,
+              "execution_state": "completed",
+              "result": "unable_to_evaluate"
+            },
+            "unit_compatibility": {
+              "because": [
+                "record_structure"
+              ],
+              "code": null,
+              "execution_state": "completed",
+              "result": "unable_to_evaluate"
+            },
+            "unit_price_vs_po": {
+              "because": [
+                "record_structure"
+              ],
+              "code": null,
+              "execution_state": "completed",
+              "result": "unable_to_evaluate"
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "category": "input",
+          "code": "repeated_line_number",
+          "line": "1"
+        }
+      ],
+      "raw": [
+        {
+          "source_invoice_record_id": "zycvyfawhmhta4ijxnhryzkqnz",
+          "invoice_number": "INV-704881",
+          "supplier_id": "SUP-183229",
+          "supplier_name": "Summit Element Materials",
+          "remit_to_address": "202 Willow Court, Riverton",
+          "po_number": "PO-39101",
+          "invoice_date": "2026-10-02",
+          "currency": "USD",
+          "tax": "0.00",
+          "shipping": "0.00",
+          "discount": "0.00",
+          "invoice_total": "25.00",
+          "line_number": "1",
+          "po_line_number": "1",
+          "item_code": "ITM-50089",
+          "quantity": "3",
+          "unit": "EA",
+          "unit_price": "5.0000",
+          "line_amount": "15.00",
+          "_document": "x42qj65ywuvncvt66rxllffjwu",
+          "_record": 4
+        },
+        {
+          "source_invoice_record_id": "zycvyfawhmhta4ijxnhryzkqnz",
+          "invoice_number": "INV-704881",
+          "supplier_id": "SUP-183229",
+          "supplier_name": "Summit Element Materials",
+          "remit_to_address": "202 Willow Court, Riverton",
+          "po_number": "PO-39101",
+          "invoice_date": "2026-10-02",
+          "currency": "USD",
+          "tax": "0.00",
+          "shipping": "0.00",
+          "discount": "0.00",
+          "invoice_total": "25.00",
+          "line_number": "1",
+          "po_line_number": "2",
+          "item_code": "ITM-17254",
+          "quantity": "2",
+          "unit": "EA",
+          "unit_price": "5.0000",
+          "line_amount": "10.00",
+          "_document": "x42qj65ywuvncvt66rxllffjwu",
+          "_record": 5
+        }
+      ]
+    }
+  }
+}
