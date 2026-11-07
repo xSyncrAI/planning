@@ -321,7 +321,15 @@ def test_setup_order_keeps_mutations_after_preflight(wrapper):
         < story.index("demo-provision")
         < story.index("demo-accounts")
     )
-    up = next(i for i, s in enumerate(story) if s.startswith("up "))
+    scanner_up = next(
+        i for i, s in enumerate(story) if s.startswith("up ") and "scanner" in s
+    )
+    up = next(
+        i
+        for i, s in enumerate(story)
+        if s.startswith("up ") and "postgres mailpit api" in s
+    )
+    assert story.index("demo-bootstrap") < scanner_up < story.index("demo-preflight")
     assert story.index("demo-bootstrap") < up < story.index("demo-preflight")
     assert "postgres mailpit api" in story[up]
 

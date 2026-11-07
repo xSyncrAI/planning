@@ -182,6 +182,7 @@ preflight_services() {
     acquire_lock
     compose build admin api
     admin demo-bootstrap
+    compose up -d scanner
     compose up -d --wait --wait-timeout 120 postgres mailpit api
     # fault-point: preflight-services
     admin demo-preflight
@@ -256,7 +257,7 @@ restartable_running() {
 quiet_check() {
     list=$(running_services) || return 1
     for service in $list; do
-        case "$service" in postgres|mailpit) ;; *) return 1 ;; esac
+        case "$service" in postgres|mailpit|scanner) ;; *) return 1 ;; esac
     done
     for volume in quarantine evidence; do
         holders=$(docker ps -q --filter "volume=${PROJECT}_$volume") || return 1

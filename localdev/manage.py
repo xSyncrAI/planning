@@ -179,6 +179,25 @@ def diagnostic():
     print("PASS diagnostic: real UI proxy -> application -> workflow correlated result")
 
 
+def validation_check(timeout=600):
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            result = request("http://api:8000/health/validation")
+            if result == {"status": "ready"}:
+                print(
+                    "PASS validation: live consumer, scanner and isolated parser ready"
+                )
+                return
+        except (OSError, ValueError):
+            pass
+        if time.monotonic() >= deadline:
+            raise ValueError(
+                "Validator unavailable: inspect validation readiness and API logs"
+            )
+        time.sleep(2)
+
+
 def mail_check():
     subject = "xSyncrAI infrastructure check " + str(uuid.uuid4())
     msg = EmailMessage()
@@ -269,6 +288,7 @@ def main():
             "diagnostic",
             "mail",
             "scanner",
+            "validation",
             "seed",
             "retention",
             *DEMO_OPERATIONS,
@@ -308,6 +328,9 @@ def main():
                 database=database_check,
                 diagnostic=diagnostic,
                 mail=mail_check,
+                validation=lambda: validation_check(
+                    int(os.environ.get("SYNCRAI_SCANNER_TIMEOUT", "600"))
+                ),
                 scanner=lambda: scanner_check(
                     int(os.environ.get("SYNCRAI_SCANNER_TIMEOUT", "600")),
                     args.scanner_host,

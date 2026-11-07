@@ -178,7 +178,7 @@ class Project:
         return self.demo(*args, faults={point: "kill -9 $$"})
 
     # ----- compose -----------------------------------------------------------------------------
-    def compose(self, *args, check_result=True, config=None):
+    def compose(self, *args, check_result=True, config=None, input_text=None):
         env = dict(self.env)
         env["SYNCRAI_CONFIG_DIR"] = str(config or self.config)
         for service, name in (
@@ -202,6 +202,7 @@ class Project:
                 *args,
             ],
             env=env,
+            input=input_text,
             capture_output=True,
             text=True,
             timeout=900,

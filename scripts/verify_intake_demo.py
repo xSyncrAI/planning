@@ -5,6 +5,7 @@ import argparse
 import json
 import secrets
 import tempfile
+import time
 
 import httpx
 
@@ -41,13 +42,19 @@ def upload(project):
             ],
         )
         check(response.status_code == 201, "whole-request staging")
-        state = client.get(path + "/" + batch, headers=headers).json()
-        check(
-            all(
-                d["state"] == "staged" for o in state["intakes"] for d in o["documents"]
-            ),
-            "files remain staged",
-        )
+        # 023 now validates automatically. Observe a stable security outcome
+        # before snapshots/reset races; no analysis or batch-ready transition.
+        deadline = time.monotonic() + 650
+        while True:
+            state = client.get(path + "/" + batch, headers=headers).json()
+            documents = [d for o in state["intakes"] for d in o["documents"]]
+            if len(documents) == 2 and all(
+                d["state"] == "validated" for d in documents
+            ):
+                break
+            check(time.monotonic() < deadline, "automatic security validation")
+            time.sleep(1)
+        check(state["state"] == "staging", "validation does not ready or analyze batch")
 
 
 def passed_stream_reset(project):
@@ -76,7 +83,9 @@ def passed_stream_reset(project):
 
         def chunks():
             yield b'--stream-boundary\r\nContent-Disposition: form-data; name="files"; filename="part.txt"\r\nContent-Type: text/plain\r\n\r\nSynthetic partial bytes'
-            release.wait(60)
+            # Hold beyond the 75-second API shutdown grace, so this tests
+            # stopping an unfinished transfer rather than a naturally finished one.
+            release.wait(180)
             yield b"\r\n--stream-boundary--\r\n"
 
         def send():

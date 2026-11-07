@@ -1,11 +1,13 @@
 """Demo-only evidence inventory/removal helper inside verified project mounts."""
 
 import argparse
+import fcntl
 import hashlib
 import json
 import os
 import re
 import stat
+from contextlib import ExitStack
 from pathlib import Path
 
 from localdev.demo import Refusal, _replace_private, read_claim, read_journal
@@ -102,6 +104,20 @@ def prepare(private, roots):
 
 
 def remove(private, roots, fault=None):
+    # Own every fixed root before inspecting or unlinking anything. Readers and
+    # writers use the same root flock; failure leaves all evidence unchanged.
+    with ExitStack() as locks:
+        for kind in sorted(roots):
+            fd = os.open(roots[kind], FLAGS)
+            locks.callback(os.close, fd)
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise Refusal("active evidence reader or writer") from None
+        return _remove(private, roots, fault)
+
+
+def _remove(private, roots, fault=None):
     claim = read_claim(private)
     journal = read_journal(private)
     if not journal or journal["phase"] != "removing-files":

@@ -46,7 +46,7 @@ The launcher uses `SYNCRAI_CONFIG_DIR` from the shell environment, defaulting to
 
 In Overview, use **Development connectivity → Run demo**. Expect `Hello xSyncrAI`, the request UUID, `demo-v1`, and ordered graph steps. The browser uses the frontend's same-origin `/api` proxy; the application calls the workflow API over the Compose network. There is no model or job queue involved.
 
-`admin check` separately verifies the real diagnostic, restricted database connectivity, a synthetic SMTP message visible in Mailpit, and clean/EICAR scanner results. It does not generate verification codes or scan uploaded product evidence. It returns nonzero on an unavailable dependency. API `/health/live` remains process liveness only, even if PostgreSQL, Mailpit, or scanning is unavailable. File permissions and restart persistence are covered by the disposable harness below.
+`admin check` separately verifies the real diagnostic, restricted database connectivity, a synthetic SMTP message visible in Mailpit, clean/EICAR scanner results, and the live validator/scanner/parser readiness probe. The administrative check does not submit product evidence; the automatic validator handles admitted uploads. It returns nonzero on an unavailable dependency. API `/health/live` remains process liveness only, even if PostgreSQL, Mailpit, or scanning is unavailable. File permissions and restart persistence are covered by the disposable harness below.
 
 ```sh
 docker compose ps
@@ -101,7 +101,7 @@ For browser review, `./scripts/compose-verify.sh --keep` retains only a successf
 
 On startup, `scripts/compose.sh` removes recognizable unused legacy `.env.compose-check.*` folders in this checkout. It preserves `.env.compose`, the selected configuration directory, mounted profiles (including stopped containers), symlinks, and folders containing unexpected files. Because legacy profiles have no project mapping, cleanup conservatively keeps them all while any verification volumes remain. If Docker inventory fails, nothing is removed. New temporary-directory profiles are outside this cleanup. The default harness always cleans up. No global prune or ordinary developer reset is performed.
 
-The default Compose topology intentionally has no background workers. Story **039** will activate the application sync worker using the application image and its sync capability; **045** will activate the durable workflow worker using the workflow image. The existing one-shot diagnostic CLI is available separately and is not a background consumer. **023** owns scan-before-parse upload enforcement and **060** owns later minimal business-graph acceptance automation.
+The default Compose API lifecycle runs the automatic evidence validator; separate analysis workers remain deferred. Story **039** will activate the application sync worker using the application image and its sync capability; **045** will activate the durable workflow worker using the workflow image. The existing one-shot diagnostic CLI is available separately and is not a background consumer. **023** owns scan-before-parse upload enforcement and **060** owns later minimal business-graph acceptance automation.
 
 ## Demo environment
 
@@ -124,7 +124,7 @@ Story [021](../tasks/xSyncrAI-021.md) adds a separate demo environment with two 
 | PostgreSQL | 127.0.0.1:5443, database `xsyncrai_demo` |
 | Mailpit inbox | http://127.0.0.1:8035 |
 
-Change only port numbers, with `SYNCRAI_DEMO_UI_PORT`, `SYNCRAI_DEMO_API_PORT`, `SYNCRAI_DEMO_WORKFLOW_PORT`, `SYNCRAI_DEMO_DB_PORT`, and `SYNCRAI_DEMO_MAIL_PORT`. The command refuses `SYNCRAI_CONFIG_DIR`, `COMPOSE_PROJECT_NAME`, or `COMPOSE_FILE` values that select another target, and it has no host, database, URL, or force option. The scanner is not started, because nothing is scanned.
+Change only port numbers, with `SYNCRAI_DEMO_UI_PORT`, `SYNCRAI_DEMO_API_PORT`, `SYNCRAI_DEMO_WORKFLOW_PORT`, `SYNCRAI_DEMO_DB_PORT`, and `SYNCRAI_DEMO_MAIL_PORT`. The command refuses `SYNCRAI_CONFIG_DIR`, `COMPOSE_PROJECT_NAME`, or `COMPOSE_FILE` values that select another target, and it has no host, database, URL, or force option. The scanner is started for automatic evidence validation; prepared demo fixtures are still not submitted by setup.
 
 **What exists afterward.**
 
@@ -175,6 +175,12 @@ The API receives only `/run/secrets/account_auth`, a read-only export of the aut
 
 ### Owner evidence and demo reset
 
-022 configures the API's separate app-only business capability and private quarantine directory in Compose. Setup continues to prepare host files only; submit them through the [owner batch API](../backend/INTAKE.md) using a verified owner session. Uploaded candidates remain staged; scanning and parsing are downstream. Ordinary environments prepared before this change need an explicit rerun of their prepare/setup step to create the new `api-app.json` capability export, followed by the explicit app migration and API recreation. No existing credential is rotated.
+022 configures the API's separate app-only business capability and private quarantine directory in Compose. Setup continues to prepare host files only; submit them through the [owner batch API](../backend/INTAKE.md) using a verified owner session. Uploaded candidates remain private and staged until the automatic security gate validates them; business normalization remains downstream. Ordinary environments prepared before this change need an explicit rerun of their prepare/setup step to create the new `api-app.json` capability export, followed by the explicit app migration and API recreation. No existing credential is rotated.
 
 Demo reset now inventories generated files against attempt IDs captured while the verified demo database is fenced. It stops every API/cleanup writer and checks all volume holders, records the exact evidence inventory, then removes attributable files within this project's quarantine/evidence volumes. Unknown files and symlinks refuse before destruction. The first unlink starts the destructive phase; interruption keeps the journal and database fence, and rerunning the same reset finishes removal and replacement. Neighbor projects, databases and private files remain outside the removal scope. Do not manually clear reset journals or restart writers during recovery. Cleanup through an owner session is separate and preserves admitted evidence.
+
+## Automatic evidence validation (023)
+
+The Linux API image includes the isolated parser runtime. Compose explicitly enables automatic validation; native host diagnostics remain supported with validation disabled. Explicit initialization applies app_0009; startup itself never migrates. Ordinary and demo intake start the scanner, and demo reset stops the API (including its validator), fences database authority and acquires storage ownership before removal. The API has a 75-second shutdown grace period for bounded in-flight validation.
+
+`/health/validation` is separate from `/health/live`: readiness requires the configured database claim path plus functional scanner/parser probes, and scanner outages keep evidence quarantined with visible retry status. Validation processes receive only admitted private file descriptors; no Docker socket, evidence mount or administrative credential is added to workflow or frontend services. See [the intake guide](../backend/INTAKE.md#automatic-validation-023) for profiles, bounds, inspection metadata and the 024 handoff. See the [023 task record](../tasks/xSyncrAI-023.md) for executed acceptance and review status.

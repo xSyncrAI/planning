@@ -623,7 +623,7 @@ def run():
                     "postgres": "18.6",
                     "reviewed_tables": 51,
                     "migration_tables": 3,
-                    "current_business_tables": 58,
+                    "current_business_tables": 59,
                     "result": "passed",
                 }
             )

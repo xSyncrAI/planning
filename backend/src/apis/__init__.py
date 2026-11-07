@@ -33,9 +33,18 @@ def create_app(
             transport=workflow_transport,
         ) as client:
             app.state.workflow_client = client
+            validator = None
+            if settings.validation_enabled:
+                from src.evidence_validation import Validator
+
+                validator = Validator(app.state.business, settings)
+                app.state.validator = validator
+                await validator.start()
             try:
                 yield
             finally:
+                if validator is not None:
+                    await validator.close()
                 app.state.accounts.close()
                 app.state.business.close()
 

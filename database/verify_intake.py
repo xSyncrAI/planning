@@ -368,7 +368,7 @@ def run(cluster, passed):
                     else:
                         statements = {
                             "session_expiry": "UPDATE app.owner_sessions SET "
-                            "expires_at=clock_timestamp()-interval '1 second' WHERE "
+                            "expires_at=clock_timestamp() WHERE "
                             "user_id=%s",
                             "credential_version": "UPDATE app.users SET "
                             "credential_version=credential_version+1"

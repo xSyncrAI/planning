@@ -150,4 +150,4 @@ Shared owner business route registration, separate app-capability setup and tran
 
 ## Owner evidence intake
 
-See [batch creation, private staging, retries and maintenance](INTAKE.md) for the 022 API and configuration. Newly admitted files remain staged until downstream validation; no parsing or analysis is started by uploading.
+See [batch creation, private staging, retries and maintenance](INTAKE.md) for the 022 API and configuration. Newly admitted files remain staged until security validation. Story 023 adds an opt-in Linux/Compose validator; its implementation and acceptance status are recorded in tasks/xSyncrAI-023.md. Normalization and analysis remain downstream.

@@ -30,6 +30,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-020](xSyncrAI-020.md) | Generate repeated and adversarial exceptions | Done | Unassigned |
 | [xSyncrAI-021](xSyncrAI-021.md) | Provide seed, reset, and demo fixtures | Done | Unassigned |
 | [xSyncrAI-022](xSyncrAI-022.md) | Implement owner batches and file staging | In Review | Unassigned |
+| [xSyncrAI-023](xSyncrAI-023.md) | Validate and quarantine uploaded files | In Review | Unassigned |
 | [xSyncrAI-051](xSyncrAI-051.md) | Build the authenticated Material UI shell | Done | Unassigned |
 | [xSyncrAI-052](xSyncrAI-052.md) | [Build account and organization onboarding pages](../openspec/changes/archive/2026-11-05-build-owner-account-pages/proposal.md) | Done | Unassigned |
 

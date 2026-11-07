@@ -1,9 +1,10 @@
-"""Process health endpoints; no external services are connected yet."""
+"""Process liveness and independent validation dependency readiness."""
 
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from pydantic import BaseModel
+from starlette.responses import JSONResponse
 
 from src.access_policy import InfrastructureRoute
 
@@ -18,3 +19,28 @@ class HealthResponse(BaseModel):
 @router.get("/health/live", response_model=HealthResponse)
 def health() -> HealthResponse:
     return HealthResponse()
+
+
+class ValidationReadiness(BaseModel):
+    status: Literal[
+        "disabled", "starting", "ready", "scanner_unavailable", "dependency_unavailable"
+    ]
+
+
+@router.get(
+    "/health/validation",
+    response_model=ValidationReadiness,
+    responses={503: {"model": ValidationReadiness}},
+)
+def validation_readiness(request: Request):
+    if not request.app.state.settings.validation_enabled:
+        return JSONResponse(
+            {"status": "disabled"}, headers={"Cache-Control": "no-store"}
+        )
+    validator = getattr(request.app.state, "validator", None)
+    status = validator.status if validator else "starting"
+    return JSONResponse(
+        {"status": status},
+        status_code=200 if status == "ready" else 503,
+        headers={"Cache-Control": "no-store"},
+    )

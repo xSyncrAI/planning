@@ -242,3 +242,75 @@ def remove_attempt(root, attempt):
             os.fsync(base)
         finally:
             os.close(base)
+
+
+def verify_bytes(stream, byte_count, content_hash):
+    """Verify bounded admitted identity and rewind the same private descriptor."""
+    if not 0 <= byte_count <= FILE_LIMIT or not re.fullmatch(
+        r"[0-9a-f]{64}", content_hash or ""
+    ):
+        raise ValueError("Invalid evidence identity")
+    stream.seek(0)
+    digest, size = hashlib.sha256(), 0
+    while data := stream.read(65536):
+        size += len(data)
+        if size > FILE_LIMIT:
+            raise ValueError("Evidence exceeds bound")
+        digest.update(data)
+    if size != byte_count or digest.hexdigest() != content_hash:
+        raise ValueError("Evidence identity changed")
+    stream.seek(0)
+
+
+@contextmanager
+def admitted_reader(root, storage_key, byte_count, content_hash):
+    """Internal use only after an authorized admitted-work descriptor is loaded."""
+    parts = storage_key.split("/")
+    if (
+        len(parts) != 4
+        or parts[:2] != ["owner-intake", "v1"]
+        or not all(UUID_RE.fullmatch(p) for p in parts[2:])
+    ):
+        raise ValueError("Unattributable evidence key")
+    with root_handle(root) as rootfd:
+        fcntl.flock(rootfd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        base = layout(rootfd)
+        try:
+            attempt = directory(base, parts[2])
+            try:
+                fd = os.open(
+                    parts[3],
+                    os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                    dir_fd=attempt,
+                )
+            finally:
+                os.close(attempt)
+        finally:
+            os.close(base)
+        with os.fdopen(fd, "rb") as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                raise ValueError("Evidence is not regular")
+            verify_bytes(stream, byte_count, content_hash)
+            yield stream
+            verify_bytes(stream, byte_count, content_hash)
+
+
+@contextmanager
+def validation_snapshot(stream, byte_count, content_hash):
+    """Linux sealed bytes: scanner and parser cannot see different versions."""
+    fd = os.memfd_create("evidence-validation", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+    with os.fdopen(fd, "w+b") as snapshot:
+        verify_bytes(stream, byte_count, content_hash)
+        while data := stream.read(65536):
+            snapshot.write(data)
+        snapshot.flush()
+        verify_bytes(snapshot, byte_count, content_hash)
+        fcntl.fcntl(
+            fd,
+            fcntl.F_ADD_SEALS,
+            fcntl.F_SEAL_WRITE
+            | fcntl.F_SEAL_GROW
+            | fcntl.F_SEAL_SHRINK
+            | fcntl.F_SEAL_SEAL,
+        )
+        yield snapshot

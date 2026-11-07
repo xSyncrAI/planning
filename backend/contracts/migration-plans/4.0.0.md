@@ -1,0 +1,5 @@
+# Validation inspection and readiness migration
+
+023 adds optional validation metadata to DocumentState (pending/running/retry_wait/succeeded/failed, safe reason, detected profile and policy version) and a separate validator-readiness response. Upload admission and ordered replay contracts remain unchanged. Existing responses without validation metadata remain schema-valid; old consumers must tolerate added response properties. The repository's conservative comparator treats any existing component/operation schema change as breaking, including optional response additions, so this candidate uses major 4.0.0 with an explicit migration plan rather than weakening the checker.
+
+Refresh consumer snapshots explicitly and run aggregate compatibility/provenance checks. The API runs automatic validation only when explicitly enabled on supported Linux/Compose with the additive app_0009 migration; native host diagnostics remain independent. Succeeded validation confers no normalization, finalization, analysis or payment authority. Earlier releases stay immutable. Publication is a contract candidate, not delivered acceptance evidence.

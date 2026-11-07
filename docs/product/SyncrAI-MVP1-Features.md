@@ -28,6 +28,10 @@ Aligned with the [canonical Product Context and Roadmap](SyncrAI_Product_Context
 
 **Scope recommendation:** Include features **1–16 plus 21 in deliberately limited forms**. Features **17–19 are MVP 1 stretch**, not core requirements. If capacity permits, demonstrate one narrowly defined grouping scenario without weakening evidence or approval controls. Broader exception intelligence and decision compression belong to MVP 2, and reusable policy proposals belong to MVP 3.
 
+Apply the product overview's [simplicity, cost, and ease of integration decision criteria](SyncrAI_Product_Context_and_Roadmap.md#mvp-decision-criteria-simplicity-cost-and-ease-of-integration) to every included feature: choose the smallest complete behavior, justify added complexity, estimate its operating cost impact, and minimize setup and data-mapping effort through documented contracts and examples. Budget amounts and customer pricing remain open decisions. Live ERP/accounting connectors remain outside MVP 1.
+
+Slack and WhatsApp are [potential messaging integrations to evaluate](SyncrAI_Product_Context_and_Roadmap.md#potential-messaging-integrations-slack-and-whatsapp), beginning with notifications and links to the application. Neither is a committed MVP 1 core feature; chat-based intake or approvals require a separate scope decision.
+
 Every important value or conclusion should retain its source reference, extraction or matching method, relevant uncertainty, applicable policy version, and decision history. Parse supported structured inputs deterministically; use AI where document or email interpretation requires it. Field corrections remain a recovery path rather than the normal intake process.
 
 MVP 2 adds stronger evidence linking, grouping, safe batch approval, and evidence-backed common-cause hypotheses. Evaluate raw exceptions, human decisions, cases resolved per approval, reviews avoided, and Decision Compression Ratio on a defined cohort, including review overhead and unresolved cases.

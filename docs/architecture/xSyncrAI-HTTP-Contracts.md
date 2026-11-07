@@ -153,3 +153,8 @@ Owner account UI candidate 2.3.0 adds empty-body POST `/api/v1/auth/csrf` for no
 ## Owner intake candidate 3.0.0
 
 022 publishes organization-scoped batch creation/inspection and ordered multipart staging. The owner endpoint carries its key in `Idempotency-Key`; `RetryIdentity` remains the server-authorized component representation and grants no caller authority. See [intake endpoints and failures](../../backend/INTAKE.md). Candidate 2.4.0 introduced these paths; 3.0.0 completes the typed inspection response, with an [explicit migration note](../../backend/contracts/releases/3.0.0/migration-plan.md) because narrowing its previous unconstrained schema is a contract break. Both candidates remain immutable. Existing account/diagnostic/workflow contracts and the ordered occurrence foundation semantics are preserved. Publication is not final review or scanning/normalization delivery.
+
+
+### Evidence validation inspection and readiness (023)
+
+Candidate 4.0.0 adds optional per-document validation metadata to batch inspection. Current candidate 5.0.0 explicitly documents 200/503 validation readiness with the same typed body; [its migration note](../../backend/contracts/releases/5.0.0/migration-plan.md) explains conservative new-major classification of existing operation/schema changes. Prior candidates remain immutable. Ordered upload mapping and retry equality are unchanged. See [the intake guide](../../backend/INTAKE.md#automatic-validation-023) for the Linux/Compose security gate and [023 delivery evidence](../../tasks/xSyncrAI-023.md) before asserting completion. Contract publication alone does not establish business reconciliation or review acceptance.

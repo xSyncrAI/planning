@@ -11,6 +11,40 @@ Current implementation: the application API, React/Material UI navigation shell,
 
 **Purpose:** This is the source-of-truth context for SyncrAI. Give this file to teammates or AI assistants so future planning, coding, and design stays aligned with the product vision.
 
+## MVP decision criteria: simplicity, cost, and ease of integration
+
+Every MVP scope and design decision should account for three priorities:
+
+- **Simplicity:** deliver the smallest complete procure-to-pay flow: intake, validation/correction, reconciliation, exception review, and traceable decisions. Keep supported formats and layouts narrow, use explicit rules and exact identifiers first, and keep the review experience straightforward. Prefer existing components and the simplest implementation that meets agreed requirements. New abstractions, dependencies, configuration, and automation need a concrete MVP use case. Preserve required security, evidence provenance, and human decision controls. Release classifications remain governed by the [feature table](SyncrAI-MVP1-Features.md).
+- **Cost:** make operating costs visible and bounded. Use deterministic parsing and checks where suitable; reserve model calls for interpretation and grounded explanations. Plan limits for input size, model calls, output tokens, retries, and reruns, with a clear review/fallback outcome when a limit is reached. Reuse valid prior extraction/results when evidence and relevant processing versions are unchanged, while preserving run history.
+
+- **Ease of integration:** make it straightforward to supply evidence and connect the existing frontend, application API, and workflow service. Use documented HTTP contracts and supported file schemas, with sample requests/files, explicit required fields, clear validation errors, and concise setup instructions. Keep source-specific mappings at the intake boundary so reconciliation can operate on normalized evidence. Evaluate integration effort through time to first successful supported import or API call, required configuration, and custom mapping work. MVP 1 uses the agreed file-based intake and internal service contracts; live ERP/accounting connectors remain outside its scope.
+
+The MVP cost model should separate fixed environment costs (application/workflow hosting, database, and baseline storage) from usage costs (model input/output tokens, paid extraction/OCR where used, incremental storage, email, and network transfer). Track development/demo spending separately from an estimated hosted operating scenario; local execution does not establish hosted cost.
+
+For a stated period and workload:
+
+`total operating cost = fixed environment cost + model/extraction cost + other usage cost`
+
+Report cost per processed invoice, including its share of supporting-document processing, failed attempts, and reruns; also report cost per resolved case and the unresolved-case count. Record document/page volumes, model/provider and pricing date, token usage, retry/rerun rates, and latency so estimates can be compared with measured runs. Track reviewer time separately to assess whether automation saves effort. Distinguish estimated costs from actual billed spending.
+
+Before selecting paid services or expanding supported inputs, state the expected demo/monthly volume, spending ceiling, target unit cost, and what happens when the budget is exhausted. These amounts, provider choices, and any customer pricing remain open decisions; this principle does not establish a subscription or per-invoice selling price. New features should explain their user benefit, added complexity, expected cost impact, and integration effort before joining MVP scope.
+
+### Potential messaging integrations: Slack and WhatsApp
+
+Evaluate these as optional integration candidates, not additional MVP 1 core commitments. The initial experiment should send a short status notification with a link back to the authenticated application, such as “Batch ready: 3 cases need review.” Keep document intake, evidence access, and reviewer decisions in their existing application flows. Avoid sending invoice contents or access codes into shared conversations.
+
+| Candidate | Initial use case | Simplicity and cost considerations |
+| --- | --- | --- |
+| Slack | Notify an internal review channel when processing finishes or cases need attention. | A Slack app with an incoming webhook can post JSON messages to a selected channel. This is the recommended first experiment if target reviewers already use Slack. Account for workspace installation/approval, secret configuration, existing workspace plan constraints, and delivery operations; do not assume the whole integration is free. |
+| WhatsApp Business Platform | Notify an opted-in client about a status update or missing information, with a link to the existing application flow. | Validate business/phone onboarding, recipient consent, template requirements and customer-service-window rules before selecting a flow. Estimate delivered-message costs using recipient markets, message categories, volumes, applicable free windows, and any provider fees. Prioritize only if target clients prefer WhatsApp enough to justify the additional setup. |
+
+Use a narrow notification payload and a channel-specific sender rather than building a general messaging platform. Notification failure must not block reconciliation or change a case decision. Evaluate delivery reliability, duplicate notifications, time to first successful notification, setup effort, and cost per notified batch. Bidirectional chat, conversational document uploads, and chat-based approvals require a separate scope decision covering identity, organization boundaries, evidence handling, and audit history.
+
+Select a channel after confirming the intended users, notification trigger, expected volume, available test workspace/business account, and budget. No channel is selected or implemented by this assessment.
+
+Research sources checked November 7, 2026: [Slack incoming webhooks](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/) and [WhatsApp Business Platform pricing](https://business.whatsapp.com/products/platform-pricing). Recheck provider setup requirements and rates when planning implementation; no fixed message rate is assumed here.
+
 # 1. Product Identity
 
 **xSyncrAI** is an AI-native business reconciliation, exception-management, and evidence-backed reporting platform.

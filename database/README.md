@@ -111,3 +111,9 @@ Application revision app_0007 adds a narrow xs_app-executable session/membership
 ## Owner intake persistence
 
 Application revision `app_0008` adds tenant-scoped intake operations/attempts, nullable submitted ordinals for legacy documents, ordered uniqueness, and an intake-specific owner audit insertion policy. New admissions persist explicit order; legacy records retain unknown order and are not replayed using guesses. No runtime gains schema ownership or access to workflow/evaluation data. Apply through the existing explicit migration command; startup never migrates. See [intake setup and rollback](../backend/INTAKE.md). Verify with `backend/.venv/bin/python -m database.verify_intake` or the aggregate database verifier; both use harness-owned targets only.
+
+## Evidence validation migration (023)
+
+The additive `app_0009` migration introduces organization validation fencing and durable document validation work. Apply it only through the explicit `database.manage upgrade --history app --config ...` procedure above; application startup never migrates. It preserves existing evidence rows and admission/retry identities. Administrators can set `app.organizations.validation_enabled=false` to fence new claims and outcome publication; the application runtime has no direct permission to change this fence.
+
+Rollback begins by disabling and quiescing validation, retaining evidence and metadata. Prefer an additive corrective migration for persistent targets. Downgrade is restricted to harness-owned disposable targets. `backend/.venv/bin/python -m database.verify_validation` checks fresh/populated migration, disposable downgrade/re-upgrade, claims, expiry, retries, fencing and runtime grants. The validator is connected in the 023 draft; acceptance and Linux runtime verification remain pending, as recorded in its task record.

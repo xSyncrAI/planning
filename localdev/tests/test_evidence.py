@@ -84,3 +84,24 @@ def test_new_file_after_inventory_keeps_fence(tmp_path):
         remove(private, roots)
     assert len(scan(roots)) == 3
     assert json.loads((private / JOURNAL).read_text())["phase"] == "removing-files"
+
+
+def test_reset_refuses_live_validator_reader(tmp_path):
+    import fcntl
+    import os
+
+    private, roots, folder = setup(tmp_path)
+    prepare(private, roots)
+    journal = json.loads((private / JOURNAL).read_text())
+    journal["phase"] = "removing-files"
+    (private / JOURNAL).write_text(json.dumps(journal))
+    before = scan(roots)
+    fd = os.open(roots["quarantine"], os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_SH)
+        with pytest.raises(Refusal, match="active evidence reader"):
+            remove(private, roots)
+        assert scan(roots) == before
+    finally:
+        os.close(fd)
+    assert remove(private, roots) == 2

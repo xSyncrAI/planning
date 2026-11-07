@@ -71,9 +71,17 @@ class Batch(BaseModel):
     state: Literal["staging", "ready", "analyzing", "failed"]
 
 
+class ValidationState(BaseModel):
+    state: Literal["pending", "running", "retry_wait", "succeeded", "failed"]
+    reason: str | None = None
+    detected_profile: Literal["pdf", "csv", "txt", "eml"] | None = None
+    policy_version: str | None = None
+
+
 class DocumentState(BaseModel):
     id: UUID
     ordinal: int
+    validation: ValidationState | None = None
     filename: str
     media_type: str | None
     content_hash: str | None
@@ -161,7 +169,18 @@ router.streaming(
 )
 def inspect_batch(request, c, p):
     # Expiry is surfaced as receiving until maintenance/write recovery terminalizes it.
-    return intake.inspect(c, p, request.path_params["batch_id"])
+    result = intake.inspect(c, p, request.path_params["batch_id"])
+    validator = getattr(request.app.state, "validator", None)
+    status = getattr(validator, "status", None)
+    if status in ("scanner_unavailable", "dependency_unavailable"):
+        for operation in result["intakes"]:
+            for document in operation["documents"]:
+                validation = document.get("validation")
+                if validation and validation["state"] == "pending":
+                    # This is live dependency feedback, not a fabricated attempt
+                    # or terminal per-file finding. Persisted outcomes stay intact.
+                    validation["reason"] = status
+    return result
 
 
 def prepare_upload(request, c, p):

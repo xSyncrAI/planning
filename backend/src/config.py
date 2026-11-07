@@ -78,6 +78,10 @@ class Settings(BaseSettings):
                 raise ValueError("Explicit proxy networks required")
         return values
 
+    validation_enabled: bool = False
+    validation_scanner_host: str = "scanner"
+    validation_scanner_port: int = Field(default=3310, ge=1, le=65535)
+
     intake_quarantine_root: str | None = None
     intake_storage_slots: int = Field(default=20, ge=1, le=1000)
     business_database_file: str | None = None
@@ -91,4 +95,13 @@ class Settings(BaseSettings):
         from src.account_config import validate_transport
 
         validate_transport(self)
+        if self.validation_enabled:
+            import sys
+
+            if sys.platform != "linux":
+                raise ValueError("Evidence validation requires Linux/Compose")
+            if not self.business_database_file or not self.intake_quarantine_root:
+                raise ValueError(
+                    "Validation requires explicit business database and private storage"
+                )
         return self

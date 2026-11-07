@@ -81,6 +81,33 @@ def inspect(c, p, bid):
                 dict(org=p.organization_id, occ=op["occurrence_id"]),
             ).mappings()
         ]
+        for document in entry["documents"]:
+            validation = (
+                c.execute(
+                    text(
+                        "SELECT state,reason,detected_profile,policy_version "
+                        "FROM app.document_validations WHERE organization_id=:org "
+                        "AND document_id=:doc"
+                    ),
+                    dict(org=p.organization_id, doc=document["id"]),
+                )
+                .mappings()
+                .first()
+            )
+            document["validation"] = (
+                dict(validation)
+                if validation
+                else (
+                    dict(
+                        state="pending",
+                        reason=None,
+                        detected_profile=None,
+                        policy_version=None,
+                    )
+                    if document["state"] == "staged"
+                    else None
+                )
+            )
         result["intakes"].append(entry)
     return result
 

@@ -170,3 +170,8 @@ Downstream adoption and route-specific denial evidence belong to [xSyncrAI-022](
 ## Owner file staging runtime
 
 022 applies the 013 owner business guard to organization-scoped batch creation, inspection and bounded file transfer. Preflight commits a private transfer reservation; admission repeats current session/membership/CSRF checks in its database transaction. Files remain private and staged, including after authority loss, and cannot be previewed or parsed before 023 validation. The owner envelope adopts 10 files, 10,000,000 bytes per file and 50,000,000 aggregate file bytes for this slice. These are owner admission bounds; client request policy and later detected-type/scanning controls remain separate. See [the API and recovery guide](../../backend/INTAKE.md) and [demo reset containment](../../localdev/README.md#owner-evidence-and-demo-reset).
+
+
+### Evidence validation execution (023)
+
+The approved validation execution model uses the Linux/Compose application API lifecycle with durable per-document claims and bounded isolated parser subprocesses. Native host diagnostics and private staging remain available with validation disabled. Admission identities and replay mappings remain stable across later per-file outcomes; normalization remains 024. See [validation setup and handoff](../../backend/INTAKE.md#automatic-validation-023) and the [023 task record](../../tasks/xSyncrAI-023.md) for implementation/verification status.
