@@ -157,7 +157,7 @@ Duplicate and receipt-availability checks need batch-wide context. Before analys
 | `PATCH /api/v1/cases/{id}` | Correct allowed fields/links using an expected version |
 | `POST /api/v1/cases/{id}/analysis` | Request reevaluation |
 | `POST /api/v1/cases/{id}/decisions` | Record a scoped decision with expected version and idempotency key |
-| `GET /api/v1/documents/{id}/content` | Serve authorized evidence |
+| `GET /api/v1/organizations/{organization_id}/documents/{document_id}/content` | Serve authorized validated original evidence (025) |
 | `GET /api/v1/batches/{id}/summary` | Workflow counts; evaluation metrics only when labels are available |
 
 ### Proposed internal endpoints

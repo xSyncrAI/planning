@@ -174,3 +174,20 @@ source bodies, rows and private paths are not returned. Normalization success
 can retain field findings and unknown values. Ordered admission/replay and
 security validation keep their existing meanings. See the [runtime contract](../../backend/INTAKE.md#structured-normalization-024)
 and [024 verification/review record](../../tasks/xSyncrAI-024.md).
+
+## Scoped original evidence content (025)
+
+Candidate 6.1.0 adds the owner-session READ operation
+`GET /api/v1/organizations/{organization_id}/documents/{document_id}/content`.
+The binary response uses verified original bytes: PDF inline, TXT/EML inert
+UTF-8 plain text inline and CSV attachment. Responses include exact length,
+safe filename disposition, no-store, nosniff and no-referrer. Range/conditional
+headers return the same full checked 200, with no cache validators.
+
+401/403/404 preserve existing authority/scope meanings; 409
+`evidence_unavailable` means the scoped document lacks eligible security
+validation. Normalization failure/deferment alone does not deny original access.
+Storage integrity/dependency/capacity failures yield safe 503. No private path
+is accepted or exposed. See [intake content guide](../../backend/INTAKE.md#authorized-original-content-025)
+and [025 acceptance evidence](../../tasks/xSyncrAI-025.md). Historical candidates
+remain immutable and publication does not establish implementation completion.

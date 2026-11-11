@@ -141,3 +141,59 @@ pooled connections reset these bounds before reuse. Shutdown stops
 new claims and reaps readers/children before reset removal. Compose provides
 180 seconds for both consumers to quiesce. `/health/normalization` reports
 normalizer readiness separately from API liveness and security validation.
+
+## Authorized original content (025)
+
+`GET /api/v1/organizations/{organization_id}/documents/{document_id}/content`
+uses the current owner session and selected organization's read permission:
+owner, reviewer and viewer may retrieve their organization's evidence. No
+client path, storage key, filename or MIME override is accepted as authority.
+Missing credentials return 401; forbidden membership returns 403; foreign and
+missing documents have the same correlated 404 before private storage access.
+Other credential classes confer no owner authority.
+
+A document must be admitted, validated/finalized, and have a succeeded
+`evidence-v1` attestation matching its hash and detected profile. Otherwise it
+returns 409 `evidence_unavailable` without opening bytes. Normalization pending,
+failure, findings or deferred extraction do not prevent retrieval of a safe
+original. Retrieval creates no cases, finalization, analysis or clearance.
+
+Preparation verifies the attributable regular file and a complete immutable
+copy, including exact size/hash and the reader's exit checks, before returning
+any bytes. Missing, changed or symlinked storage returns safe 503. The original
+reader and database transaction close before HTTP delivery. Revocation ordered
+before authorization denies access; a preparation ordered first may deliver its
+verified copy after revocation. Reset cannot remove files during an active read;
+a completed copy does not retain original storage ownership.
+
+The detected profile selects PDF inline as `application/pdf`, TXT/EML inline as
+`text/plain; charset=utf-8`, and CSV attachment as `text/csv; charset=utf-8`.
+EML retains original headers/body; no active email HTML is rendered. CSV stays
+original evidence, including formula-like text; download is not spreadsheet
+formula sanitization. Safe bounded filenames include an ASCII fallback and
+encoded Unicode. Responses set exact Content-Length, no-store, nosniff and
+no-referrer; plain text also has a restrictive sandbox CSP. Range and conditional
+headers still receive a fully checked complete 200; no cache validator or partial
+response is emitted. No explicit HEAD operation is provided.
+
+Two content slots per API process bound both preparation and buffered delivery.
+Saturation yields safe 503. Preparation has a 30-second budget with bounded
+PostgreSQL client I/O and chunked private reads; delivery has a 60-second budget.
+Disconnect/cancellation releases resources after owned preparation has stopped.
+OS-level blocked filesystem syscalls cannot be forcibly interrupted; supported
+storage is the local private volume and reset waits for live readers. Slow HTTP
+clients retain a bounded response buffer, never original-file or database locks.
+
+Verification uses disposable synthetic data only:
+
+```bash
+backend/.venv/bin/python -m database.verify_content
+backend/.venv/bin/python -m scripts.verify_content_demo
+```
+
+The first command checks real sessions, restricted PostgreSQL roles/RLS,
+revocation ordering, private storage and reset exclusion. The second creates a
+unique Compose project, runs real ClamAV validation and independent normalization,
+retrieves all source profiles, checks tenant/malware denial and restart/tampering,
+and removes only its own project resources. Neither migrates developer data.
+See [025 delivery record](../tasks/xSyncrAI-025.md) for executed results and limits.

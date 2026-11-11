@@ -1,6 +1,7 @@
 """Explicit route policies; unclassified routes never receive implicit access."""
 
 from fastapi.routing import APIRoute, iter_route_contexts
+from starlette.requests import Request
 from starlette.routing import Match
 
 
@@ -45,12 +46,22 @@ def install_policy(app):
         }:
             route.access_policy = "infrastructure"
 
-    @app.middleware("http")
-    async def classify(request, call_next):
+    app.add_middleware(PolicyMiddleware, owner_app=app)
+
+
+class PolicyMiddleware:
+    """Classify without buffering response bodies or changing send ownership."""
+
+    def __init__(self, app, owner_app):
+        self.app, self.owner_app = app, owner_app
+
+    async def __call__(self, scope, receive, send):
         from src.apis.accounts import error
 
-        for route in iter_route_contexts(app.routes):
-            match, _ = route.matches(request.scope)
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        for route in iter_route_contexts(self.owner_app.routes):
+            match, _ = route.matches(scope)
             if match == Match.FULL:
                 if policy(route.original_route) not in {
                     "account",
@@ -58,6 +69,7 @@ def install_policy(app):
                     "infrastructure",
                     "owner",
                 }:
-                    return error(request, 403, "forbidden")
+                    response = error(Request(scope), 403, "forbidden")
+                    return await response(scope, receive, send)
                 break
-        return await call_next(request)
+        return await self.app(scope, receive, send)

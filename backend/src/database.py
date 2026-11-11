@@ -53,13 +53,20 @@ def make_engine(settings):
 
 
 @contextmanager
-def transaction(engine, settings, **scope):
+def transaction(engine, settings, *, deadline=None, **scope):
     if not set(scope) <= CONTEXT_KEYS:
         raise ValueError("Unsupported transaction scope")
     role = ROLES[
         settings.capability
     ]  # Server-side fixed identifier, never browser input.
     with engine.begin() as connection:
+        if deadline is not None:
+            import time
+
+            raw = connection.connection.driver_connection
+            raw.deadline = deadline
+            if time.monotonic() >= deadline:
+                raise ValueError("Database operation deadline exceeded")
         if connection.scalar(
             text(
                 "SELECT rolsuper OR rolbypassrls FROM pg_roles "

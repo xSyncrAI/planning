@@ -1,5 +1,6 @@
 """Owner business operations: authority and database work share one transaction."""
 
+import asyncio
 import threading
 from dataclasses import dataclass
 from enum import StrEnum
@@ -57,10 +58,12 @@ class BusinessStore:
     def close(self):
         self.engine.dispose()
 
-    def run(self, secret, organization_id, permission, proof, operation):
+    def run(
+        self, secret, organization_id, permission, proof, operation, *, deadline=None
+    ):
         if permission not in Permission:
             raise AccessDenied(403, "forbidden")
-        with transaction(self.engine, self.settings) as connection:
+        with transaction(self.engine, self.settings, deadline=deadline) as connection:
             result = connection.scalar(
                 text(
                     "SELECT app.authorize_business(:session,CAST(:org AS uuid),"
@@ -106,7 +109,16 @@ class OwnerRouter(APIRouter):
     def __init__(self, **kwargs):
         super().__init__(route_class=OwnerRoute, **kwargs)
 
-    def operation(self, path, *, permission, methods, transfer=None, **route_options):
+    def operation(
+        self,
+        path,
+        *,
+        permission,
+        methods,
+        transfer=None,
+        resource=None,
+        **route_options,
+    ):
         permission = Permission(permission)
         if (
             not methods
@@ -119,6 +131,8 @@ class OwnerRouter(APIRouter):
             async def endpoint(request: Request):
                 from src.apis.accounts import TOKEN, cookie, error, single, trusted
 
+                lease = None
+                handed_off = False
                 try:
                     settings = request.app.state.settings
                     secret = cookie(request, owner=True)
@@ -141,7 +155,14 @@ class OwnerRouter(APIRouter):
                         ):
                             raise AccessDenied(403, "forbidden")
 
+                    if resource is not None:
+                        lease = resource(request)
+                        lease.acquire()
+                        request.state.content_lease = lease
+
                     def execute(callback):
+                        if lease is not None:
+                            return lease.run(secret, org, permission, proof, callback)
                         store = request.app.state.business.get_store()
                         return store.run(
                             secret,
@@ -152,6 +173,25 @@ class OwnerRouter(APIRouter):
                         )
 
                     async def run(callback):
+                        if lease is not None:
+                            # Cancellation cannot release the lease while its
+                            # synchronous reader still owns storage/DB locks.
+                            worker = asyncio.create_task(
+                                run_in_threadpool(execute, callback)
+                            )
+                            try:
+                                return await asyncio.shield(worker)
+                            except asyncio.CancelledError:
+                                while not worker.done():
+                                    try:
+                                        await asyncio.shield(worker)
+                                    except asyncio.CancelledError:
+                                        pass
+                                    except Exception:
+                                        break
+                                if not worker.cancelled():
+                                    worker.exception()
+                                raise
                         return await run_in_threadpool(execute, callback)
 
                     result = await run(lambda c, p: handler(request, c, p))
@@ -166,11 +206,17 @@ class OwnerRouter(APIRouter):
                         else JSONResponse(jsonable_encoder(result))
                     )
                     response.headers["Cache-Control"] = "no-store"
+                    if lease is not None:
+                        response = lease.response(response)
+                        handed_off = True
                     return response
                 except AccessDenied as failure:
                     return error(request, failure.status, failure.code)
                 except (SQLAlchemyError, ValueError, OSError):
                     return error(request, 503, "dependency_unavailable")
+                finally:
+                    if lease is not None and not handed_off:
+                        lease.release()
 
             endpoint.owner_operation = True
             self.add_api_route(

@@ -34,3 +34,18 @@ Focused HTTP tests: `cd backend` then `.venv/bin/python -m pytest tests/test_aut
 ## Bounded streaming operations
 
 022 adds `OwnerRouter.streaming`: a synchronous preflight commits its private transfer reservation before body consumption, then an asynchronous transfer runs outside transaction locks. The transfer receives an authorized transaction runner and must reauthorize admission. Every database phase uses the same cookie, selected organization, Origin and CSRF proof; a saved preflight principal grants no publication authority. The existing synchronous `operation` helper remains appropriate for short reads/writes. See [intake recovery](INTAKE.md) for transfer expiry, explicit cleanup and the filesystem writer fence used by demo reset.
+
+### Evidence content adoption (025)
+
+The organization-scoped document content GET uses OwnerRouter READ and the
+restricted application role, allowing current owner/reviewer/viewer membership.
+It verifies validation and byte identity inside transaction-bound authority;
+foreign/missing lookup denies before private storage is opened. Preparation
+serializes with membership/session revocation; delivery uses completed immutable
+bytes after the authority transaction and private reader have closed. A copy
+already authorized before revocation can finish delivery.
+
+`backend/.venv/bin/python -m database.verify_content` supplies production-route,
+real-session/RLS and revocation/reset-race acceptance, with results tracked in
+[025](../tasks/xSyncrAI-025.md). This does not complete future client-session or
+workflow-service authorization acceptance. See [content guide](INTAKE.md#authorized-original-content-025).

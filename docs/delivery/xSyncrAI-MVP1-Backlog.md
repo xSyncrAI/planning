@@ -136,7 +136,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-022 | Implement owner batches and file staging | Evidence intake API | Phase 1 | Story | P0 | — | Core | In Review |
 | xSyncrAI-023 | Validate and quarantine uploaded files | Evidence intake API | Phase 1 | Story | P0 | — | Core | In Review |
 | xSyncrAI-024 | Normalize structured records and source metadata | Evidence intake API | Phase 1 | Story | P0 | — | Core | In Review |
-| xSyncrAI-025 | Serve scoped evidence safely | Evidence intake API | Phase 1 | Story | P0 | Top #1 | Core | To Do |
+| xSyncrAI-025 | Serve scoped evidence safely | Evidence intake API | Phase 1 | Story | P0 | Top #1 | Core | In Review |
 | xSyncrAI-026 | Record intake audit and field provenance | Evidence intake API | Phase 1 | Story | P0 | Top #2 | Core | To Do |
 | xSyncrAI-027 | Finalize intake and recover partial uploads | Evidence intake API | Phase 1 | Story | P0 | Top #3 | Core | To Do |
 | xSyncrAI-028 | Create owner-managed client upload requests | Secure client intake | Phase 1 | Story | P0 | — | Core | To Do |
@@ -416,7 +416,7 @@ Story · Phase 1 · Core · P0 · In Review
 
 ### xSyncrAI-025 — Serve scoped evidence safely
 
-Story · Phase 1 · Core · P0 · To Do
+Story · Phase 1 · Core · P0 · In Review
 
 **Acceptance:** Only authorized owners may retrieve their evidence; unsafe files remain inaccessible, source types use safe response headers, and paths cannot be supplied by clients.
 
