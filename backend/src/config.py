@@ -79,6 +79,7 @@ class Settings(BaseSettings):
         return values
 
     validation_enabled: bool = False
+    normalization_enabled: bool = False
     validation_scanner_host: str = "scanner"
     validation_scanner_port: int = Field(default=3310, ge=1, le=65535)
 
@@ -95,11 +96,13 @@ class Settings(BaseSettings):
         from src.account_config import validate_transport
 
         validate_transport(self)
-        if self.validation_enabled:
+        if self.validation_enabled or self.normalization_enabled:
             import sys
 
             if sys.platform != "linux":
-                raise ValueError("Evidence validation requires Linux/Compose")
+                raise ValueError(
+                    "Evidence validation/normalization requires Linux/Compose"
+                )
             if not self.business_database_file or not self.intake_quarantine_root:
                 raise ValueError(
                     "Validation requires explicit business database and private storage"

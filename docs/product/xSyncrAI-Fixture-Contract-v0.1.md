@@ -391,7 +391,7 @@ Effective October 1, 2026 the unit price for ITM-100 will be $105.00.
 
 ### 8.4 TXT (open item O1)
 
-TXT is an allowed intake file type. For fixture v0.1 only, a TXT file yields an explicit `unsupported_layout` result and is never parsed evidence; the story owner approved this fixture rule on 2026-10-29. Whether TXT is a supported email layout product-wide remains **open** with story 024. Feature 1 mentions "saved email text", so EML-only is not settled for the product.
+TXT is an allowed intake file type. For fixture v0.1, a TXT file yields an explicit `unsupported_layout` result and is never parsed evidence; the story owner approved this fixture rule on 2026-10-29. On November 8, 2026 the user approved EML-only saved emails for the initial product adapter in [story 024](../../tasks/xSyncrAI-024.md), so TXT is also unsupported for normalization in `structured-v1`. Admission/security checking remains independent. Implementation and acceptance are recorded in that task; this decision does not claim delivery or permanently exclude a future TXT adapter.
 
 ## 9. Provenance
 
@@ -781,8 +781,8 @@ Each row states the behavior the contract needs. The mechanism, schema, and nami
 
 | ID | Item | Owner |
 | --- | --- | --- |
-| O1 | Whether TXT is a supported email layout | 024 |
-| O3 | CSV and EML adapter contracts based on §6–§8 | 024 |
+| O1 | Initial product adapter is EML-only; TXT returns `unsupported_layout` (user decision November 8, 2026) | [024](../../tasks/xSyncrAI-024.md) |
+| O3 | Approved fixed ordered CSV schemas and versioned EML metadata/citation adapter; automatic post-validation normalization with persistent recovery; implementation/acceptance pending | [024 design](../../openspec/changes/archive/2026-11-11-normalize-structured-evidence/design.md) |
 
 ### 17.3 Service-owned mechanisms (not fixture-covered; not implemented)
 

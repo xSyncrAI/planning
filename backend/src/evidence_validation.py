@@ -21,7 +21,7 @@ POLICY = "evidence-v1"
 
 @contextmanager
 def validated_reader(connection, principal, root, document_id):
-    """024 handoff: use a current authorized org transaction."""
+    """Owner-authorized reader; unattended work uses live-claim descriptors."""
     record = (
         connection.execute(
             text(

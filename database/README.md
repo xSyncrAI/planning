@@ -117,3 +117,45 @@ Application revision `app_0008` adds tenant-scoped intake operations/attempts, n
 The additive `app_0009` migration introduces organization validation fencing and durable document validation work. Apply it only through the explicit `database.manage upgrade --history app --config ...` procedure above; application startup never migrates. It preserves existing evidence rows and admission/retry identities. Administrators can set `app.organizations.validation_enabled=false` to fence new claims and outcome publication; the application runtime has no direct permission to change this fence.
 
 Rollback begins by disabling and quiescing validation, retaining evidence and metadata. Prefer an additive corrective migration for persistent targets. Downgrade is restricted to harness-owned disposable targets. `backend/.venv/bin/python -m database.verify_validation` checks fresh/populated migration, disposable downgrade/re-upgrade, claims, expiry, retries, fencing and runtime grants. The validator is connected in the 023 draft; acceptance and Linux runtime verification remain pending, as recorded in its task record.
+
+## Structured normalization migration (024)
+
+The `app_0010` revision adds independent document normalization work,
+pre-case invoice interpretations, unmapped raw rows, email metadata, source
+associations and field references. It preserves the app_0009 evidence/validation
+tables and existing source interpretations. Source output is immutable and
+tenant-scoped; runtime has no direct write grants to the new tables. The frozen
+catalog is derived from the authored SQL on an isolated prior-head database.
+
+Apply through the existing explicit `database.manage upgrade --history app`
+command with a selected private profile; startup never migrates. No persistent
+target is upgraded by the verification suite. Stop and fence consumers before
+administrative schema operations. Prefer a forward fix for retained data;
+downgrade is guarded to disposable targets and removes new tables plus only
+the source/typed rows explicitly associated with normalization results. Existing
+evidence, pre-existing sources and validation rows remain. Foreign keys stay
+active, so downstream references refuse and roll back the whole downgrade;
+immutable-source triggers and helper grants are restored transactionally.
+
+Run `backend/.venv/bin/python -m database.verify_normalization` from the checkout
+root for fresh/populated upgrade, downgrade/re-upgrade, catalog, tenant policy
+and evidence-preservation checks. Consumer/adapter and integration acceptance
+results are recorded in [024](../tasks/xSyncrAI-024.md).
+
+The claim/descriptor/renew/failure/publication functions execute as
+`xs_gate` with fixed search paths and explicit app-capability EXECUTE grants.
+Account/client/sync capabilities gain no access. Descriptors require current
+admission, successful policy/hash attestation, a live claim and the administrative
+validation fence. Runtime has no general output mutation grants. Publication
+reads only a plain, non-inherited, non-RLS temporary table with built-in column
+types, validates bounds/types/tenant identities and commits all source/typed
+output and the result state in one transaction. It rejects caller views or
+custom staging types rather than running attacker-defined expressions as gate.
+Reset/claim expiry invalidate subsequent publication; prior failed attempts
+cannot leave visible partial output. Reader-byte checks remain a separate
+consumer obligation before calling publication.
+
+Admission row locking uses column-level `UPDATE(id)` only for the non-login
+helper owner, with an UPDATE policy whose `WITH CHECK (false)` forbids actual
+mutation. The focused verifier proves both successful fenced publication and
+rejected admission updates. Runtime roles gain no admission-update privileges.

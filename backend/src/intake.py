@@ -108,6 +108,20 @@ def inspect(c, p, bid):
                     else None
                 )
             )
+            normalization = (
+                c.execute(
+                    text(
+                        "SELECT state,adapter_version,schema_version,reason,"
+                        "record_count,finding_count FROM app.document_normalizations "
+                        "WHERE organization_id=:org AND document_id=:doc AND "
+                        "adapter_version='structured-v1'"
+                    ),
+                    dict(org=p.organization_id, doc=document["id"]),
+                )
+                .mappings()
+                .first()
+            )
+            document["normalization"] = dict(normalization) if normalization else None
         result["intakes"].append(entry)
     return result
 

@@ -196,7 +196,7 @@ v0.1 SHALL support two text-based invoice PDF layouts, P1 and P2, each containin
 - **THEN** the PDF does not print a tax value, overriding the normal practice of printing tax explicitly
 
 ### Requirement: Supplier email format
-v0.1 SHALL support RFC 5322 single-part `text/plain` UTF-8 EML messages with `From`, `Date`, and `Message-ID`, and optional `To` and `Subject`, without HTML or attachments. Header metadata SHALL be unauthenticated and SHALL NOT confer identity or authority. For fixture v0.1 only, TXT SHALL be an unsupported layout; whether TXT is a supported email layout product-wide SHALL remain open with story 024.
+v0.1 SHALL support RFC 5322 single-part `text/plain` UTF-8 EML messages with `From`, `Date`, and `Message-ID`, and optional `To` and `Subject`, without HTML or attachments. Header metadata SHALL be unauthenticated and SHALL NOT confer identity or authority. TXT SHALL be an unsupported saved-email layout both in fixture v0.1 and in the initial product normalization adapter, as decided in story 024.
 
 #### Scenario: Supplier pricing email
 - **WHEN** an EML from a supplier domain announces a new unit price
@@ -204,7 +204,11 @@ v0.1 SHALL support RFC 5322 single-part `text/plain` UTF-8 EML messages with `Fr
 
 #### Scenario: TXT in fixture v0.1
 - **WHEN** a TXT file is uploaded in a fixture batch
-- **THEN** fixture v0.1 records an explicit unsupported-layout result rather than parsed evidence, and the product-wide decision remains open
+- **THEN** fixture v0.1 records an explicit unsupported-layout result rather than parsed evidence, matching the initial product adapter decision
+
+#### Scenario: Product TXT normalization
+- **WHEN** an admitted TXT file passes security validation in the initial product adapter version
+- **THEN** normalization reports `unsupported_layout` without treating TXT as EML or changing its security-validation result
 
 ### Requirement: Source occurrence identity
 Each fixture ingestion SHALL be a distinct occurrence with its own opaque occurrence key, and an occurrence MAY contain several documents. Retrying the same occurrence SHALL NOT create another source record. Storage deduplication of identical bytes SHALL NOT merge distinct occurrences or source records.

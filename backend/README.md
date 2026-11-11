@@ -150,4 +150,4 @@ Shared owner business route registration, separate app-capability setup and tran
 
 ## Owner evidence intake
 
-See [batch creation, private staging, retries and maintenance](INTAKE.md) for the 022 API and configuration. Newly admitted files remain staged until security validation. Story 023 adds an opt-in Linux/Compose validator; its implementation and acceptance status are recorded in tasks/xSyncrAI-023.md. Normalization and analysis remain downstream.
+See [batch creation, private staging, retries and maintenance](INTAKE.md) for configuration and contracts. Newly admitted files pass through the automatic Linux/Compose security validator (023), then the fixed CSV/EML normalizer (024). Normalization retains source metadata, exact values and citations with restart recovery. See [024 verification](../tasks/xSyncrAI-024.md) and [its runtime guide](INTAKE.md#structured-normalization-024) for explicit app_0010 upgrade, progress inspection, readiness and bounds. Case finalization and business analysis remain separate work.

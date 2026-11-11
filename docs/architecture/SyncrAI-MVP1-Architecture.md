@@ -89,6 +89,7 @@ The [005 PostgreSQL data model](xSyncrAI-PostgreSQL-Data-Model.md) and its [refe
 | `app.batches` | Upload batch metadata and intake outcomes |
 | `app.documents` | Source type, storage key, content hash, media type, and ingestion metadata |
 | `app.source_records` and typed reference-version tables | Raw records/rows retained separately from supplier, PO-line, receipt-line and saved-email interpretations; JSONB supports versioned payloads and snapshots |
+| `app.document_normalizations`, normalized invoice headers/lines, unmapped rows and normalization source/reference/email metadata tables | 024's independent work/result state and pre-case typed interpretations, with raw-key failure retention and reproducible CSV/EML source locations |
 | `app.cases` | Invoice header, batch, Business Pack/version, input revision, active request, outcome, and concurrency version |
 | `app.case_lines`, `app.case_revisions`, `app.case_line_revisions` | Stable line identities and immutable typed invoice header/line values linked to a case |
 | `app.evidence_links` | Relationships between cases, source records, and documents, including matching method and confirmation state |
@@ -305,4 +306,26 @@ The proposed [owner account model](xSyncrAI-Accounts-and-Intake.md#owner-account
 
 ### Owner intake runtime routes
 
-022 implements the planned batch operations under `/api/v1/organizations/{organization_id}/batches`, with POST creation, GET `/{batch_id}` inspection and POST `/{batch_id}/documents` for ordered whole-request staging. Organization selection is explicit and every phase uses current server authority. See [the intake guide](../../backend/INTAKE.md) for admission/replay/failure contracts; earlier unqualified route examples above describe the conceptual operations. Admission does not start validation, normalization or analysis.
+022 implements the planned batch operations under `/api/v1/organizations/{organization_id}/batches`, with POST creation, GET `/{batch_id}` inspection and POST `/{batch_id}/documents` for ordered whole-request staging. Organization selection is explicit and every phase uses current server authority. See [the intake guide](../../backend/INTAKE.md) for admission/replay/failure contracts; earlier unqualified route examples above describe the conceptual operations. Upload requests establish admission only; the automatic Linux/Compose validator and 024 normalizer consume eligible persisted work separately. Admission never starts business analysis.
+
+### Structured normalization handoff
+
+[024](../../tasks/xSyncrAI-024.md) adds fixed versioned invoice/supplier/PO/receipt
+CSV adapters and a plain-text EML adapter after successful current-policy
+security validation. Its app_0010 migration provides recoverable work,
+raw/typed result associations, unmapped rows for invalid grouping keys, pre-case
+invoice storage and source references. Source values and duplicate/conflicting
+occurrences remain attributable; exact decimals and unknowns are never rounded
+or coerced into validity. Available email sender/date metadata is unauthenticated.
+
+The application owns this consumer and its restricted database helpers. It
+uses sealed validated snapshots, bounded isolated parsing and atomic fenced
+publication. Batch inspection exposes safe progress/counts separately from the
+security result, with independent normalization readiness. TXT reports an
+unsupported layout and PDF remains deferred to extraction. Normalization does
+not finalize evidence, create cases, confirm business relationships or ready a
+batch. Later finalization/case and full provenance workflows consume the retained
+interpretations and source references; matching and workflow analysis remain
+separate. See the task's verification record for delivery status and the
+[intake guide](../../backend/INTAKE.md#structured-normalization-024) for
+adapter profiles, capacities and failure semantics.

@@ -1,5 +1,31 @@
 # xSyncrAI tasks
 
+## Next demo deadline focus
+
+After completing **xSyncrAI-024**, follow this suggested order. **Top** is the 13-task target; **Stretch** is optional capacity after the target. These deadline tags supplement P0/P1/P2 and do not change acceptance criteria, dependencies, or completion status. Reserve time for integration fixes and rehearsal; story counts are not effort estimates.
+
+| Order | Task | Demo focus | Work |
+| --- | --- | --- | --- |
+| 1 | [xSyncrAI-025](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Serve scoped evidence safely |
+| 2 | [xSyncrAI-026](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Record intake audit and field provenance |
+| 3 | [xSyncrAI-027](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Finalize intake and recover partial uploads |
+| 4 | [xSyncrAI-054](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Build batches and evidence-library pages |
+| 5 | [xSyncrAI-036](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Implement case list and detail APIs |
+| 6 | [xSyncrAI-057](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Build the exception queue page |
+| 7 | [xSyncrAI-043](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Design the bounded LangGraph pipeline |
+| 8 | [xSyncrAI-044](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Build a simple end-to-end graph |
+| 9 | [xSyncrAI-060](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Automate the three-service connectivity smoke test |
+| 10 | [xSyncrAI-046](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Implement source-aware extraction and validation |
+| 11 | [xSyncrAI-047](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Implement exact-first matching and ambiguity handling |
+| 12 | [xSyncrAI-048](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Implement deterministic reconciliation rules |
+| 13 | [xSyncrAI-049](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Generate grounded explanations with a fallback |
+| 14 | [xSyncrAI-045](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Stretch | Implement durable workflow jobs and leases |
+| 15 | [xSyncrAI-037](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Stretch | Implement validated corrections and evidence links |
+
+Prerequisites: finish 024 and resolve the current reviews for 013/015/022/023. First 10 targets support owner intake, case browsing, connectivity, and a separate extraction walkthrough; targets 11–13 add matching, reconciliation checks, and explanations. Cases must come from implemented ingestion or explicit demo setup, never fabricated UI outcomes.
+
+Demo boundary: show the intake application and workflow engine separately. Application analysis submission/result import (038/039), integrated auto-clear policy (050), and the full review workspace (058) are outside this deadline target. Their existing dependencies remain authoritative. This is a supervised local synthetic-data demo, not complete MVP acceptance. The PowerPoint tracker remains an earlier snapshot.
+
 Store and track the team's working tasks here. The [MVP 1 backlog](../docs/delivery/xSyncrAI-MVP1-Backlog.md) provides the existing story IDs, scope, dependencies, and acceptance criteria.
 
 Create one Markdown file per task, named after its existing ID, for example `xSyncrAI-001.md`. Include status, owner, a link to backlog acceptance, a concise delivered-behavior summary, verification evidence, limitations, and the OpenSpec archive link. Avoid copying designs, API contracts, or detailed checklists already maintained elsewhere. Use **To Do**, **In Progress**, **In Review**, **Done**, or **Blocked** for status.
@@ -31,6 +57,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-021](xSyncrAI-021.md) | Provide seed, reset, and demo fixtures | Done | Unassigned |
 | [xSyncrAI-022](xSyncrAI-022.md) | Implement owner batches and file staging | In Review | Unassigned |
 | [xSyncrAI-023](xSyncrAI-023.md) | Validate and quarantine uploaded files | In Review | Unassigned |
+| [xSyncrAI-024](xSyncrAI-024.md) | Normalize structured records and source metadata | In Review | Unassigned |
 | [xSyncrAI-051](xSyncrAI-051.md) | Build the authenticated Material UI shell | Done | Unassigned |
 | [xSyncrAI-052](xSyncrAI-052.md) | [Build account and organization onboarding pages](../openspec/changes/archive/2026-11-05-build-owner-account-pages/proposal.md) | Done | Unassigned |
 

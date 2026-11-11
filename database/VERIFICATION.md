@@ -54,3 +54,19 @@ Cleanup confirmed: no `xsyncrai-006-test-` containers remain, including the earl
 No real registration/intake/reviewer endpoints, provider secrets, policy decisions, file scanning, sealed labels or durable worker execution were introduced. Optional connection helpers are not wired to diagnostic startup. Evaluation tooling/data workflows remain 019; full local orchestration remains 007. The app schema deliberately preserves existing capability gaps for later service stories rather than broadening grants.
 
 User review is pending. No archive, commit or push occurred.
+
+## Structured normalization verification (024)
+
+The current aggregate suite includes 024 authority/publication acceptance and
+reports 61 groups with 66 current business tables. Run
+`backend/.venv/bin/python -m database.verify_normalization` separately for
+fresh/populated app_0009-to-app_0010 migration, byte-for-byte legacy preservation,
+normalization-populated downgrade/re-upgrade, wrong-provenance refusal and
+atomic refusal when a downstream case references a generated source.
+
+The focused suite also exercises narrow grants/RLS, claim races, expiry,
+organization fences, publication rollback/idempotency, every typed adapter,
+unmapped raw rows, source references and bounded client I/O/pool recovery.
+Verification accepts no persistent target. Real scanner/Compose and service
+results are maintained in [024](../tasks/xSyncrAI-024.md); this supplements the
+earlier 006 baseline record above.

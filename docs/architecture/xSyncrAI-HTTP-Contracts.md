@@ -157,4 +157,20 @@ Owner account UI candidate 2.3.0 adds empty-body POST `/api/v1/auth/csrf` for no
 
 ### Evidence validation inspection and readiness (023)
 
-Candidate 4.0.0 adds optional per-document validation metadata to batch inspection. Current candidate 5.0.0 explicitly documents 200/503 validation readiness with the same typed body; [its migration note](../../backend/contracts/releases/5.0.0/migration-plan.md) explains conservative new-major classification of existing operation/schema changes. Prior candidates remain immutable. Ordered upload mapping and retry equality are unchanged. See [the intake guide](../../backend/INTAKE.md#automatic-validation-023) for the Linux/Compose security gate and [023 delivery evidence](../../tasks/xSyncrAI-023.md) before asserting completion. Contract publication alone does not establish business reconciliation or review acceptance.
+Candidate 4.0.0 adds optional per-document validation metadata to batch inspection. Candidate 5.0.0 explicitly documents 200/503 validation readiness with the same typed body; [its migration note](../../backend/contracts/releases/5.0.0/migration-plan.md) explains conservative new-major classification of existing operation/schema changes. Prior candidates remain immutable. Ordered upload mapping and retry equality are unchanged. See [the intake guide](../../backend/INTAKE.md#automatic-validation-023) for the Linux/Compose security gate and [023 delivery evidence](../../tasks/xSyncrAI-023.md) before asserting completion. Contract publication alone does not establish business reconciliation or review acceptance.
+
+### Structured normalization inspection and readiness (024)
+
+CURRENT candidate 6.0.0 adds optional nullable per-document `normalization`
+summaries to authorized batch inspection and independent 200/503
+`/health/normalization` readiness. Its [migration note](../../backend/contracts/releases/6.0.0/migration-plan.md)
+explains the conservative major release and strict-consumer update. The API
+build requires explicit app_0010 upgrade for batch inspection and the enabled
+consumer; startup never migrates. Earlier releases remain immutable and
+consumer snapshots carry the same provenance-checked contract.
+
+Progress, safe reasons, versions and nullable counts expose processing status;
+source bodies, rows and private paths are not returned. Normalization success
+can retain field findings and unknown values. Ordered admission/replay and
+security validation keep their existing meanings. See the [runtime contract](../../backend/INTAKE.md#structured-normalization-024)
+and [024 verification/review record](../../tasks/xSyncrAI-024.md).

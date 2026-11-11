@@ -83,9 +83,9 @@ def passed_stream_reset(project):
 
         def chunks():
             yield b'--stream-boundary\r\nContent-Disposition: form-data; name="files"; filename="part.txt"\r\nContent-Type: text/plain\r\n\r\nSynthetic partial bytes'
-            # Hold beyond the 75-second API shutdown grace, so this tests
+            # Hold beyond the 180-second API shutdown grace, so this tests
             # stopping an unfinished transfer rather than a naturally finished one.
-            release.wait(180)
+            release.wait(240)
             yield b"\r\n--stream-boundary--\r\n"
 
         def send():

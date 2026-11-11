@@ -1,10 +1,10 @@
 # Owner batches and private staging
 
-Story [022](../tasks/xSyncrAI-022.md) introduced application-owned batches and whole-request file admission. Admission establishes private staged identities; [023](../tasks/xSyncrAI-023.md) adds the automatic Linux/Compose security gate described below. Normalization remains 024 and the New batch UI remains 054. There is no evidence preview/download, business normalization, case creation or analysis route in this slice.
+Story [022](../tasks/xSyncrAI-022.md) introduced application-owned batches and whole-request file admission. Admission establishes private staged identities; [023](../tasks/xSyncrAI-023.md) adds the automatic Linux/Compose security gate and [024](../tasks/xSyncrAI-024.md) adds post-validation structured CSV/EML normalization. The New batch UI remains 054. Evidence preview/download and case/analysis APIs remain separate work.
 
 ## Setup and migration
 
-Use the [app-only business capability](AUTHORIZATION.md#explicit-local-setup-and-migration). Apply the current application head (`app_0008` admission and `app_0009` validation) explicitly with the existing `database.manage upgrade --history app --config ...` command. Startup never migrates or removes files. Configure `SYNCRAI_INTAKE_QUARANTINE_ROOT` as an existing absolute private directory writable by the API. Its ancestors must be real directories, not symlinks; on macOS use `/private/tmp/...` rather than `/tmp/...`. Intake returns a safe 503 if configuration or storage is unavailable; health and the sample diagnostic remain independent.
+Use the [app-only business capability](AUTHORIZATION.md#explicit-local-setup-and-migration). Apply the current application head (`app_0008` admission, `app_0009` validation and `app_0010` normalization) explicitly with the existing `database.manage upgrade --history app --config ...` command before deploying this batch-inspection API and consumer. Startup never migrates or removes files. Configure `SYNCRAI_INTAKE_QUARANTINE_ROOT` as an existing absolute private directory writable by the API. Its ancestors must be real directories, not symlinks; on macOS use `/private/tmp/...` rather than `/tmp/...`. Intake returns a safe 503 if configuration or storage is unavailable; health and the sample diagnostic remain independent.
 
 `SYNCRAI_INTAKE_STORAGE_SLOTS` defaults to 20 (1–1000). Each retained attempt consumes one slot, conservatively reserving at most 50 MB of file bytes plus small metadata; admitted attempts retain their slot. This bounds simultaneous transfers and retained disk use. Capacity rejects with 503 `intake_capacity`. At least two full upload envelopes of free disk are required before opening an attempt. Expired temporary attempts release their slots only through explicit cleanup. Raising the slot count increases the operator's disk budget.
 
@@ -66,6 +66,78 @@ Batch inspection adds optional `validation` metadata per document: pending/runni
 
 Security profile `evidence-v1` scans a hash-verified, kernel-sealed in-memory snapshot before structural checks and rechecks the original file before publication. PDF accepts strictly parsed non-encrypted documents without active actions, embedded files or remote references (at most 200 pages). CSV accepts bounded UTF-8 comma-separated syntax (100,000 records, 256 columns, 64 KiB fields); business mapping is 024. TXT is UTF-8 without NUL/binary controls; EML is single-part plain UTF-8/ASCII text without HTML/attachments or encoded bodies, with bounded headers. Empty/malformed/mismatched/unsupported/unsafe inputs receive distinct safe reasons. No untrusted HTML is rendered. Parsers run in disposable Linux subprocesses with 256 MiB address-space, 30-second CPU/wall, bounded output, no inherited environment credentials and syscall denial for network creation, new file opening, process creation and execution.
 
-For 024, use `src.evidence_validation.validated_reader` inside an already authorized organization transaction. It requires a succeeded current-policy attestation matching the document hash and rechecks the actual private regular file bytes. It exposes no new HTTP download route. Validated means security profile passed; it does not mean normalized, finalized, batch ready, analyzed or business-cleared. Admitted evidence, including failed content, stays retained; transfer cleanup does not delete it. Use an administrative organization validation fence to stop publication before lifecycle operations; reset first stops API consumers and owns the exclusive storage locks.
+Owner-scoped downstream reads use `src.evidence_validation.validated_reader` inside an already authorized organization transaction. Unattended 024 work uses a separately authorized live-claim descriptor and the same private reader mechanics, plus a sealed snapshot; it does not fabricate an owner principal. Both paths require a succeeded current-policy attestation matching the document hash and recheck actual private regular-file bytes. They expose no HTTP download route. Validated means security profile passed; it does not mean normalized, finalized, batch ready, analyzed or business-cleared. Admitted evidence, including failed content, stays retained; transfer cleanup does not delete it. Use an administrative organization validation fence to stop publication before lifecycle operations; reset first stops API consumers and owns the exclusive storage locks.
 
 See the [023 task record](../tasks/xSyncrAI-023.md) for executed acceptance evidence and review status.
+
+## Structured normalization (024)
+
+024 adds a separate automatic Linux/Compose normalizer after the
+security gate. Explicitly upgrade to `app_0010` using the administrative migration
+procedure before enabling `SYNCRAI_NORMALIZATION_ENABLED=true`; startup never
+migrates. Native diagnostics/staging keep normalization disabled. This section
+describes its runtime contract; [024 verification](../tasks/xSyncrAI-024.md) owns
+delivery evidence and review status.
+
+`structured-v1` / `fixture-v0.1` recognizes invoice, supplier, PO and receipt
+CSV by the exact ordered header tuples in [fixture contract §6](../docs/product/xSyncrAI-Fixture-Contract-v0.1.md#6-record-schemas).
+Names do not choose adapters. UTF-8, comma delimiters and RFC 4180 quotes are
+required. BOMs, unknown/extra/duplicate/reordered headers, header-only files,
+blank records and inconsistent row widths fail with `invalid_mapping`; no
+partial normalized document is published. No mapping editor or aliases exist.
+
+Raw records and parsed cell text remain separate from typed values. CSV record
+1 is the header; the first data row is record 2, including when quoted cells
+span physical lines. Cell citations remove only CSV quoting escapes. Numeric
+validation uses exact decimals, scales 3/4/2 and capacities below 10^12/10^12/10^16
+for quantities/prices/money. It accepts redundant zeros without rounding and
+retains every applicable finding. Missing tax/shipping/discount remain unknown.
+Malformed/excess-precision/out-of-capacity values remain raw with unknown typed
+values; unsupported in-capacity values remain classified and unapproved.
+
+Invoice grouping is document plus valid source record ID. Missing/invalid
+grouping keys retain individually attributable unmapped rows. Conflicting
+headers and repeated line numbers produce findings, never arbitrary selection,
+summing or extra invoices. Reference row occurrences remain separate, with
+same-document key conflicts visible; downstream matching must not double-count
+identical receipt interpretations or treat conflicting versions as confirmed.
+Normalized invoice tables precede cases: successful normalization creates no
+case, ready batch, finalized evidence or analysis request. Later finalization
+and provenance work consumes the retained values/references without reparsing.
+
+Saved email supports only the security-approved single-part plain-text EML
+profile, retaining 7bit/8bit UTF-8/ASCII restrictions. Available From/Date/
+Message-ID/To/Subject metadata and all raw header occurrences survive. Unique
+header values preserve whitespace/folding excluding the name and colon;
+missing values remain null and repeated fields have explicit ambiguity findings
+with no unique-header citation. Parsed sender requires one valid mailbox;
+parsed date requires a timezone. The raw value remains even if parsing fails.
+EML canonical body changes CRLF/lone CR to LF only; body/header offsets count
+Unicode code points with exclusive ends. Sender metadata confers no authority;
+semantic claims are not extracted. TXT reports `unsupported_layout`; PDF reports
+`extraction_deferred`, preserving their independent security-validation result.
+
+Batch inspection adds optional `normalization` with state, adapter/schema version,
+safe reason and record/finding counts. Record count means input CSV data rows
+(including retained unmapped rows), or one email; unknown counts are null.
+States are pending/running/retry_wait/succeeded/failed/deferred. Success can
+carry findings and unknown values; it is not business validity. Responses omit
+raw rows, bodies, paths and service credentials. The owner organization/role
+boundary and existing denial responses remain authoritative.
+
+The normalizer has two slots, 90-second database leases with 20-second renewal,
+two-second discovery and retry backoff capped at 60 seconds. It holds private
+reader ownership through sealed-snapshot parsing and publication, rechecks
+current hash/policy/claim/fence and publishes all output atomically. Parsing has
+256 MiB address-space, 30-second CPU/wall and 128 MiB total/16 MiB record output
+bounds with no network/file/process access. Output expansion fails explicitly;
+large valid input is not permission for unlimited citation expansion. Database
+publication has a 60-second deadline on a separate connection.
+Normalizer-owned database connections also enforce client I/O deadlines and
+close a stalled connection on the owning thread rather than waiting indefinitely
+for server cancellation. Control waits are at most ten seconds, connection/pool
+admission five seconds, and publication has an overall sixty-second budget;
+pooled connections reset these bounds before reuse. Shutdown stops
+new claims and reaps readers/children before reset removal. Compose provides
+180 seconds for both consumers to quiesce. `/health/normalization` reports
+normalizer readiness separately from API liveness and security validation.

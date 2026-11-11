@@ -34,15 +34,24 @@ def create_app(
         ) as client:
             app.state.workflow_client = client
             validator = None
+            normalizer = None
             if settings.validation_enabled:
                 from src.evidence_validation import Validator
 
                 validator = Validator(app.state.business, settings)
                 app.state.validator = validator
                 await validator.start()
+            if settings.normalization_enabled:
+                from src.evidence_normalization import Normalizer
+
+                normalizer = Normalizer(app.state.business, settings)
+                app.state.normalizer = normalizer
+                await normalizer.start()
             try:
                 yield
             finally:
+                if normalizer is not None:
+                    await normalizer.close()
                 if validator is not None:
                     await validator.close()
                 app.state.accounts.close()

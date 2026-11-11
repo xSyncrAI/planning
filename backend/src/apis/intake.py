@@ -82,12 +82,34 @@ class DocumentState(BaseModel):
     id: UUID
     ordinal: int
     validation: ValidationState | None = None
+    normalization: "NormalizationState | None" = None
     filename: str
     media_type: str | None
     content_hash: str | None
     byte_count: int
     state: Literal["staged", "quarantined", "validated", "failed", "finalized"]
     failure_code: str | None
+
+
+class NormalizationState(BaseModel):
+    state: Literal[
+        "pending", "running", "retry_wait", "succeeded", "failed", "deferred"
+    ]
+    adapter_version: str
+    schema_version: str
+    reason: (
+        Literal[
+            "invalid_mapping",
+            "unsupported_layout",
+            "extraction_deferred",
+            "normalization_resource_limit",
+            "storage_integrity",
+            "dependency_unavailable",
+        ]
+        | None
+    ) = None
+    record_count: int | None = None
+    finding_count: int | None = None
 
 
 class TransferState(BaseModel):

@@ -44,3 +44,25 @@ def validation_readiness(request: Request):
         status_code=200 if status == "ready" else 503,
         headers={"Cache-Control": "no-store"},
     )
+
+
+class NormalizationReadiness(BaseModel):
+    status: Literal["disabled", "starting", "ready", "dependency_unavailable"]
+
+
+@router.get(
+    "/health/normalization",
+    response_model=NormalizationReadiness,
+    responses={503: {"model": NormalizationReadiness}},
+)
+def normalization_readiness(request: Request):
+    normalizer = getattr(request.app.state, "normalizer", None)
+    enabled = request.app.state.settings.normalization_enabled
+    status = (
+        (normalizer.status if normalizer else "starting") if enabled else "disabled"
+    )
+    return JSONResponse(
+        {"status": status},
+        status_code=200 if status in {"disabled", "ready"} else 503,
+        headers={"Cache-Control": "no-store"},
+    )

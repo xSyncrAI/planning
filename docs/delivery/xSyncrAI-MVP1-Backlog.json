@@ -391,7 +391,7 @@
       "type": "Story",
       "scope": "Core",
       "priority": "P0",
-      "status": "To Do",
+      "status": "In Review",
       "assignee": "Unassigned",
       "estimate": "Unestimated",
       "depends_on": [
@@ -417,7 +417,9 @@
         "xSyncrAI-023",
         "xSyncrAI-024"
       ],
-      "acceptance_criteria": "Only authorized owners may retrieve their evidence; unsafe files remain inaccessible, source types use safe response headers, and paths cannot be supplied by clients."
+      "acceptance_criteria": "Only authorized owners may retrieve their evidence; unsafe files remain inaccessible, source types use safe response headers, and paths cannot be supplied by clients.",
+      "demo_focus": "Top",
+      "demo_order": 1
     },
     {
       "id": "xSyncrAI-026",
@@ -434,7 +436,9 @@
         "xSyncrAI-024",
         "xSyncrAI-025"
       ],
-      "acceptance_criteria": "Capture actor, client/request when relevant, source location, method, uncertainty, timestamps, and validation events without secrets."
+      "acceptance_criteria": "Capture actor, client/request when relevant, source location, method, uncertainty, timestamps, and validation events without secrets.",
+      "demo_focus": "Top",
+      "demo_order": 2
     },
     {
       "id": "xSyncrAI-027",
@@ -452,7 +456,9 @@
         "xSyncrAI-023",
         "xSyncrAI-026"
       ],
-      "acceptance_criteria": "Database finalization is idempotent, filesystem staging failures remain visible, abandoned files clean up, and only validated files can enter a ready batch."
+      "acceptance_criteria": "Database finalization is idempotent, filesystem staging failures remain visible, abandoned files clean up, and only validated files can enter a ready batch.",
+      "demo_focus": "Top",
+      "demo_order": 3
     },
     {
       "id": "xSyncrAI-028",
@@ -609,7 +615,9 @@
         "xSyncrAI-024",
         "xSyncrAI-026"
       ],
-      "acceptance_criteria": "Org-scoped paginated cases expose status/type/supplier filters, source links, check results, revision, and history through versioned contracts."
+      "acceptance_criteria": "Org-scoped paginated cases expose status/type/supplier filters, source links, check results, revision, and history through versioned contracts.",
+      "demo_focus": "Top",
+      "demo_order": 5
     },
     {
       "id": "xSyncrAI-037",
@@ -626,7 +634,9 @@
         "xSyncrAI-025",
         "xSyncrAI-036"
       ],
-      "acceptance_criteria": "Owner corrects fields/links with expected version, records provenance/history, and marks old analysis stale; ambiguous links remain unresolved."
+      "acceptance_criteria": "Owner corrects fields/links with expected version, records provenance/history, and marks old analysis stale; ambiguous links remain unresolved.",
+      "demo_focus": "Stretch",
+      "demo_order": 15
     },
     {
       "id": "xSyncrAI-038",
@@ -734,7 +744,9 @@
         "xSyncrAI-008",
         "xSyncrAI-016"
       ],
-      "acceptance_criteria": "Define node state/contracts, deterministic versus AI roles, review branches, provider boundary, provenance, retry policy, and no approval/payment tools."
+      "acceptance_criteria": "Define node state/contracts, deterministic versus AI roles, review branches, provider boundary, provenance, retry policy, and no approval/payment tools.",
+      "demo_focus": "Top",
+      "demo_order": 7
     },
     {
       "id": "xSyncrAI-044",
@@ -752,7 +764,9 @@
         "xSyncrAI-008",
         "xSyncrAI-043"
       ],
-      "acceptance_criteria": "One validated sample passes through a minimal graph using deterministic/model stubs and returns schema-valid results without model credentials."
+      "acceptance_criteria": "One validated sample passes through a minimal graph using deterministic/model stubs and returns schema-valid results without model credentials.",
+      "demo_focus": "Top",
+      "demo_order": 8
     },
     {
       "id": "xSyncrAI-045",
@@ -769,7 +783,9 @@
         "xSyncrAI-006",
         "xSyncrAI-044"
       ],
-      "acceptance_criteria": "PostgreSQL queue claims short transactions, renews/fences leases, bounds retries, exposes terminal failures, and commits before network/model work."
+      "acceptance_criteria": "PostgreSQL queue claims short transactions, renews/fences leases, bounds retries, exposes terminal failures, and commits before network/model work.",
+      "demo_focus": "Stretch",
+      "demo_order": 14
     },
     {
       "id": "xSyncrAI-046",
@@ -789,7 +805,9 @@
         "xSyncrAI-043",
         "xSyncrAI-044"
       ],
-      "acceptance_criteria": "Parse supported documents into validated fields with citations and corrections; invalid/uncertain required values block auto-clearance."
+      "acceptance_criteria": "Parse supported documents into validated fields with citations and corrections; invalid/uncertain required values block auto-clearance.",
+      "demo_focus": "Top",
+      "demo_order": 10
     },
     {
       "id": "xSyncrAI-047",
@@ -808,7 +826,9 @@
         "xSyncrAI-043",
         "xSyncrAI-046"
       ],
-      "acceptance_criteria": "Match supplier/PO/receipt IDs deterministically; AI may suggest ambiguous links with evidence, but unresolved identity remains review-required."
+      "acceptance_criteria": "Match supplier/PO/receipt IDs deterministically; AI may suggest ambiguous links with evidence, but unresolved identity remains review-required.",
+      "demo_focus": "Top",
+      "demo_order": 11
     },
     {
       "id": "xSyncrAI-048",
@@ -827,7 +847,9 @@
         "xSyncrAI-020",
         "xSyncrAI-047"
       ],
-      "acceptance_criteria": "Versioned decimal-based price/quantity/arithmetic/evidence/duplicate rules pass fixture tests including cumulative receipts and unsupported checks."
+      "acceptance_criteria": "Versioned decimal-based price/quantity/arithmetic/evidence/duplicate rules pass fixture tests including cumulative receipts and unsupported checks.",
+      "demo_focus": "Top",
+      "demo_order": 12
     },
     {
       "id": "xSyncrAI-049",
@@ -845,7 +867,9 @@
         "xSyncrAI-047",
         "xSyncrAI-048"
       ],
-      "acceptance_criteria": "Cite supplied evidence/checks, identify uncertainty, reject unsupported references, and retain check-based summaries when model calls fail."
+      "acceptance_criteria": "Cite supplied evidence/checks, identify uncertainty, reject unsupported references, and retain check-based summaries when model calls fail.",
+      "demo_focus": "Top",
+      "demo_order": 13
     },
     {
       "id": "xSyncrAI-050",
@@ -939,7 +963,9 @@
         "xSyncrAI-027",
         "xSyncrAI-051"
       ],
-      "acceptance_criteria": "Owner uploads supported files, sees validation/progress/errors, browses batch files, and opens only authorized safe evidence."
+      "acceptance_criteria": "Owner uploads supported files, sees validation/progress/errors, browses batch files, and opens only authorized safe evidence.",
+      "demo_focus": "Top",
+      "demo_order": 4
     },
     {
       "id": "xSyncrAI-055",
@@ -993,7 +1019,9 @@
         "xSyncrAI-036",
         "xSyncrAI-051"
       ],
-      "acceptance_criteria": "Community Data Grid uses API search/filter/pagination and explicit statuses; opening a case preserves useful queue context."
+      "acceptance_criteria": "Community Data Grid uses API search/filter/pagination and explicit statuses; opening a case preserves useful queue context.",
+      "demo_focus": "Top",
+      "demo_order": 6
     },
     {
       "id": "xSyncrAI-058",
@@ -1052,7 +1080,9 @@
         "xSyncrAI-008",
         "xSyncrAI-044"
       ],
-      "acceptance_criteria": "One local command checks React request through application API to workflow stub and back, plus database readiness, migrations, and dependency failures."
+      "acceptance_criteria": "One local command checks React request through application API to workflow stub and back, plus database readiness, migrations, and dependency failures.",
+      "demo_focus": "Top",
+      "demo_order": 9
     },
     {
       "id": "xSyncrAI-061",

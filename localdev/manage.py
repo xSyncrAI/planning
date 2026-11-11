@@ -184,16 +184,18 @@ def validation_check(timeout=600):
     while True:
         try:
             result = request("http://api:8000/health/validation")
-            if result == {"status": "ready"}:
+            normalizer = request("http://api:8000/health/normalization")
+            if result == {"status": "ready"} and normalizer == {"status": "ready"}:
                 print(
-                    "PASS validation: live consumer, scanner and isolated parser ready"
+                    "PASS validation and normalization: live consumers, "
+                    "scanner and isolated parsers ready"
                 )
                 return
         except (OSError, ValueError):
             pass
         if time.monotonic() >= deadline:
             raise ValueError(
-                "Validator unavailable: inspect validation readiness and API logs"
+                "Validation/normalization unavailable: inspect readiness and API logs"
             )
         time.sleep(2)
 

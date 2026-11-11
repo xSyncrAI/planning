@@ -34,4 +34,4 @@ CMD ["python", "-m", "pytest", "tests/test_evidence_validation.py", "-q"]
 FROM validation-test AS validation-check
 RUN useradd --uid 10001 --create-home app
 USER app
-RUN python -m pytest tests/test_evidence_validation.py -q -p no:cacheprovider
+RUN python -m pytest tests/test_evidence_validation.py tests/test_structured_evidence.py tests/test_normalization_parser.py tests/test_evidence_normalization.py -q -p no:cacheprovider

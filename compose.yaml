@@ -17,7 +17,7 @@ services:
       test: [CMD, node, -e, "fetch('http://127.0.0.1:5173/overview').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       <<: *python-health
   api:
-    stop_grace_period: 75s
+    stop_grace_period: 180s
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -29,6 +29,7 @@ services:
       SYNCRAI_BUSINESS_DATABASE_FILE: /run/secrets/business_app
       SYNCRAI_INTAKE_QUARANTINE_ROOT: /data/quarantine
       SYNCRAI_VALIDATION_ENABLED: "true"
+      SYNCRAI_NORMALIZATION_ENABLED: "true"
       SYNCRAI_ACCOUNT_LOCAL_HTTP: "true"
       SYNCRAI_ACCOUNT_PUBLIC_ORIGIN: http://127.0.0.1:${SYNCRAI_UI_PORT:-5173}
       SYNCRAI_ACCOUNT_TRUSTED_ORIGINS: '["http://127.0.0.1:${SYNCRAI_UI_PORT:-5173}","http://localhost:${SYNCRAI_UI_PORT:-5173}"]'

@@ -616,6 +616,18 @@ def run():
         from database.verify_intake import run as verify_intake
 
         verify_intake(migrated, passed)
+        from database.verify_normalization import run as verify_normalization
+
+        verify_normalization(migrated)
+        passed(
+            "024 bounded database I/O, service fences "
+            "and atomic typed/source publication"
+        )
+        with migrated.admin() as c:
+            current_business_tables = c.execute(
+                "SELECT count(*) FROM pg_tables WHERE schemaname IN "
+                "('app','workflow','evaluation') AND tablename<>'alembic_version'"
+            ).fetchone()[0]
         print(
             json.dumps(
                 {
@@ -623,7 +635,7 @@ def run():
                     "postgres": "18.6",
                     "reviewed_tables": 51,
                     "migration_tables": 3,
-                    "current_business_tables": 59,
+                    "current_business_tables": current_business_tables,
                     "result": "passed",
                 }
             )
