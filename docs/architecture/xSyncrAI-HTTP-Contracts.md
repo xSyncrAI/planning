@@ -1,6 +1,6 @@
 # xSyncrAI HTTP contracts
 
-Story [008](../../tasks/xSyncrAI-008.md) publishes the HTTP foundation. The `CURRENT` pointer now names **3.0.0, the 022 owner-intake candidate awaiting review**. Release **2.0.0 was reviewed November 2, 2026 for its follow-up scope only** (see the follow-up section below); its immutable manifest keeps the original `candidate` state. Candidates 1.1.0 and 1.2.0 have no recorded review. The earlier foundation review is **1.0.1, reviewed November 1, 2026**. Its immutable manifest retains the original candidate publication state; review is recorded in the task archive. Version 1.0.0 remains immutable; 1.0.1 adds explicit valid Swagger response examples without changing wire shapes. It introduces no account, upload, case, analysis-job or decision endpoint. The live diagnostic stays synchronous and database/model independent.
+Story [008](../../tasks/xSyncrAI-008.md) publishes the HTTP foundation. The `CURRENT` pointer now names **7.0.0, the 027 intake-finalization candidate awaiting review**. Release **2.0.0 was reviewed November 2, 2026 for its follow-up scope only** (see the follow-up section below); its immutable manifest keeps the original `candidate` state. Candidates 1.1.0 and 1.2.0 have no recorded review. The earlier foundation review is **1.0.1, reviewed November 1, 2026**. Its immutable manifest retains the original candidate publication state; review is recorded in the task archive. Version 1.0.0 remains immutable; 1.0.1 adds explicit valid Swagger response examples without changing wire shapes. It introduces no account, upload, case, analysis-job or decision endpoint. The live diagnostic stays synchronous and database/model independent.
 
 ## Inspect the contracts
 
@@ -191,3 +191,13 @@ Storage integrity/dependency/capacity failures yield safe 503. No private path
 is accepted or exposed. See [intake content guide](../../backend/INTAKE.md#authorized-original-content-025)
 and [025 acceptance evidence](../../tasks/xSyncrAI-025.md). Historical candidates
 remain immutable and publication does not establish implementation completion.
+
+
+## Owner intake finalization candidate 7.0.0
+
+[Candidate 7.0.0](../../backend/contracts/releases/7.0.0/) adds the protected
+organization-scoped batch finalization POST and nullable inspection receipt.
+It preserves all prior candidates; publication is not review approval. The
+[migration guide](../../backend/contracts/finalization-7.0.0.md) explains the
+explicit app_0012 prerequisite, canonical set retries, safe failed-file exclusion
+and closed-batch admission behavior. See the [intake guide](../../backend/INTAKE.md#explicit-owner-intake-finalization-027) for examples.

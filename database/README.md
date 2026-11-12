@@ -170,3 +170,17 @@ inspection. See [026 deployment and API guide](../backend/INTAKE.md#intake-audit
 `backend/.venv/bin/python -m database.verify_provenance` verifies disposable
 populated upgrade/adoption/publication and guarded downgrade/re-upgrade. Ordinary
 populated rollback uses a forward correction, preserving audit and citations.
+
+### Owner intake finalization revision app_0012
+
+Explicitly upgrade the application history to `app_0012` before deploying the
+027 API. This adds immutable tenant-scoped finalization receipts and included /
+excluded document membership with restricted publication authority. Existing
+evidence and historical ready batches receive no fabricated receipts. Stop
+writers/consumers for migration; ordinary API startup never migrates.
+
+`backend/.venv/bin/python -m database.verify_finalization` uses disposable
+PostgreSQL to verify populated upgrade, empty downgrade/re-upgrade, tenant and
+capability boundaries, atomic publication and concurrency. Populated receipt
+downgrade is refused even on disposable targets: retain history and deploy a
+forward correction. Originals, provenance and audit remain preserved.

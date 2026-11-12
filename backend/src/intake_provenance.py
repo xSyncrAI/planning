@@ -14,6 +14,13 @@ from src.authorization import AccessDenied
 PAGE_BYTES = 1024 * 1024
 FRAGMENT = 16384
 EVENT_FIELDS = {
+    "batch_finalized": {
+        "batch_id",
+        "receipt_id",
+        "included_count",
+        "excluded_count",
+        "version",
+    },
     "intake_admitted": {"occurrence_id", "file_count"},
     "intake_cleanup": {"removed", "failed", "batch_id"},
     "validation_claimed": {"document_id", "claim_token"},
@@ -321,7 +328,7 @@ def inspect(request, c, p, kind):
 
 
 def safe_metadata(name, value):
-    if name in {"document_id", "occurrence_id", "batch_id"}:
+    if name in {"document_id", "occurrence_id", "batch_id", "receipt_id"}:
         try:
             return isinstance(value, str) and str(UUID(value)) == value.lower()
         except ValueError:

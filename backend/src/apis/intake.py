@@ -7,7 +7,14 @@ from typing import Literal
 from uuid import UUID
 
 from fastapi.encoders import jsonable_encoder
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import ClientDisconnect
 from starlette.responses import JSONResponse
@@ -36,6 +43,8 @@ class IntakeError(BaseModel):
             "unsupported_media_type",
             "transfer_timeout",
             "transfer_interrupted",
+            "batch_closed",
+            "batch_not_ready",
         ]
     )
     correlation_id: UUID
@@ -132,6 +141,34 @@ class OperationState(BaseModel):
 
 class BatchInspection(Batch):
     intakes: list[OperationState]
+    finalization: "FinalizationReceipt | None" = None
+
+
+class FinalizationInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    included_document_ids: list[UUID] = Field(min_length=1)
+    excluded_document_ids: list[UUID]
+
+    @model_validator(mode="after")
+    def unique_disposition(self):
+        included, excluded = self.included_document_ids, self.excluded_document_ids
+        if (
+            len(set(included)) != len(included)
+            or len(set(excluded)) != len(excluded)
+            or set(included) & set(excluded)
+        ):
+            raise ValueError("Invalid document disposition")
+        return self
+
+
+class FinalizationReceipt(BaseModel):
+    id: UUID
+    batch_id: UUID
+    state: Literal["ready"]
+    user_id: UUID
+    created_at: datetime
+    included_document_ids: list[UUID]
+    excluded_document_ids: list[UUID]
 
 
 def response(value, status=200):
@@ -142,7 +179,7 @@ def response(value, status=200):
     )
 
 
-async def bounded_json(request):
+async def bounded_json(request, model=BatchInput):
     data = bytearray()
     async with asyncio.timeout(10):
         async for chunk in request.stream():
@@ -150,7 +187,7 @@ async def bounded_json(request):
                 raise AccessDenied(413, "intake_limit")
             data.extend(chunk)
     try:
-        return BatchInput.model_validate_json(data)
+        return model.model_validate_json(data)
     except (ValidationError, ValueError):
         raise AccessDenied(422, "invalid_intake") from None
 
@@ -214,6 +251,64 @@ def prepare_upload(request, c, p):
     if not request.app.state.settings.intake_quarantine_root:
         raise AccessDenied(503, "dependency_unavailable")
     return intake.reserve(c, p, request.path_params["batch_id"], key)
+
+
+def prepare_finalize(request, c, p):
+    intake.batch(c, p, request.path_params["batch_id"])
+    key = single(request, "idempotency-key")
+    if not key or len(key) > 256 or "\x00" in key:
+        raise AccessDenied(422, "invalid_intake")
+    intake.expire(c, p)
+    return key
+
+
+async def finalize_transfer(request, run, key):
+    try:
+        if single(request, "content-type") != "application/json":
+            raise AccessDenied(415, "unsupported_media_type")
+        data = await bounded_json(request, FinalizationInput)
+        result = await run(
+            lambda c, p: intake.finalize(
+                c,
+                p,
+                request.path_params["batch_id"],
+                key,
+                data.included_document_ids,
+                data.excluded_document_ids,
+                request.state.correlation_id,
+            )
+        )
+        return response(result["receipt"], 200 if result["replay"] else 201)
+    except TimeoutError:
+        raise AccessDenied(408, "transfer_timeout") from None
+
+
+router.streaming(
+    "/{batch_id}/finalize",
+    prepare=prepare_finalize,
+    transfer=finalize_transfer,
+    responses={
+        200: {"model": FinalizationReceipt},
+        201: {"model": FinalizationReceipt},
+        **ERRORS,
+    },
+    openapi_extra={
+        "parameters": [
+            {
+                "in": "header",
+                "name": "Idempotency-Key",
+                "required": True,
+                "schema": {"type": "string", "minLength": 1, "maxLength": 256},
+            }
+        ],
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {"schema": FinalizationInput.model_json_schema()}
+            },
+        },
+    },
+)
 
 
 async def transfer(request, run, reservation):

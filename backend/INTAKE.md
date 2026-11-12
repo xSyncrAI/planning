@@ -4,7 +4,7 @@ Story [022](../tasks/xSyncrAI-022.md) introduced application-owned batches and w
 
 ## Setup and migration
 
-Use the [app-only business capability](AUTHORIZATION.md#explicit-local-setup-and-migration). Apply the current application head (`app_0008` admission, `app_0009` validation and `app_0010` normalization) explicitly with the existing `database.manage upgrade --history app --config ...` command before deploying this batch-inspection API and consumer. Startup never migrates or removes files. Configure `SYNCRAI_INTAKE_QUARANTINE_ROOT` as an existing absolute private directory writable by the API. Its ancestors must be real directories, not symlinks; on macOS use `/private/tmp/...` rather than `/tmp/...`. Intake returns a safe 503 if configuration or storage is unavailable; health and the sample diagnostic remain independent.
+Use the [app-only business capability](AUTHORIZATION.md#explicit-local-setup-and-migration). Apply the current application head (`app_0008` admission, `app_0009` validation, `app_0010` normalization, `app_0011` provenance and `app_0012` finalization) explicitly with the existing `database.manage upgrade --history app --config ...` command before deploying this batch-inspection API and consumer. Startup never migrates or removes files. Configure `SYNCRAI_INTAKE_QUARANTINE_ROOT` as an existing absolute private directory writable by the API. Its ancestors must be real directories, not symlinks; on macOS use `/private/tmp/...` rather than `/tmp/...`. Intake returns a safe 503 if configuration or storage is unavailable; health and the sample diagnostic remain independent.
 
 `SYNCRAI_INTAKE_STORAGE_SLOTS` defaults to 20 (1–1000). Each retained attempt consumes one slot, conservatively reserving at most 50 MB of file bytes plus small metadata; admitted attempts retain their slot. This bounds simultaneous transfers and retained disk use. Capacity rejects with 503 `intake_capacity`. At least two full upload envelopes of free disk are required before opening an attempt. Expired temporary attempts release their slots only through explicit cleanup. Raising the slot count increases the operator's disk budget.
 
@@ -248,3 +248,56 @@ Verify with `backend/.venv/bin/python -m database.verify_provenance` from the ro
 The verifier uses only harness-owned disposable PostgreSQL. Downgrade is refused
 on ordinary targets and when provenance has downstream references; use a forward
 correction to preserve populated history. Roll back feature activation first.
+
+## Explicit owner intake finalization (027)
+
+Apply `app_0012` explicitly before deploying this API; startup never migrates.
+Current owner/reviewer WRITE memberships may POST
+`/api/v1/organizations/{organization_id}/batches/{batch_id}/finalize` with the
+owner cookie, trusted Origin, `X-CSRF-Token` and a new `Idempotency-Key`:
+
+```json
+{"included_document_ids":["11111111-1111-4111-8111-111111111111"],"excluded_document_ids":[]}
+```
+
+Use real admitted UUIDs from batch inspection. Both arrays are required, unique
+and disjoint; together they must cover every admitted document. At least one
+included document must have current successful `evidence-v1` validation. Only
+terminal security-failed documents can be explicitly excluded. Pending validation,
+omissions, invalid attestations and live initial transfers return 409
+`batch_not_ready`. Failed non-admitted uploads remain inspectable and recoverable
+but do not block a valid admitted inventory. Request JSON is bounded to 32 KiB
+and ten seconds. Duplicate/invalid UUIDs return 422; oversized bodies return 413.
+
+201 returns an immutable receipt with ID, batch ID, `ready` state, actor user ID,
+commit timestamp and canonical included/excluded arrays. Same organization/batch/
+key and equal sets return the identical receipt with 200, including after restart;
+array order does not affect equality. Changed sets return 409
+`idempotency_conflict`. Another key after finalization returns 409 `batch_closed`.
+Every attempt and replay rechecks current authority. Receipt, membership,
+document promotion, batch readiness and safe audit history commit together.
+The existing audit-events API exposes the attributable `batch_finalized` event.
+
+Finalization freezes ready membership. New uploads are refused before file
+staging, but admitted-upload replay still returns the exact original ordered
+mapping, including excluded documents. Batch GET adds nullable `finalization`;
+its included set defines ready evidence. Full intake inventory still includes
+excluded files and staging/failure/cleanup history. Exclusions do not delete files,
+change their original identities, grant content access or erase security failures.
+
+`ready` means intake finalized. Security-valid PDFs can still await extraction;
+TXT/normalization failures remain explicit. Finalization does not create cases,
+start analysis, confirm matches or authorize payment. All later original readers
+still verify private byte integrity; finalization neither moves files nor claims
+filesystem/database atomicity. Existing normalization consumers can finish after
+finalization. Legacy ready batches remain inspectable without invented receipts.
+
+Use the existing explicit cleanup command above for expired non-admitted attempts
+and replay temporary files. It retains all admitted originals, including exclusions;
+failed deletion is visible and retryable, and a crash after removal can be safely
+retried. No startup deletion or new unattended cleanup authority is introduced.
+
+Story 054 owns the New batch/progress/Batches/Evidence Library browser integration.
+Show real intake and normalization states and obtain explicit failed-file
+exclusion; the mock's fixed immediate analysis results are simulation mechanics.
+See [027 evidence](../tasks/xSyncrAI-027.md) and contract candidate 7.0.0.

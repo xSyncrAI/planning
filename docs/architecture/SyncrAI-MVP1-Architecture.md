@@ -341,3 +341,20 @@ source-processing timestamps, and unknown historical context remains unknown.
 See [intake audit/provenance](../../backend/INTAKE.md#intake-audit-and-field-provenance-026)
 for explicit adoption and scoped read APIs. Case revisions, PDF extraction and
 finalization remain separate workflows.
+
+### Owner intake finalization boundary (027)
+
+The organization-scoped batch `POST /{batch_id}/finalize` operation atomically
+publishes a durable receipt, included/excluded document disposition, included
+`finalized` states, batch `ready` state and safe actor-attributed audit history.
+Only current security-validated included documents enter ready membership;
+terminal security-failed exclusions retain originals and admission history.
+Ready membership comes from the receipt, not the batch's full admitted inventory.
+New uploads close at finalization; equal admitted-upload replay remains compatible.
+
+Intake readiness remains independent of normalization/extraction and business
+processing. Finalization creates no cases or analysis requests, and later readers
+still verify original integrity. It performs no filesystem writes or deletion.
+See [027 intake contract](../../backend/INTAKE.md#explicit-owner-intake-finalization-027)
+for request/retry/error semantics and explicit abandoned-attempt cleanup. Browser
+integration remains 054; client submission finalization remains a separate flow.

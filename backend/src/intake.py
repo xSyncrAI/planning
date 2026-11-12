@@ -47,6 +47,7 @@ def create(c, p, name):
 
 def inspect(c, p, bid):
     result = batch(c, p, bid, lock=False)
+    result["finalization"] = finalization_receipt(c, p, bid)
     result["intakes"] = []
     operations = c.execute(
         text(
@@ -150,7 +151,7 @@ def expire(c, p):
 
 
 def reserve(c, p, bid, key):
-    batch(c, p, bid)  # Batch lock serializes first reservation, including absence.
+    current = batch(c, p, bid)  # Serializes reservation with finalization.
     expire(c, p)
     args = dict(
         org=p.organization_id,
@@ -170,6 +171,8 @@ def reserve(c, p, bid, key):
         .first()
     )
     if op is None:
+        if current["state"] != "staging":
+            return dict(error="batch_closed")
         # Do not invent ordering/equality for pre-022 records.
         if c.scalar(
             text(
@@ -236,7 +239,9 @@ def fail(c, p, attempt, code):
 
 
 def admit(c, p, attempt, files, correlation):
-    batch(c, p, attempt["batch_id"])
+    current = batch(c, p, attempt["batch_id"])
+    if attempt["kind"] != "replay" and current["state"] != "staging":
+        raise AccessDenied(409, "batch_closed")
     op = (
         c.execute(
             text(
@@ -363,3 +368,52 @@ def admit(c, p, attempt, files, correlation):
         ),
     )
     return dict(occurrence_id=occ, document_ids=ids)
+
+
+def finalization_receipt(c, p, bid):
+    row = (
+        c.execute(
+            text(
+                "SELECT id,batch_id,user_id,created_at,payload FROM "
+                "app.batch_finalizations WHERE organization_id=:org AND batch_id=:bid"
+            ),
+            dict(org=p.organization_id, bid=batch_id(bid)),
+        )
+        .mappings()
+        .first()
+    )
+    if row is None:
+        return None
+    return dict(
+        id=row["id"],
+        batch_id=row["batch_id"],
+        user_id=row["user_id"],
+        created_at=row["created_at"],
+        state="ready",
+        **row["payload"],
+    )
+
+
+def finalize(c, p, bid, key, included, excluded, correlation):
+    batch(c, p, bid)
+    result = c.scalar(
+        text(
+            "SELECT app.finalize_owner_batch(:org,:bid,:key,"
+            "CAST(:included AS uuid[]),CAST(:excluded AS uuid[]),:correlation)"
+        ),
+        dict(
+            org=p.organization_id,
+            bid=batch_id(bid),
+            key=key,
+            included=included,
+            excluded=excluded,
+            correlation=UUID(str(correlation)),
+        ),
+    )
+    if "error" in result:
+        code = result["error"]
+        raise AccessDenied(
+            404 if code == "not_found" else 422 if code == "invalid_intake" else 409,
+            code,
+        )
+    return result
