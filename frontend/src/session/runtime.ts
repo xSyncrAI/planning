@@ -59,6 +59,7 @@ export function createSessionRuntime(store: AppStore = createAppStore(), client:
   const foreground = () => { if (document.visibilityState !== 'hidden') void check() }
   return {
     store, check, logout,
+    endSession() { clear(true); broadcast() },
     accountClient: client as ReturnType<typeof createSessionClient>,
     invalidateAfterReset() { clear(false); broadcast() },
     selectOrganization(id: string) { if (store.getState().session.profile?.memberships.some(m => m.organization_id === id)) { store.dispatch(w.select(id)); void check() } },

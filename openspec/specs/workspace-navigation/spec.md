@@ -7,7 +7,7 @@ Give teammates a locally runnable xSyncrAI workspace shell with consistent navig
 ## Requirements
 
 ### Requirement: Workspace destinations
-The shell SHALL identify the product as xSyncrAI and provide Overview (`/overview`), Review queue (`/review`), Batches (`/batches`), Client requests (`/clients`), Evidence library (`/evidence`), and Evaluation (`/evaluation`). After session and active-membership validation, each destination SHALL have a distinct heading and an indication that its business functionality is not implemented.
+The shell SHALL identify the product as xSyncrAI and provide Overview (`/overview`), Review queue (`/review`), Batches (`/batches`), Client requests (`/clients`), Evidence library (`/evidence`), and Evaluation (`/evaluation`). After session and active-membership validation, each destination SHALL have a distinct heading. Batches and Evidence library SHALL provide the delivered intake workspace, including /batches/{batch_id}; other destinations SHALL identify their unfinished business functionality until delivered by their owning stories.
 
 #### Scenario: Open the application root
 - **WHEN** a user opens `/`
@@ -16,6 +16,10 @@ The shell SHALL identify the product as xSyncrAI and provide Overview (`/overvie
 #### Scenario: Select a destination
 - **WHEN** a user activates any workspace navigation link
 - **THEN** a currently validated owner reaches that destination, and its URL, heading and current navigation link agree visually and programmatically
+
+#### Scenario: Delivered intake destinations
+- **WHEN** a validated reader opens /batches, /batches/{batch_id} or /evidence
+- **THEN** persisted scoped intake content replaces placeholders and direct links, refresh and history retain session gating
 
 ### Requirement: Predictable URL navigation
 Supported URLs SHALL work when opened directly or refreshed on the documented local development and preview servers. Browser back and forward SHALL restore the corresponding destination. Session checks SHALL gate private navigation. Unknown paths SHALL show an understandable not-found view with a guarded link back to Overview.
@@ -48,7 +52,7 @@ All workspace destinations SHALL remain reachable on desktop and narrow screens.
 - **THEN** they can open and dismiss the temporary menu, select destinations, and identify focus without a pointer
 
 ### Requirement: Honest scaffold presentation
-The shell SHALL identify itself as unfinished. Business placeholders SHALL NOT invent metrics, outcomes, identity, or successful business actions, nor imply uploads, approvals, or reconciliation work. Overview MAY provide a labeled Development connectivity panel; only a validated response for the current submission SHALL support a diagnostic success indication, never business completion or general service readiness.
+The shell SHALL distinguish delivered account/intake capabilities from unfinished business functionality. Business placeholders SHALL NOT invent metrics, outcomes, identity, or successful business actions, nor imply uploads, approvals, or reconciliation work. Overview MAY provide a labeled Development connectivity panel; only a validated response for the current submission SHALL support a diagnostic success indication, never business completion or general service readiness.
 
 #### Scenario: Inspect placeholder pages
 - **WHEN** a user visits any destination before business features are implemented
@@ -57,6 +61,10 @@ The shell SHALL identify itself as unfinished. Business placeholders SHALL NOT i
 #### Scenario: Diagnostic does not complete the product
 - **WHEN** the Development connectivity panel on authenticated Overview displays a successful result
 - **THEN** the business placeholder and unfinished-scaffold indication remain visible and no reconciliation or dependency-readiness claim is made, and diagnostic success alone never establishes authentication
+
+#### Scenario: Finalized intake is not reconciliation
+- **WHEN** a batch finalization receipt is displayed
+- **THEN** ready identifies intake completion only, with no invented cases, analysis, clearance or payment authority
 
 ### Requirement: Independent reproducible frontend
 The frontend SHALL start without the application API or workflow services; public diagnostics and safe session-error views SHALL remain available, but private workspace content SHALL require verified session context. It SHALL provide documented install, development, check, build, and local preview commands, a package lockfile, and a supported runtime declaration.
@@ -135,3 +143,6 @@ The shell SHALL follow the mock's navy navigation, warm neutral surfaces, terrac
 #### Scenario: Account versus business delivery
 - **WHEN** authenticated navigation works before the business-page stories
 - **THEN** current account context is real while business content remains explicitly unavailable, with no copied Acme/Jamie identity or synthetic reconciliation results
+#### Scenario: Mock adaptation for delivered intake
+- **WHEN** the user creates or inspects intake
+- **THEN** the mock-aligned layout uses real upload and validation feedback, View files and Inspect evidence actions, and explicit Finalize intake instead of sample processing or case outcomes

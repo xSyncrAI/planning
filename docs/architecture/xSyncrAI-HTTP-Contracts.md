@@ -201,3 +201,7 @@ It preserves all prior candidates; publication is not review approval. The
 [migration guide](../../backend/contracts/finalization-7.0.0.md) explains the
 explicit app_0012 prerequisite, canonical set retries, safe failed-file exclusion
 and closed-batch admission behavior. See the [intake guide](../../backend/INTAKE.md#explicit-owner-intake-finalization-027) for examples.
+
+### Intake collection candidate 7.1.0 (054)
+
+Adds authorized `GET /api/v1/organizations/{organization_id}/batches` and `GET /api/v1/organizations/{organization_id}/documents` with optional document `batch_id`, `limit` (1–100; default 25), and bounded continuation `cursor`. Each response contains `items` and nullable `next_cursor`. Current read authority, tenant filtering, no-store and safe metadata projections apply on every page. The [intake guide](../../backend/INTAKE.md#persistent-intake-browsing-054) owns pagination, metadata and error behavior. Existing mutation and original-content contracts are unchanged. The locally published synchronized candidate is additive and awaits review; publication is not acceptance evidence.

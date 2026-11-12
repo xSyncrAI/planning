@@ -1,0 +1,43 @@
+{
+  "artifacts": {
+    "application.openapi.json": {
+      "owner": "application-api",
+      "sha256": "0f21b845f3e96256929d41ef4b798fc2881fccd96ddfc26287509e033ff516af",
+      "status": "implemented"
+    },
+    "business-foundation.openapi.json": {
+      "owner": "application-api",
+      "sha256": "2c2a9c2fb21fe5c4c325c8622dc39da04bae5d1b8e460937233c3a19f69e77de",
+      "status": "planned"
+    },
+    "examples/citations.json": {
+      "owner": "application-api",
+      "sha256": "0a2be271b8a7ca512f1a21b472ce041f37fa683a352f3296cc5eb7c79963befe",
+      "status": "planned"
+    },
+    "examples/components.json": {
+      "owner": "application-api",
+      "sha256": "1f4be27309400241ea82bf382e335cf9613a4b3098eb38d58615a3c8a2b00a11",
+      "status": "planned"
+    },
+    "examples/intake-mapping.json": {
+      "owner": "application-api",
+      "sha256": "e5dee9f88cee047088d69c27c8aa32147cec223a3274c458ecd41eece56ca70a",
+      "status": "planned"
+    },
+    "examples/retries.json": {
+      "owner": "application-api",
+      "sha256": "2c55a2b4478f8fe50bbecce3964f4450c8d313bb4d751fa871ab23db405ed1a6",
+      "status": "planned"
+    },
+    "workflow.openapi.json": {
+      "owner": "workflow-api",
+      "sha256": "72e2d063f7a4c03b4ba69113e7a5a64a5c546f3968f05a32a82c3aa1c0521a21",
+      "status": "implemented"
+    }
+  },
+  "previous": "7.0.0",
+  "source_manifest_sha256": "2406910bf519de8c57f6b0775d130e17f1b324e9ce8a6d23253f31467d26bcad",
+  "state": "candidate",
+  "version": "7.1.0"
+}

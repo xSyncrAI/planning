@@ -9,6 +9,7 @@ import { theme } from '../theme/theme'
 import { workspaceRoutes } from './routes'
 import { RuntimeContext } from '../session/context'
 import { createSessionRuntime, type SessionRuntime } from '../session/runtime'
+import { IntakeWorkspace } from '../intake/Workspace'
 import { AccountPage } from '../account/AccountPage'
 import { accountTokens } from '../account/tokens'
 import { PublicPage, SessionBoundary } from '../session/SessionBoundary'
@@ -27,7 +28,8 @@ export function App({ runtime: supplied }: { runtime?: SessionRuntime }) {
       <Route path="/diagnostics" element={<PublicPage title="Development diagnostics"><Typography>Credential-free service connectivity. This does not run business reconciliation.</Typography><ConnectivityPanel /></PublicPage>} />
       <Route index element={<Navigate to="/overview" replace />} />
       <Route element={<SessionBoundary />}><Route element={<WorkspaceLayout />}>
-        {workspaceRoutes.map(route => <Route key={route.path} path={route.path} element={<><PlaceholderPage route={route} />{route.path === '/overview' && <ConnectivityPanel />}</>} />)}
+        {workspaceRoutes.map(route => <Route key={route.path} path={route.path} element={route.path === '/batches' ? <IntakeWorkspace kind="batches" /> : route.path === '/evidence' ? <IntakeWorkspace kind="evidence" /> : <><PlaceholderPage route={route} />{route.path === '/overview' && <ConnectivityPanel />}</>} />)}
+      <Route path="/batches/:batchId" element={<IntakeWorkspace kind="detail" />} />
       </Route></Route>
       <Route path="*" element={<PublicPage title="Page not found"><Typography>This destination is not part of the workspace.</Typography><Button component={Link} to="/overview" variant="outlined">Return to Overview</Button></PublicPage>} />
     </Routes>

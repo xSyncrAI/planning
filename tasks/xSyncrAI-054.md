@@ -1,0 +1,39 @@
+# xSyncrAI-054 — Build batches and evidence-library pages
+
+| Field | Value |
+| --- | --- |
+| Status | Done |
+| Owner | Unassigned |
+| Dependencies | [022](xSyncrAI-022.md), [023](xSyncrAI-023.md), [025](xSyncrAI-025.md): In Review; [027](xSyncrAI-027.md), [051](xSyncrAI-051.md): Done |
+| OpenSpec change | [build-batches-evidence-pages](../openspec/changes/archive/2026-11-12-build-batches-evidence-pages/proposal.md) |
+
+## Objective and confirmed scope
+
+Implements [054 acceptance](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-054--build-batches-and-evidence-library-pages) as persistent Batches, batch detail and Evidence library, including the missing authorized collection reads. On November 11, 2026 the user accepted Create batch → Upload → Monitor validation → Finalize intake → Browse/open evidence, adapting the mock's sample-run/case actions to real intake actions. Ready means finalized intake, with explicit terminal-failure exclusions and retained history; no case or reconciliation outcomes are fabricated.
+
+Relevant reference flows: [mock Batches, New batch/progress and Evidence library](../mocks/index.html), [walkthrough](../mocks/README.md). Existing mutation/content security and normalization boundaries remain authoritative. See [design](../openspec/changes/archive/2026-11-12-build-batches-evidence-pages/design.md), [spec deltas](../openspec/changes/archive/2026-11-12-build-batches-evidence-pages/specs/) and [implementation checklist](../openspec/changes/archive/2026-11-12-build-batches-evidence-pages/tasks.md) for details rather than duplicating contracts here.
+
+## Verification
+
+Executed November 12, 2026 against synthetic data and harness-owned disposable targets:
+
+- Backend `make -C backend check POETRY=.venv/bin/poetry`: lint/format, 361 tests and local contracts passed; 10 platform-specific skips on macOS. Scanner socket tests passed after rerunning with localhost permission.
+- Frontend `npm run check`: typecheck, lint, 94 component/session/API tests and local contract checks passed. Intake coverage includes ordered same-name upload retry, malformed responses, explicit exclusion, proof/session errors, stale scope disposal, viewer controls, hidden-page polling and safe content handling. `npm run build` passed; Vite reports a roughly 626 kB main chunk advisory.
+- `backend/.venv/bin/python -m database.verify_collections`: scoped pagination/cursor/filter bounds, equal-time ordering, existing read grants/RLS, admitted-only records, bounded query plan and reconnect persistence passed. No migration, new grant or backfill was needed.
+- `database.verify_finalization`: existing acceptance plus real HTTP owner/reviewer/viewer collection reads and included/excluded membership passed. `database.verify_intake` and `database.verify_content` passed their upload/retry/revocation, exact-byte/integrity, scope and resource-lifecycle regressions.
+- `backend/.venv/bin/python scripts/contracts.py check`: synchronized additive candidate 7.1.0 passed; immutable historical snapshots are preserved. Candidate publication is not review approval.
+- `backend/.venv/bin/python -m scripts.verify_intake_workspace`: real browser/ClamAV/Linux-parser flow passed create/upload, interrupted scanner availability/recovery, mixed validation, explicit exclusion/finalization, reload persistence, inert email preview, CSV download, foreign denial, real sign-out cleanup and viewer read-only inspection. The final expanded run also passed verified PDF preview, keyboard file selection, visible scanner-unavailable feedback/recovery and disposal of a held real content response across an organization switch. All owned test resources were removed.
+
+## Review and limitations
+
+The user-approved mock adaptation uses intake actions and real persisted state; no case/analysis/clearance outcomes are fabricated. [Design](../openspec/changes/archive/2026-11-12-build-batches-evidence-pages/design.md) owns retry, content lifecycle and API decisions. All 15 [implementation tasks](../openspec/changes/archive/2026-11-12-build-batches-evidence-pages/tasks.md) are complete. [Desktop and 390-pixel screenshots](evidence/xSyncrAI-054/README.md) were visually inspected; controls remain readable without horizontal overflow. Strict OpenSpec validation, backlog consistency, local target/anchor checks and git diff --check passed. The delivered change was archived at the user’s request after the recorded acceptance checks.
+
+The 022/023/025 prerequisite review states remain unchanged. Persistent developer databases were not migrated or reset. No deployment, commit or push occurred. Sync and archive results are recorded below; contract candidate review/publication state is unchanged.
+
+## Specification sync and archival
+
+On November 12, 2026 the user requested specification sync and archival after delivery. Synced three collection requirements into [owner-evidence-intake](../openspec/specs/owner-evidence-intake/spec.md), created [owner-intake-workspace](../openspec/specs/owner-intake-workspace/spec.md) with eight requirements, and merged three [workspace-navigation](../openspec/specs/workspace-navigation/spec.md) requirements. Existing purposes, unrelated requirements and prior scenarios were preserved; every delta block was compared against its maintained counterpart before archival.
+
+All 28 maintained specs passed standard validation. Strict validation passed for the change and both intake capabilities. The navigation destination requirement retains a nonblocking length warning (>500 characters); its approved content was preserved rather than split during sync. All four artifacts and 15 implementation tasks were complete.
+
+Archived artifacts and visual/verification evidence are retained at the links above. Story/task/index are Done based on delivered acceptance evidence and the explicit archival request; prerequisite review statuses are unchanged. Archive links, active-change inventory, backlog consistency and local diff/link checks were verified. No further workflow was started.

@@ -301,3 +301,22 @@ Story 054 owns the New batch/progress/Batches/Evidence Library browser integrati
 Show real intake and normalization states and obtain explicit failed-file
 exclusion; the mock's fixed immediate analysis results are simulation mechanics.
 See [027 evidence](../tasks/xSyncrAI-027.md) and contract candidate 7.0.0.
+
+## Persistent intake browsing (054)
+
+Authorized owners, reviewers and viewers can use:
+
+- `GET /api/v1/organizations/{organization_id}/batches`
+- `GET /api/v1/organizations/{organization_id}/documents?batch_id={batch_id}` (batch filter optional)
+
+Both return `{items, next_cursor}` with a default page size of 25; `limit` accepts 1–100. Follow the returned `cursor` without interpreting it. Ordering is descending creation time/UUID; pages are not a frozen snapshot. Refresh begins a new traversal. Cursors are bounded and bound to collection, organization and filter; invalid/scope-mismatched input returns 422. Foreign/missing batch filters both return 404. Every page reauthorizes current read access and returns no-store correlated responses.
+
+Batch rows include identity, organization, name, state and creation time. Document rows include admitted identity, batch/occurrence/ordinal, filename/media declaration/byte count, safe security and normalization summaries, and `unfinalized`/`included`/`excluded` disposition. Failed and excluded admitted files remain visible; non-admitted temporary transfers appear only in batch inspection. Collection metadata grants no content authority. Continue to use the content endpoint for safe original access and the detail endpoint for attempt history and finalization receipts.
+
+The React `/batches`, `/batches/{batch_id}` and `/evidence?batch_id={batch_id}` pages use these APIs. Intake finalized means admission is closed with a retained receipt; it does not start reconciliation. No new table, grant or backfill is required: collection queries use current application SELECT authority and organization indexes. Verify with `backend/.venv/bin/python -m database.verify_collections` on a harness-owned disposable database, and the collection assertions in `database.verify_finalization`.
+
+For example, an empty library returns `{"items":[],"next_cursor":null}`. A batch page has this shape (synthetic identifiers):
+
+```json
+{"items":[{"id":"30000000-0000-4000-8000-000000000001","organization_id":"20000000-0000-4000-8000-000000000001","name":"Synthetic intake","state":"staging","created_at":"2026-11-12T00:00:00Z"}],"next_cursor":null}
+```

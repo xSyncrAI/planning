@@ -486,6 +486,31 @@ def run(cluster):
                         res.status_code,
                         res.text,
                     )
+                # Collection reads reauthorize owner/reviewer/viewer independently.
+                collection_base = f"/api/v1/organizations/{org4}"
+                for role in ("owner", "reviewer", "viewer"):
+                    with cluster.admin() as c:
+                        c.execute(
+                            "UPDATE app.memberships SET role=%s WHERE user_id=%s "
+                            "AND organization_id=%s",
+                            (role, user, org4),
+                        )
+                    listed = client.get(collection_base + "/batches?limit=1")
+                    assert listed.status_code == 200, listed.text
+                    docs = client.get(collection_base + f"/documents?batch_id={batch4}")
+                    assert docs.status_code == 200, docs.text
+                    assert docs.json()["items"][0]["disposition"] == "included"
+                    assert "storage_key" not in docs.text
+                    unknown = client.get(
+                        collection_base + f"/documents?batch_id={uuid4()}"
+                    )
+                    assert unknown.status_code == 404
+                with cluster.admin() as c:
+                    c.execute(
+                        "UPDATE app.memberships SET role='owner' WHERE user_id=%s AND"
+                        " organization_id=%s",
+                        (user, org4),
+                    )
                 saved = res.json()
                 assert (
                     client.post(url + "/finalize", json=body, headers=headers).json()
@@ -563,6 +588,15 @@ def run(cluster):
                     headers=headers,
                 )
                 assert done.status_code == 201, done.text
+                collection = client.get(
+                    collection_base + f"/documents?batch_id={real_batch}"
+                )
+                assert collection.status_code == 200, collection.text
+                membership = {
+                    d["id"]: d["disposition"] for d in collection.json()["items"]
+                }
+                assert membership == {good: "included", rejected: "excluded"}
+
                 replay = client.post(
                     real_url + "/documents", files=upload_files, headers=upload_headers
                 )
