@@ -329,3 +329,15 @@ interpretations and source references; matching and workflow analysis remain
 separate. See the task's verification record for delivery status and the
 [intake guide](../../backend/INTAKE.md#structured-normalization-024) for
 adapter profiles, capacities and failure semantics.
+
+### Intake provenance publication
+
+The application links each retained normalization reference to immutable field
+provenance, including malformed/unmapped rows and email-only metadata. Publication
+and its audit lineage share the producer transaction. Deterministic parsing uses
+explicit method/adapter/schema versions and non-probabilistic uncertainty; it
+confers no business authority. Recording timestamps remain distinct from known
+source-processing timestamps, and unknown historical context remains unknown.
+See [intake audit/provenance](../../backend/INTAKE.md#intake-audit-and-field-provenance-026)
+for explicit adoption and scoped read APIs. Case revisions, PDF extraction and
+finalization remain separate workflows.

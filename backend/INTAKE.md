@@ -197,3 +197,54 @@ unique Compose project, runs real ClamAV validation and independent normalizatio
 retrieves all source profiles, checks tenant/malware denial and restart/tampering,
 and removes only its own project resources. Neither migrates developer data.
 See [025 delivery record](../tasks/xSyncrAI-025.md) for executed results and limits.
+
+## Intake audit and field provenance (026)
+
+Apply `app_0011` explicitly using the database migration target profile, with
+validation/normalization consumers paused during adoption. Run from the root:
+
+```bash
+backend/.venv/bin/python -m database.manage upgrade --config /private/path/target.json --history app
+backend/.venv/bin/python -m database.provenance_backfill --config /private/path/target.json --batch-size 100
+```
+
+The second command requires the migration capability, commits bounded batches and
+can be interrupted and resumed. Repeating it reports zero adopted rows when
+complete. It reads retained database references, never original private files.
+Do not enable consumers or provenance inspection until adoption completes.
+No startup migration/backfill runs. Persistent target upgrades are operator actions.
+
+New references publish immutable `field_provenance` inside the normalization
+transaction. CSV records/columns and EML canonical Unicode offsets retain exact
+cited text. Unmapped rows and email metadata have explicit reference targets;
+no business identity is invented. Method is `deterministic_adapter` version `1`,
+with actual adapter/schema versions and uncertainty `not_applicable`, without a
+confidence score. Findings remain associated through source/normalization context.
+`created_at` is the provenance recording time; `source_processed_at` records known
+processing context. Historical event attribution that cannot be recovered stays
+`legacy_unknown`; old events and evidence are not rewritten.
+
+Authenticated owner/reviewer/viewer read routes:
+
+- `GET /api/v1/organizations/{organization_id}/batches/{batch_id}/audit-events`
+- `GET /api/v1/organizations/{organization_id}/documents/{document_id}/provenance`
+
+See [candidate 6.2.0 examples](contracts/provenance-6.2.0.md) for response fields and errors.
+Each returns `availability`, safe `reason`, `items` and `next_cursor`, with no-store.
+Use `limit` (default 50, range 1–100) and the returned opaque `cursor` for the next
+page. Every page reauthorizes. Pages capture an upper timestamp/ID boundary and
+use keyset ordering. Citation fragments include code-point start/end, total raw
+and normalized lengths and `complete`; concatenate fragments of each provenance
+ID to recover exact text. Each serialized page stays below 1 MiB. Deferred PDF
+has no fabricated fields; security-ineligible documents return no raw citations.
+Missing adoption returns 503. These database-only reads do not open original files.
+
+Audit metadata contains only allowlisted IDs, safe reason codes and counts;
+credentials, storage paths and raw evidence are excluded. Actor identities remain
+separate from service processing identities. Inspection does not finalize intake,
+create a case or authorize business outcomes. UI remains a later story.
+
+Verify with `backend/.venv/bin/python -m database.verify_provenance` from the root.
+The verifier uses only harness-owned disposable PostgreSQL. Downgrade is refused
+on ordinary targets and when provenance has downstream references; use a forward
+correction to preserve populated history. Roll back feature activation first.

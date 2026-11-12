@@ -159,3 +159,14 @@ Admission row locking uses column-level `UPDATE(id)` only for the non-login
 helper owner, with an UPDATE policy whose `WITH CHECK (false)` forbids actual
 mutation. The focused verifier proves both successful fenced publication and
 rejected admission updates. Runtime roles gain no admission-update privileges.
+
+### Intake provenance revision app_0011
+
+The explicit app migration adds reference-targeted immutable field provenance and
+tenant event lineage. Existing constraints remain in force for legacy producers.
+Pause consumers, upgrade explicitly, and run the bounded resumable
+`database.provenance_backfill` command with migration credentials before enabling
+inspection. See [026 deployment and API guide](../backend/INTAKE.md#intake-audit-and-field-provenance-026).
+`backend/.venv/bin/python -m database.verify_provenance` verifies disposable
+populated upgrade/adoption/publication and guarded downgrade/re-upgrade. Ordinary
+populated rollback uses a forward correction, preserving audit and citations.

@@ -19,7 +19,7 @@ COPY backend/alembic.ini ./backend/
 COPY backend/migrations ./backend/migrations
 COPY agentic-workflow/alembic.ini ./agentic-workflow/
 COPY agentic-workflow/migrations ./agentic-workflow/migrations
-COPY database/__init__.py database/manage.py database/settings.py database/provision.py ./database/
+COPY database/__init__.py database/manage.py database/settings.py database/provision.py database/provenance_backfill.py ./database/
 COPY database/evaluation ./database/evaluation
 COPY localdev ./localdev
 ENTRYPOINT ["python", "-m", "localdev.manage"]
@@ -34,4 +34,4 @@ CMD ["python", "-m", "pytest", "tests/test_evidence_validation.py", "-q"]
 FROM validation-test AS validation-check
 RUN useradd --uid 10001 --create-home app
 USER app
-RUN python -m pytest tests/test_evidence_validation.py tests/test_structured_evidence.py tests/test_normalization_parser.py tests/test_evidence_normalization.py tests/test_evidence_content.py -q -p no:cacheprovider
+RUN python -m pytest tests/test_evidence_validation.py tests/test_structured_evidence.py tests/test_normalization_parser.py tests/test_evidence_normalization.py tests/test_evidence_content.py tests/test_intake_provenance.py -q -p no:cacheprovider

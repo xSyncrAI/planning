@@ -12,7 +12,7 @@ from scripts.verify_normalization_demo import csv_file
 from scripts.verify_validation_demo import owner, wait_for
 
 
-def exercise(project):
+def exercise(project, inspection=None):
     base = f"http://127.0.0.1:{project.ports['API']}"
     wait_for(
         "real scanner and parser ready",
@@ -37,7 +37,9 @@ def exercise(project):
                     "supplier_id": "S-025",
                     "supplier_name": "Synthetic Supplier",
                     "email_domain": "example.test",
-                    "remit_to_address": "Synthetic address",
+                    "remit_to_address": (
+                        "漢😀" * 9000 if inspection is not None else "Synthetic address"
+                    ),
                 }
             ],
         )
@@ -125,11 +127,15 @@ def exercise(project):
             states == ["deferred", "failed", "succeeded", "failed", "succeeded"],
             "PDF deferred, TXT unsupported, EML/CSV normalized and invalid CSV mapping preserved",
         )
+        if inspection is not None:
+            inspection(project, client, foreign, path, fpath, batch, ids)
         project.compose("restart", "api")
         wait_for(
             "retrieval persists across restart",
             lambda: client.get(prefix + ids[0] + "/content").status_code == 200,
         )
+        if inspection is not None:
+            inspection(project, client, foreign, path, fpath, batch, ids)
         with project.db() as c:
             key = c.execute(
                 "SELECT storage_key FROM app.documents WHERE id=%s", (ids[1],)

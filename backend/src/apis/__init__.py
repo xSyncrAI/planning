@@ -12,6 +12,7 @@ from src.apis.demo import router as demo_router
 from src.apis.evidence_content import router as content_router
 from src.apis.health import router as health_router
 from src.apis.intake import router as intake_router
+from src.apis.intake_provenance import router as provenance_router
 from src.authorization import BusinessRuntime
 from src.config import Settings
 from src.evidence_content import ContentRuntime
@@ -73,6 +74,7 @@ def create_app(
     app.include_router(account_router)
     app.include_router(intake_router)
     app.include_router(content_router)
+    app.include_router(provenance_router)
     app.include_router(health_router)
     app.include_router(demo_router)
     install_policy(app)

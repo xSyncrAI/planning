@@ -429,7 +429,7 @@
       "type": "Story",
       "scope": "Core",
       "priority": "P0",
-      "status": "To Do",
+      "status": "In Review",
       "assignee": "Unassigned",
       "estimate": "Unestimated",
       "depends_on": [
