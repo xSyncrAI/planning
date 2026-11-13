@@ -1,0 +1,161 @@
+from types import SimpleNamespace
+from uuid import uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+from starlette.datastructures import QueryParams
+
+from src.apis import create_app
+from src.authorization import AccessDenied
+from src.case_inspection import cursor, encode, query, state
+from src.config import Settings
+
+
+def request(value=""):
+    return SimpleNamespace(query_params=QueryParams(value))
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "limit=0",
+        "limit=101",
+        "limit=+1",
+        "limit=1&limit=2",
+        "extra=x",
+        "q=" + ("a" * 201),
+        "cursor=",
+        "type=unknown",
+        "status=clear",
+        "batch_id=bad",
+        "offset=2",
+    ],
+)
+def test_invalid_query(value):
+    with pytest.raises(AccessDenied) as e:
+        query(request(value), filters=True)
+    assert e.value.status == 422
+
+
+def test_cursor_binding_and_revision():
+    binding = ["org", "case", "lines"]
+    token = encode([1, binding, ["revision", 1], ["id"]])
+    assert cursor(token, binding, ["revision", 1]) == ["id"]
+    with pytest.raises(AccessDenied) as e:
+        cursor(token, ["other"], ["revision", 1])
+    assert e.value.status == 422
+    with pytest.raises(AccessDenied) as e:
+        cursor(token, binding, ["revision", 2])
+    assert e.value.status == 409
+
+
+@pytest.mark.parametrize(
+    "accepted,stale,rejected,processing,expected",
+    [
+        (None, False, False, "not_started", "pending"),
+        ("auto_cleared", False, False, "failed", "auto_cleared"),
+        ("auto_cleared", True, False, "completed", None),
+        ("auto_cleared", True, True, "completed", "rejected"),
+    ],
+)
+def test_shared_state(accepted, stale, rejected, processing, expected):
+    value = state(
+        dict(
+            id=uuid4(),
+            version=2,
+            input_revision=3,
+            accepted_result_id=uuid4() if accepted else None,
+            last_accepted_outcome=accepted,
+            accepted_is_stale=stale,
+            rejected_at=rejected,
+            processing=processing,
+        )
+    )
+    assert value["current_outcome"] == expected
+    assert value["can_close"] == (expected == "auto_cleared")
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    [
+        "",
+        "/" + str(uuid4()),
+        "/" + str(uuid4()) + "/lines",
+        "/" + str(uuid4()) + "/values/checks/" + str(uuid4()),
+    ],
+)
+def test_http_denial_and_unavailability(suffix):
+    app = create_app(Settings(_env_file=None, account_local_http=True))
+    url = f"/api/v1/organizations/{uuid4()}/cases" + suffix
+    with TestClient(app) as client:
+        assert client.get(url).status_code == 401
+        client.cookies.set("xs_owner_local", "a" * 43)
+        r = client.get(url)
+        assert r.status_code == 503 and r.headers["cache-control"] == "no-store"
+        assert "persistence" not in r.text
+
+
+def test_openapi_case_contract():
+    schema = create_app(Settings(_env_file=None)).openapi()
+    paths = schema["paths"]
+    base = "/api/v1/organizations/{organization_id}/cases"
+    assert len([p for p in paths if p.startswith(base)]) == 9
+    assert paths[base]["get"]["security"] == [{"OwnerCookie": []}]
+    assert (
+        schema["components"]["schemas"]["Page_CaseRow_"]["properties"]["items"][
+            "maxItems"
+        ]
+        == 100
+    )
+
+
+@pytest.mark.parametrize("key", [[[], []], [None, None], [{}, {}], ["bad", "bad"]])
+def test_adversarial_list_cursor(key):
+    from src.case_inspection import list_cases
+
+    org = uuid4()
+    token = encode([1, [str(org), "cases", {}], None, key])
+    with pytest.raises(AccessDenied) as error:
+        list_cases(
+            request("cursor=" + token), None, SimpleNamespace(organization_id=org)
+        )
+    assert error.value.status == 422
+
+
+def test_serialized_page_guard():
+    from src.apis.cases import response
+    from src.case_models import CaseRow, Page
+
+    row = dict(
+        id=uuid4(),
+        organization_id=uuid4(),
+        batch_id=uuid4(),
+        source_record_id=uuid4(),
+        document_id=uuid4(),
+        created_at="2026-11-12T00:00:00Z",
+        business_pack_id="procure_to_pay",
+        pack_version="1",
+        input_revision="1",
+        version="1",
+        state=dict(
+            processing="not_started",
+            analysis_freshness=None,
+            current_outcome="pending",
+            last_accepted_outcome=None,
+            can_close=False,
+        ),
+        status="pending",
+        invoice_number="INV-1",
+        supplier_id="SUP-1",
+        supplier_name="語" * 4096,
+        po_number="PO-1",
+        invoice_total="4200.01",
+        currency="USD",
+    )
+    with pytest.raises(AccessDenied) as error:
+        response(
+            Page[CaseRow], dict(items=[row] * 100, next_cursor=None, next_url=None)
+        )
+    assert error.value.status == 503
+    result = response(Page[CaseRow], dict(items=[row], next_cursor=None, next_url=None))
+    assert result.status_code == 200 and len(result.body) < 1024 * 1024

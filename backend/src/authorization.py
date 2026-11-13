@@ -59,11 +59,21 @@ class BusinessStore:
         self.engine.dispose()
 
     def run(
-        self, secret, organization_id, permission, proof, operation, *, deadline=None
+        self,
+        secret,
+        organization_id,
+        permission,
+        proof,
+        operation,
+        *,
+        deadline=None,
+        read_snapshot=False,
     ):
         if permission not in Permission:
             raise AccessDenied(403, "forbidden")
-        with transaction(self.engine, self.settings, deadline=deadline) as connection:
+        with transaction(
+            self.engine, self.settings, deadline=deadline, read_snapshot=read_snapshot
+        ) as connection:
             result = connection.scalar(
                 text(
                     "SELECT app.authorize_business(:session,CAST(:org AS uuid),"
@@ -117,6 +127,7 @@ class OwnerRouter(APIRouter):
         methods,
         transfer=None,
         resource=None,
+        read_snapshot=False,
         **route_options,
     ):
         permission = Permission(permission)
@@ -170,6 +181,7 @@ class OwnerRouter(APIRouter):
                             permission,
                             proof,
                             callback,
+                            **({"read_snapshot": True} if read_snapshot else {}),
                         )
 
                     async def run(callback):

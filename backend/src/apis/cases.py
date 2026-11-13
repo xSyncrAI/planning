@@ -1,0 +1,157 @@
+"""Organization-scoped persistent case inspection endpoints."""
+
+from fastapi.encoders import jsonable_encoder
+from starlette.responses import JSONResponse
+
+from src import case_inspection as service
+from src.apis.intake_provenance import contract
+from src.authorization import AccessDenied, OwnerRouter
+from src.case_models import (
+    CaseErrorEnvelope,
+    CaseRow,
+    Check,
+    Citation,
+    Detail,
+    Event,
+    Evidence,
+    Fragment,
+    Line,
+    Page,
+    Participation,
+)
+
+router = OwnerRouter(
+    prefix="/api/v1/organizations/{organization_id}/cases", tags=["Cases"]
+)
+ERRORS = {
+    status: {"model": CaseErrorEnvelope} for status in (401, 403, 404, 409, 422, 503)
+}
+MODELS = dict(
+    lines=Line,
+    checks=Check,
+    evidence=Evidence,
+    history=Event,
+    participations=Participation,
+    citations=Citation,
+)
+
+
+def response(model, value):
+    data = model.model_validate(value).model_dump(mode="json")
+    encoded = JSONResponse(jsonable_encoder(data))
+    if len(encoded.body) > 1024 * 1024:
+        raise AccessDenied(503, "dependency_unavailable")
+    return encoded
+
+
+def options(model, resource="case_id"):
+    extra = contract(resource)
+    for param in extra["parameters"]:
+        if param["name"] == "limit":
+            param["schema"]["default"] = 25
+        if param["name"] == "cursor":
+            param["schema"]["maxLength"] = 4096
+    return dict(
+        permission="read",
+        methods=["GET"],
+        read_snapshot=True,
+        response_model=model,
+        responses=ERRORS,
+        openapi_extra=extra,
+    )
+
+
+list_options = options(Page[CaseRow], "organization_id")
+list_options["openapi_extra"]["parameters"] = [
+    p for i, p in enumerate(list_options["openapi_extra"]["parameters"]) if i != 1
+]
+for name in ("status", "type", "supplier_id", "batch_id", "q"):
+    schema = {"type": "string"}
+    if name == "status":
+        schema["enum"] = list(service.Status.__args__)
+    elif name == "type":
+        schema["enum"] = list(service.IssueType.__args__)
+    elif name == "batch_id":
+        schema["format"] = "uuid"
+    else:
+        schema["maxLength"] = 200 if name == "q" else 2048
+    list_options["openapi_extra"]["parameters"].append(
+        dict(name=name, **{"in": "query"}, schema=schema)
+    )
+
+
+@router.operation("", **list_options)
+def case_list(request, c, p):
+    return response(Page[CaseRow], service.list_cases(request, c, p))
+
+
+detail_options = options(Detail)
+detail_options["openapi_extra"]["parameters"] = [
+    p for p in detail_options["openapi_extra"]["parameters"] if p["in"] == "path"
+]
+
+
+@router.operation("/{case_id}", **detail_options)
+def case_detail(request, c, p):
+    return response(
+        Detail,
+        service.detail(
+            request, c, p, service.identifier(request.path_params["case_id"])
+        ),
+    )
+
+
+def register(kind, model):
+    def read(request, c, p):
+        row = service.get_case(c, p, service.identifier(request.path_params["case_id"]))
+        return response(Page[model], service.collection(request, c, p, row, kind))
+
+    read.__name__ = "case_" + kind
+    router.operation("/{case_id}/" + kind, **options(Page[model]))(read)
+
+
+for kind, model in MODELS.items():
+    register(kind, model)
+
+
+fragment_options = options(Fragment)
+fragment_options["openapi_extra"]["parameters"] = [
+    p for p in fragment_options["openapi_extra"]["parameters"] if p["in"] == "path"
+] + [
+    dict(
+        name="kind",
+        **{"in": "path"},
+        required=True,
+        schema=dict(
+            type="string",
+            enum=["revisions", "lines", "checks", "shared", "decisions", "citations"],
+        ),
+    ),
+    dict(
+        name="value_id",
+        **{"in": "path"},
+        required=True,
+        schema=dict(type="string", format="uuid"),
+    ),
+    dict(
+        name="offset",
+        **{"in": "query"},
+        schema=dict(type="integer", minimum=0, maximum=2147483647, default=0),
+    ),
+]
+
+
+@router.operation("/{case_id}/values/{kind}/{value_id}", **fragment_options)
+def case_value(request, c, p):
+    row = service.get_case(c, p, service.identifier(request.path_params["case_id"]))
+    return response(
+        Fragment,
+        service.fragment(
+            request,
+            c,
+            p,
+            row,
+            request.path_params["kind"],
+            service.identifier(request.path_params["value_id"]),
+        ),
+    )

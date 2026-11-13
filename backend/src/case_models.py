@@ -1,0 +1,209 @@
+"""Bounded public case inspection contracts; unknowns stay explicit."""
+
+from datetime import date, datetime
+from typing import Annotated, Generic, Literal, TypeVar
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+Text = Annotated[str, Field(max_length=4096)]
+Token = Annotated[str, Field(max_length=4096)]
+Status = Literal[
+    "pending",
+    "awaiting_review",
+    "awaiting_information",
+    "auto_cleared",
+    "human_resolved",
+    "rejected",
+    "stale",
+]
+IssueType = Literal[
+    "price",
+    "quantity",
+    "missing",
+    "duplicate",
+    "extraction",
+    "unsupported",
+    "processing",
+]
+
+
+class Public(BaseModel):
+    """Whitelist public fields even when database projections grow."""
+
+
+class State(Public):
+    processing: Literal["not_started", "queued", "running", "completed", "failed"]
+    analysis_freshness: Literal["current", "stale"] | None
+    current_outcome: (
+        Literal[
+            "pending", "awaiting_review", "auto_cleared", "human_resolved", "rejected"
+        ]
+        | None
+    )
+    last_accepted_outcome: (
+        Literal["pending", "awaiting_review", "auto_cleared", "human_resolved"] | None
+    )
+    can_close: bool
+
+
+class CaseRow(Public):
+    id: UUID
+    organization_id: UUID
+    batch_id: UUID
+    source_record_id: UUID
+    document_id: UUID
+    created_at: datetime
+    business_pack_id: Text
+    pack_version: Text
+    input_revision: str = Field(pattern=r"^[1-9][0-9]*$", max_length=19)
+    version: str = Field(pattern=r"^[1-9][0-9]*$", max_length=19)
+    state: State
+    status: Status
+    invoice_number: Text | None
+    supplier_id: Text | None
+    supplier_name: Text | None
+    po_number: Text | None
+    invoice_total: Text | None
+    currency: Text | None
+    discrepancy: Text | None = None
+
+
+T = TypeVar("T")
+
+
+class PageContext(Public):
+    input_revision: str
+    case_version: str
+    accepted_result_id: UUID | None
+    analysis_current: bool
+
+
+class Page(Public, Generic[T]):
+    context: PageContext | None = None
+    items: list[T] = Field(max_length=100)
+    next_cursor: Token | None
+    next_url: Token | None
+
+
+class Line(Public):
+    id: UUID
+    line_id: UUID
+    line_number: int | None
+    po_line_number: int | None
+    item_code: Text | None
+    quantity: Text | None
+    unit: Text | None
+    unit_price: Text | None
+    line_amount: Text | None
+    classifications_url: Token
+
+
+class Check(Public):
+    id: UUID
+    line_id: UUID | None
+    shared: bool
+    check_type: Text
+    execution_state: Literal["not_run", "pending", "processing_failed", "completed"]
+    result: Literal["pass", "fail", "unable_to_evaluate", "not_applicable"] | None
+    reason_code: Text | None
+    issue_category: Literal["business", "input", "unsupported"] | None
+    compared_values_url: Token
+    citations_url: Token
+
+
+class Evidence(Public):
+    id: UUID
+    state: Literal["candidate", "confirmed", "rejected", "source"]
+    method: Text | None
+    document_id: UUID
+    source_record_id: UUID
+    content_url: Token
+    provenance_url: Token
+
+
+class Event(Public):
+    id: UUID
+    created_at: datetime
+    event_type: Text
+    actor_id: UUID | None
+    request_id: UUID | None
+    decision_id: UUID | None
+    decision_kind: Literal["resolve", "reject", "request_more"] | None
+    rationale_url: Token | None
+
+
+class Participation(Public):
+    id: UUID
+    shared_check_id: UUID
+    line_id: UUID
+    demand_class: Literal["confirmed", "potential", "unbounded"]
+    quantity: Text | None
+
+
+class Citation(Public):
+    id: UUID
+    document_id: UUID | None
+    field_path: Text
+    location_kind: Literal["csv", "pdf", "eml_header", "eml_body", "derived"]
+    record_number: int | None
+    column_name: Text | None
+    page: int | None
+    header_name: Text | None
+    char_start: int | None
+    char_end: int | None
+    method: Text
+    text_url: Token
+    document_provenance_url: Token | None
+
+
+class Fragment(Public):
+    text: str = Field(max_length=4096)
+    offset: int = Field(ge=0)
+    next_offset: int | None
+    next_url: Token | None
+    encoding: Literal["text", "json"]
+
+
+class Analysis(Public):
+    id: UUID
+    request_id: UUID
+    disposition: Literal["accepted", "historical", "invalid"]
+    model_version: Text | None
+    prompt_version: Text | None
+    graph_version: Text | None
+    current: bool
+
+
+class Detail(CaseRow):
+    revision_id: UUID
+    invoice_date: date | None
+    remit_to_address: Text | None
+    tax: Text | None
+    shipping: Text | None
+    discount: Text | None
+    classifications_url: Token
+    accepted_analysis: Analysis | None
+    lines: Page[Line]
+    checks: Page[Check]
+    evidence: Page[Evidence]
+    history: Page[Event]
+    participations_url: Token
+    citations_url: Token
+
+
+class CaseError(Public):
+    code: Literal[
+        "unauthenticated",
+        "forbidden",
+        "not_found",
+        "version_conflict",
+        "invalid_case_query",
+        "dependency_unavailable",
+    ]
+    correlation_id: UUID
+    details: list[dict] = Field(max_length=0)
+
+
+class CaseErrorEnvelope(Public):
+    error: CaseError

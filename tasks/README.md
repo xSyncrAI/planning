@@ -61,6 +61,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-025](xSyncrAI-025.md) | Serve scoped evidence safely | In Review | Unassigned |
 | [xSyncrAI-026](xSyncrAI-026.md) | Record intake audit and field provenance | In Review | Unassigned |
 | [xSyncrAI-027](xSyncrAI-027.md) | Finalize intake and recover partial uploads | Done | Unassigned |
+| [xSyncrAI-036](xSyncrAI-036.md) | Implement case list and detail APIs | In Review | Unassigned |
 | [xSyncrAI-051](xSyncrAI-051.md) | Build the authenticated Material UI shell | Done | Unassigned |
 | [xSyncrAI-052](xSyncrAI-052.md) | [Build account and organization onboarding pages](../openspec/changes/archive/2026-11-05-build-owner-account-pages/proposal.md) | Done | Unassigned |
 | [xSyncrAI-054](xSyncrAI-054.md) | Build batches and evidence-library pages | Done | Unassigned |

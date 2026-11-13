@@ -53,13 +53,17 @@ def make_engine(settings):
 
 
 @contextmanager
-def transaction(engine, settings, *, deadline=None, **scope):
+def transaction(engine, settings, *, deadline=None, read_snapshot=False, **scope):
     if not set(scope) <= CONTEXT_KEYS:
         raise ValueError("Unsupported transaction scope")
     role = ROLES[
         settings.capability
     ]  # Server-side fixed identifier, never browser input.
     with engine.begin() as connection:
+        if read_snapshot:
+            connection.exec_driver_sql(
+                "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ"
+            )
         if deadline is not None:
             import time
 

@@ -358,3 +358,7 @@ still verify original integrity. It performs no filesystem writes or deletion.
 See [027 intake contract](../../backend/INTAKE.md#explicit-owner-intake-finalization-027)
 for request/retry/error semantics and explicit abandoned-attempt cleanup. Browser
 integration remains 054; client submission finalization remains a separate flow.
+
+### Case inspection and initial case publication (036/038)
+
+The application API implements organization-explicit case reads under `/api/v1/organizations/{organization_id}/cases`; the unscoped case routes above are illustrative. See the [case inspection guide](../../backend/CASES.md) for bounded collections, state and source access. Reads do not create business records. Normalization and intake finalization remain pre-case; 038's explicit Start analysis action owns initial case/line/revision publication from finalized included invoice evidence alongside its snapshot and dispatch state. Until that producer is delivered, finalized evidence can coexist with an empty case queue. 036 verifies reads with disposable synthetic persisted cases and does not implement or complete 038.
