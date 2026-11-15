@@ -11,10 +11,10 @@ const session = createSlice({ name: 'session', initialState: initial, reducers: 
   signingOut(s) { s.status = 'signingOut'; s.generation++ },
   cleared(s, a: PayloadAction<boolean>) { return { ...initial, generation: s.generation + 1, status: 'anonymous', ended: a.payload } },
 } })
-const workspace = createSlice({ name: 'workspace', initialState: { selectedOrganization: null as string | null, requiresSelection: false }, reducers: {
-  select(s, a: PayloadAction<string | null>) { s.selectedOrganization = a.payload; s.requiresSelection = false },
-  revoke(s) { s.selectedOrganization = null; s.requiresSelection = true },
-  reset() { return { selectedOrganization: null, requiresSelection: false } },
+const workspace = createSlice({ name: 'workspace', initialState: { selectedOrganization: null as string | null, requiresSelection: false, privateEpoch: 0 }, reducers: {
+  select(s, a: PayloadAction<string | null>) { if (s.selectedOrganization !== a.payload) s.privateEpoch++; s.selectedOrganization = a.payload; s.requiresSelection = false },
+  revoke(s) { s.privateEpoch++; s.selectedOrganization = null; s.requiresSelection = true },
+  reset(s) { return { selectedOrganization: null, requiresSelection: false, privateEpoch: s.privateEpoch + 1 } },
 } })
 export const sessionActions = session.actions
 export const workspaceActions = workspace.actions

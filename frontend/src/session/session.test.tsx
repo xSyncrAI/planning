@@ -41,7 +41,7 @@ describe('session state and runtime', () => {
     f.me.mockImplementation(async () => ({ profile: p, deadline: Date.now() + 3600000 }))
     await f.runtime.check(); expect(f.runtime.store.getState().workspace.selectedOrganization).toBe(org)
     p = { ...p, memberships: p.memberships.slice(1) }; await f.runtime.check()
-    expect(f.runtime.store.getState().workspace).toEqual({ selectedOrganization: null, requiresSelection: true })
+    expect(f.runtime.store.getState().workspace).toMatchObject({ selectedOrganization: null, requiresSelection: true })
     f.runtime.selectOrganization(second); await waitFor(() => expect(f.runtime.store.getState().session.status).toBe('ready'))
     expect(f.runtime.store.getState().workspace.selectedOrganization).toBe(second)
     p = { ...profile(), user: { ...profile().user, id: second } }; await f.runtime.check()

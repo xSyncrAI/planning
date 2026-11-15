@@ -1,0 +1,91 @@
+import {StrictMode} from 'react'
+import {configure,render,screen,waitFor,act} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import {MemoryRouter,useLocation,useNavigate} from 'react-router'
+import {afterEach,beforeEach,expect,it,vi} from 'vitest'
+import {App} from '../app/App'
+import {createSessionRuntime} from '../session/runtime'
+import {safeReturnTarget} from '../session/context'
+import {org,id,row} from './fixtures.test-support'
+configure({asyncUtilTimeout:5000})
+const other='20000000-0000-4000-8000-000000000002'
+let fetcher:ReturnType<typeof vi.fn>;let status=200;let items:unknown[];let count=0
+const profile={user:{id,display_name:'Synthetic Reviewer',email:'reviewer@example.test'},expires_at:'2099-01-01T00:00:00Z',memberships:[{organization_id:org,organization_name:'Org A',role:'viewer'},{organization_id:other,organization_name:'Org B',role:'viewer'}]}
+beforeEach(()=>{
+ status=200;items=[row()];count=0
+ vi.stubGlobal('matchMedia',vi.fn().mockImplementation((query:string)=>({matches:query.includes('min-width'),media:query,addEventListener:vi.fn(),removeEventListener:vi.fn()})))
+ vi.stubGlobal('scrollTo',vi.fn())
+ fetcher=vi.fn(async(path:string)=>{
+  if(path.endsWith('/auth/me'))return new Response(JSON.stringify(profile))
+  count++;if(status!==200)return new Response('{}',{status})
+  if(path.endsWith('/'+id))return new Response(JSON.stringify({...row(),accepted_analysis:null}))
+  const u=new URL(path,'http://local');const next=new URLSearchParams(u.search);next.set('cursor','second')
+  return new Response(JSON.stringify({items:items.map(v=>({...v as object,organization_id:u.pathname.includes(other)?other:org})),next_cursor:u.searchParams.has('cursor')?null:'second',next_url:u.searchParams.has('cursor')?null:u.pathname+'?'+next}))
+ });vi.stubGlobal('fetch',fetcher)
+})
+afterEach(()=>vi.unstubAllGlobals())
+function State(){const l=useLocation();const n=useNavigate();return <><output data-testid="url">{l.pathname+l.search}</output><button onClick={()=>n(-1)}>History back</button><button onClick={()=>n(1)}>History forward</button></>}
+function open(path='/review',runtime=createSessionRuntime()){return render(<StrictMode><MemoryRouter initialEntries={[path]}><App runtime={runtime}/><State/></MemoryRouter></StrictMode>)}
+it('uses the real Community grid with explicit states and exact decimals',async()=>{
+ open();expect(await screen.findByRole('grid',{}, {timeout:5000})).toBeVisible()
+ expect(await screen.findByText('9007199254740993.012345 USD')).toBeVisible();expect(screen.getByText('Not evaluated')).toBeVisible()
+ expect(screen.getByText('Processing: not started')).toBeVisible();expect(screen.getByText(/Total count unavailable/)).toBeVisible()
+ expect(screen.queryByRole('button',{name:/sort/i})).not.toBeInTheDocument()
+ expect(fetcher.mock.calls.filter(([p])=>String(p).includes('/cases')).every(([,init])=>!init?.method||init.method==='GET')).toBe(true)
+})
+it('sends combined filters and debounced literal text with Unicode bounds',async()=>{
+ open('/review?status=awaiting_review&type=price&supplier_id=SUP-1&batch_id='+id+'&limit=25')
+ const input=await screen.findByLabelText('Search invoice, supplier or PO');await userEvent.type(input,'INV_%')
+ await waitFor(()=>expect(screen.getByTestId('url').textContent).toContain('q=INV_%25'))
+ const last=new URL(fetcher.mock.calls.filter(([p])=>String(p).includes('/cases')).at(-1)![0],'http://local')
+ expect(Object.fromEntries(last.searchParams)).toMatchObject({q:'INV_%',type:'price',supplier_id:'SUP-1',batch_id:id,status:'awaiting_review'})
+ await userEvent.clear(screen.getByLabelText('Search invoice, supplier or PO'));await userEvent.paste('🙂'.repeat(201));expect(await screen.findByText('Use at most 200 characters for search.')).toBeVisible()
+})
+it('pages on the server, restores visited pages and restarts on page-size change',async()=>{
+ open();await screen.findByRole('grid');await userEvent.click(screen.getByRole('button',{name:'Next'}));await waitFor(()=>expect(screen.getByTestId('url')).toHaveTextContent('cursor=second'))
+ await screen.findByRole('grid');expect(screen.getByRole('button',{name:'Next'})).toBeDisabled();await userEvent.click(screen.getByRole('button',{name:'Previous'}));await screen.findByRole('grid');expect(screen.getByTestId('url').textContent).not.toContain('cursor=')
+ await userEvent.click(screen.getByLabelText('Page size'));await userEvent.click(screen.getByRole('option',{name:'50'}));await waitFor(()=>expect(screen.getByTestId('url')).toHaveTextContent('limit=50'))
+})
+it('opens current detail and restores query through explicit return and browser history',async()=>{
+ open('/review?status=pending&q=INV&limit=25');await screen.findByRole('grid');await userEvent.click(screen.getByRole('button',{name:/Open INV-1/}));expect(await screen.findByRole('heading',{name:'Case inspection'})).toBeVisible();expect(screen.getByText('Accepted analysis: Not analyzed')).toBeVisible()
+ expect(screen.queryByRole('button',{name:/resolve|rerun|reject invoice/i})).not.toBeInTheDocument();expect(screen.getByRole('link',{name:'Review queue'})).toHaveAttribute('aria-current','page')
+ await userEvent.click(screen.getByRole('link',{name:'Back to queue'}));await screen.findByRole('grid');expect(screen.getByTestId('url')).toHaveTextContent('q=INV')
+ await userEvent.click(screen.getByRole('button',{name:'History back'}));await screen.findByRole('heading',{name:'Case inspection'});await userEvent.click(screen.getByRole('button',{name:'History forward'}));await screen.findByRole('grid')
+})
+it('recovers invalid URLs without issuing case reads',async()=>{
+ open('/review?status=bad');await screen.findByText(/This queue URL has invalid filters/);expect(count).toBe(0)
+ await userEvent.click(screen.getByRole('button',{name:'Reset filters'}));await screen.findByRole('grid');expect(screen.getByTestId('url')).toHaveTextContent('status=awaiting_review')
+})
+it.each([403,409,422,503])('distinguishes %s from empty data and supports recovery',async code=>{
+ status=code;open();await screen.findByRole('alert');expect(screen.queryByText(/No cases/)).not.toBeInTheDocument();status=200
+ await userEvent.click(screen.getByRole('button',{name:code===409||code===422?'Restart queue':'Retry'}));await screen.findByRole('grid')
+})
+it('shows an honest empty queue before production and generic missing detail',async()=>{
+ items=[];const r=open('/review?limit=25');await screen.findByText(/No cases yet/);r.unmount();status=404;open('/review/'+id);await screen.findByText('This case is unavailable.');expect(screen.getByRole('link',{name:'Back to queue'})).toHaveAttribute('href','/review?status=awaiting_review&limit=25')
+})
+it('renders stale outcomes as history and failed processing independently',async()=>{
+ items=[row({status:'stale',currency:null,state:{processing:'failed',analysis_freshness:'stale',current_outcome:null,last_accepted_outcome:'auto_cleared',can_close:false}})];open();await screen.findByText('Historical: Auto-cleared');expect(screen.getByText('Processing: failed')).toBeVisible();expect(screen.getByText(/Unknown currency/)).toBeVisible()
+})
+it('discards late organization data and clears private content on 401',async()=>{
+ const runtime=createSessionRuntime();open('/review',runtime);await screen.findByRole('grid')
+ let release!:(r:Response)=>void
+ fetcher.mockImplementation((path:string)=>path.endsWith('/auth/me')?Promise.resolve(new Response(JSON.stringify(profile))):new Promise(r=>{release=r}))
+ await userEvent.click(screen.getByRole('button',{name:'Refresh'}));await waitFor(()=>expect(release).toBeDefined())
+ fetcher.mockImplementation(async(path:string)=>path.endsWith('/auth/me')?new Response(JSON.stringify(profile)):new Response(JSON.stringify({items:[row({organization_id:other,supplier_name:'Other tenant'})],next_cursor:null,next_url:null})))
+ await act(async()=>runtime.selectOrganization(other));await act(async()=>release(new Response(JSON.stringify({items:[row()],next_cursor:null,next_url:null}))))
+ await screen.findByText('Other tenant');expect(screen.queryByText('Synthetic supplier')).not.toBeInTheDocument()
+ fetcher.mockImplementation(async()=>new Response('{}',{status:401}));await userEvent.click(screen.getByRole('button',{name:'Refresh'}))
+ await screen.findByRole('heading',{name:'Welcome back.'});expect(screen.queryByText('Other tenant')).not.toBeInTheDocument()
+})
+it('allowlists only exact internal case paths for account return',()=>{
+ expect(safeReturnTarget('/review/'+id)).toBe('/review/'+id)
+ for(const path of ['//evil.example','/review/bad','/review/'+id+'?token=x','/review/'+id+'#token'])expect(safeReturnTarget(path)).toBe('/overview')
+})
+
+it('keeps current clearance when unchanged processing failed and renders missing identity honestly',async()=>{
+ items=[row({status:'auto_cleared',supplier_name:null,invoice_total:null,state:{processing:'failed',analysis_freshness:'current',current_outcome:'auto_cleared',last_accepted_outcome:'auto_cleared',can_close:true}})];open();await screen.findByText('Unknown supplier');expect(screen.getByText('Unknown amount')).toBeVisible();expect(screen.getByText('Auto-cleared')).toBeVisible();expect(screen.getByText('Processing: failed')).toBeVisible()
+})
+it('announces when the initiating case disappears on return',async()=>{
+ open();await screen.findByRole('grid');await userEvent.click(screen.getByRole('button',{name:/Open INV-1/}));await screen.findByRole('heading',{name:'Case inspection'});items=[]
+ await userEvent.click(screen.getByRole('link',{name:'Back to queue'}));await screen.findByText(/previously opened case is no longer/);expect(screen.getByRole('heading',{name:'Review queue'})).toHaveFocus()
+})

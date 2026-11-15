@@ -1,7 +1,7 @@
 # xSyncrAI frontend
 
 React, TypeScript, Vite, and Material UI foundation for **xSyncrAI-002**.
-The authenticated shell uses live cookie sessions and active organization memberships. Business destinations remain placeholders. Overview provides a local diagnostic connection through the application API to the workflow demo.
+The authenticated shell uses live cookie sessions and active organization memberships. Batches, Evidence library and read-only case browsing use application APIs; other business destinations remain placeholders. Overview provides a local diagnostic connection through the application API to the workflow demo.
 
 ## Setup
 
@@ -47,19 +47,19 @@ Material UI with Emotion, and React Router's declarative routing. Session guards
 
 ## Routes and layout
 
-| Route | Placeholder |
+| Route | Behavior |
 | --- | --- |
 | `/overview` | Overview |
-| `/review` | Review queue |
-| `/batches` | Batches |
+| `/review` | API-backed review queue |
+| `/review/{case_id}` | Read-only case inspection |
+| `/batches` | Persistent batches and evidence intake |
 | `/clients` | Client requests |
-| `/evidence` | Evidence library |
+| `/evidence` | Persistent evidence library |
 | `/evaluation` | Evaluation |
 
 `/` redirects to Overview. Unknown routes show a recovery link to Overview.
 The shared route manifest keeps labels, headings, and navigation consistent.
-Every destination is explicitly marked **Not implemented**, with no sample counts,
-processing results or working business actions. Current account identity comes only from auth/me.
+Unfinished destinations remain explicitly marked **Not implemented**. Delivered pages use persisted API records without sample counts or fabricated reconciliation outcomes. Current account identity comes only from auth/me.
 
 The shared theme uses navy navigation, a restrained warm accent, and system fonts.
 Desktop navigation is persistent; below the 800px `md` breakpoint it becomes a
@@ -174,3 +174,17 @@ An uncertain upload can be explicitly retried with its unchanged in-memory order
 Inspect evidence fetches the authorized verified original: PDF preview with download fallback, inert plain-text TXT/EML, or CSV attachment. Failed/unfinished evidence has no enabled open action. Normalization failures/deferred extraction alone do not prevent safe original access. Already downloaded authorized bytes cannot be recalled.
 
 Run `npm run check` and `npm run build` under the documented Node 24. From the repository root, `backend/.venv/bin/python -m scripts.verify_intake_workspace` builds a uniquely owned disposable Docker demo, runs real Chromium/scanner intake acceptance, saves desktop/390-pixel screenshots under `tasks/evidence/xSyncrAI-054/`, and removes only its own project. It requires Docker and installed Playwright Chromium. It never selects or resets the ordinary demo environment.
+
+## Review queue and read-only case inspection (057)
+
+`/review` uses the free MUI Community Data Grid with organization-scoped case API reads. Search matches literal invoice, supplier or PO text (at most 200 Unicode characters); case status, exception type, exact supplier identifier and batch UUID filters compose on the server. The default is Review required; All cases removes that status filter. No client-only sorting, bulk decisions or paid grid features are offered.
+
+Next/Previous traverse bounded live cursor pages (25, 50 or 100 rows). Totals are unknown; counts refer only to the loaded page. Refresh or changing filters/page size starts at the newest first page. Newer insertions appear on refresh, and filter membership can change between pages. Invalid or expired positions offer Restart queue. Queue URLs preserve valid search/filter/current-cursor context; reloading without a visited stack offers First page rather than an invented previous cursor.
+
+Open navigates to `/review/{case_id}` for current persisted invoice identity, pack/revision/version and analysis state. Back to queue and browser history preserve the initiating query, visited page, row focus and grid scroll when that row remains. If it disappears, the heading receives focus and feedback explains the refresh. A direct case link has a default queue return. Account handoff accepts only validated internal case paths. Organization/session changes discard private response data and transient navigation authority; cursors are never credentials.
+
+Amounts remain exact decimal strings with per-row currency. Discrepancy, currency and supplier unknowns remain explicit. Queue status, processing and freshness are separate; stale accepted clearance is historical, while a failed unchanged rerun can retain current clearance. The mock's aggregate counts, suggested-review panel and inferred issue summaries are adapted to honest unavailable copy because the current API supplies none. No totals are calculated from one page, and the UI does not fetch the entire queue or request detail for every row.
+
+The destination is read-only. Full evidence comparisons, original viewers, corrections, decisions and reruns remain 058; Start analysis/case production remains 038. Finalized intake alone leaves an empty queue. New batch opens delivered Batches. Reconciliation clearance never authorizes payment.
+
+Run `backend/.venv/bin/python -m scripts.verify_case_workspace` from the repository root for disposable real-session Chromium acceptance. It requires Docker/Compose, the existing backend Python environment and installed frontend Playwright Chromium. It builds an exclusively owned test project, verifies a real empty queue before test-only database seeding, then reads persisted synthetic cases across two tenants with current cookies. It saves desktop/390-pixel screenshots in `tasks/evidence/xSyncrAI-057/`, asserts business records are unchanged, and removes only its own project/volumes in a `finally` cleanup. Outage and delayed-response checks are explicitly labeled fault injection. It accepts no existing database/reset target and adds no runtime fixture endpoint. Normal frontend checks/build remain `npm run check` and `npm run build` under Node 24.

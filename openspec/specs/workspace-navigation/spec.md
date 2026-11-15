@@ -7,7 +7,7 @@ Give teammates a locally runnable xSyncrAI workspace shell with consistent navig
 ## Requirements
 
 ### Requirement: Workspace destinations
-The shell SHALL identify the product as xSyncrAI and provide Overview (`/overview`), Review queue (`/review`), Batches (`/batches`), Client requests (`/clients`), Evidence library (`/evidence`), and Evaluation (`/evaluation`). After session and active-membership validation, each destination SHALL have a distinct heading. Batches and Evidence library SHALL provide the delivered intake workspace, including /batches/{batch_id}; other destinations SHALL identify their unfinished business functionality until delivered by their owning stories.
+The shell SHALL identify the product as xSyncrAI and provide Overview (`/overview`), Review queue (`/review`), Batches (`/batches`), Client requests (`/clients`), Evidence library (`/evidence`), and Evaluation (`/evaluation`). After session and active-membership validation, each destination SHALL have a distinct heading. Batches and Evidence library SHALL provide the delivered intake workspace, including /batches/{batch_id}; Review queue SHALL provide scoped case discovery and /review/{case_id} read-only inspection; remaining destinations SHALL identify unfinished business functionality until delivered by their owning stories.
 
 #### Scenario: Open the application root
 - **WHEN** a user opens `/`
@@ -20,6 +20,10 @@ The shell SHALL identify the product as xSyncrAI and provide Overview (`/overvie
 #### Scenario: Delivered intake destinations
 - **WHEN** a validated reader opens /batches, /batches/{batch_id} or /evidence
 - **THEN** persisted scoped intake content replaces placeholders and direct links, refresh and history retain session gating
+
+#### Scenario: Delivered review destinations
+- **WHEN** a validated reader opens /review or /review/{case_id}
+- **THEN** the persisted scoped queue or read-only case header replaces the placeholder, the Review queue navigation remains current and direct links, refresh and history retain session gating
 
 ### Requirement: Predictable URL navigation
 Supported URLs SHALL work when opened directly or refreshed on the documented local development and preview servers. Browser back and forward SHALL restore the corresponding destination. Session checks SHALL gate private navigation. Unknown paths SHALL show an understandable not-found view with a guarded link back to Overview.

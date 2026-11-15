@@ -21,7 +21,7 @@ export function WorkspaceLayout() {
   const initials = profile.user.display_name.trim().split(/\s+/).slice(0, 2).map(n => n[0]).join('').toUpperCase()
 
   useEffect(() => {
-    document.title = `xSyncrAI · ${workspaceRoutes.find(route => route.path === location.pathname)?.label ?? 'Workspace'}`
+    document.title = `xSyncrAI · ${workspaceRoutes.find(route => (route.path === location.pathname || location.pathname.startsWith(route.path + '/')))?.label ?? 'Workspace'}`
     document.querySelector<HTMLElement>('main h1')?.focus()
   }, [location.pathname])
 
@@ -76,9 +76,9 @@ export function WorkspaceLayout() {
       <Box component="main" id="main-content" tabIndex={-1} sx={{ ml: desktop ? `${drawerWidth}px` : 0,
         pt: { xs: '96px', md: '112px' }, px: { xs: 3, md: 5 }, pb: 4, minWidth: 0 }}>
         <Box sx={{ maxWidth: 1160, mx: 'auto' }}>
-          <Box aria-live="polite" sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}>{workspaceRoutes.find(r => r.path === location.pathname)?.label}</Box><Outlet />
+          <Box aria-live="polite" sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}>{workspaceRoutes.find(r => (r.path === location.pathname || location.pathname.startsWith(r.path + '/')))?.label}</Box><Outlet />
           <Box component="footer" sx={{ borderTop: '1px solid #dfe6e2', mt: 5, pt: 2 }}>
-            <Typography variant="caption" color="text.secondary">Intake readiness means evidence is finalized. Reconciliation and review features remain planned. Clearance never authorizes payment.</Typography>
+            <Typography variant="caption" color="text.secondary">Intake readiness means evidence is finalized. Case browsing is read-only; analysis and review actions remain planned. Clearance never authorizes payment.</Typography>
           </Box>
         </Box>
       </Box>
