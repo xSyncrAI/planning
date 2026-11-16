@@ -736,7 +736,7 @@
       "type": "Spike",
       "scope": "Core",
       "priority": "P0",
-      "status": "To Do",
+      "status": "Done",
       "assignee": "Unassigned",
       "estimate": "Unestimated",
       "depends_on": [

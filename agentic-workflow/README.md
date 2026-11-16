@@ -7,6 +7,12 @@ This local smoke test runs a **real compiled LangGraph** with deterministic node
 It does not call an LLM, process invoice evidence, reconcile records, approve
 anything, or provide durable background processing.
 
+The [bounded business workflow design](../docs/architecture/xSyncrAI-Bounded-Workflow-Design.md)
+delivers xSyncrAI-043's planned node contracts, provider limits, provenance and
+review/failure branches. Its paper walkthroughs do not execute a business graph;
+runtime implementation remains in 044–050. The diagnostic commands below retain
+their existing behavior.
+
 ## Setup
 
 Requires Python 3.13 and Poetry 2.x. From the repository root:

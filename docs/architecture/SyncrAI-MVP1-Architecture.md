@@ -175,6 +175,8 @@ The result contract includes request ID, case revision, Business Pack ID/version
 
 ## 5. LangGraph workflow
 
+The [bounded workflow design](xSyncrAI-Bounded-Workflow-Design.md) delivers xSyncrAI-043's node/state contracts, source and derived provenance, review branches, provider boundary and execution budgets. Its walkthroughs are design evidence; runtime graph, durable jobs and business integration remain downstream stories 044–050. The diagnostic exception in §6 remains unchanged.
+
 ```mermaid
 flowchart TD
     A[Validate request / fetch evidence] --> B[Extract invoice fields]
