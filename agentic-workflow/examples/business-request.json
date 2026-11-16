@@ -1,0 +1,201 @@
+{
+  "metadata": {
+    "schema_version": "1.0",
+    "request_id": "00000000-0000-0000-0000-000000000001",
+    "organization_id": "00000000-0000-0000-0000-000000000002",
+    "batch_id": "00000000-0000-0000-0000-000000000003",
+    "case_id": "00000000-0000-0000-0000-000000000004",
+    "input_revision": "1",
+    "batch_context_version": "1",
+    "expected_case_version": "3",
+    "business_pack_id": "procure-to-pay",
+    "pack_version": "1.0",
+    "rule_version": "sample-v1",
+    "graph_version": "business-skeleton-v1",
+    "model_version": null,
+    "prompt_version": null
+  },
+  "context": {
+    "snapshot_id": "00000000-0000-0000-0000-000000000008",
+    "line_id": "00000000-0000-0000-0000-000000000009",
+    "supplier_id": "00000000-0000-0000-0000-00000000000a",
+    "po_line_id": "00000000-0000-0000-0000-00000000000b",
+    "receipt_quantity": "2",
+    "invoice_registry": [
+      "00000000-0000-0000-0000-000000000004"
+    ],
+    "corrections": []
+  },
+  "documents": [
+    {
+      "occurrence_id": "00000000-0000-0000-0000-000000000005",
+      "document_id": "00000000-0000-0000-0000-000000000006",
+      "content_hash": "c55c3c5a544fccc6d239bff90fe33c1409a20b5fea117259130981513715cba2",
+      "profile": "normalized-csv-v1",
+      "parser_version": "rfc4180-v1",
+      "content": "invoice_number,invoice_date,quantity,unit,unit_price,line_amount,tax,shipping,discount,total\r\nINV-044,2026-11-15,2,EA,10.0000,20.00,0.00,0.00,0.00,20.00\r\n"
+    }
+  ],
+  "sources": [
+    {
+      "reference_id": "00000000-0000-0000-0000-000000000064",
+      "occurrence_id": "00000000-0000-0000-0000-000000000005",
+      "document_id": "00000000-0000-0000-0000-000000000006",
+      "source_record_id": "00000000-0000-0000-0000-000000000007",
+      "source_record_key": "invoice/1",
+      "source_identifier": "INV-044",
+      "content_hash": "c55c3c5a544fccc6d239bff90fe33c1409a20b5fea117259130981513715cba2",
+      "location": {
+        "kind": "csv",
+        "record": 2,
+        "column": "invoice_number"
+      },
+      "text_raw": "INV-044",
+      "text_normalized": null
+    },
+    {
+      "reference_id": "00000000-0000-0000-0000-000000000065",
+      "occurrence_id": "00000000-0000-0000-0000-000000000005",
+      "document_id": "00000000-0000-0000-0000-000000000006",
+      "source_record_id": "00000000-0000-0000-0000-000000000007",
+      "source_record_key": "invoice/1",
+      "source_identifier": "INV-044",
+      "content_hash": "c55c3c5a544fccc6d239bff90fe33c1409a20b5fea117259130981513715cba2",
+      "location": {
+        "kind": "csv",
+        "record": 2,
+        "column": "invoice_date"
+      },
+      "text_raw": "2026-11-15",
+      "text_normalized": null
+    },
+    {
+      "reference_id": "00000000-0000-0000-0000-000000000066",
+      "occurrence_id": "00000000-0000-0000-0000-000000000005",
+      "document_id": "00000000-0000-0000-0000-000000000006",
+      "source_record_id": "00000000-0000-0000-0000-000000000007",
+      "source_record_key": "invoice/1",
+      "source_identifier": "INV-044",
+      "content_hash": "c55c3c5a544fccc6d239bff90fe33c1409a20b5fea117259130981513715cba2",
+      "location": {
+        "kind": "csv",
+        "record": 2,
+        "column": "quantity"
+      },
+      "text_raw": "2",
+      "text_normalized": null
+    },
+    {
+      "reference_id": "00000000-0000-0000-0000-000000000067",
+      "occurrence_id": "00000000-0000-0000-0000-000000000005",
+      "document_id": "00000000-0000-0000-0000-000000000006",
+      "source_record_id": "00000000-0000-0000-0000-000000000007",
+      "source_record_key": "invoice/1",
+      "source_identifier": "INV-044",
+      "content_hash": "c55c3c5a544fccc6d239bff90fe33c1409a20b5fea117259130981513715cba2",
+      "location": {
+        "kind": "csv",
+        "record": 2,
+        "column": "unit"
+      },
+      "text_raw": "EA",
+      "text_normalized": null
+    },
+    {
+      "reference_id": "00000000-0000-0000-0000-000000000068",
+      "occurrence_id": "00000000-0000-0000-0000-000000000005",
+      "document_id": "00000000-0000-0000-0000-000000000006",
+      "source_record_id": "00000000-0000-0000-0000-000000000007",
+      "source_record_key": "invoice/1",
+      "source_identifier": "INV-044",
+      "content_hash": "c55c3c5a544fccc6d239bff90fe33c1409a20b5fea117259130981513715cba2",
+      "location": {
+        "kind": "csv",
+        "record": 2,
+        "column": "unit_price"
+      },
+      "text_raw": "10.0000",
+      "text_normalized": null
+    },
+    {
+      "reference_id": "00000000-0000-0000-0000-000000000069",
+      "occurrence_id": "00000000-0000-0000-0000-000000000005",
+      "document_id": "00000000-0000-0000-0000-000000000006",
+      "source_record_id": "00000000-0000-0000-0000-000000000007",
+      "source_record_key": "invoice/1",
+      "source_identifier": "INV-044",
+      "content_hash": "c55c3c5a544fccc6d239bff90fe33c1409a20b5fea117259130981513715cba2",
+      "location": {
+        "kind": "csv",
+        "record": 2,
+        "column": "line_amount"
+      },
+      "text_raw": "20.00",
+      "text_normalized": null
+    },
+    {
+      "reference_id": "00000000-0000-0000-0000-00000000006a",
+      "occurrence_id": "00000000-0000-0000-0000-000000000005",
+      "document_id": "00000000-0000-0000-0000-000000000006",
+      "source_record_id": "00000000-0000-0000-0000-000000000007",
+      "source_record_key": "invoice/1",
+      "source_identifier": "INV-044",
+      "content_hash": "c55c3c5a544fccc6d239bff90fe33c1409a20b5fea117259130981513715cba2",
+      "location": {
+        "kind": "csv",
+        "record": 2,
+        "column": "tax"
+      },
+      "text_raw": "0.00",
+      "text_normalized": null
+    },
+    {
+      "reference_id": "00000000-0000-0000-0000-00000000006b",
+      "occurrence_id": "00000000-0000-0000-0000-000000000005",
+      "document_id": "00000000-0000-0000-0000-000000000006",
+      "source_record_id": "00000000-0000-0000-0000-000000000007",
+      "source_record_key": "invoice/1",
+      "source_identifier": "INV-044",
+      "content_hash": "c55c3c5a544fccc6d239bff90fe33c1409a20b5fea117259130981513715cba2",
+      "location": {
+        "kind": "csv",
+        "record": 2,
+        "column": "shipping"
+      },
+      "text_raw": "0.00",
+      "text_normalized": null
+    },
+    {
+      "reference_id": "00000000-0000-0000-0000-00000000006c",
+      "occurrence_id": "00000000-0000-0000-0000-000000000005",
+      "document_id": "00000000-0000-0000-0000-000000000006",
+      "source_record_id": "00000000-0000-0000-0000-000000000007",
+      "source_record_key": "invoice/1",
+      "source_identifier": "INV-044",
+      "content_hash": "c55c3c5a544fccc6d239bff90fe33c1409a20b5fea117259130981513715cba2",
+      "location": {
+        "kind": "csv",
+        "record": 2,
+        "column": "discount"
+      },
+      "text_raw": "0.00",
+      "text_normalized": null
+    },
+    {
+      "reference_id": "00000000-0000-0000-0000-00000000006d",
+      "occurrence_id": "00000000-0000-0000-0000-000000000005",
+      "document_id": "00000000-0000-0000-0000-000000000006",
+      "source_record_id": "00000000-0000-0000-0000-000000000007",
+      "source_record_key": "invoice/1",
+      "source_identifier": "INV-044",
+      "content_hash": "c55c3c5a544fccc6d239bff90fe33c1409a20b5fea117259130981513715cba2",
+      "location": {
+        "kind": "csv",
+        "record": 2,
+        "column": "total"
+      },
+      "text_raw": "20.00",
+      "text_normalized": null
+    }
+  ]
+}

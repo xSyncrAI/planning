@@ -10,7 +10,8 @@ anything, or provide durable background processing.
 The [bounded business workflow design](../docs/architecture/xSyncrAI-Bounded-Workflow-Design.md)
 delivers xSyncrAI-043's planned node contracts, provider limits, provenance and
 review/failure branches. Its paper walkthroughs do not execute a business graph;
-runtime implementation remains in 044–050. The diagnostic commands below retain
+044 now provides the separate credential-free skeleton documented below; production
+runtime behavior remains in 045–050. The diagnostic commands below retain
 their existing behavior.
 
 ## Setup
@@ -130,7 +131,7 @@ This worker is a one-shot graph entry point, **not a persistent queue consumer**
 The HTTP demo waits for completion; it never reports queued/accepted work.
 `/internal/v1/runs`, durable jobs, polling, idempotency, persistence, leases,
 restart recovery, and checkpoint storage are not implemented. PostgreSQL job
-processing remains xSyncrAI-045; business graph work remains xSyncrAI-043/044.
+processing remains xSyncrAI-045; the separate 044 skeleton does not implement these durable capabilities.
 
 ## Checks and tracking
 
@@ -170,3 +171,63 @@ See the [local Compose guide](../localdev/README.md) for container builds, persi
 ## HTTP contracts
 
 See the [HTTP contract guide](../docs/architecture/xSyncrAI-HTTP-Contracts.md) for live Swagger schemas, reviewed contract release 1.0.1, transport correlation, planned business components, and independent/aggregate contract checks. Normal checks verify local released artifacts; checking never rewrites a snapshot.
+
+## Credential-free business graph (044)
+
+From `agentic-workflow/`, using its existing environment:
+
+```bash
+.venv/bin/python -m src.business_worker < examples/business-request.json
+```
+
+This separate one-shot command runs a compiled business graph without model keys,
+network services or a database. It emits one JSON result and exits 0; invalid or
+oversized input exits 2; processing failure exits 1 with sanitized JSON on stderr
+and no completed stdout. The existing `src.worker` and HTTP demo retain their
+message-normalization behavior. No business HTTP route is added.
+
+The sample computes `2 * 10.0000 = 20.00` with Decimal and per-line ROUND_HALF_UP.
+Matching and PO checks are explicitly marked `stub`; links stay unconfirmed.
+`demonstration` is true and `clearance_eligible` is false. Structured explanation
+claims reference computed check IDs/results, rather than accepting unsupported
+free-form model assertions. Failed/invalid explanations preserve checks through
+a deterministic fallback. Missing invoice date/PO produces review blockers while
+independent arithmetic still runs. This result cannot authorize payment or change
+an application case.
+
+Supported input is one invoice/line, immutable metadata/context, and normalized
+CSV content in an in-memory manifest. The resolver checks SHA-256 of exact UTF-8
+content, profile `normalized-csv-v1`, parser `rfc4180-v1`, occurrence/document/
+record identities and exact cited cells (header record 1, first data record 2).
+Limits: 1 MiB stdin, 16 documents, 1,000 source references and parsed data records,
+4,096 characters per field. Duplicate identities, unknown fields, evaluation
+metadata, unsupported formats/versions and nonempty corrections are rejected;
+inputs are never silently truncated. UUIDs are application identities, not labels.
+This local manifest is a preauthorized harness boundary, not an HTTP authorization
+mechanism. Receipt/registry context is preserved for later stages, not reconciled
+by these stubs.
+
+Stages execute in order: resolve evidence, extract fields, validate/correct,
+match, checks, analysis, explanation/fallback, final validation. Each invocation
+has isolated state. `src/contracts/business.py` owns local boundary models;
+`src/workflows/business.py` owns the runner and semantic result validation;
+`business_evidence.py` owns bounded resolution. `business_providers.py` exposes
+only extract/suggest/explain with stage-specific inputs. Constructor-injected
+`ScriptedProvider` responses/exceptions support verification; runtime input has
+no debug/failure/expected-outcome controls.
+
+`business_budget.py` owns the monotonic 180-second deadline and all adapter
+attempts: at most six overall, two per operation, 30 seconds each capped by
+remaining time, transient-only retry with one second plus 0–250 ms jitter.
+Retry-After must fit. No SDK retries or repair loops exist. Calls are cancellable;
+timeouts and waits consume the same deadline. Attempts identify credential-free
+stubs with null model/prompt versions. Required extraction failure terminates;
+matching failure stays unresolved; explanation failure falls back if time remains.
+No result is accepted after deadline expiry.
+
+Replacement owners: 046 source extraction/corrections and real adapters; 047
+matching; 048 production checks/shared quantity rules; 049 grounded model
+explanations. 045 adds durable jobs/leases/retry persistence; 038/039 add application
+request production/import; 050 owns integrated clearance policy. These local
+models are checked against pinned foundation projections, not published as a
+new transport contract. See [044 task](../tasks/xSyncrAI-044.md) for verification.
