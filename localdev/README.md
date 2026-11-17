@@ -184,3 +184,21 @@ Demo reset now inventories generated files against attempt IDs captured while th
 The Linux API image includes the isolated parser runtime. Compose explicitly enables automatic validation and automatic post-validation normalization; native host diagnostics remain supported with both disabled. Explicit initialization applies app_0010; startup itself never migrates. Ordinary and demo intake start the scanner, and demo reset stops the API and both consumers, fences database authority and acquires storage ownership before removal. The API has a 180-second shutdown grace period for bounded interpretation/publication work. See [024 verification](../tasks/xSyncrAI-024.md) for draft limitations and pending acceptance.
 
 `/health/validation` is separate from `/health/live`: readiness requires the configured database claim path plus functional scanner/parser probes, and scanner outages keep evidence quarantined with visible retry status. Validation processes receive only admitted private file descriptors; no Docker socket, evidence mount or administrative credential is added to workflow or frontend services. See [the intake guide](../backend/INTAKE.md#automatic-validation-023) for profiles, bounds, inspection metadata and the 024 handoff. See the [023 task record](../tasks/xSyncrAI-023.md) for executed acceptance and review status.
+
+## Automated connectivity acceptance (060)
+
+From the repository root:
+
+```sh
+./scripts/connectivity-smoke.sh
+```
+
+Set up `backend/.venv` with Python 3.13 using the backend README, install supported Node 24 and `frontend` locked dependencies (`npm ci`), and explicitly install the pinned browser with `cd frontend && npx playwright install chromium`. Docker/Compose must be available. The command never installs tools. It uses the built Compose frontend and real Chromium; the browser entry is launcher-owned and does not belong to the account acceptance runner.
+
+The command builds isolated images, creates a unique temporary project with random loopback ports, explicitly initializes its own database, detects an incomplete migration history, upgrades and compares all three revision sets with checkout heads, and checks restricted runtime access. Merely printing `current` revisions does not satisfy the migration gate. React submits through the real application API and workflow diagnostic. Actual workflow/API stops verify visible errors, cleared prior success and same-page retry; PostgreSQL stop verifies failed database readiness while liveness and the credential-free browser diagnostic still succeed.
+
+Validation/normalization consumers are disabled only in this harness override. Mailpit/scanning, business reconciliation, accounts and intake acceptance remain covered by their separate verifiers. Ordinary Compose defaults and persistent developer/demo environments are unchanged. No existing project or database target argument is accepted.
+
+The harness reports fixed stages, fails on missing prerequisites/unexpected failures/cleanup failure, and writes a sanitized JSON summary to ignored `output/connectivity-smoke/`. Build, startup, browser, HTTP and cleanup operations have finite deadlines. It removes its own containers, volumes, networks, processes and private files; a cleanup failure prints the retained private context for inspection. No raw subprocess logs or credentials are printed.
+
+`./scripts/connectivity-smoke.sh --fault startup` and `--fault interrupt` deliberately exit nonzero after partial provisioning to verify cleanup. These flags do not skip assertions to produce a passing smoke result. For the broader environment check, continue using `./scripts/compose-verify.sh`.

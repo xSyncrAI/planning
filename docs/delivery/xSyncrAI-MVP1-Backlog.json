@@ -1070,7 +1070,7 @@
       "type": "Task",
       "scope": "Core",
       "priority": "P0",
-      "status": "To Do",
+      "status": "Done",
       "assignee": "Unassigned",
       "estimate": "Unestimated",
       "depends_on": [
@@ -1262,6 +1262,38 @@
         "xSyncrAI-012"
       ],
       "acceptance_criteria": "Mailpit receives an expiring single-use reset link; generic responses resist enumeration, reset invalidates old sessions, and attempts are limited."
+    },
+    {
+      "id": "xSyncrAI-069",
+      "summary": "Automate first-prototype acceptance verification",
+      "epic": "Integration and release verification",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "To Do",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-025",
+        "xSyncrAI-026",
+        "xSyncrAI-027",
+        "xSyncrAI-054",
+        "xSyncrAI-036",
+        "xSyncrAI-057",
+        "xSyncrAI-043",
+        "xSyncrAI-044",
+        "xSyncrAI-060",
+        "xSyncrAI-046",
+        "xSyncrAI-047",
+        "xSyncrAI-048",
+        "xSyncrAI-049",
+        "xSyncrAI-045",
+        "xSyncrAI-037"
+      ],
+      "acceptance_criteria": "After the 15-task first-prototype sequence through 037, one documented local command verifies the delivered slice with isolated real services and synthetic fixtures: owner batch upload, validation/normalization and explicit finalization; scoped original evidence access and audit/field provenance; API-backed case list/detail and browser queue navigation using implemented ingestion or explicit demo case setup; extraction with citations, deterministic matching/ambiguity and reconciliation checks, and grounded explanations/fallback through the separate workflow entry point; durable workflow job/lease handling; and versioned correction/evidence-link APIs with history and stale-analysis marking. Reuse 060 lifecycle/connectivity checks while preserving its quick command. Exercise relevant failure, tenant-access, interruption/recovery and cleanup behavior, report stage-level results and tested platform, and fail nonzero on unexpected assertions or cleanup failures. Intake/case browsing and workflow execution remain separately verified: no application analysis submission/result import (038/039), integrated auto-clear policy (050), client intake, full review/decision workspace (058), overview/evaluation pages or held-out evaluation is required. Do not fabricate UI/business outcomes or use answer labels as runtime inputs; clearance never authorizes payment.",
+      "demo_focus": "Gate",
+      "demo_order": 16
     }
   ]
 }

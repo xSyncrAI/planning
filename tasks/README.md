@@ -2,7 +2,7 @@
 
 ## Next demo deadline focus
 
-After completing **xSyncrAI-024**, follow this suggested order. **Top** is the 13-task target; **Stretch** is optional capacity after the target. These deadline tags supplement P0/P1/P2 and do not change acceptance criteria, dependencies, or completion status. Reserve time for integration fixes and rehearsal; story counts are not effort estimates.
+After completing **xSyncrAI-024**, follow this suggested order. **Top** is the 13-task target; **Stretch** is optional capacity after the target. **Gate** is the final verification task after all 15 listed implementation tasks, including the two stretch items, are delivered. These deadline tags supplement P0/P1/P2 and do not change acceptance criteria, dependencies, or completion status. Reserve time for integration fixes and rehearsal; story counts are not effort estimates.
 
 | Order | Task | Demo focus | Work |
 | --- | --- | --- | --- |
@@ -21,10 +21,11 @@ After completing **xSyncrAI-024**, follow this suggested order. **Top** is the 1
 | 13 | [xSyncrAI-049](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Generate grounded explanations with a fallback |
 | 14 | [xSyncrAI-045](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Stretch | Implement durable workflow jobs and leases |
 | 15 | [xSyncrAI-037](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Stretch | Implement validated corrections and evidence links |
+| 16 | [xSyncrAI-069](xSyncrAI-069.md) | Gate | Automate acceptance for this first prototype slice |
 
 Prerequisites: finish 024 and resolve the current reviews for 013/015/022/023. First 10 targets support owner intake, case browsing, connectivity, and a separate extraction walkthrough; targets 11–13 add matching, reconciliation checks, and explanations. Cases must come from implemented ingestion or explicit demo setup, never fabricated UI outcomes.
 
-Demo boundary: show the intake application and workflow engine separately. Application analysis submission/result import (038/039), integrated auto-clear policy (050), and the full review workspace (058) are outside this deadline target. Their existing dependencies remain authoritative. This is a supervised local synthetic-data demo, not complete MVP acceptance. The PowerPoint tracker remains an earlier snapshot.
+Demo boundary: show the intake application and workflow engine separately. Application analysis submission/result import (038/039), integrated auto-clear policy (050), and the full review workspace (058) are outside this deadline target. Their existing dependencies remain authoritative. This is a supervised local synthetic-data demo, not complete MVP acceptance. 069 verifies this first-prototype boundary after task 15; browser/API intake and case browsing are tested separately from workflow execution, with corrections exercised through their APIs. It does not add the excluded integration or later MVP acceptance scope. The PowerPoint tracker remains an earlier snapshot.
 
 Store and track the team's working tasks here. The [MVP 1 backlog](../docs/delivery/xSyncrAI-MVP1-Backlog.md) provides the existing story IDs, scope, dependencies, and acceptance criteria.
 
@@ -68,6 +69,8 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-052](xSyncrAI-052.md) | [Build account and organization onboarding pages](../openspec/changes/archive/2026-11-05-build-owner-account-pages/proposal.md) | Done | Unassigned |
 | [xSyncrAI-054](xSyncrAI-054.md) | Build batches and evidence-library pages | Done | Unassigned |
 | [xSyncrAI-057](xSyncrAI-057.md) | Build the exception queue page | In Review | Unassigned |
+| [xSyncrAI-060](xSyncrAI-060.md) | Automate the three-service connectivity smoke test | Done | Unassigned |
+| [xSyncrAI-069](xSyncrAI-069.md) | Automate first-prototype acceptance verification | To Do | Unassigned |
 
 For work planned through OpenSpec, link the corresponding change from the task file. OpenSpec proposals, specifications, designs, and implementation checklists remain under `openspec/`; link to those artifacts rather than duplicating their checklists here.
 

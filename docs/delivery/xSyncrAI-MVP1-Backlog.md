@@ -2,7 +2,7 @@
 
 Story data is maintained in [the JSON source](xSyncrAI-MVP1-Backlog.json). The story index, details, progress, and totals below are generated; edit JSON and run `python3 scripts/render_backlog.py` from the repository root. Milestone guidance outside generated sections remains editable here. The PowerPoint is a presentation snapshot. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
 
-Current progress: **25 of 68 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
+Current progress: **26 of 69 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
 
 ## Tracking conventions
 
@@ -31,12 +31,12 @@ Mock data, fixed sample outcomes, browser-only authentication, refresh resets an
 
 | Delivery group | Items | Done |
 | --- | --- | --- |
-| Phase 1 | 42 | 22 |
-| Phase 2 | 21 | 3 |
+| Phase 1 | 42 | 23 |
+| Phase 2 | 22 | 3 |
 | Phase 3 | 2 | 0 |
 | After core | 3 | 0 |
-| Total core | 65 | 25 |
-| Total including stretch | 68 | 25 |
+| Total core | 66 | 26 |
+| Total including stretch | 69 | 26 |
 
 ## Phase 1 — Foundations and Secure Intake
 
@@ -171,7 +171,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-057 | Build the exception queue page | React UI pages | Phase 2 | Story | P0 | Top #6 | Core | In Review |
 | xSyncrAI-058 | Build the case review workspace | React UI pages | Phase 2 | Story | P0 | — | Core | To Do |
 | xSyncrAI-059 | Build the evaluation page | React UI pages | Phase 2 | Story | P1 | — | Core | To Do |
-| xSyncrAI-060 | Automate the three-service connectivity smoke test | Integration and release verification | Phase 1 | Task | P0 | Top #9 | Core | To Do |
+| xSyncrAI-060 | Automate the three-service connectivity smoke test | Integration and release verification | Phase 1 | Task | P0 | Top #9 | Core | Done |
 | xSyncrAI-061 | Test account-to-client-intake end to end | Integration and release verification | Phase 1 | Task | P1 | — | Core | To Do |
 | xSyncrAI-062 | Validate intake cleanup and file safety | Integration and release verification | Phase 1 | Task | P0 | — | Core | To Do |
 | xSyncrAI-063 | Test workflow recovery and stale-result safety | Integration and release verification | Phase 2 | Task | P0 | — | Core | To Do |
@@ -181,6 +181,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-067 | Suggest equivalent exception groups | Stretch scope | After core | Story | P2 | — | Stretch | To Do |
 | xSyncrAI-068 | Apply scoped batch review decisions | Stretch scope | After core | Story | P2 | — | Stretch | To Do |
 | xSyncrAI-014 | Implement local password recovery | Accounts and authorization | Phase 1 | Story | P1 | — | Core | Done |
+| xSyncrAI-069 | Automate first-prototype acceptance verification | Integration and release verification | Phase 2 | Story | P1 | Gate #16 | Core | To Do |
 
 ## Story acceptance and dependencies
 
@@ -794,7 +795,7 @@ Story · Phase 2 · Core · P1 · To Do
 
 ### xSyncrAI-060 — Automate the three-service connectivity smoke test
 
-Task · Phase 1 · Core · P0 · To Do
+Task · Phase 1 · Core · P0 · Done
 
 **Acceptance:** One local command checks React request through application API to workflow stub and back, plus database readiness, migrations, and dependency failures.
 
@@ -893,6 +894,18 @@ Story · Phase 1 · Core · P1 · Done
 **Depends on:** xSyncrAI-011, xSyncrAI-012
 
 **Owner:** Unassigned. **Estimate:** Unestimated.
+
+### xSyncrAI-069 — Automate first-prototype acceptance verification
+
+Story · Phase 2 · Core · P1 · To Do
+
+**Acceptance:** After the 15-task first-prototype sequence through 037, one documented local command verifies the delivered slice with isolated real services and synthetic fixtures: owner batch upload, validation/normalization and explicit finalization; scoped original evidence access and audit/field provenance; API-backed case list/detail and browser queue navigation using implemented ingestion or explicit demo case setup; extraction with citations, deterministic matching/ambiguity and reconciliation checks, and grounded explanations/fallback through the separate workflow entry point; durable workflow job/lease handling; and versioned correction/evidence-link APIs with history and stale-analysis marking. Reuse 060 lifecycle/connectivity checks while preserving its quick command. Exercise relevant failure, tenant-access, interruption/recovery and cleanup behavior, report stage-level results and tested platform, and fail nonzero on unexpected assertions or cleanup failures. Intake/case browsing and workflow execution remain separately verified: no application analysis submission/result import (038/039), integrated auto-clear policy (050), client intake, full review/decision workspace (058), overview/evaluation pages or held-out evaluation is required. Do not fabricate UI/business outcomes or use answer labels as runtime inputs; clearance never authorizes payment.
+
+**Depends on:** xSyncrAI-025, xSyncrAI-026, xSyncrAI-027, xSyncrAI-054, xSyncrAI-036, xSyncrAI-057, xSyncrAI-043, xSyncrAI-044, xSyncrAI-060, xSyncrAI-046, xSyncrAI-047, xSyncrAI-048, xSyncrAI-049, xSyncrAI-045, xSyncrAI-037
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+**Demo focus:** Gate · suggested order #16.
 
 ## Common definition of done
 
