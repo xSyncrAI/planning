@@ -5,6 +5,7 @@ type SessionTransport = Pick<ReturnType<typeof createSessionClient>, 'me' | 'log
 export function createSessionRuntime(store: AppStore = createAppStore(), client: SessionTransport = createSessionClient()) {
   let operation: AbortController | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
+  let foregroundTimer: ReturnType<typeof setTimeout> | undefined
   let channel: BroadcastChannel | undefined
   let listeners = 0
   let lastPath = '/overview'
@@ -56,7 +57,13 @@ export function createSessionRuntime(store: AppStore = createAppStore(), client:
     } finally { signingOut = false }
   }
   const hide = () => clear(!!store.getState().session.profile)
-  const foreground = () => { if (document.visibilityState !== 'hidden') void check() }
+  const foreground = () => {
+    // Chrome restores window focus before dispatching the native file picker's
+    // change/cancel event. Let that event capture the File objects before a
+    // recheck remounts private routes; still revalidate on the next task.
+    clearTimeout(foregroundTimer)
+    foregroundTimer = setTimeout(() => { if (document.visibilityState !== 'hidden') void check() }, 0)
+  }
   return {
     store, check, logout,
     endSession() { clear(true); broadcast() },
@@ -69,7 +76,7 @@ export function createSessionRuntime(store: AppStore = createAppStore(), client:
         window.addEventListener('pagehide', hide); window.addEventListener('pageshow', foreground); window.addEventListener('focus', foreground); document.addEventListener('visibilitychange', foreground)
         if (typeof BroadcastChannel !== 'undefined') { channel = new BroadcastChannel('xsyncrai-session'); channel.onmessage = e => { if (e.data === 'invalidate') void check() } }
       }
-      return () => { if (--listeners === 0) { window.removeEventListener('pagehide', hide); window.removeEventListener('pageshow', foreground); window.removeEventListener('focus', foreground); document.removeEventListener('visibilitychange', foreground); channel?.close(); channel = undefined; invalidate() } }
+      return () => { if (--listeners === 0) { window.removeEventListener('pagehide', hide); window.removeEventListener('pageshow', foreground); window.removeEventListener('focus', foreground); document.removeEventListener('visibilitychange', foreground); channel?.close(); channel = undefined; clearTimeout(foregroundTimer); invalidate() } }
     },
   }
 }

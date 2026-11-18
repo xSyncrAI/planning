@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { act, render,screen,waitFor } from '@testing-library/react'
+import { act, fireEvent, render,screen,waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach,beforeEach,expect,it,vi } from 'vitest'
@@ -104,4 +104,32 @@ it('uses a managed PDF preview and releases its private Blob URL on close',async
   expect(screen.getByRole('link',{name:'Download original'})).toHaveAttribute('download','safe.pdf')
   await user.click(screen.getByRole('button',{name:'Close evidence'}))
   expect(revoke).toHaveBeenCalledWith('blob:synthetic-preview')
+})
+
+it('preserves selected files when returning from the native picker rechecks the same session',async()=>{
+  const user=userEvent.setup();open(`/batches/${batch}`)
+  await screen.findByRole('heading',{name:'Batch files',level:1})
+  const file=new File(['synthetic invoice'], 'selected-invoice.csv',{type:'text/csv'})
+  await user.upload(await screen.findByLabelText('Choose evidence files'),file)
+  expect(screen.getByText(/selected-invoice.csv/)).toBeVisible()
+  const checks=fetcher.mock.calls.filter(c=>String(c[0]).endsWith('/auth/me')).length
+  act(()=>window.dispatchEvent(new Event('focus')))
+  await waitFor(()=>expect(fetcher.mock.calls.filter(c=>String(c[0]).endsWith('/auth/me')).length).toBeGreaterThan(checks))
+  await screen.findByRole('heading',{name:'Batch files',level:1})
+  expect(await screen.findByText(/selected-invoice.csv/)).toBeVisible()
+  expect(screen.getByRole('button',{name:'Upload files'})).toBeEnabled()
+})
+
+
+it('captures native selection delivered immediately after foreground focus',async()=>{
+  open(`/batches/${batch}`)
+  const input=await screen.findByLabelText('Choose evidence files')
+  const file=new File(['synthetic'], 'native-order.csv',{type:'text/csv'})
+  act(()=>{
+    window.dispatchEvent(new Event('focus'))
+    fireEvent.change(input,{target:{files:[file]}})
+  })
+  await waitFor(()=>expect(fetcher.mock.calls.filter(c=>String(c[0]).endsWith('/auth/me')).length).toBeGreaterThan(1))
+  expect(await screen.findByText(/native-order.csv/)).toBeVisible()
+  expect(screen.getByRole('button',{name:'Upload files'})).toBeEnabled()
 })

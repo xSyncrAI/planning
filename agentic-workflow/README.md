@@ -39,6 +39,79 @@ credential-free demo. Dependency installation itself requires package access.
 
 ## Local service and configuration
 
+### Source-aware extraction (046)
+
+The separate extraction command now validates full invoice fields, consumes scoped
+corrections with original lineage, and verifies exact PDF/CSV/EML source support.
+Its results always have `production_eligible: false`. Matching, reconciliation,
+application import and reviewer correction creation remain separate stories.
+
+For a credential-free normalized invoice, run from `agentic-workflow/`:
+
+```sh
+.venv/bin/python -m src.extraction_worker < examples/extraction/normalized-request.json
+```
+
+PDF parsing requires Linux resource isolation and `libseccomp2`; on macOS use the
+container wrapper from the repository root (Docker must be running):
+
+```sh
+agentic-workflow/.venv/bin/python agentic-workflow/tools/extraction_linux.py --build --provider scripted < agentic-workflow/examples/extraction/classic-request.json
+```
+
+`scripted` uses parsed source regions without an LLM and reports that method.
+`normalized` is the default and makes no model calls. Neither requires a key.
+The original diagnostic and business-skeleton commands remain credential-free.
+The Linux parser runs with scrubbed environment, denied network/filesystem/process
+capabilities, 512 MiB address-space, 15-second wall/CPU and 256 KiB output limits;
+unsupported platforms fail explicitly rather than bypassing isolation.
+
+For OpenAI extraction, copy/merge the root [`.env.example`](../.env.example) into
+an ignored root `.env` and set your own `OPENAI_API_KEY`. Set
+`SYNCRAI_EXTRACTION_MODEL` explicitly; GPT-6 Luna is the tested inexpensive model.
+Process variables override the root file. `openai.env` is not loaded. The wrapper
+forwards the key by environment name, never as a command argument, and the parser
+child receives neither key nor provider capability. No frontend/API key injection
+or production secret-file requirement is introduced.
+
+```sh
+agentic-workflow/.venv/bin/python agentic-workflow/tools/extraction_linux.py --provider openai --model gpt-6-luna < agentic-workflow/examples/extraction/classic-request.json
+```
+
+An explicit `openai` invocation makes paid calls; existing launchers do not.
+The local adapter supports `gpt-6-luna` and the documented `gpt-4.1-mini` profiles,
+with no silent model fallback. Luna uses `reasoning.effort=none`. All calls use
+Responses strict structured output, no tools, `store=false`, standard tier and
+SDK retries disabled. One graph-owned transient retry is allowed. Refusals,
+invalid schema/citations, auth/quota failures and incomplete output do not trigger
+repair calls. Prompt input is conservatively bounded using UTF-8 bytes of text,
+instructions/schema plus framing, without an online tokenizer dependency; the
+maximum is 12,000 input tokens and 8,192 output tokens. A request exceeding the
+bound returns an explicit limitation instead of truncation. Actual provider
+usage, requested/returned model, prompt/parser versions and attempts are recorded.
+
+To run the explicitly paid three-document development evaluation with a local
+spending ceiling (choose your own amount before running):
+
+```sh
+agentic-workflow/.venv/bin/python agentic-workflow/tools/extraction_linux.py --live --model gpt-6-luna --budget-usd 0.15
+```
+
+The scorer loads separate labels only after execution. The three documents cover
+P1, P2 and a five-line P2 invoice with absent tax. The harness reserves the maximum
+input/output cost of both possible attempts before each document, retaining full
+reservations for unknown usage. With the recorded November 17 pricing and default
+caps, the maximum three-document reservation is $0.033576. This is a local test
+budget guard, not account-wide billing enforcement; usage estimates are not bills.
+Changing models/prices requires updating and verifying the pricing profile.
+
+See [snapshot shapes and trust boundary](examples/extraction/README.md) and
+[046 verification evidence](../tasks/xSyncrAI-046.md). To repeat the offline Linux
+parser capability/cleanup probe, use the command in the examples guide. The small
+live development set is not held-out evaluation or a production accuracy claim.
+
+### Service settings
+
 The server listens on **127.0.0.1:8001**. Stop with Ctrl+C. For another port:
 
 ```bash

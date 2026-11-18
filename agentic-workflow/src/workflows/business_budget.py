@@ -32,7 +32,9 @@ class Budget:
         clock=time.monotonic,
         sleep=asyncio.sleep,
         jitter=lambda: random.uniform(0, 0.25),
+        attempt_factory=Attempt,
     ):
+        self.attempt_factory = attempt_factory
         self.clock = clock
         self.sleep = sleep
         self.jitter = jitter
@@ -68,7 +70,7 @@ class Budget:
             self.counts[stage] += 1
             index = len(self.attempts)
             self.attempts.append(
-                Attempt(
+                self.attempt_factory(
                     stage=stage,
                     number=number,
                     timeout_seconds=float(timeout),

@@ -37,3 +37,28 @@ On November 12, 2026 the user requested specification sync and archival after de
 All 28 maintained specs passed standard validation. Strict validation passed for the change and both intake capabilities. The navigation destination requirement retains a nonblocking length warning (>500 characters); its approved content was preserved rather than split during sync. All four artifacts and 15 implementation tasks were complete.
 
 Archived artifacts and visual/verification evidence are retained at the links above. Story/task/index are Done based on delivered acceptance evidence and the explicit archival request; prerequisite review statuses are unchanged. Archive links, active-change inventory, backlog consistency and local diff/link checks were verified. No further workflow was started.
+
+## Upload-picker regression — November 17, 2026
+
+During the user's current-build test, Chrome's native picker returned foreground
+focus before delivering its file-change event. Immediate session revalidation
+remounted the intake form, dropping the selection and leaving Upload files disabled.
+Reproduced the selected-file loss with a regression test before fixing it.
+
+Foreground rechecks now coalesce on the next event-loop task so native selection
+can be captured first. An in-memory, runtime-scoped pre-submit selection survives
+only the same user/session/organization/role/path/authority epoch. Logout, failed
+revalidation, replacement identity/session, revocation, navigation and organization
+changes release the File references; submission clears the draft before transport.
+Session checks, expiry, private-route disposal and server authorization remain in
+place. No file data is persisted in Redux, local storage or session storage.
+
+Verification: frontend `npm run check` with Node 24 passed typecheck, lint,
+**138 tests** and consumer contract checks. The production frontend image rebuilt
+and only the existing `xsyncrai-local` frontend container was replaced. In native
+Chrome, selected the three synthetic `output/manual-upload-test/valid/` files,
+confirmed their names persisted and Upload files enabled, then submitted them to
+the user's existing `test_1` batch. The UI showed one admitted transfer, all three
+security checks succeeded, CSV/EML normalization succeeded and PDF extraction was
+explicitly deferred. Left intake unfinalized for the user to continue testing.
+No database reset, other service restart, OpenAI call, commit or push was needed.

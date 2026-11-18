@@ -1,0 +1,138 @@
+{
+  "model": "gpt-6-luna",
+  "pricing_date": "2026-11-17",
+  "pricing_source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+  "pricing_basis": "standard; conservative cache-write input rate; no batch/flex/fast/regional premium",
+  "spending_ceiling_usd": "0.15",
+  "input_token_cap": 12000,
+  "output_token_cap": 8192,
+  "cases": [
+    {
+      "name": "classic",
+      "processing": "completed",
+      "metrics": {
+        "exact_fields": 18,
+        "field_denominator": 18,
+        "missing_value_hallucinations": 0,
+        "accepted_citations": 21,
+        "invalid_accepted_citations": 0,
+        "correct_blocking": true,
+        "field_failures": [],
+        "quality_pass": true
+      },
+      "parser_version": "pdf-regions-v1/pdfplumber-0.11.10",
+      "attempts": [
+        {
+          "stage": "extract",
+          "number": 1,
+          "timeout_seconds": 30.0,
+          "outcome": "completed",
+          "provider": "credential-free-stub",
+          "model_version": null,
+          "prompt_version": null
+        }
+      ],
+      "provider_records": [
+        {
+          "requested_model": "gpt-6-luna",
+          "returned_model": "gpt-6-luna",
+          "prompt_version": "invoice-extraction-v1",
+          "input_tokens": 794,
+          "output_tokens": 706,
+          "status": "completed",
+          "latency_seconds": 7.076019129000002
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "name": "variant",
+      "processing": "completed",
+      "metrics": {
+        "exact_fields": 18,
+        "field_denominator": 18,
+        "missing_value_hallucinations": 0,
+        "accepted_citations": 21,
+        "invalid_accepted_citations": 0,
+        "correct_blocking": true,
+        "field_failures": [],
+        "quality_pass": true
+      },
+      "parser_version": "pdf-regions-v1/pdfplumber-0.11.10",
+      "attempts": [
+        {
+          "stage": "extract",
+          "number": 1,
+          "timeout_seconds": 30.0,
+          "outcome": "completed",
+          "provider": "credential-free-stub",
+          "model_version": null,
+          "prompt_version": null
+        }
+      ],
+      "provider_records": [
+        {
+          "requested_model": "gpt-6-luna",
+          "returned_model": "gpt-6-luna",
+          "prompt_version": "invoice-extraction-v1",
+          "input_tokens": 794,
+          "output_tokens": 706,
+          "status": "completed",
+          "latency_seconds": 5.612309878000005
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "name": "five-missing-tax",
+      "processing": "completed",
+      "metrics": {
+        "exact_fields": 46,
+        "field_denominator": 46,
+        "missing_value_hallucinations": 0,
+        "accepted_citations": 48,
+        "invalid_accepted_citations": 0,
+        "correct_blocking": true,
+        "field_failures": [],
+        "quality_pass": true
+      },
+      "parser_version": "pdf-regions-v1/pdfplumber-0.11.10",
+      "attempts": [
+        {
+          "stage": "extract",
+          "number": 1,
+          "timeout_seconds": 30.0,
+          "outcome": "completed",
+          "provider": "credential-free-stub",
+          "model_version": null,
+          "prompt_version": null
+        }
+      ],
+      "provider_records": [
+        {
+          "requested_model": "gpt-6-luna",
+          "returned_model": "gpt-6-luna",
+          "prompt_version": "invoice-extraction-v1",
+          "input_tokens": 1465,
+          "output_tokens": 1718,
+          "status": "completed",
+          "latency_seconds": 12.668049339000007
+        }
+      ],
+      "blockers": [
+        "header.tax:required_field_blocked"
+      ]
+    }
+  ],
+  "limitations": [
+    "synthetic development set only",
+    "not provider billing or an account-wide spend limit",
+    "no integrated clearance"
+  ],
+  "maximum_reserved_usd": "0.033576",
+  "reported_usage_estimate_usd": "0.001946625",
+  "unknown_usage_attempts": 0,
+  "usage_note": "Unknown/failed attempts retain their full reservation; estimated usage is not a billed total.",
+  "evaluation_date": "2026-11-17",
+  "quality_pass": true
+}

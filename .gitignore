@@ -2,6 +2,8 @@
 .presentation-build/
 output/
 .env
+# Local OpenAI credentials; commit only the placeholder template.
+openai.env
 # Includes private .env.compose/ and old .env.compose-check.* directories.
 .env.*
 !.env.compose.example

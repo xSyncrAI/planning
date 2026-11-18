@@ -1,0 +1,443 @@
+{
+  "schema_version": "extraction-v1",
+  "identity": {
+    "request_id": "b29b6f84-6200-5f21-8b9b-e2462c9a3e5d",
+    "organization_id": "0067e7a2-b459-50f4-9667-a595370ac1ad",
+    "case_id": "0e78f1d4-a37d-54d0-ac81-98abd73973db",
+    "input_revision": "1",
+    "batch_context_version": "1",
+    "snapshot_id": "74bafe63-207e-5b84-a0cd-ef95ad572aa6"
+  },
+  "invoice_document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+  "invoice_group": "SIR-1",
+  "documents": [
+    {
+      "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+      "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+      "organization_id": "0067e7a2-b459-50f4-9667-a595370ac1ad",
+      "snapshot_id": "74bafe63-207e-5b84-a0cd-ef95ad572aa6",
+      "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+      "profile": "csv",
+      "content": "source_invoice_record_id,invoice_number,supplier_id,supplier_name,remit_to_address,po_number,invoice_date,currency,tax,shipping,discount,invoice_total,line_number,po_line_number,item_code,quantity,unit,unit_price,line_amount\r\nSIR-1,INV-1,SUP-1,Synthetic Supply,12 Test Way,PO-1,2026-10-01,USD,0.00,0.00,0.00,20.00,1,1,ITM-1,2,EA,10.0000,20.00\r\n",
+      "records": [
+        {
+          "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+          "kind": "invoice",
+          "record": 2,
+          "group": "SIR-1",
+          "fields": {
+            "source_invoice_record_id": "SIR-1",
+            "invoice_number": "INV-1",
+            "supplier_id": "SUP-1",
+            "supplier_name": "Synthetic Supply",
+            "remit_to_address": "12 Test Way",
+            "po_number": "PO-1",
+            "invoice_date": "2026-10-01",
+            "currency": "USD",
+            "tax": "0.00",
+            "shipping": "0.00",
+            "discount": "0.00",
+            "invoice_total": "20.00",
+            "line_number": "1",
+            "po_line_number": "1",
+            "item_code": "ITM-1",
+            "quantity": "2",
+            "unit": "EA",
+            "unit_price": "10.0000",
+            "line_amount": "20.00"
+          },
+          "values": {
+            "source_invoice_record_id": "SIR-1",
+            "invoice_number": "INV-1",
+            "supplier_id": "SUP-1",
+            "supplier_name": "Synthetic Supply",
+            "remit_to_address": "12 Test Way",
+            "po_number": "PO-1",
+            "invoice_date": "2026-10-01",
+            "currency": "USD",
+            "tax": "0",
+            "shipping": "0",
+            "discount": "0",
+            "invoice_total": "20",
+            "line_number": 1,
+            "po_line_number": 1,
+            "item_code": "ITM-1",
+            "quantity": "2",
+            "unit": "EA",
+            "unit_price": "10",
+            "line_amount": "20"
+          },
+          "classifications": {
+            "source_invoice_record_id": "present",
+            "invoice_number": "present",
+            "supplier_id": "present",
+            "supplier_name": "present",
+            "remit_to_address": "present",
+            "po_number": "present",
+            "invoice_date": "present",
+            "currency": "present",
+            "tax": "present",
+            "shipping": "present",
+            "discount": "present",
+            "invoice_total": "present",
+            "line_number": "present",
+            "po_line_number": "present",
+            "item_code": "present",
+            "quantity": "present",
+            "unit": "present",
+            "unit_price": "present",
+            "line_amount": "present"
+          },
+          "findings": [],
+          "references": [
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "source_invoice_record_id",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "SIR-1"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "invoice_number",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "INV-1"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "supplier_id",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "SUP-1"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "supplier_name",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "Synthetic Supply"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "remit_to_address",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "12 Test Way"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "po_number",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "PO-1"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "invoice_date",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "2026-10-01"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "currency",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "USD"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "tax",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "0.00"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "shipping",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "0.00"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "discount",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "0.00"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "invoice_total",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "20.00"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "line_number",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "1"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "po_line_number",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "1"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "item_code",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "ITM-1"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "quantity",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "2"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "unit",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "EA"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "unit_price",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "10.0000"
+            },
+            {
+              "document_id": "6724555d-ceb5-57e4-9fa5-c909917703d9",
+              "occurrence_id": "a58faa96-01b0-524f-858f-90f668354b90",
+              "source_record_id": "60919185-cdcf-5f17-bdf0-a2d6e9c3f954",
+              "content_hash": "51366de05a4af3d6ada26c4664f0d71b71229ad415ffba2c5741c7e8a584f482",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "line_amount",
+                "page": null,
+                "region": null,
+                "part": null,
+                "header_name": null,
+                "start": null,
+                "end": null
+              },
+              "text_raw": "20.00"
+            }
+          ],
+          "normalization_version": "structured-v1",
+          "headers_raw": []
+        }
+      ]
+    }
+  ],
+  "corrections": []
+}

@@ -1,0 +1,214 @@
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 8 0 R /MediaBox [ 0 0 612 792 ] /Parent 7 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/PageMode /UseNone /Pages 7 0 R /Type /Catalog
+>>
+endobj
+6 0 obj
+<<
+/Author () /CreationDate (D:20000101000000+00'00') /Creator (Document renderer 0.1.0) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (Document renderer 0.1.0) 
+  /Subject () /Title (Synthetic invoice) /Trapped /False
+>>
+endobj
+7 0 obj
+<<
+/Count 1 /Kids [ 4 0 R ] /Type /Pages
+>>
+endobj
+8 0 obj
+<<
+/Length 4422
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 720 Tm (Invoice) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 320 720 Tm (Synthetic Supply) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 320 706 Tm (12 Test Way) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 320 682 Tm (Bill #) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 420 682 Tm (INV-1) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 320 668 Tm (Dated) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 420 668 Tm (2026-10-01) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 320 654 Tm (Purchase Order Ref) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 420 654 Tm (PO-1) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 320 640 Tm (Vendor Code) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 420 640 Tm (SUP-1) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 320 626 Tm (Currency) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 420 626 Tm (USD) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 582 Tm (No.) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 78 582 Tm (Item) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 144 582 Tm (Description) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 324.997 582 Tm (Qty) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 348 582 Tm (Unit) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 427.986 582 Tm (Price) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 460 582 Tm (PO Line) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 536.499 582 Tm (Total) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 564 Tm (1) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 78 564 Tm (IT1) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 144 564 Tm (Synthetic item) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 334.996 564 Tm (2) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 348 564 Tm (EA) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 417.474 564 Tm (10.0000) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 460 564 Tm (1) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 535.482 564 Tm (20.00) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 548 Tm (2) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 78 548 Tm (IT2) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 144 548 Tm (Synthetic item) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 334.996 548 Tm (2) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 348 548 Tm (EA) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 417.474 548 Tm (10.0000) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 460 548 Tm (2) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 535.482 548 Tm (20.00) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 532 Tm (3) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 78 532 Tm (IT3) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 144 532 Tm (Synthetic item) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 334.996 532 Tm (2) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 348 532 Tm (EA) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 417.474 532 Tm (10.0000) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 460 532 Tm (3) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 535.482 532 Tm (20.00) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 516 Tm (4) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 78 516 Tm (IT4) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 144 516 Tm (Synthetic item) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 334.996 516 Tm (2) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 348 516 Tm (EA) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 417.474 516 Tm (10.0000) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 460 516 Tm (4) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 535.482 516 Tm (20.00) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 500 Tm (5) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 78 500 Tm (IT5) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 144 500 Tm (Synthetic item) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 334.996 500 Tm (2) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 348 500 Tm (EA) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 417.474 500 Tm (10.0000) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 460 500 Tm (5) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 535.482 500 Tm (20.00) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 462 Tm (Net) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 232.478 462 Tm (100.00) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 434 Tm (Freight) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 242.486 434 Tm (0.00) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 420 Tm (Less Discount) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 242.486 420 Tm (0.00) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 54 406 Tm (Amount Due) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 232.478 406 Tm (100.00) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000514 00000 n 
+0000000582 00000 n 
+0000000831 00000 n 
+0000000890 00000 n 
+trailer
+<<
+/ID 
+[<077bb02f5a66bf6e128482a30b06f492><077bb02f5a66bf6e128482a30b06f492>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 6 0 R
+/Root 5 0 R
+/Size 9
+>>
+startxref
+5363
+%%EOF

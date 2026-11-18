@@ -1,0 +1,405 @@
+{
+  "provenance": "Backend structured-v1 consumer examples, captured November 17, 2026; never runtime inputs",
+  "cases": [
+    {
+      "profile": "csv",
+      "source": "c291cmNlX2ludm9pY2VfcmVjb3JkX2lkLGludm9pY2VfbnVtYmVyLHN1cHBsaWVyX2lkLHN1cHBsaWVyX25hbWUscmVtaXRfdG9fYWRkcmVzcyxwb19udW1iZXIsaW52b2ljZV9kYXRlLGN1cnJlbmN5LHRheCxzaGlwcGluZyxkaXNjb3VudCxpbnZvaWNlX3RvdGFsLGxpbmVfbnVtYmVyLHBvX2xpbmVfbnVtYmVyLGl0ZW1fY29kZSxxdWFudGl0eSx1bml0LHVuaXRfcHJpY2UsbGluZV9hbW91bnQNClNJUi0xLElOVi0xLFNVUC0xLFN5bnRoZXRpYyBTdXBwbHksMTIgVGVzdCBXYXksUE8tMSwyMDI2LTEwLTAxLFVTRCwwLjAwLDAuMDAsMC4wMCwyMC4wMCwxLDEsSVRNLTEsNDAuMDAwMSxFQSwxMC4wMDAwLDIwLjAwDQo=",
+      "backend_records": [
+        {
+          "type": "group",
+          "kind": "invoice",
+          "group": "SIR-1",
+          "values": {
+            "source_invoice_record_id": "SIR-1",
+            "invoice_number": "INV-1",
+            "supplier_id": "SUP-1",
+            "supplier_name": "Synthetic Supply",
+            "remit_to_address": "12 Test Way",
+            "po_number": "PO-1",
+            "invoice_date": "2026-10-01",
+            "currency": "USD",
+            "tax": "0",
+            "shipping": "0",
+            "discount": "0",
+            "invoice_total": "20"
+          },
+          "classifications": {
+            "source_invoice_record_id": "present",
+            "invoice_number": "present",
+            "supplier_id": "present",
+            "supplier_name": "present",
+            "remit_to_address": "present",
+            "po_number": "present",
+            "invoice_date": "present",
+            "currency": "present",
+            "tax": "present",
+            "shipping": "present",
+            "discount": "present",
+            "invoice_total": "present"
+          },
+          "findings": [],
+          "references": []
+        },
+        {
+          "type": "row",
+          "kind": "invoice",
+          "record": 2,
+          "group": "SIR-1",
+          "raw": "SIR-1,INV-1,SUP-1,Synthetic Supply,12 Test Way,PO-1,2026-10-01,USD,0.00,0.00,0.00,20.00,1,1,ITM-1,40.0001,EA,10.0000,20.00\r\n",
+          "fields": {
+            "source_invoice_record_id": "SIR-1",
+            "invoice_number": "INV-1",
+            "supplier_id": "SUP-1",
+            "supplier_name": "Synthetic Supply",
+            "remit_to_address": "12 Test Way",
+            "po_number": "PO-1",
+            "invoice_date": "2026-10-01",
+            "currency": "USD",
+            "tax": "0.00",
+            "shipping": "0.00",
+            "discount": "0.00",
+            "invoice_total": "20.00",
+            "line_number": "1",
+            "po_line_number": "1",
+            "item_code": "ITM-1",
+            "quantity": "40.0001",
+            "unit": "EA",
+            "unit_price": "10.0000",
+            "line_amount": "20.00"
+          },
+          "values": {
+            "source_invoice_record_id": "SIR-1",
+            "invoice_number": "INV-1",
+            "supplier_id": "SUP-1",
+            "supplier_name": "Synthetic Supply",
+            "remit_to_address": "12 Test Way",
+            "po_number": "PO-1",
+            "invoice_date": "2026-10-01",
+            "currency": "USD",
+            "tax": "0",
+            "shipping": "0",
+            "discount": "0",
+            "invoice_total": "20",
+            "line_number": 1,
+            "po_line_number": 1,
+            "item_code": "ITM-1",
+            "quantity": null,
+            "unit": "EA",
+            "unit_price": "10",
+            "line_amount": "20"
+          },
+          "classifications": {
+            "source_invoice_record_id": "present",
+            "invoice_number": "present",
+            "supplier_id": "present",
+            "supplier_name": "present",
+            "remit_to_address": "present",
+            "po_number": "present",
+            "invoice_date": "present",
+            "currency": "present",
+            "tax": "present",
+            "shipping": "present",
+            "discount": "present",
+            "invoice_total": "present",
+            "line_number": "present",
+            "po_line_number": "present",
+            "item_code": "present",
+            "quantity": "excess_precision",
+            "unit": "present",
+            "unit_price": "present",
+            "line_amount": "present"
+          },
+          "findings": [
+            {
+              "field_path": "quantity",
+              "category": "input",
+              "code": "excess_precision",
+              "raw_value": "40.0001"
+            }
+          ],
+          "references": [
+            {
+              "field_path": "source_invoice_record_id",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "source_invoice_record_id"
+              },
+              "text_raw": "SIR-1"
+            },
+            {
+              "field_path": "invoice_number",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "invoice_number"
+              },
+              "text_raw": "INV-1"
+            },
+            {
+              "field_path": "supplier_id",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "supplier_id"
+              },
+              "text_raw": "SUP-1"
+            },
+            {
+              "field_path": "supplier_name",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "supplier_name"
+              },
+              "text_raw": "Synthetic Supply"
+            },
+            {
+              "field_path": "remit_to_address",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "remit_to_address"
+              },
+              "text_raw": "12 Test Way"
+            },
+            {
+              "field_path": "po_number",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "po_number"
+              },
+              "text_raw": "PO-1"
+            },
+            {
+              "field_path": "invoice_date",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "invoice_date"
+              },
+              "text_raw": "2026-10-01"
+            },
+            {
+              "field_path": "currency",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "currency"
+              },
+              "text_raw": "USD"
+            },
+            {
+              "field_path": "tax",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "tax"
+              },
+              "text_raw": "0.00"
+            },
+            {
+              "field_path": "shipping",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "shipping"
+              },
+              "text_raw": "0.00"
+            },
+            {
+              "field_path": "discount",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "discount"
+              },
+              "text_raw": "0.00"
+            },
+            {
+              "field_path": "invoice_total",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "invoice_total"
+              },
+              "text_raw": "20.00"
+            },
+            {
+              "field_path": "line_number",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "line_number"
+              },
+              "text_raw": "1"
+            },
+            {
+              "field_path": "po_line_number",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "po_line_number"
+              },
+              "text_raw": "1"
+            },
+            {
+              "field_path": "item_code",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "item_code"
+              },
+              "text_raw": "ITM-1"
+            },
+            {
+              "field_path": "quantity",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "quantity"
+              },
+              "text_raw": "40.0001"
+            },
+            {
+              "field_path": "unit",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "unit"
+              },
+              "text_raw": "EA"
+            },
+            {
+              "field_path": "unit_price",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "unit_price"
+              },
+              "text_raw": "10.0000"
+            },
+            {
+              "field_path": "line_amount",
+              "location": {
+                "kind": "csv",
+                "record": 2,
+                "column": "line_amount"
+              },
+              "text_raw": "20.00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "eml",
+      "source": "RnJvbTogYmlsbGluZ0BleGFtcGxlLnRlc3QNCkRhdGU6IGJhZA0KU3ViamVjdDogb25lDQpTdWJqZWN0OiB0d28NCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD11dGYtOA0KDQpDYWbDqQ0KJDEwNS4wMA0=",
+      "backend_records": [
+        {
+          "type": "email",
+          "kind": "email",
+          "group": "email",
+          "record": 2,
+          "raw": "From: billing@example.test\r\nDate: bad\r\nSubject: one\r\nSubject: two\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nCaf\u00e9\r\n$105.00\r",
+          "fields": {
+            "From": " billing@example.test",
+            "Date": " bad",
+            "Subject": " two",
+            "Content-Type": " text/plain; charset=utf-8"
+          },
+          "values": {
+            "sender_raw": " billing@example.test",
+            "date_raw": " bad",
+            "message_id_raw": null,
+            "recipient_raw": null,
+            "subject_raw": null,
+            "body_canonical": "Caf\u00e9\n$105.00\n",
+            "normalization_version": "eml-v1"
+          },
+          "classifications": {
+            "sender_raw": "present",
+            "date_raw": "malformed",
+            "message_id_raw": "missing",
+            "recipient_raw": "missing",
+            "subject_raw": "ambiguous"
+          },
+          "findings": [
+            {
+              "field_path": "subject_raw",
+              "category": "structure",
+              "code": "repeated_header",
+              "raw_value": null
+            },
+            {
+              "field_path": "date_raw",
+              "category": "input",
+              "code": "malformed_value",
+              "raw_value": " bad"
+            }
+          ],
+          "references": [
+            {
+              "field_path": "sender_raw",
+              "location": {
+                "kind": "eml",
+                "part": "header",
+                "header_name": "From",
+                "start": 0,
+                "end": 21
+              },
+              "text_raw": " billing@example.test"
+            },
+            {
+              "field_path": "date_raw",
+              "location": {
+                "kind": "eml",
+                "part": "header",
+                "header_name": "Date",
+                "start": 0,
+                "end": 4
+              },
+              "text_raw": " bad"
+            },
+            {
+              "field_path": "body_canonical",
+              "location": {
+                "kind": "eml",
+                "part": "body",
+                "header_name": null,
+                "start": 0,
+                "end": 13
+              },
+              "text_raw": "Caf\u00e9\n$105.00\n"
+            }
+          ],
+          "headers_raw": [
+            {
+              "name": "From",
+              "value": " billing@example.test"
+            },
+            {
+              "name": "Date",
+              "value": " bad"
+            },
+            {
+              "name": "Subject",
+              "value": " one"
+            },
+            {
+              "name": "Subject",
+              "value": " two"
+            },
+            {
+              "name": "Content-Type",
+              "value": " text/plain; charset=utf-8"
+            }
+          ],
+          "sender_address": "billing@example.test",
+          "sent_at": null
+        }
+      ]
+    }
+  ]
+}

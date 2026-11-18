@@ -6,6 +6,7 @@ import UploadOutlined from '@mui/icons-material/UploadOutlined'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useAppSelector } from '../session/store'
 import { useSessionRuntime } from '../session/context'
+import { uploadSelection } from './selection'
 import { createIntakeClient, IntakeError, selectable, uuid, type Batch, type Document, type Inspection, type IntakeClient, type Page } from './api'
 
 const rowStyle = { p: 2.5, gap: 2, alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' } } as const
@@ -119,7 +120,8 @@ function Collection({client,signal,writable,error,fail,recheck,evidence,batchFil
 }
 function BatchDetail({client,signal,writable,error,fail,recheck,batchId}:Common & {batchId:string}) {
   const [data,setData]=useState<Inspection|null>(null);const [loading,setLoading]=useState(false)
-  const [files,setFiles]=useState<File[]>([]);const [fileError,setFileError]=useState('');const [upload,setUpload]=useState<{key:string;files:File[]}|null>(null)
+  const selection=uploadSelection(useSessionRuntime())
+  const [files,setFiles]=useState<File[]>(()=>selection.read(batchId));const [fileError,setFileError]=useState(()=>files.length?selectable(files):'');const [upload,setUpload]=useState<{key:string;files:File[]}|null>(null)
   const [busy,setBusy]=useState(false);const lock=useRef(false);const fileInput=useRef<HTMLInputElement|null>(null);const [progress,setProgress]=useState<number|null>(null);const [stage,setStage]=useState('')
   const [excluded,setExcluded]=useState<string[]>([]);const [confirm,setConfirm]=useState(false)
   const finalAttempt=useRef<{key:string;good:string[];bad:string[]}|null>(null)
@@ -141,11 +143,12 @@ function BatchDetail({client,signal,writable,error,fail,recheck,batchId}:Common 
   const evidence=useEvidence(client,signal,fail)
   const documents=data?.intakes.flatMap(o=>o.documents)??[]
   const ready=data?disposition(data,excluded):null
-  function select(chosen:File[]) {if(busy||upload)return;setFiles(chosen);setFileError(selectable(chosen))}
+  function select(chosen:File[]) {if(busy||upload)return;selection.write(batchId,chosen);setFiles(chosen);setFileError(selectable(chosen))}
   async function send() {
     if(lock.current)return
     const attempt=upload??{key:crypto.randomUUID(),files:[...files]}
     const issue=selectable(attempt.files);if(issue){setFileError(issue);return}
+    selection.clear()
     lock.current=true;setBusy(true);setUpload(attempt);setProgress(null);setStage('Transferring files. Admission and validation are separate.');fail(null);cancel.current=new AbortController()
     try {await client.upload(batchId,attempt.key,attempt.files,setProgress,cancel.current.signal);if(!signal.aborted){setUpload(null);setFiles([]);setStage('Upload admitted. Follow the current security-validation status below.')}}
     catch(e){if(!signal.aborted){fail(e);setStage('Upload not confirmed. Inspect transfer history before retrying.');if(e instanceof IntakeError&&['intake_failed','batch_closed','idempotency_conflict'].includes(e.code))setStage('This attempt cannot be retried unchanged. Review history and start a new upload if appropriate.')}}
@@ -168,7 +171,7 @@ function BatchDetail({client,signal,writable,error,fail,recheck,batchId}:Common 
         {files.map((f,i)=><Typography key={i} variant="body2" sx={{mt:1,overflowWrap:'anywhere'}}>{f.name} · {f.size.toLocaleString()} bytes</Typography>)}
         {fileError&&<Alert severity="error" sx={{mt:2}}>{fileError}</Alert>}
         {busy&&<Box sx={{mt:2}}><LinearProgress aria-label="File transfer progress" variant={progress===null?'indeterminate':'determinate'} value={progress??0}/><Typography variant="caption">{progress===null?'Operation in progress':`${progress}% bytes transferred; admission and validation may still be pending.`}</Typography></Box>}
-        <Stack direction="row" sx={{flexWrap:"wrap",gap:1,mt:2}}><Button variant="contained" disabled={busy||!!fileError||!files.length} onClick={()=>void send()}>{upload?'Retry identical upload':'Upload files'}</Button>{busy&&<Button onClick={()=>cancel.current?.abort()}>Stop transfer</Button>}{upload&&!busy&&<Button onClick={()=>{setUpload(null);setFiles([]);setFileError('');setStage('New upload selection enabled. The previous attempt and any admitted evidence remain in history.')}}>Start new upload attempt</Button>}</Stack>
+        <Stack direction="row" sx={{flexWrap:"wrap",gap:1,mt:2}}><Button variant="contained" disabled={busy||!!fileError||!files.length} onClick={()=>void send()}>{upload?'Retry identical upload':'Upload files'}</Button>{busy&&<Button onClick={()=>cancel.current?.abort()}>Stop transfer</Button>}{upload&&!busy&&<Button onClick={()=>{selection.clear();setUpload(null);setFiles([]);setFileError('');setStage('New upload selection enabled. The previous attempt and any admitted evidence remain in history.')}}>Start new upload attempt</Button>}</Stack>
         <Typography role="status" sx={{mt:1}}>{stage}</Typography></Paper>}
       <Paper variant="outlined"><Box sx={{p:2.5}}><Typography variant="h2">Batch files</Typography><Typography variant="body2" color="text.secondary">Security validation is independent of normalization and intake finalization.</Typography></Box><Divider/>
         {!documents.length&&<Typography sx={{p:3}}>No files admitted yet. Review any transfer attempts below.</Typography>}
