@@ -207,3 +207,22 @@ rejection lineage; all checks remain advisory with false production eligibility.
 The existing skeleton retains its explicit stubs. Application import, durable
 processing, explanations and integrated clearance remain their owning stories;
 local completeness and authority assertions are not production authentication.
+
+## Grounded explanation slice (049)
+
+The separate `explanation-v1` graph replays the original reconciliation request and
+compares its recorded result before accepting facts. It creates canonical check
+findings, origin-bound uncertainty notices, deterministic English sentences and
+source/derived/correction/confirmation citation indexes. Shared checks retain one
+finding with case/line references. See the [049 design](../../openspec/changes/archive/2026-11-18-generate-grounded-explanations/design.md)
+and [walkthroughs](../../agentic-workflow/examples/explanation/README.md).
+
+Optional explicit OpenAI presentation receives a minimal computed-fact projection,
+not source files or raw evidence, because ID selection requires no source text.
+Its only accepted output is selected/ordered canonical finding IDs. Required
+failures and unevaluable checks cannot be omitted, notices are always retained,
+and factual sentences are rendered locally. Invalid presentation or provider
+outage retains the complete deterministic summary and warning. One shared budget
+covers replay, presentation and final validation; deadline expiry emits no
+completed result. No application import, browser delivery, durable processing,
+reviewer authority, production clearance or payment action is introduced.

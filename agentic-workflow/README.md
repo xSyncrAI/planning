@@ -454,3 +454,60 @@ unit tests cover rejection, corrections, incomplete registries, repeated mapping
 receipt conflicts, uncertainty scope, exact rounding/capacity boundaries, output
 integrity, bounds and command failures. Existing 046 tests own parser process cleanup
 and isolation; 048 retains that parser unchanged.
+
+## Grounded explanations (049)
+
+The separate `explanation-v1` envelope contains `reconciliation_request` and the
+recorded `reconciliation_result`. The workflow replays 046/047 evidence and 048
+checks using one execution budget before accepting any recorded fact. Altered
+results or mismatched organization/case/revision identities fail before provider
+activity. Supplied snapshots establish local consistency, not current application
+authority. Existing commands and released HTTP contracts are unchanged.
+
+Every fixture-v0.1 check has a canonical finding with an exact copy of its compared
+values, result, participants, reason and provenance IDs. English renderer
+`check-sentences-v1` uses a fixed check-type registry: failed checks first, then
+unable-to-evaluate checks and origin-bound review notices, then passing checks
+sharing an affected case (all passes for clean inputs). Full check detail remains
+available. Unsupported conditions are explicit; unknown values never become zero.
+Shared PO-line checks have one finding and per-case references to it; no receipt
+allocation or combined exposure total is produced. Source, correction,
+confirmation, context and derived nodes remain distinct in `citation_index`.
+
+Optional AI receives only computed check facts and required IDs. It can select
+passing context and order IDs within severity groups. It receives no original
+files, raw source text, credentials, evaluation labels, retrieval tools or business
+actions. The closed response accepts only `finding_ids`; invented/repeated IDs,
+extra prose or omission of a required failing/unevaluable check invalidate it.
+Notices are always included independently. Final validation compares canonical
+facts, citations, participants, per-case indexes and deterministic sentences.
+
+Explicit OpenAI mode requires `OPENAI_API_KEY` and `SYNCRAI_EXPLANATION_MODEL` in
+the repository-root `.env` or process environment (process wins). Model profiles
+match the extraction adapter's existing explicit profiles. Missing/unsupported
+configuration fails before dispatch. `SYNCRAI_EXPLANATION_INPUT_TOKENS` defaults
+to 12000 (maximum 12000) and `SYNCRAI_EXPLANATION_OUTPUT_TOKENS` to 8192 (maximum
+8192). No default live calls are made. Actual requested/returned model, prompt,
+attempts and available usage remain recorded even when presentation falls back.
+
+One 180-second budget covers replay through final serialization. Explanation uses
+at most two calls, 30 seconds each, within the shared six-call ceiling; only
+connection/timeout/rate-limit/server failures retry once. No SDK retries or repair
+loops run. Refusal, incomplete output, invalid schema/selection or outage keeps the
+complete deterministic summary with `explanation_fallback:<reason>`. Deadline
+exhaustion is a processing failure, never completed fallback.
+
+Limits: 64 MiB input/output, 10000 findings plus notices and 048's aggregate
+snapshot limits. Provider projection is capped at 64 KiB and a conservative
+UTF-8-byte token bound including schema/prompt/framing. Provider response text is
+capped at 256 KiB and its configured output tokens. Oversized optional presentation
+is skipped with `explanation_fallback:presentation_limit`; deterministic work over
+its own limit fails explicitly. No evidence or findings are silently truncated.
+
+Run `.venv/bin/python -m src.explanation_worker < examples/explanation/clean-request.json`
+from this directory. The [five walkthroughs](examples/explanation/README.md) cover
+clean, discrepancy, shared receipt shortfall, uncertainty and duplicate candidates;
+they also document source resolution, opt-in development evaluation with an explicit
+spending basis, and the isolated Linux PDF probe. Input/schema failures exit 2;
+processing/configuration failures exit 1 with sanitized diagnostics and no completed
+stdout. Successful output records deterministic, model-selected or fallback method.

@@ -33,6 +33,14 @@ It computes fixture-policy price/arithmetic checks, shared cumulative receipt/PO
 quantity checks and duplicate candidates with explicit uncertainty and provenance.
 Application import, production clearance and explanations remain outside this slice.
 
+[Grounded explanations](tasks/xSyncrAI-049.md) now have a separate command over
+replay-verified reconciliation results. It renders structured findings with exact
+comparisons, uncertainty and source lineage, preserves shared finding identity,
+and optionally uses OpenAI to select/order supported claims. Provider failure
+retains a complete deterministic summary. See the
+[walkthroughs](agentic-workflow/examples/explanation/README.md); application import,
+browser delivery and production clearance remain outside this slice.
+
 The [HTML prototype](mocks/index.html) illustrates the intended experience; its uploads, codes, processing, and access controls are simulations. See [mock usage notes](mocks/README.md). Auto-clearance never authorizes payment.
 
 ## Run all three services for manual testing
