@@ -137,7 +137,17 @@ async def evaluate(
         ],
     )
     for name in CASES:
-        guard.reserve()
+        try:
+            guard.reserve()
+        except ValueError:
+            if not report["cases"]:
+                raise  # nothing admitted or dispatched: refuse the whole run
+            # Later admission failed: keep completed results and accounting, and
+            # record the remaining cases as not run (no dispatch, no reservation).
+            report["cases"].append(
+                dict(name=name, processing="not_run_budget", provider_records=[])
+            )
+            continue
         request = ExtractionRequest.model_validate_json(
             (examples / f"{name}-request.json").read_bytes()
         )
@@ -193,6 +203,9 @@ async def evaluate(
         "ated usage is not a billed total."
     )
     report["evaluation_date"] = date.today().isoformat()
+    report["not_run_budget_cases"] = sum(
+        c["processing"] == "not_run_budget" for c in report["cases"]
+    )
     report["quality_pass"] = all(
         c["processing"] == "completed" and c["metrics"]["quality_pass"]
         for c in report["cases"]

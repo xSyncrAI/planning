@@ -50,8 +50,19 @@ Anthropic extraction SHALL compute a documented input estimate from the UTF-8 si
 - **WHEN** a response reports more input tokens than the estimate or more output tokens than the output cap
 - **THEN** the response is rejected as a permanent accounting failure
 
+### Requirement: Validated Anthropic usage and closed provider records
+Anthropic usage SHALL be accepted only as nonnegative integer input and output token counts. Missing, negative, boolean or otherwise malformed usage SHALL be a permanent failure without retry and SHALL be recorded as unknown usage. Every dispatched attempt SHALL leave one provider record built only from local or validated values, using a closed status vocabulary; record construction SHALL NOT replace the attempt's own failure.
+
+#### Scenario: Malformed usage
+- **WHEN** a response reports missing, negative, boolean or non-integer token counts
+- **THEN** extraction fails permanently after one request, its provider record has unknown usage, and evaluation accounting keeps the full reservation
+
+#### Scenario: Unknown stop reason or provider text
+- **WHEN** a response carries an unrecognized stop reason, an unexpected model name, or arbitrary text in error bodies, headers, output or usage
+- **THEN** a closed local failure code is used, no fallback model is accepted, and none of that text appears in results, attempts, provider records or evaluation reports
+
 ### Requirement: Provider-attributed extraction replay
-Extraction results and attempts SHALL record the actual selected provider rather than a stub label. Matching and reconciliation replay SHALL accept Anthropic-attributed PDF extraction results under the same evidence verification as OpenAI results, and SHALL reject results that mix real providers or differ from replay.
+Extraction results and attempts SHALL record the actual selected provider rather than a stub label. Matching and reconciliation replay SHALL accept Anthropic-attributed PDF extraction results under the same evidence verification as OpenAI results. Replay SHALL reject results whose field methods, attempts and provider records disagree on provider, model or prompt metadata, or that differ from replay.
 
 #### Scenario: Anthropic result replays
 - **WHEN** matching or reconciliation receives an unmodified Anthropic-attributed extraction result for its snapshot
@@ -60,3 +71,14 @@ Extraction results and attempts SHALL record the actual selected provider rather
 #### Scenario: Mixed or altered attribution
 - **WHEN** a supplied extraction result mixes OpenAI and Anthropic field methods or differs from replay
 - **THEN** replay rejects it before matching or reconciliation proceeds
+
+#### Scenario: Tampered attempt attribution
+- **WHEN** an attempt's provider, requested or returned model, prompt version or outcome, or the provider records, are altered, with or without corrected fields
+- **THEN** matching and reconciliation replay reject the result, while legitimate corrections and a single transient failure followed by a completed retry still replay
+
+### Requirement: Evaluation budget exhaustion keeps completed work
+When the opt-in development evaluation cannot admit a later document within its spending ceiling, it SHALL keep the completed results and their accounting, record the remaining documents as not run without dispatching them, and report the run as not passing. If no document can be admitted, nothing SHALL be dispatched.
+
+#### Scenario: Ceiling admits only two documents
+- **WHEN** the ceiling covers the reservations of two of the three documents
+- **THEN** two documents are dispatched and scored, the third is reported as not run for budget, and the report keeps the two completed results, the reserved amount and reported usage

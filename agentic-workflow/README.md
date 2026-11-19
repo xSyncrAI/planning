@@ -104,6 +104,9 @@ reservations for unknown usage. With the recorded November 17 pricing and defaul
 caps, the maximum three-document reservation is $0.033576. This is a local test
 budget guard, not account-wide billing enforcement; usage estimates are not bills.
 Changing models/prices requires updating and verifying the pricing profile.
+If a later document cannot be admitted within the ceiling, completed documents and
+their accounting are kept, the rest are reported as `not_run_budget` without any
+request, and the run does not pass; if the first cannot be admitted, nothing runs.
 
 #### Optional Anthropic extraction (070)
 
@@ -126,7 +129,10 @@ and proposal verification as OpenAI; PDF bytes are never sent. Recorded settings
 first-party Messages endpoint with explicit key and base URL (other credential
 sources, `ANTHROPIC_BASE_URL` and profiles are not consulted; a set
 `ANTHROPIC_CUSTOM_HEADERS` is refused), effort `low`, model-default adaptive
-thinking, no tools, no server-side fallbacks and SDK retries disabled.
+thinking, no tools, no server-side fallbacks and SDK retries disabled. Usage must be
+nonnegative integers and the returned model must equal the requested one, otherwise
+the request fails permanently with unknown usage recorded. Provider records use a
+closed local status vocabulary and never copy provider text.
 
 The schema sent to Anthropic is the OpenAI wire schema with only the field-list
 `maxItems` removed; the 100-field cap is still enforced locally on every response.

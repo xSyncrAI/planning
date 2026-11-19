@@ -46,10 +46,54 @@ Base `origin/main` `8599689`; branch `plan/xsyncrai-070-anthropic-extraction`.
 - **Mutation check.** Ten safeguards were each removed in turn (attribution, `maxItems` removal, 047 allowlist, custom-headers refusal, explicit base URL, usage check, thinking-block filter, billing mapping, timeout classification, preflight). Each made at least one test fail.
 - **Planning and backlog.** `openspec validate add-anthropic-extraction-provider --strict` valid; `render_backlog.py --check` matches.
 
+## Review round 1 — November 19, 2026 (offline, from `9baa1ed`)
+
+The independent review of PR #8 raised four findings. Each was reproduced offline against `9baa1ed` before it was fixed; details are in [design §8](../openspec/changes/add-anthropic-extraction-provider/design.md).
+
+1. **Usage validation.**
+   - *Reproduced:* boolean and string usage made `ProviderRecord` construction replace the original failure and lose the record; negative usage completed with negative accounting; missing usage raised a raw `TypeError`.
+   - *Fixed:* only nonnegative integers are accepted. Anything else fails permanently after one request, with a sanitized `invalid_usage` record holding unknown usage. Record construction falls back to `record_unavailable` and cannot mask the failure.
+2. **Attribution consistency.**
+   - *Reproduced:* 047 and 048 replay accepted 20 tampered variants (attempt provider, models, prompt or outcome; records removed or altered; attempts removed), with and without a correction.
+   - *Fixed:* `attributed_provider()` checks field methods, attempts and provider records together. Corrections and the one-transient-then-completed history still replay. A scripted result with real records, and a CSV result with attempts, are rejected.
+3. **Budget exhaustion.**
+   - *Reproduced:* a later admission failure raised out of the evaluator and discarded completed results.
+   - *Fixed:* completed results and accounting are kept, and the remaining documents are `not_run_budget` with no dispatch. A first-admission failure still refuses the run.
+4. **Diagnostics.**
+   - *Reproduced:* a canary stop reason reached provider records; a canary returned model reached records, attempts and the result.
+   - *Fixed:* stop reasons map to closed codes (`unsupported_stop_reason` for unknown or non-string values); an unexpected returned model is refused and not recorded; record statuses are closed. Canary tests (10 scenarios) cover results, failure codes, attempts, records and evaluator reports.
+
+**Tests added:** 80 total.
+
+| File | Tests | Covers |
+| --- | --- | --- |
+| `tests/extraction/test_anthropic_provider.py` | 32 | findings 1, 3 and 4 |
+| `tests/matching/test_extraction_attribution.py` | 25 | 047 attribution |
+| `tests/reconciliation/test_extraction_attribution.py` | 23 | 048 attribution |
+
+Against the `9baa1ed` code, 23 of the 32 adapter and evaluator tests, 22 of the 25 047 tests and 20 of the 23 048 tests fail. The tests that pass there are the legitimate-path controls and the canary paths that never leaked.
+
+**Checks.**
+
+- `make check`: format and lint clean, **499 passed**, `PASS workflow contracts`.
+- Focused suites (adapter, 047/048 attribution, evaluator, OpenAI provider): 149 passed.
+- Root `scripts/contracts.py check`: `PASS aggregate contracts` (temporary backend `.venv` symlink, removed afterwards).
+- `openspec validate --strict`: valid, tasks 14/14.
+- `render_backlog.py --check`: matches.
+
+**Inherited OpenAI follow-ups (reproduced here; adapter not modified).** In `src/workflows/extraction_provider.py`:
+
+- negative usage is accepted and recorded;
+- boolean usage makes record construction replace the original failure and lose the record;
+- the returned model text reaches records, attempts and the result;
+- the response `status` text reaches records.
+
+These need a separate change. The new replay consistency checks apply to OpenAI results but do not sanitize them.
+
 ## Limitations
 
 - **Provider schema acceptance is unverified.** Only consistency with documented keywords is shown.
 - **The input estimate is unverified** and is not a guaranteed token or spending bound. The calibration approach is in the design.
-- **Linux isolated-parser probe not run:** the Docker daemon was unavailable. Tests use the in-process parser, as main's own tests do. The parser child is unchanged, and the wrapper change is tested with `docker run` mocked.
+- **Outstanding until reproduced:** the Linux image rebuild, the parser isolation, resource and cleanup probes, and an in-container SDK mock run. The Docker daemon was unavailable. Host tests that mock `docker run` do **not** establish any of these. Tests use the in-process parser, as main's own tests do.
 - **No live evidence.** No model quality, latency or usage has been observed for this adapter.
 - **Assumptions for review:** backlog scope `Stretch` and priority `P2`; the shared `SYNCRAI_EXTRACTION_MODEL` setting across providers; reusing `invoice-extraction-v1` as the prompt version.

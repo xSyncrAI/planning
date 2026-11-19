@@ -41,6 +41,32 @@ MODEL_PROFILES = {
 # Unverified framing allowance for the input estimate (see estimate()).
 FRAMING_ALLOWANCE = 2048
 THINKING_BLOCKS = {"thinking", "redacted_thinking"}
+# Closed local vocabulary for provider records: provider-supplied text (stop
+# reasons, model names, messages) is never copied into records or results.
+STOP_STATUS = {
+    "end_turn": "completed",
+    "max_tokens": "incomplete_output",
+    "refusal": "refusal",
+}
+STOP_FAILURE = {
+    "max_tokens": "incomplete_provider_output",
+    "refusal": "provider_refusal",
+}
+
+
+def usage_tokens(usage):
+    """(input, output) only when both are nonnegative integers, else None.
+
+    Booleans, negatives, missing values and other types are rejected, so a
+    malformed report becomes unknown usage instead of negative or lost accounting.
+    """
+    values = []
+    for name in ("input_tokens", "output_tokens"):
+        value = getattr(usage, name, None) if usage is not None else None
+        if type(value) is not int or value < 0:
+            return None
+        values.append(value)
+    return tuple(values)
 
 
 def anthropic_wire_schema():
@@ -126,28 +152,35 @@ class AnthropicExtractor:
         estimate = self.preflight(parsed)
         start = time.monotonic()
         returned = None
-        usage = None
+        tokens = None
         status = "failed"
         try:
             message = await self.client.messages.create(**self.params(parsed, timeout))
-            returned = message.model
-            usage = message.usage
-            status = message.stop_reason or "failed"
-            if usage is not None and (
-                usage.input_tokens > estimate
-                or usage.output_tokens > self.settings.output_tokens
-            ):
+            tokens = usage_tokens(getattr(message, "usage", None))
+            if tokens is None:
+                status = "invalid_usage"
+                raise ValueError("invalid_provider_usage")
+            # No fallbacks are requested, so any other returned model is refused
+            # and never recorded as text.
+            if getattr(message, "model", None) != self.settings.model:
+                status = "unexpected_returned_model"
+                raise ValueError("unexpected_returned_model")
+            returned = self.settings.model
+            if tokens[0] > estimate or tokens[1] > self.settings.output_tokens:
+                status = "accounting_limit"
                 raise ValueError("provider_accounting_limit")
-            if message.stop_reason == "refusal":
-                raise ValueError("provider_refusal")
-            if message.stop_reason != "end_turn":
-                raise ValueError("incomplete_provider_output")
+            stop = getattr(message, "stop_reason", None)
+            stop = stop if isinstance(stop, str) else None
+            status = STOP_STATUS.get(stop, "unsupported_stop_reason")
+            if stop != "end_turn":
+                raise ValueError(STOP_FAILURE.get(stop, "unsupported_stop_reason"))
+            status = "invalid_output"  # until the content validates below
             blocks = [b for b in message.content if b.type not in THINKING_BLOCKS]
             if len(blocks) != 1 or blocks[0].type != "text":
                 raise ValueError("incomplete_provider_output")
             wire = WireResponse.model_validate_json(blocks[0].text)
             regions = {r["region"]: r for r in parsed["regions"]}
-            return Proposal(
+            proposal = Proposal(
                 fields=tuple(
                     ProposalField(
                         field_path=f.field_path,
@@ -161,6 +194,8 @@ class AnthropicExtractor:
                     for f in wire.fields
                 )
             )
+            status = "completed"
+            return proposal
         except APITimeoutError as e:  # before APIConnectionError (its subclass)
             status = "timeout"
             raise TransientError("timeout") from e
@@ -184,16 +219,30 @@ class AnthropicExtractor:
             status = "permanent_provider_error"
             raise ValueError("permanent_provider_error") from e
         finally:
-            self.records.append(
-                ProviderRecord(
-                    requested_model=self.settings.model,
-                    returned_model=returned,
-                    prompt_version=PROMPT_VERSION,
-                    input_tokens=getattr(usage, "input_tokens", None),
-                    output_tokens=getattr(usage, "output_tokens", None),
-                    status=status,
-                    latency_seconds=float(time.monotonic() - start),
-                )
+            self.records.append(self._record(returned, tokens, status, start))
+
+    def _record(self, returned, tokens, status, start):
+        """One sanitized record per dispatched attempt. Every value is local or
+        validated; construction can never replace the attempt's own failure."""
+        try:
+            return ProviderRecord(
+                requested_model=self.settings.model,
+                returned_model=returned,
+                prompt_version=PROMPT_VERSION,
+                input_tokens=tokens[0] if tokens else None,
+                output_tokens=tokens[1] if tokens else None,
+                status=status,
+                latency_seconds=max(0.0, float(time.monotonic() - start)),
+            )
+        except Exception:
+            return ProviderRecord(
+                requested_model=self.settings.model,
+                returned_model=None,
+                prompt_version=PROMPT_VERSION,
+                input_tokens=None,
+                output_tokens=None,
+                status="record_unavailable",
+                latency_seconds=0.0,
             )
 
     async def close(self):

@@ -38,7 +38,7 @@ A separate Anthropic prototype on the unmerged reference branch `plan/xsyncrai-0
 | SDK retries | `max_retries=0` | The existing budget owns the single permitted retry |
 | `ANTHROPIC_CUSTOM_HEADERS` | refused if set | The SDK merges it into every request even with explicit arguments |
 
-**Response handling.** `stop_reason == "end_turn"` is required: `refusal` → `provider_refusal`, `max_tokens` → `incomplete_provider_output`, anything else → `incomplete_provider_output`. Thinking blocks (`thinking`, `redacted_thinking`) are ignored. There must be exactly one `text` block and no other block type. Its text must validate as `WireResponse`. Spans become citations through `pdf_citation`, then the existing `verify_proposal` runs inside the budget.
+**Response handling.** `stop_reason == "end_turn"` is required: `refusal` → `provider_refusal`, `max_tokens` → `incomplete_provider_output`, anything else → `incomplete_provider_output`. Usage must be valid nonnegative integers, and the returned model must equal the requested one (§8). Thinking blocks (`thinking`, `redacted_thinking`) are ignored. There must be exactly one `text` block and no other block type. Its text must validate as `WireResponse`. Spans become citations through `pdf_citation`, then the existing `verify_proposal` runs inside the budget.
 
 **Errors.** `APITimeoutError` → transient `timeout`. `APIConnectionError` → transient `connection`. 429 → transient `rate_limit` with `retry-after`. Status ≥ 500 (including 529 overloaded) → transient `server`. Error body type `billing_error`, and every other status → permanent `permanent_provider_error`. No provider message text is kept.
 
@@ -68,7 +68,7 @@ Changed literals: `ValidatedField.method` and `ExtractionAttempt.provider` gain 
 | --- | --- | --- |
 | `src/workflows/extraction.py` | produces results; `run()` attempt attribution | Attribution now `openai` / `anthropic` / `scripted`; previously non-OpenAI providers were labelled `scripted` |
 | 047 `src/contracts/matching.py` `MatchingRequest` | embeds `ExtractionRequest` / `ExtractionResult` | Accepts the widened literals; no shape change |
-| 047 `src/workflows/matching_evidence.py` `verify` | replays proposals; method allowlist | Allowlist gains `anthropic`; still one real method per result |
+| 047 `src/workflows/matching_evidence.py` `verify` | replays proposals; method allowlist | Allowlist gains `anthropic`; still one real method per result; attribution consistency across fields, attempts and records (§8) |
 | 048 `src/contracts/reconciliation.py`, `src/workflows/reconciliation.py` | embeds results; calls 047 `verify` | Inherits the allowlist; no change |
 | 049 `src/contracts/explanation.py`, `explanation_provider.py` | imports `ProviderRecord` only | Unaffected (string fields) |
 | Examples (`examples/matching`, `reconciliation`, `explanation`) | `normalized` / `exact` methods only | Unchanged |
@@ -85,6 +85,30 @@ Changed literals: `ValidatedField.method` and `ExtractionAttempt.provider` gain 
 ### 7. Dependency
 
 `anthropic==2.10.0`. Resolution on this base adds only `anthropic 2.10.0` and `docstring-parser 0.18.0`; every existing locked package is unchanged. `httpx2 2.16.0`, `httpcore2`, `truststore` and `opentelemetry-api` are already locked through existing dependencies. `openai` stays on `httpx 0.28.1`.
+
+### 8. Review round 1 (PR #8, from `9baa1ed`)
+
+Four independent review findings were reproduced offline against `9baa1ed` before fixing.
+
+- **Usage validation.** `usage_tokens()` accepts only nonnegative `int` input and output counts (`type(v) is int`, so booleans are rejected). Missing, negative, boolean, float, string or absent usage → status `invalid_usage`, cause `invalid_provider_usage`, budget outcome `invalid_response`, **no retry**. Tokens are recorded as unknown (`None`), so the evaluator counts the attempt in `unknown_usage_attempts` and keeps its full reservation; accounting can no longer go negative or disappear. Every dispatched attempt appends exactly one record through `_record()`, which uses only local or validated values and falls back to a minimal `record_unavailable` record, so record construction cannot replace the original failure.
+- **Closed record vocabulary.** Record `status` is one of `completed`, `incomplete_output`, `refusal`, `unsupported_stop_reason`, `invalid_usage`, `unexpected_returned_model`, `accounting_limit`, `invalid_output`, `timeout`, `connection`, `rate_limit`, `server`, `permanent_provider_error`, `failed`, `record_unavailable`. Unknown or non-string stop reasons → `unsupported_stop_reason`. A returned model other than the requested one is refused (`unexpected_returned_model`) and not recorded as text, consistent with "no fallbacks". Provider text in error bodies, headers, output, usage and thinking blocks is never copied. Canary tests cover results, failure codes, attempts, records and evaluator reports.
+- **Replay attribution (047, used by 048).** `attributed_provider()` requires, for the PDF path:
+  - exactly one provider across attempts, with field methods ⊆ that provider (`correction` fields excepted);
+  - attempt numbers `1..n`;
+  - a history of zero or one transient outcome followed by `completed`.
+
+  Real providers also need one provider record per attempt, with matching requested model, returned model and prompt version, and one requested model; Anthropic's completion must be the requested model. Scripted results must carry no records or model metadata. CSV and limitation results must carry no attempts or records. Corrections and the one-retry history remain valid.
+- **Evaluator budget exhaustion.** If the first document cannot be admitted, the run is refused with nothing dispatched (unchanged). If a later document cannot be admitted, completed results and accounting are kept, the remaining documents are `not_run_budget` (no dispatch, no reservation), `not_run_budget_cases` is reported and `quality_pass` is false. This evaluator path is shared with OpenAI.
+
+**Inherited OpenAI follow-ups (not changed here; Mike's adapter).** Reproduced offline on this branch against `src/workflows/extraction_provider.py`:
+1. negative reported usage is accepted and recorded;
+2. boolean usage makes `ProviderRecord` construction raise in `finally`, replacing the original failure and losing the record;
+3. the returned model text is recorded verbatim in provider records, attempts and the result;
+4. the response `status` text is recorded verbatim in provider records.
+
+The same remedies (validated usage, closed statuses, sanitized records) are proposed as a separate OpenAI change. The new replay consistency checks apply to OpenAI results too, but do not sanitize their text.
+
+**Still outstanding (not established by this change).** The Linux image rebuild, the parser isolation, resource and cleanup probes, and an in-container SDK mock run have **not** been reproduced; the Docker daemon was unavailable. Host-side tests that mock `docker run` do not establish them.
 
 ## Risks / Trade-offs
 

@@ -154,23 +154,32 @@ class Recorder:
 
 
 def run(handler, name="classic", monkeypatch=None, s=None):
-    recorder = Recorder(handler)
     if monkeypatch is not None:
+        recorder = Recorder(handler)
         monkeypatch.setattr(module, "AsyncAnthropic", recorder)
         extractor = AnthropicExtractor(s or settings())
-    else:
-        client = recorder(api_key=SECRET, base_url=BASE_URL, max_retries=0)
-        extractor = AnthropicExtractor(s or settings(), client=client)
+        return run_extractor(extractor, example(name)), recorder
+    return anthropic_run(example(name), handler, s)
 
+
+def anthropic_run(req, handler, s=None):
+    """Run any extraction request through the real adapter over a mock transport."""
+    recorder = Recorder(handler)
+    client = recorder(api_key=SECRET, base_url=BASE_URL, max_retries=0)
+    extractor = AnthropicExtractor(s or settings(), client=client)
+    return run_extractor(extractor, req), recorder
+
+
+def run_extractor(extractor, req):
     async def go():
         try:
             return await ExtractionRunner(
                 extractor, parser=local_parser, budget_factory=no_delay_budget
-            ).run(example(name))
+            ).run(req)
         finally:
             await extractor.close()
 
-    return asyncio.run(go()), recorder
+    return asyncio.run(go())
 
 
 # ----- T1: exact wire request and credential isolation ------------------------------
@@ -488,7 +497,7 @@ def test_t7_attempts_fields_and_records_attribute_anthropic():
         MODEL,
         PROMPT_VERSION,
     )
-    assert (r.input_tokens, r.output_tokens, r.status) == (500, 100, "end_turn")
+    assert (r.input_tokens, r.output_tokens, r.status) == (500, 100, "completed")
 
 
 def test_t7_unrecognized_provider_method_fails_closed():
@@ -631,3 +640,245 @@ def test_evaluator_uses_dated_anthropic_reservation_basis():
 
     with pytest.raises(ValueError, match="budget_exhausted"):
         asyncio.run(evaluate(EXAMPLES, settings(), ".15", Factory))
+
+
+# ----- Review finding 1: usage validation and sanitized records ----------------------
+
+
+def failing(handler, s=None):
+    """(ProcessingFailure, records, calls) for a run expected to fail."""
+    calls = []
+
+    def counted(req):
+        calls.append(req)
+        return handler(req)
+
+    recorder = Recorder(counted)
+    client = recorder(api_key=SECRET, base_url=BASE_URL, max_retries=0)
+    extractor = AnthropicExtractor(s or settings(), client=client)
+    with pytest.raises(ProcessingFailure) as err:
+        run_extractor(extractor, example("classic"))
+    return err.value, extractor.records, calls
+
+
+def with_usage(usage):
+    data = message(json.dumps(dict(fields=wire_fields(parsed_for("classic")))))
+    if usage is None:
+        del data["usage"]
+    else:
+        data["usage"] = usage
+    return lambda req: httpx2.Response(200, json=data)
+
+
+@pytest.mark.parametrize(
+    "usage",
+    [
+        dict(input_tokens=True, output_tokens=100),
+        dict(input_tokens=500, output_tokens=False),
+        dict(input_tokens=-1, output_tokens=100),
+        dict(input_tokens=500, output_tokens=-7),
+        dict(input_tokens="500", output_tokens=100),
+        dict(input_tokens=500.0, output_tokens=100),
+        dict(input_tokens=None, output_tokens=100),
+        dict(output_tokens=100),
+        dict(input_tokens=500),
+        None,
+    ],
+)
+def test_f1_invalid_usage_is_permanent_and_recorded_as_unknown(usage):
+    failure, records, calls = failing(with_usage(usage))
+    assert len(calls) == 1 and failure.code == "invalid_response"
+    assert [a.outcome for a in failure.attempts] == ["invalid_response"]
+    assert isinstance(failure.__cause__, ValueError)
+    assert str(failure.__cause__) == "invalid_provider_usage"
+    assert [(r.input_tokens, r.output_tokens, r.status) for r in records] == [
+        (None, None, "invalid_usage")
+    ]
+
+
+def test_f1_valid_zero_usage_is_accepted():
+    result, _ = anthropic_run(
+        example("classic"), with_usage(dict(input_tokens=0, output_tokens=0))
+    )
+    r = result.provider_records[0]
+    assert (r.input_tokens, r.output_tokens) == (0, 0)
+
+
+@pytest.mark.parametrize(
+    "status,count,code,cause",
+    [
+        (400, 1, "invalid_response", "permanent_provider_error"),
+        (529, 2, "provider_unavailable", None),
+    ],
+)
+def test_f1_record_construction_cannot_mask_the_original_failure(
+    monkeypatch, status, count, code, cause
+):
+    real = module.ProviderRecord
+
+    def flaky(**kwargs):
+        if kwargs["status"] != "record_unavailable":
+            raise ValueError("record construction failed")
+        return real(**kwargs)
+
+    monkeypatch.setattr(module, "ProviderRecord", flaky)
+    failure, records, calls = failing(
+        lambda req: httpx2.Response(
+            status, json=dict(type="error", error=dict(type="api_error"))
+        )
+    )
+    assert len(calls) == count and failure.code == code
+    if cause:
+        assert str(failure.__cause__) == cause
+    assert [r.status for r in records] == ["record_unavailable"] * count
+
+
+def test_f1_invalid_usage_keeps_full_reservation_in_evaluator():
+    report = asyncio.run(
+        evaluate(
+            EXAMPLES,
+            settings(),
+            "2",
+            factory(with_usage(dict(input_tokens=True, output_tokens=1))),
+            runner,
+        )
+    )
+    assert report["unknown_usage_attempts"] == 3
+    assert Decimal(report["reported_usage_estimate_usd"]) == 0
+    assert report["maximum_reserved_usd"] == "1.27104"
+    assert {c["processing"] for c in report["cases"]} == {"failed"}
+
+
+# ----- Review finding 4: closed stop-reason codes; provider text never serialized ----
+
+
+@pytest.mark.parametrize(
+    "stop",
+    ["pause_turn", "tool_use", "stop_sequence", "model_context_window_exceeded", 5],
+)
+def test_f4_unknown_stop_reason_maps_to_closed_code(stop):
+    data = message(json.dumps(dict(fields=wire_fields(parsed_for("classic")))))
+    data["stop_reason"] = stop
+    failure, records, calls = failing(lambda req: httpx2.Response(200, json=data))
+    assert len(calls) == 1 and str(failure.__cause__) == "unsupported_stop_reason"
+    assert [r.status for r in records] == ["unsupported_stop_reason"]
+
+
+def test_f4_unexpected_returned_model_is_refused_without_recording_it():
+    data = message(json.dumps(dict(fields=wire_fields(parsed_for("classic")))))
+    data["model"] = "claude-opus-5"
+    failure, records, _ = failing(lambda req: httpx2.Response(200, json=data))
+    assert str(failure.__cause__) == "unexpected_returned_model"
+    assert [(r.returned_model, r.status) for r in records] == [
+        (None, "unexpected_returned_model")
+    ]
+
+
+CANARY = "CANARY-7f3a-provider-text"
+
+
+def canary_handlers():
+    parsed = parsed_for("classic")
+    good = json.dumps(dict(fields=wire_fields(parsed)))
+    bad_raw = wire_fields(parsed)
+    bad_raw[0]["raw"] = CANARY
+    thinking = dict(type="thinking", thinking=CANARY, signature=CANARY)
+
+    def respond(data, status=200, headers=None):
+        return lambda req: httpx2.Response(
+            status, json=data, headers={"request-id": CANARY, **(headers or {})}
+        )
+
+    error = dict(type="error", error=dict(type=CANARY, message=CANARY))
+    return {
+        "model": respond({**message(good), "model": CANARY}),
+        "stop reason": respond(message(good, stop=CANARY)),
+        "refusal text": respond(message(CANARY, stop="refusal")),
+        "invalid json": respond(message(CANARY)),
+        "schema-valid but unsupported value": respond(
+            message(json.dumps(dict(fields=bad_raw)))
+        ),
+        "usage text": respond(
+            {**message(good), "usage": dict(input_tokens=CANARY, output_tokens=CANARY)}
+        ),
+        "thinking text on success": respond(
+            message(good, content=[thinking, dict(type="text", text=good)])
+        ),
+        "400 body": respond(error, status=400),
+        "429 body": respond(error, status=429, headers={"retry-after": "0"}),
+        "529 body": respond(error, status=529),
+    }
+
+
+@pytest.mark.parametrize("case", sorted(canary_handlers()))
+def test_f4_provider_text_never_reaches_serialized_records(case):
+    handler = canary_handlers()[case]
+    recorder = Recorder(handler)
+    client = recorder(api_key=SECRET, base_url=BASE_URL, max_retries=0)
+    extractor = AnthropicExtractor(settings(), client=client)
+    serialized = []
+    try:
+        result = run_extractor(extractor, example("classic"))
+        serialized.append(result.model_dump_json())
+    except ProcessingFailure as failure:
+        serialized += [
+            failure.code,
+            str(failure),
+            json.dumps([a.model_dump(mode="json") for a in failure.attempts]),
+        ]
+    serialized.append(
+        json.dumps([r.model_dump(mode="json") for r in extractor.records])
+    )
+    assert recorder.requests and not any(CANARY in s for s in serialized)
+
+
+def test_f4_provider_text_never_reaches_evaluator_report():
+    for name, handler in sorted(canary_handlers().items()):
+        report = asyncio.run(
+            evaluate(EXAMPLES, settings(), "2", factory(handler), runner)
+        )
+        assert CANARY not in json.dumps(report), name
+
+
+# ----- Review finding 3: evaluator budget exhaustion after completed work ------------
+
+
+def factory(handler):
+    def make(s):
+        recorder = Recorder(handler)
+        client = recorder(api_key=SECRET, base_url=BASE_URL, max_retries=0)
+        return AnthropicExtractor(s, client=client)
+
+    make.method = "anthropic"
+    return make
+
+
+def runner(provider):
+    return ExtractionRunner(
+        provider, parser=local_parser, budget_factory=no_delay_budget
+    )
+
+
+def test_f3_exhaustion_after_two_completed_preserves_results_and_accounting():
+    calls = []
+
+    def handler(req):
+        calls.append(req)
+        name = NAMES[len(calls) - 1]
+        return ok(parsed_for(name))(req)
+
+    # Exactly two admissions fit: 2 x 0.42368.
+    report = asyncio.run(
+        evaluate(EXAMPLES, settings(), "0.84736", factory(handler), runner)
+    )
+    assert [c["processing"] for c in report["cases"]] == [
+        "completed",
+        "completed",
+        "not_run_budget",
+    ]
+    assert len(calls) == 2 and report["not_run_budget_cases"] == 1
+    assert all("metrics" in c for c in report["cases"][:2])
+    assert report["maximum_reserved_usd"] == "0.84736"
+    # Two reported usages of 500 input / 100 output at USD 4 / 20 per MTok.
+    assert Decimal(report["reported_usage_estimate_usd"]) == Decimal("0.008")
+    assert report["unknown_usage_attempts"] == 0 and report["quality_pass"] is False

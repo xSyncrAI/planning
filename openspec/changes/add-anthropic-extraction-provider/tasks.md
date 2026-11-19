@@ -21,8 +21,18 @@
 
 - [x] 4.1 Run `make check` (format, lint, all tests, workflow contract check), the root contract check and strict OpenSpec validation; record commands and results in the task record and PR, including the unverified items (provider schema acceptance, input estimate, Linux probe if Docker is unavailable).
 
+## 5. Review round 1 (PR #8)
+
+- [x] 5.1 Validate Anthropic usage as nonnegative integers (reject booleans, negatives, missing and malformed), fail permanently without retry, record unknown usage, and make record construction unable to mask the failure; verify with ten usage variants, a zero-usage control, record-construction failure on permanent and transient paths, and evaluator unknown-usage accounting.
+- [x] 5.2 Validate attribution consistency across field methods, attempts and provider records in 047 replay (used by 048), preserving corrections and the one-retry history; verify with 047 and 048 tests for ten tampers, each with and without a correction, plus scripted-with-records and CSV-with-attempts rejections, all confirmed to fail against `9baa1ed`.
+- [x] 5.3 Keep completed evaluation results and accounting when a later admission fails; verify exhaustion after two completed documents (results, reservation, usage, `not_run_budget`, failing quality).
+- [x] 5.4 Map unknown stop reasons and unexpected returned models to closed local codes and keep provider text out of records; verify with stop-reason, returned-model and ten canary scenarios across results, attempts, records and evaluator reports.
+- [x] 5.5 Rerun `make check`, the root contract check, strict OpenSpec validation and the backlog check; document the reproduced OpenAI weaknesses as inherited follow-ups and the Linux image, parser-isolation and in-container SDK checks as outstanding.
+
 ## Workflow follow-up
 
 - Mike's confirmation of the provisional `extraction-v1` decision before merge.
 - Any live run needs a new owner decision with explicit request limits, retry limits, pricing assumptions and a spend estimate; the earlier USD 26 approval does not apply.
 - Sync and archive only after acceptance.
+- Outstanding until reproduced: Linux image rebuild, parser isolation/resource/cleanup probes, and an in-container SDK mock run.
+- Inherited OpenAI adapter follow-ups (design §8) need their own change.
