@@ -29,6 +29,13 @@
 - [x] 5.4 Map unknown stop reasons and unexpected returned models to closed local codes and keep provider text out of records; verify with stop-reason, returned-model and ten canary scenarios across results, attempts, records and evaluator reports.
 - [x] 5.5 Rerun `make check`, the root contract check, strict OpenSpec validation and the backlog check; document the reproduced OpenAI weaknesses as inherited follow-ups and the Linux image, parser-isolation and in-container SDK checks as outstanding.
 
+## 6. Re-review round 2 (head `461ffbb`)
+
+- [x] 6.1 Make provider recording unable to raise across all tiers, preserving the provider error, retry classification and explicit unrecorded-attempt accounting; verify persistent record failure across a 529 retry and a permanent 400, plus evaluator unknown-usage accounting.
+- [x] 6.2 Align producer, evaluator and replay for degraded records: keep replay metadata in the degraded tier, fail explicitly when a completed attempt or an earlier attempt cannot be recorded, and refuse to score unreplayable results; verify end to end through extraction, evaluation and 047/048 replay.
+- [x] 6.3 Cross-check each real-provider attempt outcome against its record status with an explicit mapping; verify 11 contradictions, each with and without a correction, in 047 and 048, and five legitimate one-retry histories.
+- [x] 6.4 Rerun `make check`, the root contract check, strict OpenSpec validation and the backlog check; confirm the original round-1 variants still pass and the OpenAI adapter is unchanged.
+
 ## Workflow follow-up
 
 - Mike's confirmation of the provisional `extraction-v1` decision before merge.

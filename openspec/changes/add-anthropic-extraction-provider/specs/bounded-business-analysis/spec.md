@@ -57,12 +57,20 @@ Anthropic usage SHALL be accepted only as nonnegative integer input and output t
 - **WHEN** a response reports missing, negative, boolean or non-integer token counts
 - **THEN** extraction fails permanently after one request, its provider record has unknown usage, and evaluation accounting keeps the full reservation
 
+#### Scenario: Recording fails persistently
+- **WHEN** no provider record can be built for dispatched attempts
+- **THEN** the original provider error and its retry classification are unchanged, and each unrecorded attempt is counted as unknown usage that keeps its reservation
+
+#### Scenario: Successful response with a degraded record
+- **WHEN** the full record for a completed attempt cannot be built
+- **THEN** a degraded record keeping every value replay checks is stored with unknown usage, or, if none can be stored or an earlier attempt is unrecorded, extraction fails explicitly instead of completing
+
 #### Scenario: Unknown stop reason or provider text
 - **WHEN** a response carries an unrecognized stop reason, an unexpected model name, or arbitrary text in error bodies, headers, output or usage
 - **THEN** a closed local failure code is used, no fallback model is accepted, and none of that text appears in results, attempts, provider records or evaluation reports
 
 ### Requirement: Provider-attributed extraction replay
-Extraction results and attempts SHALL record the actual selected provider rather than a stub label. Matching and reconciliation replay SHALL accept Anthropic-attributed PDF extraction results under the same evidence verification as OpenAI results. Replay SHALL reject results whose field methods, attempts and provider records disagree on provider, model or prompt metadata, or that differ from replay.
+Extraction results and attempts SHALL record the actual selected provider rather than a stub label. Matching and reconciliation replay SHALL accept Anthropic-attributed PDF extraction results under the same evidence verification as OpenAI results. Replay SHALL reject results whose field methods, attempts and provider records disagree on provider, model, prompt metadata or attempt classification, or that differ from replay.
 
 #### Scenario: Anthropic result replays
 - **WHEN** matching or reconciliation receives an unmodified Anthropic-attributed extraction result for its snapshot
@@ -75,6 +83,17 @@ Extraction results and attempts SHALL record the actual selected provider rather
 #### Scenario: Tampered attempt attribution
 - **WHEN** an attempt's provider, requested or returned model, prompt version or outcome, or the provider records, are altered, with or without corrected fields
 - **THEN** matching and reconciliation replay reject the result, while legitimate corrections and a single transient failure followed by a completed retry still replay
+
+#### Scenario: Contradictory transient classification
+- **WHEN** an attempt's transient outcome and its provider record's status are changed to disagree, for example server reported as connection, with or without corrected fields
+- **THEN** matching and reconciliation replay reject the result, while legitimate single-retry histories, including a budget-deadline timeout, still replay
+
+### Requirement: Evaluation scores only replayable results
+The opt-in development evaluation SHALL score a completed extraction only if matching and reconciliation replay would accept its attribution; any other completed result SHALL be reported as unreplayable and SHALL NOT pass.
+
+#### Scenario: Unreplayable completed result
+- **WHEN** a completed extraction's attempts and provider records are inconsistent
+- **THEN** the evaluation reports it as unreplayable and the run does not pass
 
 ### Requirement: Evaluation budget exhaustion keeps completed work
 When the opt-in development evaluation cannot admit a later document within its spending ceiling, it SHALL keep the completed results and their accounting, record the remaining documents as not run without dispatching them, and report the run as not passing. If no document can be admitted, nothing SHALL be dispatched.

@@ -90,8 +90,8 @@ Changed literals: `ValidatedField.method` and `ExtractionAttempt.provider` gain 
 
 Four independent review findings were reproduced offline against `9baa1ed` before fixing.
 
-- **Usage validation.** `usage_tokens()` accepts only nonnegative `int` input and output counts (`type(v) is int`, so booleans are rejected). Missing, negative, boolean, float, string or absent usage → status `invalid_usage`, cause `invalid_provider_usage`, budget outcome `invalid_response`, **no retry**. Tokens are recorded as unknown (`None`), so the evaluator counts the attempt in `unknown_usage_attempts` and keeps its full reservation; accounting can no longer go negative or disappear. Every dispatched attempt appends exactly one record through `_record()`, which uses only local or validated values and falls back to a minimal `record_unavailable` record, so record construction cannot replace the original failure.
-- **Closed record vocabulary.** Record `status` is one of `completed`, `incomplete_output`, `refusal`, `unsupported_stop_reason`, `invalid_usage`, `unexpected_returned_model`, `accounting_limit`, `invalid_output`, `timeout`, `connection`, `rate_limit`, `server`, `permanent_provider_error`, `failed`, `record_unavailable`. Unknown or non-string stop reasons → `unsupported_stop_reason`. A returned model other than the requested one is refused (`unexpected_returned_model`) and not recorded as text, consistent with "no fallbacks". Provider text in error bodies, headers, output, usage and thinking blocks is never copied. Canary tests cover results, failure codes, attempts, records and evaluator reports.
+- **Usage validation.** `usage_tokens()` accepts only nonnegative `int` input and output counts (`type(v) is int`, so booleans are rejected). Missing, negative, boolean, float, string or absent usage → status `invalid_usage`, cause `invalid_provider_usage`, budget outcome `invalid_response`, **no retry**. Tokens are recorded as unknown (`None`), so the evaluator counts the attempt in `unknown_usage_attempts` and keeps its full reservation; accounting can no longer go negative or disappear. Every dispatched attempt appends exactly one record through `_record()`, which uses only local or validated values and falls back to a degraded record, so record construction cannot replace the original failure (strengthened in §9).
+- **Closed record vocabulary.** Record `status` is one of `completed`, `incomplete_output`, `refusal`, `unsupported_stop_reason`, `invalid_usage`, `unexpected_returned_model`, `accounting_limit`, `invalid_output`, `timeout`, `connection`, `rate_limit`, `server`, `permanent_provider_error`, `cancelled` or `failed` (`record_unavailable` was replaced in round 2; see §9). Unknown or non-string stop reasons → `unsupported_stop_reason`. A returned model other than the requested one is refused (`unexpected_returned_model`) and not recorded as text, consistent with "no fallbacks". Provider text in error bodies, headers, output, usage and thinking blocks is never copied. Canary tests cover results, failure codes, attempts, records and evaluator reports.
 - **Replay attribution (047, used by 048).** `attributed_provider()` requires, for the PDF path:
   - exactly one provider across attempts, with field methods ⊆ that provider (`correction` fields excepted);
   - attempt numbers `1..n`;
@@ -109,6 +109,25 @@ Four independent review findings were reproduced offline against `9baa1ed` befor
 The same remedies (validated usage, closed statuses, sanitized records) are proposed as a separate OpenAI change. The new replay consistency checks apply to OpenAI results too, but do not sanitize their text.
 
 **Still outstanding (not established by this change).** The Linux image rebuild, the parser isolation, resource and cleanup probes, and an in-container SDK mock run have **not** been reproduced; the Docker daemon was unavailable. Host-side tests that mock `docker run` do not establish them.
+
+### 9. Re-review round 2 (exact head `461ffbb`)
+
+Three remaining cases were reproduced on `461ffbb` before fixing.
+
+1. **Persistent record failure.**
+   - *Reproduced:* when both record tiers failed, the exception from `finally` replaced the provider error. A 529 became a permanent `invalid_response` after one call, and a 400 lost its `permanent_provider_error` cause.
+   - *Fixed:* `_append()` never raises. It tries the full record, then a degraded record, and otherwise counts the attempt in `records.unrecorded` (an `AttemptRecords` list that the runner's `clear()` resets per run). The provider error and the budget's retry classification are therefore unchanged. The evaluator adds `unrecorded_attempts` to `unknown_usage_attempts`, so their reservations are kept.
+2. **Successful-response fallback.**
+   - *Reproduced:* a completed attempt whose full record failed produced a `record_unavailable` record with no returned model. Extraction completed and the evaluator reported `quality_pass=true`, but 047 replay rejected the result.
+   - *Fixed:*
+     - The degraded tier now keeps every value replay checks (requested and returned model, prompt version, closed status) and marks only usage unknown, so producer, evaluator and replay agree.
+     - If no record at all can be stored for the completed attempt, or any earlier attempt in the run is unrecorded, extraction fails explicitly with `provider_record_unavailable`.
+     - The evaluator runs `attributed_provider()` before scoring and reports a result replay would reject as `unreplayable`, which can never pass.
+3. **Transient consistency.**
+   - *Reproduced:* server→connection (on the attempt or on the record) and server→timeout were accepted.
+   - *Fixed:* `RECORD_STATUS_FOR_OUTCOME` maps each attempt outcome to the allowed record statuses per real provider: `completed`→`completed`, `connection`→`connection`, `rate_limit`→`rate_limit`, `server`→`server`, `timeout`→`timeout` or the interrupted status. A budget-deadline interruption is recorded as `cancelled` by Anthropic (new `CancelledError` handling) and stays `failed` in the unchanged OpenAI adapter. Legitimate one-retry histories (server, rate limit, connection, SDK timeout, budget timeout) still replay, with and without corrections.
+
+The tests for the original finding-1, finding-4 and finding-2 variants are unchanged and still pass. The only adjusted assertion is the round-1 record-construction test's final line: under its predicate both tiers now fail, so it asserts the explicit unrecorded count instead of a `record_unavailable` status.
 
 ## Risks / Trade-offs
 

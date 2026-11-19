@@ -12,6 +12,7 @@ from src.extraction_config import AnthropicExtractionSettings, ExtractionSetting
 from src.workflows.extraction import ExtractionRunner
 from src.workflows.extraction_provider import OpenAIExtractor
 from src.workflows.extraction_values import validate
+from src.workflows.matching_evidence import attributed_provider
 
 CASES = ("classic", "variant", "five-missing-tax")
 PRICING_DATE = "2026-11-17"
@@ -154,6 +155,21 @@ async def evaluate(
         provider = provider_factory(settings)
         try:
             result = await runner_factory(provider).run(request)
+            unrecorded = getattr(provider.records, "unrecorded", 0)
+            try:
+                # Score only what 047/048 replay would accept (xSyncrAI-070).
+                attributed_provider(result)
+            except ValueError:
+                report["cases"].append(
+                    dict(
+                        name=name,
+                        processing="unreplayable",
+                        error_code="unreplayable_extraction_attribution",
+                        provider_records=[r.model_dump() for r in provider.records],
+                        unrecorded_attempts=unrecorded,
+                    )
+                )
+                continue
             # Load labels only after execution, never pass this file to runner.
             labels = json.loads((examples / "evaluation-labels.json").read_text())
             label = next(x for x in labels["cases"] if x["name"] == name)
@@ -167,6 +183,7 @@ async def evaluate(
                     parser_version=result.parser_version,
                     attempts=[a.model_dump() for a in result.attempts],
                     provider_records=metadata,
+                    unrecorded_attempts=unrecorded,
                     blockers=list(result.blockers),
                 )
             )
@@ -178,6 +195,7 @@ async def evaluate(
                     processing="failed",
                     error_code=getattr(e, "code", "extraction_failed"),
                     provider_records=[r.model_dump() for r in provider.records],
+                    unrecorded_attempts=getattr(provider.records, "unrecorded", 0),
                 )
             )
         finally:
@@ -195,9 +213,11 @@ async def evaluate(
             if r["input_tokens"] is not None and r["output_tokens"] is not None
         )
     )
+    # Attempts with unknown usage, including dispatched attempts that could not
+    # be recorded at all; each keeps its full reservation.
     report["unknown_usage_attempts"] = sum(
         r["input_tokens"] is None or r["output_tokens"] is None for r in records
-    )
+    ) + sum(c.get("unrecorded_attempts", 0) for c in report["cases"])
     report["usage_note"] = (
         "Unknown/failed attempts retain their full reservation; estim"
         "ated usage is not a billed total."

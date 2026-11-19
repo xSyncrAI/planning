@@ -730,7 +730,9 @@ def test_f1_record_construction_cannot_mask_the_original_failure(
     assert len(calls) == count and failure.code == code
     if cause:
         assert str(failure.__cause__) == cause
-    assert [r.status for r in records] == ["record_unavailable"] * count
+    # Under this predicate both record tiers fail: no record is stored and each
+    # dispatched attempt is counted as unrecorded (unknown usage) instead.
+    assert list(records) == [] and records.unrecorded == count
 
 
 def test_f1_invalid_usage_keeps_full_reservation_in_evaluator():
@@ -882,3 +884,166 @@ def test_f3_exhaustion_after_two_completed_preserves_results_and_accounting():
     # Two reported usages of 500 input / 100 output at USD 4 / 20 per MTok.
     assert Decimal(report["reported_usage_estimate_usd"]) == Decimal("0.008")
     assert report["unknown_usage_attempts"] == 0 and report["quality_pass"] is False
+
+
+# ----- Re-review case 1: persistent record-construction failure ---------------------
+
+
+def broken_records(monkeypatch, fails):
+    """Make ProviderRecord construction raise whenever `fails(kwargs)` is true."""
+    real = module.ProviderRecord
+
+    def make(**kwargs):
+        if fails(kwargs):
+            raise ValueError("record construction failed")
+        return real(**kwargs)
+
+    monkeypatch.setattr(module, "ProviderRecord", make)
+
+
+@pytest.mark.parametrize(
+    "status,count,code,cause,outcomes",
+    [
+        (529, 2, "provider_unavailable", None, ["server", "server"]),
+        (400, 1, "invalid_response", "permanent_provider_error", ["invalid_response"]),
+    ],
+)
+def test_c1_persistent_record_failure_keeps_error_and_retry_classification(
+    monkeypatch, status, count, code, cause, outcomes
+):
+    broken_records(monkeypatch, lambda kw: True)  # primary and fallback both fail
+    failure, records, calls = failing(
+        lambda req: httpx2.Response(
+            status, json=dict(type="error", error=dict(type="api_error"))
+        )
+    )
+    assert len(calls) == count and failure.code == code
+    assert [a.outcome for a in failure.attempts] == outcomes
+    assert (str(failure.__cause__) if failure.__cause__ else None) == cause
+    assert list(records) == [] and records.unrecorded == count
+
+
+def test_c1_unrecorded_attempts_count_as_unknown_usage_in_evaluator(monkeypatch):
+    broken_records(monkeypatch, lambda kw: True)
+    report = asyncio.run(
+        evaluate(
+            EXAMPLES,
+            settings(),
+            "2",
+            factory(
+                lambda req: httpx2.Response(
+                    400, json=dict(type="error", error=dict(type="api_error"))
+                )
+            ),
+            runner,
+        )
+    )
+    assert [c["unrecorded_attempts"] for c in report["cases"]] == [1, 1, 1]
+    assert report["unknown_usage_attempts"] == 3
+    assert report["maximum_reserved_usd"] == "1.27104"
+    assert report["quality_pass"] is False
+
+
+# ----- Re-review case 2: successful-response fallback ------------------------------
+
+
+def cycling_ok():
+    calls = []
+
+    def handler(req):
+        calls.append(req)
+        return ok(parsed_for(NAMES[(len(calls) - 1) % len(NAMES)]))(req)
+
+    return handler
+
+
+def test_c2_success_without_any_record_fails_explicitly_end_to_end(monkeypatch):
+    # Both tiers fail for the completed attempt: no replayable record can exist.
+    broken_records(monkeypatch, lambda kw: kw["status"] == "completed")
+    failure, records, calls = failing(ok(parsed_for("classic")))
+    assert len(calls) == 1 and failure.code == "invalid_response"
+    assert str(failure.__cause__) == "provider_record_unavailable"
+    assert list(records) == [] and records.unrecorded == 1
+    report = asyncio.run(
+        evaluate(EXAMPLES, settings(), "2", factory(cycling_ok()), runner)
+    )
+    assert {c["processing"] for c in report["cases"]} == {"failed"}
+    assert report["quality_pass"] is False and report["unknown_usage_attempts"] == 3
+
+
+def test_c2_degraded_record_keeps_replay_metadata_end_to_end(monkeypatch):
+    # Only the full record fails; the degraded tier keeps every replay value and
+    # marks usage unknown. Producer, evaluator and 047/048 replay then agree.
+    broken_records(monkeypatch, lambda kw: kw["input_tokens"] is not None)
+    result, _ = anthropic_run(example("classic"), ok(parsed_for("classic")))
+    r = result.provider_records[0]
+    assert (r.requested_model, r.returned_model, r.prompt_version, r.status) == (
+        MODEL,
+        MODEL,
+        PROMPT_VERSION,
+        "completed",
+    )
+    assert (r.input_tokens, r.output_tokens) == (None, None)
+    matching = matching_request(example("classic"), result)
+    matched = MatchingRunner(parser=local_parser)(matching)
+    req = example("classic")
+    batch = ReconciliationRequest(
+        organization_id=req.identity.organization_id,
+        batch_id=req.identity.snapshot_id,
+        snapshot_id=req.identity.snapshot_id,
+        batch_context_version=req.identity.batch_context_version,
+        registry_complete=True,
+        entries=(Entry(matching_request=matching, matching_result=matched),),
+    )
+    asyncio.run(ReconciliationRunner(parser=local_parser).run(batch))
+    report = asyncio.run(
+        evaluate(EXAMPLES, settings(), "2", factory(cycling_ok()), runner)
+    )
+    assert [c["processing"] for c in report["cases"]] == ["completed"] * 3
+    assert report["quality_pass"] is True
+    assert report["unknown_usage_attempts"] == 3  # usage unknown, reservation kept
+    assert Decimal(report["reported_usage_estimate_usd"]) == 0
+
+
+def test_c2_earlier_unrecorded_attempt_makes_later_success_fail_explicitly(monkeypatch):
+    # The 529 attempt cannot be recorded at all; the retry's success would then be
+    # unreplayable (records < attempts), so extraction fails instead.
+    broken_records(monkeypatch, lambda kw: kw["status"] == "server")
+    calls = []
+    good = ok(parsed_for("classic"))
+
+    def handler(req):
+        calls.append(req)
+        if len(calls) == 1:
+            return httpx2.Response(
+                529, json=dict(type="error", error=dict(type="overloaded_error"))
+            )
+        return good(req)
+
+    failure, records, _ = failing(handler)
+    assert len(calls) == 2 and str(failure.__cause__) == "provider_record_unavailable"
+    assert [r.status for r in records] == ["completed"] and records.unrecorded == 1
+
+
+def test_c2_evaluator_never_scores_an_unreplayable_result():
+    class Unreplayable(ScriptedExtractor):
+        method = "anthropic"  # fields and attempts say anthropic, but no records
+
+        def __init__(self, s):
+            self.records = []
+            self.settings = s
+
+        async def close(self):
+            pass
+
+    report = asyncio.run(
+        evaluate(
+            EXAMPLES,
+            settings(),
+            "2",
+            Unreplayable,
+            lambda p: ExtractionRunner(p, parser=local_parser),
+        )
+    )
+    assert {c["processing"] for c in report["cases"]} == {"unreplayable"}
+    assert report["quality_pass"] is False

@@ -13,8 +13,11 @@ from src.workflows.matching import MatchingRunner
 from src.workflows.reconciliation import ReconciliationRunner
 from tests.extraction.test_pdf import local_parser
 from tests.matching.test_extraction_attribution import (
+    HISTORIES,
     TAMPERS,
+    TRANSIENT_TAMPERS,
     anthropic_request,
+    history_request,
     retry_then_ok,
 )
 
@@ -54,6 +57,29 @@ def test_tampered_attempt_attribution_is_rejected(tamper, with_correction):
     matched = MatchingRunner(parser=local_parser)(matching)  # from the honest input
     raw = json.loads(matching.model_dump_json())
     TAMPERS[tamper](raw["extraction_result"])
+    tampered = MatchingRequest.model_validate_json(json.dumps(raw))
+    with pytest.raises(ProcessingFailure):
+        reconcile(batch(tampered, matched))
+
+
+# ----- Re-review case 3: attempt outcome vs provider-record status -----------------
+
+
+@pytest.mark.parametrize("with_correction", [False, True])
+@pytest.mark.parametrize("kind", sorted(HISTORIES))
+def test_legitimate_retry_histories_reconcile(kind, with_correction):
+    matching = history_request(kind, with_correction)
+    reconcile(batch(matching, MatchingRunner(parser=local_parser)(matching)))
+
+
+@pytest.mark.parametrize("with_correction", [False, True])
+@pytest.mark.parametrize("case", sorted(TRANSIENT_TAMPERS))
+def test_contradictory_transient_classification_is_rejected(case, with_correction):
+    kind, _ = case
+    matching = history_request(kind, with_correction)
+    matched = MatchingRunner(parser=local_parser)(matching)  # from the honest input
+    raw = json.loads(matching.model_dump_json())
+    TRANSIENT_TAMPERS[case](raw["extraction_result"])
     tampered = MatchingRequest.model_validate_json(json.dumps(raw))
     with pytest.raises(ProcessingFailure):
         reconcile(batch(tampered, matched))

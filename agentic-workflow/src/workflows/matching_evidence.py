@@ -11,6 +11,20 @@ from src.workflows.extraction_parser import parse
 
 REAL_PROVIDERS = {"openai", "anthropic"}
 TRANSIENT_OUTCOMES = {"connection", "timeout", "rate_limit", "server"}
+# Explicit attempt outcome -> provider record status mapping per real provider.
+# A budget-deadline timeout interrupts the adapter before it can classify the
+# attempt: Anthropic then records "cancelled", the unchanged OpenAI adapter
+# keeps its default "failed". Every other outcome must match exactly.
+RECORD_STATUS_FOR_OUTCOME = {
+    provider: {
+        "completed": {"completed"},
+        "connection": {"connection"},
+        "rate_limit": {"rate_limit"},
+        "server": {"server"},
+        "timeout": {"timeout", interrupted},
+    }
+    for provider, interrupted in (("anthropic", "cancelled"), ("openai", "failed"))
+}
 
 
 def attributed_provider(supplied):
@@ -18,7 +32,8 @@ def attributed_provider(supplied):
     that field methods, attempts and provider records agree (xSyncrAI-070).
 
     Corrected fields keep method "correction". Supported histories are one
-    completed attempt, or one transient failure then a completed retry.
+    completed attempt, or one transient failure then a completed retry. Each
+    real-provider attempt's outcome must agree with its record's status.
     """
     attempts, records = supplied.attempts, supplied.provider_records
     providers = {a.provider for a in attempts}
@@ -48,6 +63,7 @@ def attributed_provider(supplied):
         or any(
             (a.requested_model, a.model_version, a.prompt_version)
             != (r.requested_model, r.returned_model, r.prompt_version)
+            or r.status not in RECORD_STATUS_FOR_OUTCOME[provider][a.outcome]
             for a, r in zip(attempts, records, strict=True)
         )
         # Anthropic requests no fallbacks: the completion must be the requested model.

@@ -90,6 +90,45 @@ Against the `9baa1ed` code, 23 of the 32 adapter and evaluator tests, 22 of the 
 
 These need a separate change. The new replay consistency checks apply to OpenAI results but do not sanitize them.
 
+## Re-review round 2 — November 19, 2026 (offline, exact head `461ffbb`)
+
+Three remaining cases were reproduced on `461ffbb` before fixing; details are in [design §9](../openspec/changes/add-anthropic-extraction-provider/design.md).
+
+1. **Persistent record failure.**
+   - *Reproduced:* with both record tiers failing, a 529 became a permanent `invalid_response` after **1** call, and a 400's cause became the record error.
+   - *Fixed:* recording never raises. Tiers are full record → degraded record → `records.unrecorded` count. A 529 is retried twice (`provider_unavailable`); a 400 keeps `permanent_provider_error`. Unrecorded attempts count as unknown usage and keep their reservation (evaluator `unrecorded_attempts`).
+2. **Successful-response fallback.**
+   - *Reproduced:* a degraded `record_unavailable` record on success gave a completed result with evaluator `quality_pass=True`, which 047 replay rejected.
+   - *Fixed:*
+     - the degraded tier keeps all replay metadata with unknown usage, so the result replays in 047/048 and evaluates consistently;
+     - with no storable record, or an earlier unrecorded attempt, extraction fails explicitly (`provider_record_unavailable`);
+     - the evaluator reports results that replay would reject as `unreplayable`, which never pass.
+3. **Transient consistency.**
+   - *Reproduced:* server→connection on the attempt, the same change on the record, and server→timeout were all accepted.
+   - *Fixed:* an explicit outcome→record-status mapping. A budget-deadline timeout is recorded as `cancelled` (Anthropic), or as `failed` by the unchanged OpenAI adapter.
+
+**Tests added:** 71 total.
+
+| File | Tests | Covers |
+| --- | --- | --- |
+| `tests/extraction/test_anthropic_provider.py` | 7 | cases 1 and 2, including the full extraction → evaluation → 047/048 path |
+| `tests/matching/test_extraction_attribution.py` | 32 | case 3 in 047 |
+| `tests/reconciliation/test_extraction_attribution.py` | 32 | case 3 in 048 |
+
+The 047 and 048 tests each cover 5 legitimate histories and 11 contradictions, every one with and without a correction.
+
+Against the `461ffbb` sources, all 7 case 1–2 tests and all 44 contradiction tests fail. 2 of the 20 legitimate-history tests also fail there: the 047 budget-timeout assertions, because the old adapter recorded `failed`.
+
+**Earlier evidence preserved.** All 32 round-1 adapter and evaluator tests and all 48 round-1 047/048 tests still pass. Since `461ffbb`, only two lines were removed from them: the record-construction test's final assertion (it now asserts the explicit unrecorded count, because both tiers fail under its predicate) and a docstring line. The OpenAI adapter is unchanged (0-line diff vs `main`).
+
+**Checks.**
+
+- `make check`: format and lint clean, **570 passed**, `PASS workflow contracts`.
+- Focused suites: 220 passed.
+- Root contract check: `PASS aggregate contracts`.
+- `openspec validate --strict`: valid, tasks 18/18.
+- `render_backlog.py --check`: matches.
+
 ## Limitations
 
 - **Provider schema acceptance is unverified.** Only consistency with documented keywords is shown.

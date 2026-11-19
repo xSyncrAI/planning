@@ -1,6 +1,9 @@
 """047 replay: extraction attribution must agree across field methods, attempts and
-provider records (xSyncrAI-070 review finding 2). Offline; mock transport only."""
+provider records (xSyncrAI-070 review finding 2 and re-review case 3). Offline;
+mock transport only."""
 
+import asyncio
+import contextlib
 import json
 
 import httpx2
@@ -8,6 +11,7 @@ import pytest
 
 from src.contracts.extraction import Correction
 from src.contracts.matching import MatchingRequest
+from src.workflows import business_budget
 from src.workflows.business_budget import ProcessingFailure
 from src.workflows.extraction import ExtractionRunner
 from src.workflows.extraction_scripted import ScriptedExtractor
@@ -135,5 +139,125 @@ def test_csv_result_cannot_carry_provider_attempts():
     raw = json.loads(request.model_dump_json())
     real = json.loads(anthropic_request().model_dump_json())["extraction_result"]
     raw["extraction_result"]["attempts"] = real["attempts"]
+    with pytest.raises(ProcessingFailure):
+        replay(MatchingRequest.model_validate_json(json.dumps(raw)))
+
+
+# ----- Re-review case 3: attempt outcome vs provider-record status -----------------
+
+
+def first_attempt_then_ok(kind):
+    """Handler whose first attempt fails transiently as `kind`, then succeeds."""
+    calls = []
+    good = ok(parsed_for("classic"))
+    error = dict(type="error", error=dict(type="x"))
+
+    async def handler(req):
+        calls.append(req)
+        if len(calls) == 1:
+            if kind == "server":
+                return httpx2.Response(529, json=error)
+            if kind == "rate_limit":
+                return httpx2.Response(429, json=error, headers={"retry-after": "0"})
+            if kind == "connection":
+                raise httpx2.ConnectError("x", request=req)
+            if kind == "timeout":
+                raise httpx2.ReadTimeout("x", request=req)
+            if kind == "budget_timeout":
+                await asyncio.sleep(1)  # the shortened budget window fires first
+        return good(req)
+
+    return handler
+
+
+@contextlib.contextmanager
+def short_first_provider_window():
+    """Shorten only the first provider attempt window (<= 30 s) to 0.05 s, so the
+    budget's own deadline interrupts the adapter mid-request."""
+    original = business_budget.asyncio
+    seen = {"n": 0}
+
+    def timeout(delay):
+        if delay is not None and delay <= 30:
+            seen["n"] += 1
+            if seen["n"] == 1:
+                return original.timeout(0.05)
+        return original.timeout(delay)
+
+    class Shim:
+        def __getattr__(self, name):
+            return getattr(original, name)
+
+    shim = Shim()
+    shim.timeout = timeout
+    business_budget.asyncio = shim
+    try:
+        yield
+    finally:
+        business_budget.asyncio = original
+
+
+def history_request(kind, with_correction=False):
+    if kind == "budget_timeout":
+        with short_first_provider_window():
+            return anthropic_request(with_correction, first_attempt_then_ok(kind))
+    return anthropic_request(with_correction, first_attempt_then_ok(kind))
+
+
+HISTORIES = {
+    "server": ("server", "server"),
+    "rate_limit": ("rate_limit", "rate_limit"),
+    "connection": ("connection", "connection"),
+    "timeout": ("timeout", "timeout"),
+    "budget_timeout": ("timeout", "cancelled"),
+}
+
+
+@pytest.mark.parametrize("with_correction", [False, True])
+@pytest.mark.parametrize("kind", sorted(HISTORIES))
+def test_legitimate_retry_histories_replay(kind, with_correction):
+    request = history_request(kind, with_correction)
+    er = request.extraction_result
+    assert [
+        (a.outcome, r.status)
+        for a, r in zip(er.attempts, er.provider_records, strict=True)
+    ] == [
+        HISTORIES[kind],
+        ("completed", "completed"),
+    ]
+    replay(request)
+
+
+def set_outcome(value):
+    return lambda r: r["attempts"][0].update(outcome=value)
+
+
+def set_status(value, index=0):
+    return lambda r: r["provider_records"][index].update(status=value)
+
+
+# Each keeps both values inside the allowed vocabularies, so only the explicit
+# outcome -> status cross-check can reject it.
+TRANSIENT_TAMPERS = {
+    ("server", "attempt server->connection"): set_outcome("connection"),
+    ("server", "attempt server->timeout"): set_outcome("timeout"),
+    ("server", "attempt server->rate_limit"): set_outcome("rate_limit"),
+    ("server", "record server->connection"): set_status("connection"),
+    ("server", "record server->timeout"): set_status("timeout"),
+    ("server", "record server->cancelled"): set_status("cancelled"),
+    ("connection", "attempt connection->server"): set_outcome("server"),
+    ("rate_limit", "record rate_limit->server"): set_status("server"),
+    ("timeout", "attempt timeout->connection"): set_outcome("connection"),
+    ("budget_timeout", "record cancelled->server"): set_status("server"),
+    ("server", "completed record -> server"): set_status("server", index=1),
+}
+
+
+@pytest.mark.parametrize("with_correction", [False, True])
+@pytest.mark.parametrize("case", sorted(TRANSIENT_TAMPERS))
+def test_contradictory_transient_classification_is_rejected(case, with_correction):
+    kind, _ = case
+    raw = json.loads(history_request(kind, with_correction).model_dump_json())
+    TRANSIENT_TAMPERS[case](raw["extraction_result"])
     with pytest.raises(ProcessingFailure):
         replay(MatchingRequest.model_validate_json(json.dumps(raw)))

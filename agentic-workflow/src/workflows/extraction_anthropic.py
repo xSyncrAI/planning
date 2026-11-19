@@ -6,6 +6,7 @@ model settings and one documented schema transformation differ. No PDF bytes,
 tools, hidden retries, fallbacks or repair loops.
 """
 
+import asyncio
 import copy
 import json
 import os
@@ -52,6 +53,20 @@ STOP_FAILURE = {
     "max_tokens": "incomplete_provider_output",
     "refusal": "provider_refusal",
 }
+
+
+class AttemptRecords(list):
+    """Provider records for one run, plus an explicit count of dispatched attempts
+    for which no record at all could be built (their usage is unknown). The runner
+    clears both at the start of each run."""
+
+    def __init__(self):
+        super().__init__()
+        self.unrecorded = 0
+
+    def clear(self):
+        super().clear()
+        self.unrecorded = 0
 
 
 def usage_tokens(usage):
@@ -106,7 +121,7 @@ class AnthropicExtractor:
             timeout=30,
         )
         self.schema = anthropic_wire_schema()
-        self.records = []
+        self.records = AttemptRecords()
 
     # Main's exact region payload serialization (field paths + region text).
     payload = OpenAIExtractor.payload
@@ -154,6 +169,7 @@ class AnthropicExtractor:
         returned = None
         tokens = None
         status = "failed"
+        recorded = False
         try:
             message = await self.client.messages.create(**self.params(parsed, timeout))
             tokens = usage_tokens(getattr(message, "usage", None))
@@ -195,7 +211,19 @@ class AnthropicExtractor:
                 )
             )
             status = "completed"
+            # A completed attempt must leave a record that replay can verify, and
+            # every earlier attempt of this run must be recorded too; otherwise the
+            # result would be unreplayable, so fail explicitly instead.
+            recorded = True
+            if (
+                not self._append(returned, tokens, status, start)
+                or self.records.unrecorded
+            ):
+                raise ValueError("provider_record_unavailable")
             return proposal
+        except asyncio.CancelledError:
+            status = "cancelled"  # e.g. the budget's attempt deadline fired first
+            raise
         except APITimeoutError as e:  # before APIConnectionError (its subclass)
             status = "timeout"
             raise TransientError("timeout") from e
@@ -219,31 +247,42 @@ class AnthropicExtractor:
             status = "permanent_provider_error"
             raise ValueError("permanent_provider_error") from e
         finally:
-            self.records.append(self._record(returned, tokens, status, start))
+            if not recorded:
+                self._append(returned, tokens, status, start)
 
-    def _record(self, returned, tokens, status, start):
-        """One sanitized record per dispatched attempt. Every value is local or
-        validated; construction can never replace the attempt's own failure."""
-        try:
-            return ProviderRecord(
-                requested_model=self.settings.model,
-                returned_model=returned,
-                prompt_version=PROMPT_VERSION,
+    def _append(self, returned, tokens, status, start):
+        """Record one dispatched attempt; never raises, so recording can neither
+        replace the attempt's own failure nor change its retry classification.
+
+        Tiers: the full record; else a degraded record that keeps every value
+        replay checks (requested and returned model, prompt version, closed
+        status) and marks usage unknown; else no record, counted in
+        `records.unrecorded` as unknown-accounting evidence. Returns whether a
+        record was stored."""
+        values = dict(
+            requested_model=self.settings.model,
+            returned_model=returned,
+            prompt_version=PROMPT_VERSION,
+            status=status,
+        )
+        for usage in (
+            dict(
                 input_tokens=tokens[0] if tokens else None,
                 output_tokens=tokens[1] if tokens else None,
-                status=status,
                 latency_seconds=max(0.0, float(time.monotonic() - start)),
-            )
+            ),
+            dict(input_tokens=None, output_tokens=None, latency_seconds=0.0),
+        ):
+            try:
+                self.records.append(ProviderRecord(**values, **usage))
+                return True
+            except Exception:
+                continue
+        try:
+            self.records.unrecorded += 1
         except Exception:
-            return ProviderRecord(
-                requested_model=self.settings.model,
-                returned_model=None,
-                prompt_version=PROMPT_VERSION,
-                input_tokens=None,
-                output_tokens=None,
-                status="record_unavailable",
-                latency_seconds=0.0,
-            )
+            pass
+        return False
 
     async def close(self):
         await self.client.close()
