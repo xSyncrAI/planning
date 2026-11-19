@@ -63,6 +63,14 @@ def fixtures(cluster, org, doc, count=5):
                     linerev=linerev,
                 )
             )
+            if c.execute(
+                "SELECT to_regclass('app.case_revision_link_sets')"
+            ).fetchone()[0]:
+                c.execute(
+                    "INSERT INTO app.case_revision_link_sets "
+                    "VALUES(%s,%s,%s,'current')",
+                    (org, case, revision),
+                )
     return ids, batch, user
 
 
@@ -141,6 +149,11 @@ def accepted(cluster, org, batch, f):
             "INSERT INTO app.evidence_links(id,organization_id,case_id,supplier_version_id,state,method) VALUES(%s,%s,%s,%s,'candidate','exact_identifier')",
             (link, org, f["case"], supplier),
         )
+        if c.execute("SELECT to_regclass('app.case_revision_link_sets')").fetchone()[0]:
+            c.execute(
+                "INSERT INTO app.case_revision_evidence_links VALUES(%s,%s,%s,%s)",
+                (org, f["case"], f["revision"], link),
+            )
     return result, check
 
 

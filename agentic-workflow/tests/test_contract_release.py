@@ -31,6 +31,9 @@ def relabel(tmp_path, version):
     (tmp_path / "contracts/CURRENT").write_text(version + "\n")
     manifest = json.loads((target / "manifest.json").read_text())
     manifest["version"] = version
+    if tuple(map(int, version.split("."))) < (7, 4, 0):
+        manifest["artifacts"].pop("examples/case-corrections.json", None)
+        (target / "examples/case-corrections.json").unlink(missing_ok=True)
     return target, manifest
 
 
@@ -71,4 +74,21 @@ def test_earlier_release_rejects_unexpected_examples(tmp_path, monkeypatch):
     add_artifact(target, manifest, "examples/citations.json", '{"cases": []}\n')
     save(target, manifest)
     with pytest.raises(ValueError, match="Incomplete workflow release manifest"):
+        check.main()
+
+
+def test_correction_examples_required_and_checked(tmp_path, monkeypatch):
+    monkeypatch.setattr(check, "SERVICE", tmp_path)
+    target, manifest = relabel(tmp_path, "7.4.0")
+    name = "examples/case-corrections.json"
+    record = manifest["artifacts"].pop(name)
+    save(target, manifest)
+    with pytest.raises(ValueError, match="Incomplete workflow release manifest"):
+        check.main()
+    manifest["artifacts"][name] = record
+    examples = json.loads((target / name).read_text())
+    next(x for x in examples if x["kind"] == "receipt")["value"]["case_version"] = "0"
+    add_artifact(target, manifest, name, json.dumps(examples))
+    save(target, manifest)
+    with pytest.raises(ValueError, match="Correction wire example mismatch"):
         check.main()

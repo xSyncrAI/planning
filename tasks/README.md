@@ -63,6 +63,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-026](xSyncrAI-026.md) | Record intake audit and field provenance | In Review | Unassigned |
 | [xSyncrAI-027](xSyncrAI-027.md) | Finalize intake and recover partial uploads | Done | Unassigned |
 | [xSyncrAI-036](xSyncrAI-036.md) | Implement case list and detail APIs | In Review | Unassigned |
+| [xSyncrAI-037](xSyncrAI-037.md) | Implement validated corrections and evidence links | In Review | Unassigned |
 | [xSyncrAI-043](xSyncrAI-043.md) | Design the bounded LangGraph pipeline | Done | Unassigned |
 | [xSyncrAI-044](xSyncrAI-044.md) | Build a simple end-to-end graph | Done | Unassigned |
 | [xSyncrAI-045](xSyncrAI-045.md) | Implement durable workflow jobs and leases | In Review | Unassigned |

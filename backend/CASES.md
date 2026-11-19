@@ -1,5 +1,7 @@
 # Case inspection (036)
 
+Current deployments also require 037's explicit `app_0013` migration for revision-specific effective evidence membership. See [correction rollout](CORRECTIONS.md#verification-and-rollout); this does not add automatic startup migration or change read authority.
+
 Case reads run in the application API using the existing private app-capability profile (`SYNCRAI_BUSINESS_DATABASE_FILE`) and current owner cookie. Owner, reviewer and viewer memberships can read. No new credentials, OpenAI calls, worker or startup migration is needed. See [authorization setup](AUTHORIZATION.md).
 
 ## Lifecycle and routes

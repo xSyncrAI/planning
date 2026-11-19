@@ -148,7 +148,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-034 | Test codes with controllable time and email capture | Secure client intake | Phase 1 | Task | P0 | — | Core | To Do |
 | xSyncrAI-035 | Test client isolation and submission abuse | Secure client intake | Phase 1 | Task | P0 | — | Core | To Do |
 | xSyncrAI-036 | Implement case list and detail APIs | Application API and decisions | Phase 2 | Story | P0 | Top #5 | Core | In Review |
-| xSyncrAI-037 | Implement validated corrections and evidence links | Application API and decisions | Phase 2 | Story | P0 | Stretch #15 | Core | To Do |
+| xSyncrAI-037 | Implement validated corrections and evidence links | Application API and decisions | Phase 2 | Story | P0 | Stretch #15 | Core | In Review |
 | xSyncrAI-038 | Submit immutable analysis requests | Application API and decisions | Phase 2 | Story | P0 | — | Core | To Do |
 | xSyncrAI-039 | Implement sync dispatch and result import | Application API and decisions | Phase 2 | Story | P0 | — | Core | To Do |
 | xSyncrAI-040 | Implement scoped reviewer decisions | Application API and decisions | Phase 2 | Story | P0 | — | Core | To Do |
@@ -545,7 +545,7 @@ Story · Phase 2 · Core · P0 · In Review
 
 ### xSyncrAI-037 — Implement validated corrections and evidence links
 
-Story · Phase 2 · Core · P0 · To Do
+Story · Phase 2 · Core · P0 · In Review
 
 **Acceptance:** Owner corrects fields/links with expected version, records provenance/history, and marks old analysis stale; ambiguous links remain unresolved.
 

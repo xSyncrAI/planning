@@ -46,6 +46,8 @@ submission/status APIs and a separate fenced PostgreSQL queue consumer around th
 044 graph. Configured Compose starts the worker; results retain demonstration
 limitations. Application dispatch/import and 046–049 orchestration remain separate.
 
+[Owner correction APIs](tasks/xSyncrAI-037.md) now preserve immutable field/evidence-link history, enforce expected-version retries and mark batch analyses stale after material edits. Initial case creation and analysis submission/import remain separate stories.
+
 The [HTML prototype](mocks/index.html) illustrates the intended experience; its uploads, codes, processing, and access controls are simulations. See [mock usage notes](mocks/README.md). Auto-clearance never authorizes payment.
 
 ## Run all three services for manual testing

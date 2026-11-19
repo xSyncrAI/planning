@@ -390,7 +390,8 @@ v.organization_id=e.organization_id AND v.id=e.receipt_version_id
 UNION ALL SELECT v.source_record_id FROM app.email_versions v WHERE
 v.organization_id=e.organization_id AND v.id=e.email_version_id         ) v
 ON true JOIN app.source_records s ON s.organization_id=e.organization_id AND
-s.id=v.source_record_id WHERE e.organization_id=:org AND e.case_id=:case) x
+s.id=v.source_record_id WHERE e.organization_id=:org AND e.case_id=:case
+AND EXISTS(SELECT 1 FROM app.case_revision_evidence_links m WHERE m.organization_id=e.organization_id AND m.case_id=e.case_id AND m.revision_id=:revision AND m.link_id=e.id)) x
 WHERE true"""
         params["source"] = row["source_record_id"]
     else:

@@ -37,6 +37,16 @@ export function checkRelease(release) {
     const schema = { $ref: `#/components/schemas/${example.component}`, components: foundation.components }
     if (ajv.compile(schema)(example.value) !== example.schema_valid) throw new Error(`Schema example mismatch: ${example.name}`)
   }
+  if (major > 7 || (major === 7 && minor >= 4)) {
+    if (!Object.hasOwn(manifest.artifacts, 'examples/case-corrections.json')) throw new Error('Missing correction examples')
+    const application = read('application.openapi.json')
+    const command = application.paths['/api/v1/organizations/{organization_id}/cases/{case_id}/corrections'].post.requestBody.content['application/json'].schema
+    const schemas = { request: command, receipt: { $ref: '#/components/schemas/CorrectionReceipt' }, error: { $ref: '#/components/schemas/CorrectionErrorEnvelope' } }
+    for (const example of read('examples/case-corrections.json')) {
+      const schema = { ...schemas[example.kind], components: application.components }
+      if (ajv.compile(schema)(example.value) !== example.schema_valid) throw new Error(`Correction wire example mismatch: ${example.name}`)
+    }
+  }
 }
 
 if (path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

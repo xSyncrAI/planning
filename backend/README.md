@@ -153,3 +153,5 @@ Shared owner business route registration, separate app-capability setup and tran
 See [batch creation, private staging, retries and maintenance](INTAKE.md) for configuration and contracts. Newly admitted files pass through the automatic Linux/Compose security validator (023), then the fixed CSV/EML normalizer (024). Normalization retains source metadata, exact values and citations with restart recovery. See [024 verification](../tasks/xSyncrAI-024.md) and [its runtime guide](INTAKE.md#structured-normalization-024) for explicit app_0010 upgrade, progress inspection, readiness and bounds. Case finalization and business analysis remain separate work.
 
 Persistent organization-scoped case list/detail APIs and bounded history/evidence reads: [case inspection guide](CASES.md). Case creation remains the explicit Start analysis responsibility of 038.
+
+Owner-only validated corrections, immutable evidence membership, history and shared batch invalidation: [correction API guide](CORRECTIONS.md). Submission/reruns remain with 038/039.

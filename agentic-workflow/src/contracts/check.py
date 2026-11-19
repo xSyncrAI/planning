@@ -27,6 +27,8 @@ def main():
     }
     if tuple(map(int, version.split("."))) >= SEMANTIC_EXAMPLES_SINCE:
         required |= SEMANTIC_EXAMPLES
+    if tuple(map(int, version.split("."))) >= (7, 4, 0):
+        required.add("examples/case-corrections.json")
     if set(manifest["artifacts"]) != required or manifest["version"] != version:
         raise ValueError("Incomplete workflow release manifest")
     if manifest.get("migration_plan_sha256") and (
@@ -59,6 +61,28 @@ def main():
             raise ValueError("Consumer schema example mismatch: " + example["name"])
     # Compare independent diagnostic models with the released consumer shape.
     application = json.loads((path / "application.openapi.json").read_text())
+    if "examples/case-corrections.json" in required:
+        base = "/api/v1/organizations/{organization_id}/cases/{case_id}/corrections"
+        command = application["paths"][base]["post"]["requestBody"]["content"][
+            "application/json"
+        ]["schema"]
+        schemas = {
+            "request": command,
+            "receipt": {"$ref": "#/components/schemas/CorrectionReceipt"},
+            "error": {"$ref": "#/components/schemas/CorrectionErrorEnvelope"},
+        }
+        for example in json.loads(
+            (path / "examples/case-corrections.json").read_text()
+        ):
+            schema = {
+                **schemas[example["kind"]],
+                "components": application["components"],
+            }
+            valid = Draft202012Validator(
+                schema, format_checker=FormatChecker()
+            ).is_valid(example["value"])
+            if valid != example["schema_valid"]:
+                raise ValueError("Correction wire example mismatch: " + example["name"])
     mine = export()["components"]["schemas"]
     theirs = application["components"]["schemas"]
     for name in ("DemoRequest", "DemoResult"):

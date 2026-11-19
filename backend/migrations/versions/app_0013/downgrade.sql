@@ -1,0 +1,11 @@
+DROP FUNCTION app.publish_case_correction(uuid,uuid,bigint,text,text,text,jsonb,jsonb,jsonb,jsonb);
+DROP FUNCTION app.lock_case_correction(uuid,uuid);
+DROP FUNCTION app.correction_evidence_ready(uuid,uuid,uuid[]);
+DROP TABLE app.case_correction_provenance;
+DROP TABLE app.case_correction_operations;
+DROP TABLE app.case_correction_commands;
+DROP TABLE app.case_revision_evidence_links;
+DROP TABLE app.case_revision_link_sets;
+ALTER TABLE app.evidence_links DROP CONSTRAINT correction_link_case_identity;
+ALTER TABLE app.batches DROP COLUMN context_generation;
+REVOKE INSERT ON app.case_revisions,app.case_line_revisions,app.evidence_links FROM xs_gate;

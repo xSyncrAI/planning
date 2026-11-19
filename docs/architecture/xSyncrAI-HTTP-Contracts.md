@@ -1,6 +1,6 @@
 # xSyncrAI HTTP contracts
 
-Story [008](../../tasks/xSyncrAI-008.md) publishes the HTTP foundation. The `CURRENT` pointer now names **7.3.0, the 045 durable skeleton workflow candidate awaiting review**. Release **2.0.0 was reviewed November 2, 2026 for its follow-up scope only** (see the follow-up section below); its immutable manifest keeps the original `candidate` state. Candidates 1.1.0 and 1.2.0 have no recorded review. The earlier foundation review is **1.0.1, reviewed November 1, 2026**. Its immutable manifest retains the original candidate publication state; review is recorded in the task archive. Version 1.0.0 remains immutable; 1.0.1 adds explicit valid Swagger response examples without changing wire shapes. It introduces no account, upload, case, analysis-job or decision endpoint. The live diagnostic stays synchronous and database/model independent.
+Story [008](../../tasks/xSyncrAI-008.md) publishes the HTTP foundation. The `CURRENT` pointer now names **8.0.0, the 037 owner correction metadata replacement awaiting review**. Release **2.0.0 was reviewed November 2, 2026 for its follow-up scope only** (see the follow-up section below); its immutable manifest keeps the original `candidate` state. Candidates 1.1.0 and 1.2.0 have no recorded review. The earlier foundation review is **1.0.1, reviewed November 1, 2026**. Its immutable manifest retains the original candidate publication state; review is recorded in the task archive. Version 1.0.0 remains immutable; 1.0.1 adds explicit valid Swagger response examples without changing wire shapes. It introduces no account, upload, case, analysis-job or decision endpoint. The live diagnostic stays synchronous and database/model independent.
 
 ## Inspect the contracts
 
@@ -223,3 +223,11 @@ diagnostics remain independent. The 1 MiB pre-parse body cap, semantic lineage
 checks, three-execution limit and result/state invariants supplement OpenAPI.
 Errors use sanitized codes and the transport correlation UUID. Historical releases
 are unchanged. See [operational contract](../../agentic-workflow/README.md#durable-skeleton-jobs-045).
+
+## Owner correction candidate 7.4.0 (037)
+
+Adds owner-only atomic case correction commands, bounded correction/revision inspection, immutable effective evidence membership and shared batch invalidation. Closed requests require expected version, scoped idempotency identity, rationale and citations. The [API guide](../../backend/CORRECTIONS.md) owns limits, typed relationships, retry/no-op semantics, migration and the 038/039 handoff. Schema and semantic examples travel with both independently checked consumers. Earlier releases remain immutable; publishing this candidate does not approve it or its inherited functionality. No analysis dispatch, rerun, result import or correction UI is added.
+
+## Owner correction metadata replacement 8.0.0 (037)
+
+Replaces intermediate 7.4.0 with explicit already-enforced Origin/CSRF header declarations and collection-query metadata limited to collection routes. The comparator treats these declarations as breaking relative to 7.4.0, so the [migration plan](../../backend/contracts/migration-plans/8.0.0.md) accompanies a major candidate; the new capability remains additive relative to 7.3.0. Both candidates and all historical snapshots remain immutable. CURRENT and both consumers now select 8.0.0. This is pending review and introduces no analysis submission/import or correction UI.

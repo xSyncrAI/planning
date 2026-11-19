@@ -124,6 +124,32 @@ def check_semantic_examples(path):
             raise ValueError("Citation assertion mismatch: " + case["name"])
 
 
+def check_correction_examples(path, *, semantic=True):
+    from src.apis.case_corrections import CorrectionErrorEnvelope
+    from src.correction_models import CorrectionCommand, CorrectionReceipt
+
+    models = {
+        "request": CorrectionCommand,
+        "receipt": CorrectionReceipt,
+        "error": CorrectionErrorEnvelope,
+    }
+    for example in json.loads((path / "examples/case-corrections.json").read_text()):
+        model = models[example["kind"]]
+        validator = Draft202012Validator(
+            model.model_json_schema(), format_checker=FormatChecker()
+        )
+        if validator.is_valid(example["value"]) != example["schema_valid"]:
+            raise ValueError("Correction schema example mismatch: " + example["name"])
+        if semantic:
+            try:
+                model.model_validate_json(json.dumps(example["value"]))
+                valid = True
+            except ValueError:
+                valid = False
+            if valid != example["valid"]:
+                raise ValueError("Correction example mismatch: " + example["name"])
+
+
 def check_release(path, *, semantic=True, require_workflow=True):
     manifest = json.loads((path / "manifest.json").read_text())
     required = {
@@ -195,6 +221,8 @@ def check_release(path, *, semantic=True, require_workflow=True):
             raise ValueError("Retry assertion mismatch: " + case["name"])
     if set(SEMANTIC_EXAMPLES).issubset(manifest["artifacts"]):
         check_semantic_examples(path)
+    if "examples/case-corrections.json" in manifest["artifacts"]:
+        check_correction_examples(path, semantic=semantic)
     return manifest
 
 
