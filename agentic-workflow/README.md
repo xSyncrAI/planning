@@ -304,3 +304,59 @@ explanations. 045 adds durable jobs/leases/retry persistence; 038/039 add applic
 request production/import; 050 owns integrated clearance policy. These local
 models are checked against pinned foundation projections, not published as a
 new transport contract. See [044 task](../tasks/xSyncrAI-044.md) for verification.
+
+## Exact-first matching (047)
+
+The separate `matching-v1` graph verifies a recorded 046 extraction against its
+original evidence, resolves exact supplier/PO/PO-line references, and validates
+receipt associations. It retains reference conflicts, confirmation provenance,
+authoritative candidate sets and uncertainty scopes for the future 048 rules.
+The 044 business-skeleton command retains its declared matching stub.
+
+From `agentic-workflow/`, without credentials, services or a database:
+
+```sh
+.venv/bin/python -m src.matching_worker < examples/matching/exact-request.json
+.venv/bin/python -m src.matching_worker < examples/matching/ambiguous-request.json
+.venv/bin/python -m src.matching_worker < examples/matching/conflicting-receipts-request.json
+.venv/bin/python -m src.matching_worker < examples/matching/reviewer-request.json
+```
+
+See [matching snapshots and expected observations](examples/matching/README.md).
+The command dispatches zero model calls and never loads an API key. An optional
+injected, stage-scoped suggestion interface is verified through offline scripted
+adapters; no live matching provider is delivered. Suggestions remain unconfirmed
+and cannot narrow authoritative candidates or override exact/reviewer links.
+
+A local producer supplies the original extraction request/result, record-to-UUID
+bindings, a versioned context-completeness declaration and optional reviewer
+confirmations. Evidence replay verifies hashes, normalized records, citations,
+values and corrections without repeating extraction model calls. These supplied
+completeness and authority assertions do not prove current application permission
+or production snapshot completeness. Confirmations retain actor, time, authority,
+revision and source/master evidence; this command does not create reviewer actions.
+Every result retains `production_eligible: false`. Reconciliation calculations,
+application result import, durable jobs and integrated clearance remain downstream.
+
+JSON stdin is limited to 32 MiB; underlying extraction limits still apply
+(16 documents, 10,000,000 decoded bytes, 1,000 CSV rows per document). Matching
+allows 1,000 reference records/bindings/confirmations, 1,000 candidate targets per
+line and 5,000 candidate edges per request. Overflow fails explicitly, without
+truncation. The 180-second deadline includes evidence replay and final validation;
+optional suggestions allow one operation and one transient retry, with at most
+30 seconds per attempt. A supplied enclosing budget is shared, never reset.
+Success writes one JSON result, including review-required partial results. Invalid
+input exits 2; processing failure exits 1 with sanitized stderr and no completed
+stdout. No application writes or receipt allocation occur.
+
+PDF replay requires the existing Linux-isolated parser. With the 046 image already
+built, run this offline verification from the repository root:
+
+```sh
+docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop ALL --security-opt no-new-privileges --mount "type=bind,src=$PWD/agentic-workflow/src,dst=/app/src,readonly" --mount "type=bind,src=$PWD/agentic-workflow/examples,dst=/app/examples,readonly" --mount "type=bind,src=$PWD/agentic-workflow/tests,dst=/app/tests,readonly" xsyncrai-extraction-046:local python -m tests.matching.linux_probe
+```
+
+This probe extracts three synthetic PDFs with the credential-free scripted adapter,
+replays their evidence through matching with zero matching calls, and rejects
+modified extraction values. It does not measure live model accuracy. Host macOS
+PDF replay fails explicitly; CSV matching remains host-compatible.

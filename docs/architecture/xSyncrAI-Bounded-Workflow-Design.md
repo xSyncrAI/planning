@@ -171,3 +171,25 @@ Inspected as design cases during 043 apply; no provider/network calls were made.
 | No approval/payment tools | Restricted capabilities and application-only outcome authority | All workflow stories; 050 checks integration |
 
 Maintained-spec review: [business-api-contracts](../../openspec/specs/business-api-contracts/spec.md) remains authoritative for distinct evidence identities, separate processing/freshness/outcome dimensions, check vocabulary and replay identity. [Analysis persistence](../../openspec/specs/analysis-persistence/spec.md) remains authoritative for immutable context, shared participation, late-result handling, fenced writes and rejection precedence. This design adds bounded stage contracts without weakening those requirements. 045 owns durable mechanisms; 043 does not claim their execution. No mock/UI behavior changes are part of this spike.
+
+## Executable matching slice (047)
+
+The separate [matching command](../../agentic-workflow/README.md#exact-first-matching-047)
+now consumes original 046 snapshots plus recorded extraction output, local UUID
+bindings, completeness declarations and supplied reviewer confirmations. It
+replays evidence/correction validation without extraction model calls; PDF replay
+uses the existing isolated Linux parser. It emits exact/reviewer links, logical
+reference conflicts, usable receipt associations and conservative authoritative
+candidate sets. Unknown and trustworthy-empty sets stay distinct. Receipt context
+completeness is conservative at batch scope; conflict provenance retains all
+potential PO keys for downstream handling.
+
+The 044 sample graph and its stub contracts remain unchanged. The matching runner
+supports an injected optional suggestion adapter under the shared budget; the
+shipped CLI uses none, so it is credential-free. Suggestions remain unconfirmed
+and cannot change authoritative candidates. Local completeness and confirmation
+assertions do not prove current application authorization; all results retain
+false production eligibility. See the [047 task](../../tasks/xSyncrAI-047.md) for
+verification/review status. Receipt sums, shared demand, price/quantity/duplicate
+checks remain 048; explanations 049; jobs/application import/clearance remain with
+their owning stories. No receipt allocation or payment authority is introduced.

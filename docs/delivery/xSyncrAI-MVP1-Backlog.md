@@ -158,7 +158,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-044 | Build a simple end-to-end graph | Agentic workflow | Phase 1 | Story | P0 | Top #8 | Core | Done |
 | xSyncrAI-045 | Implement durable workflow jobs and leases | Agentic workflow | Phase 2 | Story | P0 | Stretch #14 | Core | To Do |
 | xSyncrAI-046 | Implement source-aware extraction and validation | Agentic workflow | Phase 2 | Story | P0 | Top #10 | Core | Done |
-| xSyncrAI-047 | Implement exact-first matching and ambiguity handling | Agentic workflow | Phase 2 | Story | P0 | Top #11 | Core | To Do |
+| xSyncrAI-047 | Implement exact-first matching and ambiguity handling | Agentic workflow | Phase 2 | Story | P0 | Top #11 | Core | In Review |
 | xSyncrAI-048 | Implement deterministic reconciliation rules | Agentic workflow | Phase 2 | Story | P0 | Top #12 | Core | To Do |
 | xSyncrAI-049 | Generate grounded explanations with a fallback | Agentic workflow | Phase 2 | Story | P0 | Top #13 | Core | To Do |
 | xSyncrAI-050 | Integrate workflow output and auto-clear policy | Agentic workflow | Phase 2 | Story | P0 | — | Core | To Do |
@@ -655,7 +655,7 @@ Story · Phase 2 · Core · P0 · Done
 
 ### xSyncrAI-047 — Implement exact-first matching and ambiguity handling
 
-Story · Phase 2 · Core · P0 · To Do
+Story · Phase 2 · Core · P0 · In Review
 
 **Acceptance:** Match supplier/PO/receipt IDs deterministically; AI may suggest ambiguous links with evidence, but unresolved identity remains review-required.
 

@@ -21,6 +21,12 @@ field blockers, supplied correction lineage and explicit OpenAI mode. See the
 application and extraction command remain separately demonstrated; there is no
 application result import or production clearance integration yet.
 
+[Exact-first matching](tasks/xSyncrAI-047.md) now has a separate credential-free
+command that verifies recorded extraction evidence, resolves supplier/PO/PO-line
+links and receipt associations, and preserves conservative candidate sets and
+reference conflicts. Optional suggestions are tested offline; reconciliation
+rules, live matching AI and application import remain outside this slice.
+
 The [HTML prototype](mocks/index.html) illustrates the intended experience; its uploads, codes, processing, and access controls are simulations. See [mock usage notes](mocks/README.md). Auto-clearance never authorizes payment.
 
 ## Run all three services for manual testing
