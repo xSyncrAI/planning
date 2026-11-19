@@ -27,6 +27,12 @@ links and receipt associations, and preserves conservative candidate sets and
 reference conflicts. Optional suggestions are tested offline; reconciliation
 rules, live matching AI and application import remain outside this slice.
 
+[Deterministic reconciliation](tasks/xSyncrAI-048.md) now has a separate
+credential-free batch command over verified extraction and matching evidence.
+It computes fixture-policy price/arithmetic checks, shared cumulative receipt/PO
+quantity checks and duplicate candidates with explicit uncertainty and provenance.
+Application import, production clearance and explanations remain outside this slice.
+
 The [HTML prototype](mocks/index.html) illustrates the intended experience; its uploads, codes, processing, and access controls are simulations. See [mock usage notes](mocks/README.md). Auto-clearance never authorizes payment.
 
 ## Run all three services for manual testing

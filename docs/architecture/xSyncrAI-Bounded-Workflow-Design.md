@@ -193,3 +193,17 @@ false production eligibility. See the [047 task](../../tasks/xSyncrAI-047.md) fo
 verification/review status. Receipt sums, shared demand, price/quantity/duplicate
 checks remain 048; explanations 049; jobs/application import/clearance remain with
 their owning stories. No receipt allocation or payment authority is introduced.
+
+## Deterministic reconciliation slice (048)
+
+The separate `reconciliation-v1` command extends verified extraction and matching
+with a frozen batch registry and fixture-v0.1 deterministic checks. The
+[048 design](../../openspec/changes/archive/2026-11-18-implement-deterministic-reconciliation/design.md)
+owns the local boundary, pure pack modules, decimal precision, shared demand,
+duplicate scope, replay, lineage validation and finite bounds. The
+[workflow walkthrough](../../agentic-workflow/README.md#deterministic-reconciliation-048)
+provides commands and limits. Results preserve original observations and supplied
+rejection lineage; all checks remain advisory with false production eligibility.
+The existing skeleton retains its explicit stubs. Application import, durable
+processing, explanations and integrated clearance remain their owning stories;
+local completeness and authority assertions are not production authentication.

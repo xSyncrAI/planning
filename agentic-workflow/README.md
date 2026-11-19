@@ -360,3 +360,97 @@ This probe extracts three synthetic PDFs with the credential-free scripted adapt
 replays their evidence through matching with zero matching calls, and rejects
 modified extraction values. It does not measure live model accuracy. Host macOS
 PDF replay fails explicitly; CSV matching remains host-compatible.
+
+## Deterministic reconciliation (048)
+
+`src.reconciliation_worker` consumes one `reconciliation-v1` batch JSON snapshot and
+emits one versioned result. This separate credential-free command replays recorded
+046 extraction and 047 deterministic matching against supplied evidence, then runs
+pure procure-to-pay rules. It makes no provider calls and writes no application
+state. Local completeness, rejection and reviewer-authority assertions come from
+the snapshot producer; they do not authenticate production permissions. Every
+result has `production_eligible: false`, including clean examples.
+
+From `agentic-workflow/`:
+
+```sh
+.venv/bin/python -m src.reconciliation_worker < examples/reconciliation/clean-request.json
+.venv/bin/python -m src.reconciliation_worker < examples/reconciliation/cumulative-request.json
+.venv/bin/python -m src.reconciliation_worker < examples/reconciliation/uncertain-request.json
+.venv/bin/python -m src.reconciliation_worker < examples/reconciliation/duplicate-request.json
+.venv/bin/python -m pytest tests/reconciliation -q
+```
+
+The fixed pack `procure_to_pay`, pack version `fixture-v0.1` and rule version
+`fixture-v0.1-zero-v1` select fixture policy, not product-wide tolerances. Unknown
+versions and arbitrary policy overrides fail closed. Decimal inputs keep their
+validated scales; local precision 64 supports bounded sums and products. Each line
+rounds its quantity × unit price to cents with `ROUND_HALF_UP`; total arithmetic
+uses stated line amounts plus explicit tax/shipping minus discount. Missing header
+amounts are unknown, never zero. Price comparisons require confirmed identity,
+compatible units and known USD currencies. Exact price and quantity tolerances are
+zero. Exact metric strings retain their calculation basis; display rounding is a
+consumer concern and overlapping exposures are never added.
+
+Checks cover fixture section 10 structure, field findings, required fields,
+supplier/PO/line identity, currency/unit compatibility, arithmetic, price, shared
+receipt coverage/PO ceilings and duplicates. Required-field observations describe
+invoice headers or technical lines; separate identity and compatibility checks
+still block use of otherwise present values. Unsupported conditions fail their
+detecting check with an unsupported category, while dependent checks are
+`unable_to_evaluate`. Every emitted check is completed; processing failure returns
+no completed output. There are no v0.1 `not_applicable` checks. Results include
+original extraction/matching observations and supplied rejection lineage, exact
+compared values, participants and source/correction/confirmation/context/derived
+provenance. Independent supported checks still execute under other uncertainty.
+
+The batch registry must explicitly declare completeness. Shared receipt and PO
+checks sum active, non-rejected demand across cases; rejected records stay in
+exact supplier/invoice-number duplicate detection. Receipts count once per logical
+key. Quantity comparisons do not allocate, reserve or prioritize receipts. Two
+40-unit invoices against 50 received units produce one shared 30-unit shortfall,
+with both participants. Confirmed, potential and unbounded demand remain distinct;
+repeated mappings contribute once as potential demand and their own coverage is
+blocked. An untrustworthy limit blocks evaluation first; with a trustworthy limit,
+proven confirmed excess wins over demand uncertainty. Otherwise scoped unbounded
+demand blocks passing, and confirmed plus potential demand must fit the limit.
+Unknown candidates retain batch uncertainty; trustworthy empty sets affect no PO
+line. Incomplete registries never imply zero omitted demand. Duplicate observations
+retain exact candidate case IDs even when amounts/POs differ; no automatic rejection
+or reviewer-disposition applicability is implemented.
+
+The request correlates case request/revisions with one organization, batch,
+snapshot and context version. Every entry selects one invoice occurrence/group;
+reference documents, bindings and completeness declarations must agree across
+entries. Conflicting reference snapshots, duplicate cases/invoices, modified
+recorded evidence or matching decisions, and evaluation metadata are rejected.
+Limits: 64 MiB stdin and output; 100 registry entries; 256 aggregate document
+copies; 1,000 normalized records, reference bindings and invoice lines each;
+5,000 candidate edges. Nested extraction/matching limits still apply. Aggregate
+limits count supplied copies. One 180-second deadline covers replay, checks and
+serialization. Linux PDF parsing retains the existing isolated parser boundary;
+CSV walkthroughs run on the host. Failures emit sanitized stderr and nonzero exit
+with no completed stdout. The command does not perform live extraction, application
+import, durable jobs, explanations, production clearance or payment actions.
+
+Offline PDF replay in the existing extraction verification image, from the repository
+root (no network or provider key):
+
+```sh
+docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop ALL --security-opt no-new-privileges --mount "type=bind,src=$PWD/agentic-workflow/src,dst=/app/src,readonly" --mount "type=bind,src=$PWD/agentic-workflow/examples,dst=/app/examples,readonly" --mount "type=bind,src=$PWD/agentic-workflow/tests,dst=/app/tests,readonly" xsyncrai-extraction-046:local python -m tests.reconciliation.linux_probe
+```
+
+Development conformance (`tests/reconciliation/test_fixtures.py`) runs 65 initial
+CSV registry entries across 18 v0.1 batches and 30 entries across eight v0.2 batches.
+The runtime adapter receives only generated `runtime/` files, excludes deferred
+occurrences using their intake manifest, and binds records to local application
+UUIDs. A separate post-run comparator reads authored labels: 933 v0.1 and 429 v0.2
+invoice, line, shared-result/compared-value and candidate observations. Tests also
+check participant inclusion, replay-supported provenance and planted comparator
+failures. These are structured initial-snapshot checks; PDF-only fixture cases,
+rendered email/TXT effects, action-step replays and held-out acceptance are not
+claimed. Three supported PDF examples are separately replayed in Linux. Targeted
+unit tests cover rejection, corrections, incomplete registries, repeated mappings,
+receipt conflicts, uncertainty scope, exact rounding/capacity boundaries, output
+integrity, bounds and command failures. Existing 046 tests own parser process cleanup
+and isolation; 048 retains that parser unchanged.
