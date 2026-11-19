@@ -7,6 +7,7 @@
 | Reviewer | Mike (required before merge, including the provisional `extraction-v1` decision) |
 | Dependencies | xSyncrAI-046 (Done), xSyncrAI-047 (In Review), xSyncrAI-048 (Done), xSyncrAI-049 (Done) |
 | OpenSpec change | [add-anthropic-extraction-provider](../openspec/changes/add-anthropic-extraction-provider/proposal.md) |
+| Pull request | [#8 (draft)](https://github.com/xSyncrAI/planning/pull/8) |
 
 ## Objective and confirmed decisions
 
