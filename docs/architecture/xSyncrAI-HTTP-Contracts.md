@@ -1,6 +1,6 @@
 # xSyncrAI HTTP contracts
 
-Story [008](../../tasks/xSyncrAI-008.md) publishes the HTTP foundation. The `CURRENT` pointer now names **7.0.0, the 027 intake-finalization candidate awaiting review**. Release **2.0.0 was reviewed November 2, 2026 for its follow-up scope only** (see the follow-up section below); its immutable manifest keeps the original `candidate` state. Candidates 1.1.0 and 1.2.0 have no recorded review. The earlier foundation review is **1.0.1, reviewed November 1, 2026**. Its immutable manifest retains the original candidate publication state; review is recorded in the task archive. Version 1.0.0 remains immutable; 1.0.1 adds explicit valid Swagger response examples without changing wire shapes. It introduces no account, upload, case, analysis-job or decision endpoint. The live diagnostic stays synchronous and database/model independent.
+Story [008](../../tasks/xSyncrAI-008.md) publishes the HTTP foundation. The `CURRENT` pointer now names **7.3.0, the 045 durable skeleton workflow candidate awaiting review**. Release **2.0.0 was reviewed November 2, 2026 for its follow-up scope only** (see the follow-up section below); its immutable manifest keeps the original `candidate` state. Candidates 1.1.0 and 1.2.0 have no recorded review. The earlier foundation review is **1.0.1, reviewed November 1, 2026**. Its immutable manifest retains the original candidate publication state; review is recorded in the task archive. Version 1.0.0 remains immutable; 1.0.1 adds explicit valid Swagger response examples without changing wire shapes. It introduces no account, upload, case, analysis-job or decision endpoint. The live diagnostic stays synchronous and database/model independent.
 
 ## Inspect the contracts
 
@@ -205,3 +205,21 @@ and closed-batch admission behavior. See the [intake guide](../../backend/INTAKE
 ### Intake collection candidate 7.1.0 (054)
 
 Adds authorized `GET /api/v1/organizations/{organization_id}/batches` and `GET /api/v1/organizations/{organization_id}/documents` with optional document `batch_id`, `limit` (1–100; default 25), and bounded continuation `cursor`. Each response contains `items` and nullable `next_cursor`. Current read authority, tenant filtering, no-store and safe metadata projections apply on every page. The [intake guide](../../backend/INTAKE.md#persistent-intake-browsing-054) owns pagination, metadata and error behavior. Existing mutation and original-content contracts are unchanged. The locally published synchronized candidate is additive and awaits review; publication is not acceptance evidence.
+
+
+## Durable skeleton transport (045)
+
+Candidate 7.3.0 adds authenticated `POST /internal/v1/runs`,
+`GET /internal/v1/runs/{request_id}` and separate workflow `/health/ready`.
+The transport version is `durable-skeleton-v1`, with a closed 044 BusinessRequest
+snapshot under `input`. It is distinct from the future integrated application
+analysis envelope. Submission commits before 202; identical validated replay
+preserves the job/budget and changed payload returns 409. Status separates queue
+state from business observations and retains explicit demonstration/stub limits.
+
+The internal bearer principal is a trusted local service/operator capability,
+not an owner session or browser credential. Disabled processing returns 503 while
+diagnostics remain independent. The 1 MiB pre-parse body cap, semantic lineage
+checks, three-execution limit and result/state invariants supplement OpenAPI.
+Errors use sanitized codes and the transport correlation UUID. Historical releases
+are unchanged. See [operational contract](../../agentic-workflow/README.md#durable-skeleton-jobs-045).

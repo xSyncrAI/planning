@@ -1,0 +1,181 @@
+"""Short committed queue operations; no connection escapes a method."""
+
+import json
+from uuid import uuid4
+
+from sqlalchemy import text
+
+from src.contracts.durable import Acceptance, RunStatus, RunSubmission
+from src.database import make_engine, transaction
+
+
+class Conflict(Exception):
+    pass
+
+
+class DurableStore:
+    def __init__(self, settings):
+        self.settings = settings
+        self.engine = make_engine(settings)
+
+    def close(self):
+        self.engine.dispose()
+
+    def tx(self):
+        return transaction(self.engine, self.settings)
+
+    def operation(self, sql, **params):
+        with self.tx() as c:
+            return c.scalar(text(sql), params)
+
+    def enqueue(self, request):
+        m = request.input.metadata
+        from sqlalchemy.exc import IntegrityError
+
+        try:
+            with self.tx() as c:
+                jid = c.scalar(
+                    text(
+                        "SELECT workflow.enqueue(:id,:request,:org,:case,"
+                        "CAST(:payload AS jsonb),:hash,:schema,:pack,:version)"
+                    ),
+                    dict(
+                        id=uuid4(),
+                        request=m.request_id,
+                        org=m.organization_id,
+                        case=m.case_id,
+                        payload=request.canonical(),
+                        hash=request.fingerprint(),
+                        schema=m.schema_version,
+                        pack=m.business_pack_id,
+                        version=m.pack_version,
+                    ),
+                )
+                row = (
+                    c.execute(
+                        text(
+                            "SELECT id,request_id,state FROM workflow.jobs WHERE id=:id"
+                        ),
+                        dict(id=jid),
+                    )
+                    .mappings()
+                    .one()
+                )
+                return Acceptance(
+                    request_id=str(row["request_id"]),
+                    job_id=str(jid),
+                    state=row["state"],
+                    status_url="/internal/v1/runs/" + str(row["request_id"]),
+                )
+        except IntegrityError as exc:
+            if getattr(exc.orig, "sqlstate", None) == "23505":
+                raise Conflict from None
+            raise
+
+    def status(self, request_id):
+        with self.tx() as c:
+            row = (
+                c.execute(
+                    text("SELECT * FROM workflow.jobs WHERE request_id=:id"),
+                    dict(id=request_id),
+                )
+                .mappings()
+                .one_or_none()
+            )
+            if row is None:
+                return None
+            req = RunSubmission.model_validate_json(json.dumps(row["input_payload"]))
+            attempts = (
+                c.execute(
+                    text(
+                        "SELECT attempt_number AS number,"
+                        "lease_generation AS generation,"
+                        "started_at,ended_at,error_code,observations "
+                        "FROM workflow.job_attempts WHERE job_id=:id "
+                        "ORDER BY attempt_number"
+                    ),
+                    dict(id=row["id"]),
+                )
+                .mappings()
+                .all()
+            )
+            data = dict(
+                transport_version="durable-skeleton-v1",
+                request_id=str(row["request_id"]),
+                job_id=str(row["id"]),
+                state=row["state"],
+                status_url="/internal/v1/runs/" + str(row["request_id"]),
+                organization_id=str(row["organization_id"]),
+                case_id=str(row["case_id"]),
+                input_revision=req.input.metadata.input_revision,
+                batch_context_version=req.input.metadata.batch_context_version,
+                attempt_count=row["attempt_count"],
+                attempt_limit=row["attempt_limit"],
+                available_at=row["available_at"].isoformat(),
+                created_at=row["created_at"].isoformat(),
+                progress=row["progress"],
+                result=row["result"],
+                terminal_error=row["terminal_error"],
+                attempts=[
+                    {
+                        **dict(a),
+                        "started_at": a["started_at"].isoformat(),
+                        "ended_at": a["ended_at"].isoformat()
+                        if a["ended_at"]
+                        else None,
+                    }
+                    for a in attempts
+                ],
+            )
+            return RunStatus.model_validate_json(json.dumps(data))
+
+    def claim(self):
+        with self.tx() as c:
+            c.scalar(text("SELECT workflow.recover()"))
+            row = (
+                c.execute(
+                    text("SELECT * FROM workflow.claim(:token)"), dict(token=uuid4())
+                )
+                .mappings()
+                .one_or_none()
+            )
+            return dict(row) if row else None
+
+    def fenced(self, function, job, **extra):
+        allowed = {
+            "renew": ",CAST(:progress AS jsonb)",
+            "finish": ",CAST(:result AS jsonb)",
+            "fail": ",:error,:retryable",
+            "observe": ",CAST(:observations AS jsonb)",
+        }
+        suffix = allowed[function]
+        params = dict(
+            job=job["id"],
+            token=job["lease_token"],
+            generation=job["lease_generation"],
+            **extra,
+        )
+        return self.operation(
+            "SELECT workflow." + function + "(:job,:token,:generation" + suffix + ")",
+            **params,
+        )
+
+    def heartbeat(self, worker):
+        self.operation("SELECT workflow.heartbeat(:worker)", worker=worker)
+
+    def ready(self):
+        with self.tx() as c:
+            if (
+                c.scalar(text("SELECT version_num FROM workflow.alembic_version"))
+                != "wf_0002"
+            ):
+                return False
+            c.execute(text("SELECT * FROM workflow.jobs LIMIT 0"))
+            return bool(
+                c.scalar(
+                    text(
+                        "SELECT EXISTS(SELECT 1 FROM workflow.workers WHERE "
+                        "heartbeat_at>clock_timestamp()-interval '60 seconds')"
+                    )
+                )
+            )

@@ -156,7 +156,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-042 | Implement summary and evaluation read APIs | Application API and decisions | Phase 2 | Story | P0 | — | Core | To Do |
 | xSyncrAI-043 | Design the bounded LangGraph pipeline | Agentic workflow | Phase 1 | Spike | P0 | Top #7 | Core | Done |
 | xSyncrAI-044 | Build a simple end-to-end graph | Agentic workflow | Phase 1 | Story | P0 | Top #8 | Core | Done |
-| xSyncrAI-045 | Implement durable workflow jobs and leases | Agentic workflow | Phase 2 | Story | P0 | Stretch #14 | Core | To Do |
+| xSyncrAI-045 | Implement durable workflow jobs and leases | Agentic workflow | Phase 2 | Story | P0 | Stretch #14 | Core | In Review |
 | xSyncrAI-046 | Implement source-aware extraction and validation | Agentic workflow | Phase 2 | Story | P0 | Top #10 | Core | Done |
 | xSyncrAI-047 | Implement exact-first matching and ambiguity handling | Agentic workflow | Phase 2 | Story | P0 | Top #11 | Core | In Review |
 | xSyncrAI-048 | Implement deterministic reconciliation rules | Agentic workflow | Phase 2 | Story | P0 | Top #12 | Core | Done |
@@ -631,7 +631,7 @@ Story · Phase 1 · Core · P0 · Done
 
 ### xSyncrAI-045 — Implement durable workflow jobs and leases
 
-Story · Phase 2 · Core · P0 · To Do
+Story · Phase 2 · Core · P0 · In Review
 
 **Acceptance:** PostgreSQL queue claims short transactions, renews/fences leases, bounds retries, exposes terminal failures, and commits before network/model work.
 

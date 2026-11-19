@@ -12,6 +12,7 @@ def export():
         app_name="xSyncrAI Workflow API",
         environment="test",
         debug=False,
+        durable_enabled=False,
     )
     return create_app(settings).openapi()
 

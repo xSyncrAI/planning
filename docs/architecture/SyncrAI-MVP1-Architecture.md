@@ -364,3 +364,20 @@ integration remains 054; client submission finalization remains a separate flow.
 ### Case inspection and initial case publication (036/038)
 
 The application API implements organization-explicit case reads under `/api/v1/organizations/{organization_id}/cases`; the unscoped case routes above are illustrative. See the [case inspection guide](../../backend/CASES.md) for bounded collections, state and source access. Reads do not create business records. Normalization and intake finalization remain pre-case; 038's explicit Start analysis action owns initial case/line/revision publication from finalized included invoice evidence alongside its snapshot and dispatch state. Until that producer is delivered, finalized evidence can coexist with an empty case queue. 036 verifies reads with disposable synthetic persisted cases and does not implement or complete 038.
+
+### Durable skeleton execution delivery (045)
+
+The workflow service now has opt-in authenticated durable submission/status and a
+separate PostgreSQL consumer for the 044 demonstration graph. It commits claims
+before graph work, independently renews 60-second leases every 20 seconds, fences
+writes by token/generation/expiry, and schedules transient retries after 5/15
+seconds with three executions maximum. Worker-crash recovery preserves immutable
+input and marks incomplete attempt observations. It does not provide node-level
+checkpoints or exactly-once execution. Configured Compose wires private runtime
+capabilities and reports worker readiness independently from process liveness.
+
+This delivered slice does not assemble the separate 046–049 commands or implement
+application request creation/dispatch/import (038/039), reviewer state, production
+clearance or payment. Results remain explicit skeleton/stub demonstrations. See
+[workflow operation](../../agentic-workflow/README.md#durable-skeleton-jobs-045) and
+[045 evidence](../../tasks/xSyncrAI-045.md).

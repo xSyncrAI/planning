@@ -57,6 +57,25 @@ def install_http_contracts(app):
             description=app.description,
             routes=app.routes,
         )
+        from src.contracts.durable import RunSubmission
+
+        request_schema = RunSubmission.model_json_schema(
+            ref_template="#/components/schemas/{model}"
+        )
+        definitions = request_schema.pop("$defs", {})
+        schema.setdefault("components", {}).setdefault("schemas", {}).update(
+            definitions
+        )
+        schema["components"]["schemas"]["RunSubmission"] = request_schema
+        schema["paths"]["/internal/v1/runs"]["post"]["requestBody"]["content"][
+            "application/json"
+        ]["schema"] = {"$ref": "#/components/schemas/RunSubmission"}
+        schema["components"].setdefault("securitySchemes", {})[
+            "WorkflowServiceBearer"
+        ] = {"type": "http", "scheme": "bearer"}
+        for route in ("/internal/v1/runs", "/internal/v1/runs/{request_id}"):
+            for op in schema["paths"][route].values():
+                op["security"] = [{"WorkflowServiceBearer": []}]
         header = {
             "description": "Transport trace UUID; distinct from operation request_id.",
             "schema": {

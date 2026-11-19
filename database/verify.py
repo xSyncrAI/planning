@@ -23,7 +23,7 @@ from database.provision import bootstrap
 
 
 def initialize(target, admin_url):
-    return initialize_current(target, admin_url, revisions={"app": "app_0002"})
+    return initialize_current(target, admin_url, revisions={"app": "app_0002", "workflow": "wf_0001"})
 
 
 def migrate(target, history, revision="head", **kwargs):
@@ -319,7 +319,7 @@ def lifecycle(cluster, temp):
 
     profile = Path(temp) / ".env.database-profile.json"
     target.save(profile)
-    for folder, head in [("backend", "app_0002"), ("agentic-workflow", "wf_0001")]:
+    for folder, head in [("backend", "app_0002"), ("agentic-workflow", "wf_0002")]:
         for goal in ["db-current", "db-upgrade"]:
             command_run = subprocess.run(
                 ["make", goal, "DB_CONFIG=" + str(profile)],
@@ -579,8 +579,8 @@ def run():
         with reference.admin() as a, migrated.admin() as b:
             for difference in compare(a, b).values():
                 for rows in difference.values():
-                    assert all(json.loads(row)[0] == "app" for row in rows)
-        # Make's real upgrade command above advances app to current head.
+                    assert all(json.loads(row)[0] in {"app", "workflow"} for row in rows)
+        # Make's real upgrade command advances application and workflow to head.
         # Baseline parity was proved before that forward upgrade.
         from runpy import run_path
 

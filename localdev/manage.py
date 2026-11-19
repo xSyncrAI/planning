@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 import secrets
 import smtplib
 import socket
@@ -72,6 +73,20 @@ def capability_exports(private, t):
             exclusive(path, json.dumps(payload) + "\n")
         elif json.loads(path.read_text()) != payload:
             raise ValueError("Existing capability file does not match profile")
+    # Readable only through explicit container secret mounts, inside private dir.
+    runtime = private / "runtime-workflow.json"
+    content = (private / "workflow.json").read_bytes()
+    if not runtime.exists():
+        exclusive(runtime, content.decode())
+        os.chmod(runtime, 0o644)
+    elif runtime.read_bytes() != content or runtime.stat().st_mode & 0o777 != 0o644:
+        raise ValueError("Workflow runtime capability does not match profile")
+    service_secret = private / "workflow-service-secret"
+    if not service_secret.exists():
+        exclusive(service_secret, secrets.token_hex(32) + "\n")
+        os.chmod(service_secret, 0o644)
+    elif not re.fullmatch(r"[a-f0-9]{64}\n?", service_secret.read_text()):
+        raise ValueError("Invalid workflow service secret")
     api_auth = private / "api-auth.json"
     auth_data = (private / "auth.json").read_bytes()
     if not api_auth.exists():
@@ -161,6 +176,13 @@ def request(url, data=None):
     req = urllib.request.Request(url, data=data, headers=headers)
     with urllib.request.urlopen(req, timeout=10) as response:
         return json.load(response)
+
+
+def workflow_check():
+    response = request("http://workflow:8001/health/ready")
+    if response.get("status") != "ready":
+        raise ValueError("Durable workflow database/schema/worker unavailable")
+    print("PASS workflow: durable database/schema and fresh consumer heartbeat")
 
 
 def diagnostic():
@@ -288,6 +310,7 @@ def main():
             "check",
             "database",
             "diagnostic",
+            "workflow",
             "mail",
             "scanner",
             "validation",
@@ -329,6 +352,7 @@ def main():
             operations = dict(
                 database=database_check,
                 diagnostic=diagnostic,
+                workflow=workflow_check,
                 mail=mail_check,
                 validation=lambda: validation_check(
                     int(os.environ.get("SYNCRAI_SCANNER_TIMEOUT", "600"))

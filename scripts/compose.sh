@@ -36,6 +36,7 @@ case "$ACTION" in
         compose up -d scanner
         printf 'Explicitly initializing/upgrading the selected Compose database...\n'
         compose run --rm --no-deps admin initialize
+        compose up -d --wait --wait-timeout 120 workflow-worker
         printf 'Checking connectivity, database access, local email, and scanning...\n'
         compose run --rm --no-deps admin check
         printf '\nEnvironment ready.\nUI: http://%s/overview\nMailpit: http://%s\n' "$(compose port frontend 5173)" "$(compose port mailpit 8025)"
@@ -44,5 +45,5 @@ case "$ACTION" in
     down) compose down ;;
     check) compose run --rm --no-deps admin check ;;
     status) compose ps ;;
-    logs) compose logs --tail 50 frontend api workflow postgres mailpit scanner ;;
+    logs) compose logs --tail 50 frontend api workflow workflow-worker postgres mailpit scanner ;;
 esac

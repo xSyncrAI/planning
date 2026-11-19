@@ -184,3 +184,20 @@ PostgreSQL to verify populated upgrade, empty downgrade/re-upgrade, tenant and
 capability boundaries, atomic publication and concurrency. Populated receipt
 downgrade is refused even on disposable targets: retain history and deploy a
 forward correction. Originals, provenance and audit remain preserved.
+
+### Durable workflow jobs (045)
+
+Workflow head `wf_0002` adds the three-execution cap, result/state invariants,
+bounded attempt observations, worker heartbeat, fenced transient retry and bounded
+expired-lease recovery. Claims and renewals use a 60-second lease; retries wait
+5 then 15 seconds. Expired jobs are recovered in locked batches before eligible
+claims, without retaining a transaction during graph work. Runtime retains SELECT
+and controlled function grants only. The immutable `wf_0001` baseline is unchanged.
+
+Run `agentic-workflow/.venv/bin/python -m database.verify_workflow` from the root
+for disposable PostgreSQL migration/queue/API/child verification. It accepts no
+external target and removes only its label-verified container. It verifies
+incompatible legacy attempt-limit rejection, rollback on disposable targets,
+concurrent claims/replays, stale fences, backoff/exhaustion and real skeleton
+execution. Retained environments should disable the worker for rollback and use
+a reviewed forward repair; the migration never silently truncates old budgets.

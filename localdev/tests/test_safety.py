@@ -24,7 +24,17 @@ def test_prepare_is_private_repeatable_and_separates_capabilities(
     assert stat.S_IMODE(tmp_path.stat().st_mode) == 0o700
     assert all(
         stat.S_IMODE(p.stat().st_mode)
-        == (0o644 if p.name in {"api-auth.json", "api-app.json"} else 0o600)
+        == (
+            0o644
+            if p.name
+            in {
+                "api-auth.json",
+                "api-app.json",
+                "runtime-workflow.json",
+                "workflow-service-secret",
+            }
+            else 0o600
+        )
         for p in tmp_path.iterdir()
     )
     profile = manage.target()

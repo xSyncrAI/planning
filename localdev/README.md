@@ -202,3 +202,25 @@ Validation/normalization consumers are disabled only in this harness override. M
 The harness reports fixed stages, fails on missing prerequisites/unexpected failures/cleanup failure, and writes a sanitized JSON summary to ignored `output/connectivity-smoke/`. Build, startup, browser, HTTP and cleanup operations have finite deadlines. It removes its own containers, volumes, networks, processes and private files; a cleanup failure prints the retained private context for inspection. No raw subprocess logs or credentials are printed.
 
 `./scripts/connectivity-smoke.sh --fault startup` and `--fault interrupt` deliberately exit nonzero after partial provisioning to verify cleanup. These flags do not skip assertions to produce a passing smoke result. For the broader environment check, continue using `./scripts/compose-verify.sh`.
+
+### Durable workflow consumer (045)
+
+The configured environment now starts a real `workflow-worker` after explicit
+workflow migration to `wf_0002`. It consumes immutable synthetic 044 graph jobs;
+it does not dispatch/import application analysis or compose the 046–049 commands.
+The workflow API uses private workflow runtime and service-authentication mounts;
+the worker receives only its runtime capability and publishes no ports. Neither
+receives evidence mounts or migration/admin credentials. Preparation preserves
+credentials and the service secret on repeated runs.
+
+Workflow liveness remains database-independent. `/health/ready` checks the durable
+schema/database and consumer heartbeat separately. A stopped worker becomes
+unready after its 60-second heartbeat window; retained work resumes after restart
+under lease fencing and bounded retries. `./scripts/compose.sh check` includes
+workflow readiness. Demo reset stops workflow API and worker before replacing the
+owned database and restores the services recorded in its journal.
+
+Use `backend/.venv/bin/python -m localdev.workflow_smoke` from the root for isolated
+045 Compose acceptance. It builds only its own project, uses random loopback ports,
+verifies HTTP completion/restart/readiness/mount boundaries and removes only its
+project resources. See [workflow commands and limits](../agentic-workflow/README.md#durable-skeleton-jobs-045).

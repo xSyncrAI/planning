@@ -202,8 +202,8 @@ cmd_setup() {
     check_docker
     preflight_services
     provision_and_owners
-    compose build workflow frontend
-    compose up -d --wait --wait-timeout 120 workflow frontend
+    compose build workflow workflow-worker frontend
+    compose up -d --wait --wait-timeout 120 workflow workflow-worker frontend
     print_status
 }
 cmd_accounts() {
@@ -250,7 +250,7 @@ restartable_running() {
     list=$(running_services) || return 1
     result=""
     for service in $list; do
-        case "$service" in api|workflow|frontend) result="$result $service" ;; esac
+        case "$service" in api|workflow|workflow-worker|frontend) result="$result $service" ;; esac
     done
     printf '%s\n' "${result# }"
 }
@@ -309,7 +309,7 @@ stay_fenced() {
 quiesce() {
     # $1 is the failure action: release_reset before the destructive point, else stay_fenced.
     on_failure=$1
-    compose stop api workflow frontend || "$on_failure" "services did not stop"
+    compose stop api workflow workflow-worker frontend || "$on_failure" "services did not stop"
     # fault-point: step-3-stopped
     quiet_check || "$on_failure" "another writer is running"
     # fault-point: step-3
@@ -355,7 +355,7 @@ mark_and_postcheck() {
 }
 postcheck() {
     # A rerun can arrive here after services restarted, so stop them before checking again.
-    compose stop api workflow frontend || stay_fenced "services did not stop"
+    compose stop api workflow workflow-worker frontend || stay_fenced "services did not stop"
     # fault-point: step-10-marked
     count=$(evidence_count) || stay_fenced "evidence count failed"
     [ "$count" = "0" ] || stay_fenced "$count evidence files appeared; no login has access"

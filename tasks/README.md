@@ -19,7 +19,7 @@ After completing **xSyncrAI-024**, follow this suggested order. **Top** is the 1
 | 11 | [xSyncrAI-047](xSyncrAI-047.md) | Top | Implement exact-first matching and ambiguity handling |
 | 12 | [xSyncrAI-048](xSyncrAI-048.md) | Top | Implement deterministic reconciliation rules |
 | 13 | [xSyncrAI-049](xSyncrAI-049.md) | Top | Generate grounded explanations with a fallback |
-| 14 | [xSyncrAI-045](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Stretch | Implement durable workflow jobs and leases |
+| 14 | [xSyncrAI-045](xSyncrAI-045.md) | Stretch | Implement durable workflow jobs and leases |
 | 15 | [xSyncrAI-037](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Stretch | Implement validated corrections and evidence links |
 | 16 | [xSyncrAI-069](xSyncrAI-069.md) | Gate | Automate acceptance for this first prototype slice |
 
@@ -65,6 +65,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-036](xSyncrAI-036.md) | Implement case list and detail APIs | In Review | Unassigned |
 | [xSyncrAI-043](xSyncrAI-043.md) | Design the bounded LangGraph pipeline | Done | Unassigned |
 | [xSyncrAI-044](xSyncrAI-044.md) | Build a simple end-to-end graph | Done | Unassigned |
+| [xSyncrAI-045](xSyncrAI-045.md) | Implement durable workflow jobs and leases | In Review | Unassigned |
 | [xSyncrAI-046](xSyncrAI-046.md) | Implement source-aware extraction and validation | Done | Unassigned |
 | [xSyncrAI-047](xSyncrAI-047.md) | Implement exact-first matching and ambiguity handling | In Review | Unassigned |
 | [xSyncrAI-048](xSyncrAI-048.md) | Implement deterministic reconciliation rules | Done | Unassigned |

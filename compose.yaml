@@ -46,10 +46,29 @@ services:
       <<: *python-health
   workflow:
     build: ./agentic-workflow
+    environment:
+      SYNCRAI_WORKFLOW_DURABLE_ENABLED: "true"
+      SYNCRAI_WORKFLOW_DATABASE_FILE: /run/secrets/workflow_runtime
+      SYNCRAI_WORKFLOW_SERVICE_SECRET_FILE: /run/secrets/workflow_service
+    secrets:
+      - workflow_runtime
+      - workflow_service
     ports:
       - "127.0.0.1:${SYNCRAI_WORKFLOW_PORT:-8001}:8001"
     healthcheck:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/live',timeout=2)"]
+      <<: *python-health
+  workflow-worker:
+    build: ./agentic-workflow
+    command: [python, -m, src.durable_worker]
+    stop_grace_period: 10s
+    environment:
+      SYNCRAI_WORKFLOW_DURABLE_ENABLED: "true"
+      SYNCRAI_WORKFLOW_DATABASE_FILE: /run/secrets/workflow_runtime
+    secrets:
+      - workflow_runtime
+    healthcheck:
+      test: [CMD, python, -m, src.durable_readiness]
       <<: *python-health
   postgres:
     image: postgres:18.6@sha256:3a4264520e121176619f54ff867d12774bc81e95e7b84db58d63bccdb6144b81
@@ -99,6 +118,10 @@ services:
       SYNCRAI_SCANNER_TIMEOUT: ${SYNCRAI_SCANNER_TIMEOUT:-600}
 
 secrets:
+  workflow_runtime:
+    file: ${SYNCRAI_CONFIG_DIR:-./.env.compose}/runtime-workflow.json
+  workflow_service:
+    file: ${SYNCRAI_CONFIG_DIR:-./.env.compose}/workflow-service-secret
   business_app:
     file: ${SYNCRAI_CONFIG_DIR:-./.env.compose}/api-app.json
   account_auth:

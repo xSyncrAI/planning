@@ -855,3 +855,15 @@ def test_concurrent_stale_takeovers_leave_one_owner(wrapper):
         "busy" in err for code, (_, err) in zip(codes, results, strict=True) if code
     )
     assert not lock.is_symlink()
+
+
+def test_workflow_worker_is_quiesced_and_recorded_for_reset(wrapper):
+    wrapper.claim()
+    (wrapper.stub / "ps-0").write_text(
+        "postgres\napi\nworkflow\nworkflow-worker\nfrontend\n"
+    )
+    result = wrapper.run(*RESET)
+    assert result.returncode == 0, result.stderr
+    calls = wrapper.calls()
+    assert any("stop api workflow workflow-worker frontend" in c for c in calls)
+    assert any("--services api workflow workflow-worker frontend" in c for c in calls)

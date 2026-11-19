@@ -48,6 +48,8 @@ def make_engine(settings):
         hide_parameters=True,
         pool_size=1,
         max_overflow=0,
+        pool_timeout=5,
+        connect_args={"connect_timeout": 5},
     )
 
 
@@ -67,6 +69,8 @@ def transaction(engine, settings, **scope):
         ):
             raise ValueError("Runtime cannot use an administrative login")
         connection.exec_driver_sql("SET LOCAL ROLE " + role)
+        connection.exec_driver_sql("SET LOCAL statement_timeout = '5s'")
+        connection.exec_driver_sql("SET LOCAL lock_timeout = '5s'")
         for name, value in scope.items():
             connection.execute(
                 text("SELECT set_config(:name,:value,true)"),

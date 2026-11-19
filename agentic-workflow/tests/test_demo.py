@@ -69,7 +69,7 @@ def test_repeated_execution_and_state_isolation(payload):
 def test_http_result(payload):
     with TestClient(create_app(Settings(_env_file=None))) as client:
         response = client.post("/internal/v1/demo-runs", json=payload)
-        assert client.post("/internal/v1/runs", json=payload).status_code == 404
+        assert client.post("/internal/v1/runs", json=payload).status_code == 503
     assert response.status_code == 200
     assert response.json() == {
         "schema_version": "1.0",

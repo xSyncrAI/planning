@@ -202,9 +202,10 @@ Its command echo is suppressed to keep successful stdout machine-readable.
 
 This worker is a one-shot graph entry point, **not a persistent queue consumer**.
 The HTTP demo waits for completion; it never reports queued/accepted work.
-`/internal/v1/runs`, durable jobs, polling, idempotency, persistence, leases,
-restart recovery, and checkpoint storage are not implemented. PostgreSQL job
-processing remains xSyncrAI-045; the separate 044 skeleton does not implement these durable capabilities.
+This diagnostic does not implement durable analysis. The separate [045 durable
+skeleton API/consumer](#durable-skeleton-jobs-045) adds `/internal/v1/runs`, polling,
+idempotency, leases and restart recovery around the 044 graph. Node checkpoint
+storage remains outside this slice.
 
 ## Checks and tracking
 
@@ -511,3 +512,77 @@ they also document source resolution, opt-in development evaluation with an expl
 spending basis, and the isolated Linux PDF probe. Input/schema failures exit 2;
 processing/configuration failures exit 1 with sanitized diagnostics and no completed
 stdout. Successful output records deterministic, model-selected or fallback method.
+
+## Durable skeleton jobs (045)
+
+The separate durable API and queue consumer execute the credential-free **044
+skeleton**. Results retain stub observations and `clearance_eligible: false`.
+Extraction, matching, reconciliation and explanation commands 046–049 remain
+separate; application dispatch/import (038/039) and production clearance are not
+implemented by this slice. Existing diagnostic routes and one-shot commands
+remain database-free when durable processing is disabled (the default).
+
+Configured Compose enables durable processing with private, read-only workflow
+runtime credentials and a service secret, starts one `workflow-worker`, and keeps
+evidence and administrative credentials out of both workflow containers. Run
+`./scripts/compose.sh` from the root for explicit preparation/initialization and
+startup. API/worker startup never migrates. Workflow head must be `wf_0002`.
+
+For an explicitly configured host process, set:
+
+- `SYNCRAI_WORKFLOW_DURABLE_ENABLED=true`
+- `SYNCRAI_WORKFLOW_DATABASE_FILE` to the private exported workflow runtime JSON
+  (host/port/database/username/password/capability, capability must be `workflow`)
+- `SYNCRAI_WORKFLOW_SERVICE_SECRET_FILE` to the 64-character hexadecimal service
+  secret for the API. The worker requires only the runtime database file.
+
+Start the API normally; run `.venv/bin/python -m src.durable_worker` separately
+from this service directory. Never pass a whole administrative target profile.
+The internal bearer principal is trusted to submit/poll across organizations for
+this local synthetic-data demonstration; browser owner sessions cannot call it.
+Treat the private directory as secret and do not copy its contents into commands,
+logs, frontend configuration or source control.
+
+`POST /internal/v1/runs` accepts JSON with `transport_version` equal to
+`durable-skeleton-v1` and `input` equal to `examples/business-request.json`.
+Supply `Authorization: Bearer <service-secret>` through a private HTTP client.
+A bounded 1 MiB body validates before enqueue; 202 is returned only after commit.
+The input's metadata.request_id is its idempotency identity: equal validated JSON
+reuses the job, while changed input returns 409. Replaying terminal work does not
+reset its budget. Poll the returned status_url (`GET /internal/v1/runs/{request_id}`)
+for processing state, bounded attempt evidence, result or sanitized failure.
+401 means service authentication failed, 413 means oversized body, 422 means
+unsupported input, 404 means an unknown request, and 503 means disabled/unavailable
+durable capability. Errors retain transport correlation IDs. OpenAPI documents the
+closed request/status contracts in the additive 7.3.0 release.
+
+The supervisor commits each claim before starting a credential-free child. Its
+60-second lease renews independently every 20 seconds. Lost/uncertain ownership
+terminates/reaps the child and suppresses all result/retry publication. Every
+write checks token, generation and unexpired lease. Transient failures retry the
+same immutable snapshot after 5 then 15 seconds; at most three executions and six
+adapter dispatches per execution are allowed. Permanent input/reference failures
+and the 180-second deadline are terminal. Review blockers and explanation fallback
+are successful processing. Crashes consume an execution and leave observations
+explicitly incomplete. There is no node checkpoint or exactly-once execution
+promise. A future manual retry must use a separately visible new request UUID.
+
+`/health/live` describes the serving process. `/health/ready` separately checks the
+durable database/schema and a worker heartbeat within 60 seconds; it returns 503
+when disabled/unavailable. Worker probe: `.venv/bin/python -m src.durable_readiness`.
+Stop the worker before upgrading or resetting its database. Normal stop/restart
+retains jobs/results; never delete retained data as a rollback shortcut.
+
+Verification from the root:
+
+```bash
+agentic-workflow/.venv/bin/python -m database.verify_workflow
+backend/.venv/bin/python -m localdev.workflow_smoke
+```
+
+Both harnesses create their own isolated Docker resources and accept no external
+reset target. The first verifies migrations, concurrent claims, expired fencing,
+retry/exhaustion and actual child execution against PostgreSQL. The second checks
+a deployed API/consumer, restart persistence, private mounts and worker outage
+readiness. Neither uses live provider credentials. Full service checks remain
+`make check POETRY=.venv/bin/poetry` from `agentic-workflow/`.
