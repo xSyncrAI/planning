@@ -2,7 +2,7 @@
 
 Story data is maintained in [the JSON source](xSyncrAI-MVP1-Backlog.json). The story index, details, progress, and totals below are generated; edit JSON and run `python3 scripts/render_backlog.py` from the repository root. Milestone guidance outside generated sections remains editable here. The PowerPoint is a presentation snapshot. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
 
-Current progress: **29 of 69 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
+Current progress: **29 of 70 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
 
 ## Tracking conventions
 
@@ -32,11 +32,11 @@ Mock data, fixed sample outcomes, browser-only authentication, refresh resets an
 | Delivery group | Items | Done |
 | --- | --- | --- |
 | Phase 1 | 42 | 23 |
-| Phase 2 | 22 | 6 |
+| Phase 2 | 23 | 6 |
 | Phase 3 | 2 | 0 |
 | After core | 3 | 0 |
 | Total core | 66 | 29 |
-| Total including stretch | 69 | 29 |
+| Total including stretch | 70 | 29 |
 
 ## Phase 1 — Foundations and Secure Intake
 
@@ -182,6 +182,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-068 | Apply scoped batch review decisions | Stretch scope | After core | Story | P2 | — | Stretch | To Do |
 | xSyncrAI-014 | Implement local password recovery | Accounts and authorization | Phase 1 | Story | P1 | — | Core | Done |
 | xSyncrAI-069 | Automate first-prototype acceptance verification | Integration and release verification | Phase 2 | Story | P1 | Gate #16 | Core | To Do |
+| xSyncrAI-070 | Add an optional Anthropic extraction provider | Agentic workflow | Phase 2 | Story | P2 | — | Stretch | In Review |
 
 ## Story acceptance and dependencies
 
@@ -906,6 +907,16 @@ Story · Phase 2 · Core · P1 · To Do
 **Owner:** Unassigned. **Estimate:** Unestimated.
 
 **Demo focus:** Gate · suggested order #16.
+
+### xSyncrAI-070 — Add an optional Anthropic extraction provider
+
+Story · Phase 2 · Stretch · P2 · In Review
+
+**Acceptance:** Anthropic PDF field interpretation runs only when explicitly selected (OpenAI stays the default real provider) with a server-side key and allowlisted model, inside 046's existing pipeline: parsed text regions in, region spans out, the existing prompt content, local citations and proposal verification, and an extraction-v1 result attributed to Anthropic that 047/048 replay accepts and 049 is unaffected by. Recorded request settings use no tools, SDK retries or provider fallbacks; the provider-facing schema transformation is recorded while the local field cap stays enforced; a documented input estimate refuses before dispatch and fails closed on excess reported usage without being claimed as a token or spending guarantee. Offline tests cover request shape and credential isolation, parity, failure and retry mapping, configuration, attribution and downstream replay. Provider schema acceptance and live quality need a separately approved live run with explicit request, retry and spend limits; no held-out or production claim.
+
+**Depends on:** xSyncrAI-046, xSyncrAI-047, xSyncrAI-048, xSyncrAI-049
+
+**Owner:** Hao Huynh. **Estimate:** Unestimated.
 
 ## Common definition of done
 

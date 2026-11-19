@@ -212,7 +212,7 @@ class ValidatedField(Closed):
     status: str
     findings: tuple[Finding, ...]
     correction: Correction | None
-    method: Literal["correction", "normalized", "openai", "scripted"]
+    method: Literal["correction", "normalized", "openai", "anthropic", "scripted"]
 
 
 class ProviderRecord(Closed):
@@ -230,7 +230,7 @@ class ExtractionAttempt(Closed):
     number: Annotated[int, Field(ge=1, le=2)]
     timeout_seconds: Annotated[float, Field(gt=0, le=30)]
     outcome: str
-    provider: Literal["openai", "scripted"]
+    provider: Literal["openai", "anthropic", "scripted"]
     requested_model: str | None
     model_version: str | None
     prompt_version: str | None

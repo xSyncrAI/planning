@@ -77,6 +77,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-057](xSyncrAI-057.md) | Build the exception queue page | In Review | Unassigned |
 | [xSyncrAI-060](xSyncrAI-060.md) | Automate the three-service connectivity smoke test | Done | Unassigned |
 | [xSyncrAI-069](xSyncrAI-069.md) | Automate first-prototype acceptance verification | To Do | Unassigned |
+| [xSyncrAI-070](xSyncrAI-070.md) | Add an optional Anthropic extraction provider | In Review | Hao Huynh |
 
 For work planned through OpenSpec, link the corresponding change from the task file. OpenSpec proposals, specifications, designs, and implementation checklists remain under `openspec/`; link to those artifacts rather than duplicating their checklists here.
 

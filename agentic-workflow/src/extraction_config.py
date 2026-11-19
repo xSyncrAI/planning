@@ -27,3 +27,9 @@ class ExtractionSettings(BaseSettings):
     @classmethod
     def load(cls):
         return cls(_env_file=ROOT / ".env", _env_file_encoding="utf-8")
+
+
+class AnthropicExtractionSettings(ExtractionSettings):
+    """Explicit Anthropic selection only; shares the model/token settings."""
+
+    api_key: SecretStr = Field(validation_alias="ANTHROPIC_API_KEY")

@@ -31,7 +31,7 @@ async def verify(request, budget, parser=parse):
             state["parsed"],
         )
         methods = {f.method for f in supplied.fields if f.method != "correction"}
-        if not methods <= {"openai", "scripted"} or len(methods) > 1:
+        if not methods <= {"openai", "anthropic", "scripted"} or len(methods) > 1:
             raise ValueError("invalid_extraction_method")
         method = next(iter(methods), "scripted")
     fields = checked_fields(req, proposal, doc, method)

@@ -16,7 +16,7 @@ The two FastAPI applications have different responsibilities: the application AP
 | Workflow worker | Python, LangGraph; same repository/image as workflow API | Run extraction, matching, deterministic checks, and AI explanations outside HTTP requests |
 | Database | PostgreSQL with SQLAlchemy and psycopg | One database with separately owned application and workflow schemas |
 | Evidence storage | Local persistent volume for the POC | Original uploaded files, addressed by generated identifiers |
-| Model provider | One provider/model selected during setup | Structured extraction and grounded explanations |
+| Model provider | Explicitly selected provider/model; OpenAI is the default real provider | Structured extraction and grounded explanations |
 | API runtime | Uvicorn | Serve both FastAPI applications through ASGI |
 | Schema migrations | Alembic | Version and apply each service's database schema changes |
 | Local mail | Mailpit | Capture server-generated owner verification, recovery, and client-code emails without external delivery |
@@ -293,7 +293,7 @@ Core MVP 1 evaluation also covers structured-output validity, provenance complet
 | CSV export | MVP 1 stretch | Confirm available capacity |
 | Policy proposals and activation | MVP 3 with human approval, versioning, and rollback | Deferred from MVP 1 |
 | Evidence-backed business reporting | Future platform capability grounded in verified metrics and provenance | Distinct from core MVP 1 evaluation summary |
-| Model provider and model | One configurable provider with structured-output validation | To select |
+| Model provider and model | Explicitly selected provider with structured-output validation; OpenAI default; Anthropic optional for extraction only ([070](../../tasks/xSyncrAI-070.md)) | Explicit per-run selection approved by Hao Huynh (2026-11-19); no silent provider/model fallback; Anthropic adapter pending Mike's review |
 | Business rules | Predefined versioned tolerances and receipt/duplicate policies | To define using concrete scenarios |
 | Dataset size, layouts, timeline | Small supported dataset and declared layouts | Exact limits and schedule to agree |
 | Hosting | Local Compose first | Confirm whether a hosted demo is required |

@@ -8,7 +8,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from src.contracts.extraction import ExtractionRequest
-from src.extraction_config import ExtractionSettings
+from src.extraction_config import AnthropicExtractionSettings, ExtractionSettings
 from src.workflows.extraction import ExtractionRunner
 from src.workflows.extraction_provider import OpenAIExtractor
 from src.workflows.extraction_values import validate
@@ -20,17 +20,46 @@ PRICING_URL = "https://developers.openai.com/api/docs/models/gpt-6-luna"
 # uncached input, so reserve at that higher rate even though caching is unused.
 INPUT_RATE = Decimal("0.125")
 OUTPUT_RATE = Decimal("0.50")
+# Dated per-model reservation bases (USD per million tokens). These are local
+# conditional estimates for the spending ceiling, not provider billing caps.
+PRICING = {
+    "gpt-6-luna": dict(
+        date=PRICING_DATE,
+        source=PRICING_URL,
+        input=INPUT_RATE,
+        output=OUTPUT_RATE,
+        basis="standard; conservative cache-write input rate; no batch/flex"
+        "/fast/regional premium",
+    ),
+    # xSyncrAI-070: first-party standard list price as recorded 2026-11-17;
+    # re-verify before any approved live run. No caching, batch or fast mode.
+    "claude-opus-5-5": dict(
+        date="2026-11-17",
+        source="https://platform.claude.com/docs/en/about-claude/pricing",
+        input=Decimal("4"),
+        output=Decimal("20"),
+        basis="standard first-party list price; no caching, batch, fast or"
+        " regional premium; adaptive thinking billed as output",
+    ),
+}
 
 
 class SpendingGuard:
-    def __init__(self, ceiling, input_cap=12000, output_cap=8192):
+    def __init__(
+        self,
+        ceiling,
+        input_cap=12000,
+        output_cap=8192,
+        input_rate=INPUT_RATE,
+        output_rate=OUTPUT_RATE,
+    ):
         self.ceiling = Decimal(ceiling)
         if not self.ceiling.is_finite() or self.ceiling <= 0:
             raise ValueError("invalid_budget")
         self.reserved = Decimal(0)
         self.per_document = (
             2
-            * (Decimal(input_cap) * INPUT_RATE + Decimal(output_cap) * OUTPUT_RATE)
+            * (Decimal(input_cap) * input_rate + Decimal(output_cap) * output_rate)
             / 1000000
         )
 
@@ -81,17 +110,22 @@ async def evaluate(
     provider_factory=OpenAIExtractor,
     runner_factory=ExtractionRunner,
 ):
-    if settings.model != "gpt-6-luna":
+    pricing = PRICING.get(settings.model)
+    if pricing is None:
         raise ValueError("pricing_profile_unavailable")
-    guard = SpendingGuard(ceiling, settings.input_tokens, settings.output_tokens)
+    guard = SpendingGuard(
+        ceiling,
+        settings.input_tokens,
+        settings.output_tokens,
+        pricing["input"],
+        pricing["output"],
+    )
     report = dict(
         model=settings.model,
-        pricing_date=PRICING_DATE,
-        pricing_source=PRICING_URL,
-        pricing_basis=(
-            "standard; conservative cache-write input rate; no batch/flex"
-            "/fast/regional premium"
-        ),
+        provider=getattr(provider_factory, "method", None),
+        pricing_date=pricing["date"],
+        pricing_source=pricing["source"],
+        pricing_basis=pricing["basis"],
         spending_ceiling_usd=str(guard.ceiling),
         input_token_cap=settings.input_tokens,
         output_token_cap=settings.output_tokens,
@@ -143,8 +177,8 @@ async def evaluate(
     report["reported_usage_estimate_usd"] = str(
         sum(
             (
-                Decimal(r["input_tokens"]) * INPUT_RATE
-                + Decimal(r["output_tokens"]) * OUTPUT_RATE
+                Decimal(r["input_tokens"]) * pricing["input"]
+                + Decimal(r["output_tokens"]) * pricing["output"]
             )
             / 1000000
             for r in records
@@ -171,10 +205,17 @@ def main():
     parser.add_argument("--live", action="store_true", required=True)
     parser.add_argument("--budget-usd", required=True)
     parser.add_argument("--examples", type=Path, default=Path("examples/extraction"))
+    parser.add_argument("--provider", choices=["openai", "anthropic"], default="openai")
     args = parser.parse_args()
     try:
+        if args.provider == "anthropic":
+            from src.workflows.extraction_anthropic import AnthropicExtractor
+
+            settings, factory = AnthropicExtractionSettings.load(), AnthropicExtractor
+        else:
+            settings, factory = ExtractionSettings.load(), OpenAIExtractor
         report = asyncio.run(
-            evaluate(args.examples, ExtractionSettings.load(), args.budget_usd)
+            evaluate(args.examples, settings, args.budget_usd, factory)
         )
     except Exception:
         print('{"error":"evaluation_configuration_or_budget_failed"}')
