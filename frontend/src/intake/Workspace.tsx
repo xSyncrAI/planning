@@ -7,6 +7,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { useAppSelector } from '../session/store'
 import { useSessionRuntime } from '../session/context'
 import { uploadSelection } from './selection'
+import { AnalysisStart } from './AnalysisStart'
 import { createIntakeClient, IntakeError, selectable, uuid, type Batch, type Document, type Inspection, type IntakeClient, type Page } from './api'
 
 const rowStyle = { p: 2.5, gap: 2, alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' } } as const
@@ -167,6 +168,7 @@ function BatchDetail({client,signal,writable,error,fail,recheck,batchId}:Common 
     {loading&&<LinearProgress aria-label="Loading batch"/>}
     {data&&<><Stack direction="row" sx={{gap:2,alignItems:"center",flexWrap:"wrap",mb:2}}><Chip label={data.finalization?'Intake finalized':data.state}/><Typography variant="caption" sx={{overflowWrap:'anywhere'}}>{data.id}</Typography><Button disabled={loading} onClick={()=>{fail(null);void load()}}>Refresh status</Button><Button component={Link} to={`/evidence?batch_id=${data.id}`}>Browse batch evidence</Button></Stack>
       {data.finalization&&<Alert severity="success" sx={{mb:3,overflowWrap:'anywhere'}}>Intake finalized at {new Date(data.finalization.created_at).toLocaleString()}. Receipt: {data.finalization.id}. Included: {data.finalization.included_document_ids.length}; excluded: {data.finalization.excluded_document_ids.length}. This does not indicate analysis, clearance or payment approval.</Alert>}
+      {data.finalization&&<AnalysisStart batchId={batchId} signal={signal}/>}
       {writable&&data.state==='staging'&&<Paper variant="outlined" sx={{p:3,mb:3}}><Typography variant="h2" sx={{mb:2}}>Add evidence</Typography><Box onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();select(Array.from(e.dataTransfer.files))}} sx={{border:'1px dashed #9aaea6',borderRadius:2,p:3,textAlign:'center',bgcolor:'#fafaf7'}}><UploadOutlined color="action"/><Typography sx={{mb:1}}>Drop documents here or choose files</Typography><Button variant="outlined" disabled={busy||!!upload} onClick={()=>fileInput.current?.click()}>Choose files</Button><input ref={fileInput} aria-label="Choose evidence files" tabIndex={-1} type="file" multiple accept=".pdf,.csv,.txt,.eml" disabled={busy||!!upload} onChange={e=>{select(Array.from(e.target.files??[]));e.target.value=''}} style={{position:'absolute',width:1,height:1,clipPath:'inset(50%)'}}/><Typography variant="caption" sx={{display:"block",mt:1}}>PDF, CSV, TXT or EML · 10 files · 10 MB each · 50 MB per request. Synthetic evidence only.</Typography></Box>
         {files.map((f,i)=><Typography key={i} variant="body2" sx={{mt:1,overflowWrap:'anywhere'}}>{f.name} · {f.size.toLocaleString()} bytes</Typography>)}
         {fileError&&<Alert severity="error" sx={{mt:2}}>{fileError}</Alert>}

@@ -107,6 +107,7 @@ def test_openapi_case_contract():
                 if p.startswith(base)
                 and "/corrections" not in p
                 and "/revisions" not in p
+                and "/analysis" not in p
             ]
         )
         == 9

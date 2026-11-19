@@ -75,23 +75,25 @@ Use the [accounts and secure-intake design](../architecture/xSyncrAI-Accounts-an
 
 Local development uses Mailpit to capture real server-generated verification and recovery messages. Tests use an injected clock to exercise expiry without sleeping. Codes are not hardcoded or returned by runtime debug endpoints. A hosted client flow requires actual controlled delivery and server security; displaying a demo code in the HTML mock does not satisfy the Phase 1 verification requirement.
 
-### Next demo deadline focus (November 7, 2026)
+### Next demo deadline focus (November 19, 2026)
 
-The next deadline targets 13 additional stories after 024: **025, 026, 027, 054, 036, 057, 043, 044, 060, 046, 047, 048, 049**, in that suggested order. **045 and 037** are optional deadline stretch targets; they remain core MVP scope. See the [ordered focus list](../../tasks/README.md#next-demo-deadline-focus). JSON `demo_focus` and `demo_order` fields generate visible tags in the story index and details; existing P0/P1/P2 priorities still apply.
+Retain the original 15-task slice: **025, 026, 027, 054, 036, 057, 043, 044, 060, 046, 047, 048, 049, 045, 037**. Add **038 → 039 → 050 → 042 → 053** as Top demo focus, followed by **069** as the connected-owner-demo gate. See the [ordered list](../../tasks/README.md#next-demo-deadline-focus). Counts are not effort estimates; reserve integration/rehearsal capacity.
 
-Finish 024 and resolve current prerequisite reviews. Demonstrate owner intake/case browsing and a separate workflow execution; this target does not deliver integrated analysis submission/import, auto-clear policy, or the full review UI. Existing dependencies and acceptance criteria are unchanged. Reserve capacity for integration fixes and rehearsal rather than treating 15 stories as a guaranteed effort budget.
+The owner-only 038 revision removes 033 from its prerequisites, includes protected origin proof and the browser Start analysis action, and rejects client-origin/mixed/unclassified inputs. Retain actual 027/036/008 interface compatibility. 036's November 19 technical prerequisite review passed; final acceptance remains In Review and does not alone block implementation. Do not infer user approval from implementation, archive or technical review. 033 remains Blocked on 028/032 and deferred outside this demo, not removed from core MVP. The active 038 plan supersedes its earlier client-intake apply gate.
+
+Connected inputs are supported synthetic invoice/reference CSVs. Finalized PDFs with deferred extraction still block start; PDF extraction import is not supplied by the separate extraction CLI. 039/050 must adapt the immutable application snapshot into durable real 046–049 execution and import validated outcomes; skeleton output is insufficient. 069 verifies upload/finalization/browser start/real processing/results/overview plus original evidence, correction and recovery checks. Client intake, PDF extraction import, full review workspace, evaluation UI and held-out evaluation remain deferred. Clearance never authorizes payment.
 
 ### Demo-first delivery order (November 1, 2026)
 
-Priority tags now follow this demo-first plan. Among unfinished stories, P1 is 014 (password recovery), 055/056 (client-facing screens), 059/064 (evaluation), and 061/065 (complete lifecycle/MVP acceptance); stretch 066–068 remain P2. Other unfinished stories are P0, including backend client intake because it is a current prerequisite of analysis submission. Completed stories retain their historical priority.
+Priority tags now follow this demo-first plan. Among unfinished stories, P1 is 014 (password recovery), 055/056 (client-facing screens), 059/064 (evaluation), and 061/065 (complete lifecycle/MVP acceptance); stretch 066–068 remain P2. Other unfinished stories are P0, including backend client intake as required full-MVP scope; the November 19 owner-only demo defers that branch. Completed stories retain their historical priority.
 
-Within P0, follow the delivery groups: accounts 009–013 and shell/onboarding 051/052; fixture work 016–021 in parallel; owner intake 022–027 with 054; case/review APIs 036/037/040 with 057; workflow 043–049 in parallel as dependencies permit; then analysis integration 038/039/041/050 with 058 and overview 042/053. Deliver 028–033 before 038 under current dependencies. Run 034/035/060/062/063 alongside their relevant slices. P0 does not mean all stories can start immediately. 015 and 052 remain P0 for their non-recovery work, but cannot be marked Done until deferred 014 is delivered; no acceptance or dependency has been removed.
+Within P0, follow the delivery groups: accounts 009–013 and shell/onboarding 051/052; fixture work 016–021 in parallel; owner intake 022–027 with 054; case/review APIs 036/037/040 with 057; workflow 043–049 in parallel as dependencies permit; then analysis integration 038/039/041/050 with 058 and overview 042/053. Deliver 028–033 before supporting client-origin analysis; owner-only 038 proceeds independently under the November 19 revision. Run 034/035/060/062/063 alongside their relevant slices. P0 does not mean all stories can start immediately. 015 and 052 remain P0 for their non-recovery work, but cannot be marked Done until deferred 014 is delivered; no acceptance or dependency has been removed.
 
 Story IDs identify scope, not a required execution sequence. Password recovery (014) is deferred to the end of the backlog by owner request. It remains core scope with its existing acceptance and dependencies; its Phase 1 label describes the feature area, not its new delivery position. Do not advertise password recovery in an earlier demo.
 
 015 and 052 still depend on 014 for full completion. Implement and verify registration, email verification, login/logout, session expiry and organization isolation early; keep their recovery checks/screens explicitly pending until 014 is delivered. Do not mark these stories, their dependent full acceptance tests, or the complete MVP Done from a partial demo.
 
-For an early supervised user demo, deliver a thin connected flow: sign in, upload synthetic evidence as an owner, inspect a case and its evidence, run analysis, and review a discrepancy. Bring UI work forward alongside the corresponding APIs: 051/052 with accounts, 054 with owner intake, and 057/058 with case/review APIs. Exercise authorization, file safety and relevant integration checks as each slice lands. The initial 044 stub graph supports a connectivity walkthrough; a reconciliation demo needs the relevant extraction/matching/rules work in 046–050. Existing dependencies remain authoritative, including client-intake prerequisites for 038; deferring those or simplifying durable processing needs a separate scoped plan.
+For an early supervised user demo, deliver a thin connected flow: sign in, upload synthetic evidence as an owner, inspect a case and its evidence, run analysis, and review a discrepancy. Bring UI work forward alongside the corresponding APIs: 051/052 with accounts, 054 with owner intake, and 057/058 with case/review APIs. Exercise authorization, file safety and relevant integration checks as each slice lands. The initial 044 stub graph supports a connectivity walkthrough; a reconciliation demo needs the relevant extraction/matching/rules work in 046–050. Existing dependencies remain authoritative as revised on November 19: owner-only 038 excludes client-origin inputs and does not require 033. Durable processing and all evidence/authority checks remain required; full review UI is outside the current deadline slice.
 
 This ordering is for a supervised local demonstration with synthetic data. Hosted access, the complete client-upload journey, recovery, evaluation and the full MVP acceptance gate retain their own delivery requirements.
 
@@ -144,16 +146,16 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-030 | Implement code verification, expiry, and throttling | Secure client intake | Phase 1 | Story | P0 | — | Core | To Do |
 | xSyncrAI-031 | Issue restricted client upload sessions | Secure client intake | Phase 1 | Story | P0 | — | Core | To Do |
 | xSyncrAI-032 | Implement client file upload and one-time submission | Secure client intake | Phase 1 | Story | P0 | — | Core | To Do |
-| xSyncrAI-033 | Implement revocation and owner intake inbox | Secure client intake | Phase 1 | Story | P0 | — | Core | To Do |
+| xSyncrAI-033 | Implement revocation and owner intake inbox | Secure client intake | Phase 1 | Story | P0 | — | Core | Blocked |
 | xSyncrAI-034 | Test codes with controllable time and email capture | Secure client intake | Phase 1 | Task | P0 | — | Core | To Do |
 | xSyncrAI-035 | Test client isolation and submission abuse | Secure client intake | Phase 1 | Task | P0 | — | Core | To Do |
 | xSyncrAI-036 | Implement case list and detail APIs | Application API and decisions | Phase 2 | Story | P0 | Top #5 | Core | In Review |
 | xSyncrAI-037 | Implement validated corrections and evidence links | Application API and decisions | Phase 2 | Story | P0 | Stretch #15 | Core | In Review |
-| xSyncrAI-038 | Submit immutable analysis requests | Application API and decisions | Phase 2 | Story | P0 | — | Core | To Do |
-| xSyncrAI-039 | Implement sync dispatch and result import | Application API and decisions | Phase 2 | Story | P0 | — | Core | To Do |
+| xSyncrAI-038 | Submit immutable analysis requests | Application API and decisions | Phase 2 | Story | P0 | Top #16 | Core | In Review |
+| xSyncrAI-039 | Implement sync dispatch and result import | Application API and decisions | Phase 2 | Story | P0 | Top #17 | Core | To Do |
 | xSyncrAI-040 | Implement scoped reviewer decisions | Application API and decisions | Phase 2 | Story | P0 | — | Core | To Do |
 | xSyncrAI-041 | Implement reruns and case history APIs | Application API and decisions | Phase 2 | Story | P0 | — | Core | To Do |
-| xSyncrAI-042 | Implement summary and evaluation read APIs | Application API and decisions | Phase 2 | Story | P0 | — | Core | To Do |
+| xSyncrAI-042 | Implement summary and evaluation read APIs | Application API and decisions | Phase 2 | Story | P0 | Top #19 | Core | To Do |
 | xSyncrAI-043 | Design the bounded LangGraph pipeline | Agentic workflow | Phase 1 | Spike | P0 | Top #7 | Core | Done |
 | xSyncrAI-044 | Build a simple end-to-end graph | Agentic workflow | Phase 1 | Story | P0 | Top #8 | Core | Done |
 | xSyncrAI-045 | Implement durable workflow jobs and leases | Agentic workflow | Phase 2 | Story | P0 | Stretch #14 | Core | In Review |
@@ -161,10 +163,10 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-047 | Implement exact-first matching and ambiguity handling | Agentic workflow | Phase 2 | Story | P0 | Top #11 | Core | In Review |
 | xSyncrAI-048 | Implement deterministic reconciliation rules | Agentic workflow | Phase 2 | Story | P0 | Top #12 | Core | Done |
 | xSyncrAI-049 | Generate grounded explanations with a fallback | Agentic workflow | Phase 2 | Story | P0 | Top #13 | Core | Done |
-| xSyncrAI-050 | Integrate workflow output and auto-clear policy | Agentic workflow | Phase 2 | Story | P0 | — | Core | To Do |
+| xSyncrAI-050 | Integrate workflow output and auto-clear policy | Agentic workflow | Phase 2 | Story | P0 | Top #18 | Core | To Do |
 | xSyncrAI-051 | Build the authenticated Material UI shell | React UI pages | Phase 1 | Story | P0 | — | Core | Done |
 | xSyncrAI-052 | Build account and organization onboarding pages | React UI pages | Phase 1 | Story | P0 | — | Core | Done |
-| xSyncrAI-053 | Build the overview page | React UI pages | Phase 2 | Story | P0 | — | Core | To Do |
+| xSyncrAI-053 | Build the overview page | React UI pages | Phase 2 | Story | P0 | Top #20 | Core | To Do |
 | xSyncrAI-054 | Build batches and evidence-library pages | React UI pages | Phase 1 | Story | P0 | Top #4 | Core | Done |
 | xSyncrAI-055 | Build client-request management and inbox pages | React UI pages | Phase 1 | Story | P1 | — | Core | To Do |
 | xSyncrAI-056 | Build the restricted client upload pages | React UI pages | Phase 1 | Story | P1 | — | Core | To Do |
@@ -181,7 +183,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-067 | Suggest equivalent exception groups | Stretch scope | After core | Story | P2 | — | Stretch | To Do |
 | xSyncrAI-068 | Apply scoped batch review decisions | Stretch scope | After core | Story | P2 | — | Stretch | To Do |
 | xSyncrAI-014 | Implement local password recovery | Accounts and authorization | Phase 1 | Story | P1 | — | Core | Done |
-| xSyncrAI-069 | Automate first-prototype acceptance verification | Integration and release verification | Phase 2 | Story | P1 | Gate #16 | Core | To Do |
+| xSyncrAI-069 | Automate first-prototype acceptance verification | Integration and release verification | Phase 2 | Story | P1 | Gate #21 | Core | To Do |
 
 ## Story acceptance and dependencies
 
@@ -503,7 +505,7 @@ Story · Phase 1 · Core · P0 · To Do
 
 ### xSyncrAI-033 — Implement revocation and owner intake inbox
 
-Story · Phase 1 · Core · P0 · To Do
+Story · Phase 1 · Core · P0 · Blocked
 
 **Acceptance:** Owner revokes pending access and inspects client-labeled submissions; closed/revoked access blocks in-flight finalization; owner explicitly starts validated intake.
 
@@ -557,23 +559,27 @@ Story · Phase 2 · Core · P0 · In Review
 
 ### xSyncrAI-038 — Submit immutable analysis requests
 
-Story · Phase 2 · Core · P0 · To Do
+Story · Phase 2 · Core · P0 · In Review
 
-**Acceptance:** Owner start action freezes case, pack, rules, and batch context atomically with dispatch state; repeats use one idempotent request.
+**Acceptance:** Owner start on a provably owner-uploaded, finalized batch with supported completed normalization atomically publishes initial cases, immutable case/pack/rule/batch snapshots and pending dispatch state; retries reuse one idempotent request. Reject client-origin, mixed or unclassified provenance, unsafe/unsupported/deferred inputs and foreign access without partial publication. Include the owner batch-page Start analysis control and real readiness/pending/error feedback. CSV invoice/reference inputs are the connected-demo baseline; PDF extraction import and client intake are deferred.
 
-**Depends on:** xSyncrAI-027, xSyncrAI-033, xSyncrAI-036, xSyncrAI-008
+**Depends on:** xSyncrAI-027, xSyncrAI-036, xSyncrAI-008
 
 **Owner:** Unassigned. **Estimate:** Unestimated.
+
+**Demo focus:** Top · suggested order #16.
 
 ### xSyncrAI-039 — Implement sync dispatch and result import
 
 Story · Phase 2 · Core · P0 · To Do
 
-**Acceptance:** Sync worker retries submissions, polls workflow results, validates contract/revision, imports once, and cannot overwrite newer evidence or decisions.
+**Acceptance:** Sync worker retries submissions, polls workflow results, validates contract/revision, imports once, and cannot overwrite newer evidence or decisions. Explicitly map and validate immutable application snapshots against a versioned supported durable workflow contract; do not send them blindly to the diagnostic/skeleton endpoint. Expose real pending/running/failed/completed state for the owner demo; business outcome authority remains in 050.
 
-**Depends on:** xSyncrAI-038, xSyncrAI-044
+**Depends on:** xSyncrAI-038, xSyncrAI-044, xSyncrAI-045
 
 **Owner:** Unassigned. **Estimate:** Unestimated.
+
+**Demo focus:** Top · suggested order #17.
 
 ### xSyncrAI-040 — Implement scoped reviewer decisions
 
@@ -604,6 +610,8 @@ Story · Phase 2 · Core · P0 · To Do
 **Depends on:** xSyncrAI-019, xSyncrAI-036, xSyncrAI-039
 
 **Owner:** Unassigned. **Estimate:** Unestimated.
+
+**Demo focus:** Top · suggested order #19.
 
 ### xSyncrAI-043 — Design the bounded LangGraph pipeline
 
@@ -693,11 +701,13 @@ Story · Phase 2 · Core · P0 · Done
 
 Story · Phase 2 · Core · P0 · To Do
 
-**Acceptance:** Final result includes pack/rule/model/prompt versions; only current validated inputs and all required passing checks permit auto-clearance; no payment authority.
+**Acceptance:** Final result includes pack/rule/model/prompt versions; only current validated inputs and all required passing checks permit auto-clearance; no payment authority. Connect the durable worker to the delivered 046–049 business pipeline and validate its application result mapping; skeleton/stub output cannot establish reconciliation outcomes.
 
 **Depends on:** xSyncrAI-039, xSyncrAI-045, xSyncrAI-048, xSyncrAI-049
 
 **Owner:** Unassigned. **Estimate:** Unestimated.
+
+**Demo focus:** Top · suggested order #18.
 
 ### xSyncrAI-051 — Build the authenticated Material UI shell
 
@@ -728,6 +738,8 @@ Story · Phase 2 · Core · P0 · To Do
 **Depends on:** xSyncrAI-042, xSyncrAI-051
 
 **Owner:** Unassigned. **Estimate:** Unestimated.
+
+**Demo focus:** Top · suggested order #20.
 
 ### xSyncrAI-054 — Build batches and evidence-library pages
 
@@ -899,13 +911,13 @@ Story · Phase 1 · Core · P1 · Done
 
 Story · Phase 2 · Core · P1 · To Do
 
-**Acceptance:** After the 15-task first-prototype sequence through 037, one documented local command verifies the delivered slice with isolated real services and synthetic fixtures: owner batch upload, validation/normalization and explicit finalization; scoped original evidence access and audit/field provenance; API-backed case list/detail and browser queue navigation using implemented ingestion or explicit demo case setup; extraction with citations, deterministic matching/ambiguity and reconciliation checks, and grounded explanations/fallback through the separate workflow entry point; durable workflow job/lease handling; and versioned correction/evidence-link APIs with history and stale-analysis marking. Reuse 060 lifecycle/connectivity checks while preserving its quick command. Exercise relevant failure, tenant-access, interruption/recovery and cleanup behavior, report stage-level results and tested platform, and fail nonzero on unexpected assertions or cleanup failures. Intake/case browsing and workflow execution remain separately verified: no application analysis submission/result import (038/039), integrated auto-clear policy (050), client intake, full review/decision workspace (058), overview/evaluation pages or held-out evaluation is required. Do not fabricate UI/business outcomes or use answer labels as runtime inputs; clearance never authorizes payment.
+**Acceptance:** After the 20-task owner-prototype sequence, one documented local command verifies isolated real services with synthetic CSV invoice/reference inputs: owner upload, validation/normalization, finalization, browser Start analysis, initial case publication, durable dispatch through the real 046–049 pipeline, idempotent result import, 050 outcome policy, API-backed queue/evidence navigation and overview counts/filter links. Retain original scoped evidence/audit/provenance, separate extraction/explanations/fallback, durable lease/recovery and versioned correction API checks. Test foreign/client/unclassified provenance denial, unsupported/deferred PDF rejection, retries, stale-result rejection after correction, worker/API interruption and cleanup. Reuse 060 while preserving its quick command; report stages/platform and fail nonzero on unexpected assertion or cleanup failure. No fabricated outcomes or runtime answer labels. Client intake, PDF extraction import, full review/decision workspace, evaluation UI and held-out evaluation remain deferred; clearance never authorizes payment.
 
-**Depends on:** xSyncrAI-025, xSyncrAI-026, xSyncrAI-027, xSyncrAI-054, xSyncrAI-036, xSyncrAI-057, xSyncrAI-043, xSyncrAI-044, xSyncrAI-060, xSyncrAI-046, xSyncrAI-047, xSyncrAI-048, xSyncrAI-049, xSyncrAI-045, xSyncrAI-037
+**Depends on:** xSyncrAI-025, xSyncrAI-026, xSyncrAI-027, xSyncrAI-054, xSyncrAI-036, xSyncrAI-057, xSyncrAI-043, xSyncrAI-044, xSyncrAI-060, xSyncrAI-046, xSyncrAI-047, xSyncrAI-048, xSyncrAI-049, xSyncrAI-045, xSyncrAI-037, xSyncrAI-038, xSyncrAI-039, xSyncrAI-050, xSyncrAI-042, xSyncrAI-053
 
 **Owner:** Unassigned. **Estimate:** Unestimated.
 
-**Demo focus:** Gate · suggested order #16.
+**Demo focus:** Gate · suggested order #21.
 
 ## Common definition of done
 

@@ -22,6 +22,15 @@ class Settings(BaseSettings):
     )
     debug: bool = False
 
+    analysis_max_cases: int = Field(default=1000, ge=1, le=1000)
+    analysis_max_lines: int = Field(default=10000, ge=1, le=10000)
+    analysis_max_snapshot_bytes: int = Field(
+        default=16 * 1024 * 1024, ge=1024, le=16 * 1024 * 1024
+    )
+    analysis_max_request_bytes: int = Field(
+        default=1024 * 1024, ge=1024, le=1024 * 1024
+    )
+
     workflow_base_url: str = "http://127.0.0.1:8001"
     workflow_timeout_seconds: float = 5.0
 

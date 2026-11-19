@@ -1,0 +1,169 @@
+"""Scoped metadata and transactional publication; no workflow calls."""
+
+# SQL clauses are kept intact for review.
+# ruff: noqa: E501
+
+import json
+
+from sqlalchemy import text
+
+from src.authorization import AccessDenied
+from src.case_corrections import owner
+from src.case_inspection import cursor, encode, identifier, query
+
+
+def checked(value):
+    if "error" in value:
+        code = value["error"]
+        status = (
+            404
+            if code == "not_found"
+            else 503
+            if code == "dependency_unavailable"
+            else 409
+        )
+        raise AccessDenied(status, code)
+    return value
+
+
+def locate(c, p, batch, case=None):
+    if case is not None:
+        row = (
+            c.execute(
+                text(
+                    "SELECT batch_id,version FROM app.cases WHERE organization_id=:org AND id=:case"
+                ),
+                dict(org=p.organization_id, case=case),
+            )
+            .mappings()
+            .first()
+        )
+        if not row:
+            raise AccessDenied(404, "not_found")
+        return row["batch_id"], str(row["version"])
+    exists = c.scalar(
+        text("SELECT id FROM app.batches WHERE organization_id=:org AND id=:batch"),
+        dict(org=p.organization_id, batch=batch),
+    )
+    if not exists:
+        raise AccessDenied(404, "not_found")
+    return batch, None
+
+
+def readiness(c, p, batch, case=None):
+    batch, version = locate(c, p, batch, case)
+    value = checked(
+        c.scalar(
+            text("SELECT app.analysis_readiness(:org,:batch)"),
+            dict(org=p.organization_id, batch=batch),
+        )
+    )
+    value["expected_case_version"] = version
+    value["blockers_url"] = (
+        f"/api/v1/organizations/{p.organization_id}/batches/{batch}"
+        if value["reason_codes"]
+        else None
+    )
+    if case:
+        value["allowed"] = value["owner_eligible"] and not value["reason_codes"]
+        if (
+            c.scalar(
+                text(
+                    "SELECT rejected_at FROM app.cases WHERE organization_id=:org AND id=:case"
+                ),
+                dict(org=p.organization_id, case=case),
+            )
+            is not None
+        ):
+            value["allowed"] = False
+            value["reason_codes"].append("case_not_editable")
+    return value
+
+
+def submit(c, p, batch, case, key, command, settings):
+    owner(p)
+    batch, _ = locate(c, p, batch, case)
+    if bool(case) != (command.expected_case_version is not None):
+        raise AccessDenied(422, "validation_error")
+    caps = dict(
+        cases=settings.analysis_max_cases,
+        lines=settings.analysis_max_lines,
+        snapshot_bytes=settings.analysis_max_snapshot_bytes,
+        request_bytes=settings.analysis_max_request_bytes,
+    )
+    c.exec_driver_sql("SET LOCAL lock_timeout='5s'")
+    c.exec_driver_sql("SET LOCAL statement_timeout='10s'")
+    return checked(
+        c.scalar(
+            text(
+                "SELECT app.submit_owner_analysis(:org,:batch,:case,:key,CAST(:cmd AS jsonb),CAST(:caps AS jsonb))"
+            ),
+            dict(
+                org=p.organization_id,
+                batch=batch,
+                case=case,
+                key=key,
+                cmd=command.model_dump_json(exclude_none=True),
+                caps=json.dumps(caps),
+            ),
+        )
+    )
+
+
+def receipt(c, p, batch, submission):
+    value = c.scalar(
+        text(
+            "SELECT receipt FROM app.analysis_submissions WHERE organization_id=:org AND batch_id=:batch AND id=:id"
+        ),
+        dict(org=p.organization_id, batch=batch, id=submission),
+    )
+    if not value:
+        raise AccessDenied(404, "not_found")
+    return value
+
+
+def requests(request, c, p, batch, submission):
+    receipt(c, p, batch, submission)
+    limit, q = query(request)
+    binding = [str(p.organization_id), str(batch), str(submission), "analysis_requests"]
+    after = cursor(q.get("cursor"), binding, [str(submission)])
+    args = dict(org=p.organization_id, submission=submission, limit=limit + 1)
+    sql = "SELECT r.id,r.case_id,r.batch_id,r.case_revision_id,r.snapshot_analysis_id,r.expected_case_version::text,r.schema_version,r.business_pack_id,r.pack_version,r.created_at FROM app.analysis_requests r JOIN app.analysis_submission_requests m ON m.organization_id=r.organization_id AND m.request_id=r.id WHERE m.organization_id=:org AND m.submission_id=:submission"
+    sql = sql.replace(
+        "r.created_at FROM",
+        "r.created_at,r.input_payload->>'snapshot_id' AS snapshot_id,r.input_payload->>'input_revision' AS input_revision,r.input_payload->>'context_generation' AS context_generation,r.input_payload->'configuration' AS configuration FROM",
+    )
+    if after:
+        if len(after) != 1:
+            raise AccessDenied(422, "invalid_case_query")
+        args["after"] = identifier(after[0])
+        sql += " AND r.id>:after"
+    rows = [
+        dict(r)
+        for r in c.execute(text(sql + " ORDER BY r.id LIMIT :limit"), args).mappings()
+    ]
+    more = len(rows) > limit
+    rows = rows[:limit]
+    return dict(
+        items=rows,
+        next_cursor=encode([1, binding, [str(submission)], [str(rows[-1]["id"])]])
+        if more
+        else None,
+    )
+
+
+def request_metadata(c, p, batch, submission, identity):
+    receipt(c, p, batch, submission)
+    row = (
+        c.execute(
+            text(
+                "SELECT r.id,r.case_id,r.batch_id,r.case_revision_id,r.snapshot_analysis_id,r.expected_case_version::text,r.schema_version,r.business_pack_id,r.pack_version,r.created_at,r.input_payload->>'snapshot_id' AS snapshot_id,r.input_payload->>'input_revision' AS input_revision,r.input_payload->>'context_generation' AS context_generation,r.input_payload->'configuration' AS configuration FROM app.analysis_requests r JOIN app.analysis_submission_requests m ON m.organization_id=r.organization_id AND m.request_id=r.id WHERE m.organization_id=:org AND m.submission_id=:submission AND r.id=:id"
+            ),
+            dict(org=p.organization_id, submission=submission, id=identity),
+        )
+        .mappings()
+        .first()
+    )
+    if not row:
+        raise AccessDenied(404, "not_found")
+    return dict(row)

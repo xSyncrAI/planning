@@ -49,3 +49,15 @@ Under the explicit sync/archive request, created the maintained [case-inspection
 Archived `implement-case-read-apis` as [2026-11-12-implement-case-read-apis](../openspec/changes/archive/2026-11-12-implement-case-read-apis/proposal.md) under the explicit sync/archive request. All four artifacts and 12/12 implementation tasks were complete. The eight-requirement delta already matched the maintained specification, so the archive command skipped repeating the verified sync. Original metadata and delivery evidence remain available; relocation-sensitive artifact/task links were refreshed.
 
 All 29 maintained specs passed standard validation; case-inspection and the change passed strict validation before the move. The existing unrelated workspace-navigation requirement-length warning remains. Post-archive content/scenario comparison, links/anchors, empty active-change inventory, generated-backlog consistency and whitespace checks passed. Status remains In Review, Unassigned, with contract candidate 7.2.0 review still pending; archival is not a separate contract approval. No runtime code changed or service tests were rerun for this sync/archive operation. No commit or push occurred. Next step is the remaining contract/delivery review and any explicitly requested status update.
+
+## Technical prerequisite review for 038 — November 19, 2026
+
+Reviewed the current case route registry, OwnerRouter authorization/snapshot transaction boundary, case read/projection/pagination service, public models, focused tests and existing 036 acceptance evidence. The initial-case producer remains correctly absent from GET/normalization/finalization and belongs to 038. No blocking case-read integration defect was identified in this scoped review. This is technical readiness evidence, not final user acceptance or approval of every inherited contract release.
+
+Fresh verification:
+
+- `backend/.venv/bin/python -m pytest backend/tests/test_cases.py -q`: **26 passed**.
+- `backend/.venv/bin/python scripts/contracts.py check`: aggregate exporters, immutable releases and consumer provenance passed against current **8.0.0**, which carries the case-read interface.
+- `backend/.venv/bin/python -m database.verify_cases`: passed real HTTP owner/reviewer/viewer access, tenant denial, filters/literal search, keyset pages, exact values, accepted/shared checks, evidence, Unicode fragments, revision conflicts, state and read-only business tables. The first sandboxed attempt could not start Docker; the approved rerun passed using the harness-owned disposable database and cleanup.
+
+036 remains **In Review**. Its implemented and technically verified interfaces can be used by 038 without waiting for a Done label; final user acceptance, browser acceptance outside this API story, and any unrelated release reviews remain pending. Recheck compatibility as 038 adds its producer.

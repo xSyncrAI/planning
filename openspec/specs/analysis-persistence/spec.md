@@ -65,3 +65,159 @@ Story 005 SHALL deliver a consistent ERD, data dictionary, reference DDL and own
 #### Scenario: Design handed to migration story
 - **WHEN** 005 is submitted for review
 - **THEN** reviewers can trace the schema to acceptance and fixture interfaces, inspect PostgreSQL verification evidence and distinguish unresolved owner alignment from verified design behavior
+
+### Requirement: Owner analysis command authority
+Analysis start and rerun commands SHALL require current owner session, organization membership and CSRF authority at publication and replay. Missing or foreign resources SHALL disclose no foreign metadata.
+
+#### Scenario: Reviewer starts analysis
+- **WHEN** a reviewer, viewer or client submits an otherwise valid start command
+- **THEN** it is forbidden and no case, request or delivery is created
+
+#### Scenario: Authority removed before retry
+- **WHEN** an owner's membership is revoked before replay
+- **THEN** replay is denied without exposing the stored receipt
+
+### Requirement: Proven owner-upload origin
+This slice SHALL accept only batches and included evidence with authoritative persisted owner-upload provenance. Client-origin, mixed and unclassified inputs SHALL be rejected on start and rerun; neither null client metadata nor a caller flag SHALL establish origin. Client-start eligibility remains deferred until a separate 033 integration update.
+
+#### Scenario: Unsupported origin
+- **WHEN** an owner starts or reruns a client-origin, mixed or unclassified batch
+- **THEN** the command is denied without publishing cases, requests or deliveries, even if its files are finalized
+
+#### Scenario: Origin proof tampering
+- **WHEN** a runtime writer attempts to relabel or relink non-owner evidence as owner-uploaded
+- **THEN** protected lineage constraints reject the rewrite and analysis cannot accept the evidence through a forged scope string or null client metadata
+
+#### Scenario: Unprovable legacy origin
+- **WHEN** retained records cannot establish the batch and included occurrence origin
+- **THEN** migration leaves the evidence unclassified and start remains denied
+
+### Requirement: Processing-ready finalized evidence
+Start SHALL use only immutable finalized included membership with current security authority and supported completed normalization or extraction. Pending, failed or unsupported required interpretation SHALL block the whole command with explicit safe readiness feedback. Missing business fields and structural findings within supported interpretations SHALL remain reviewable rather than fabricated or silently discarded.
+
+#### Scenario: PDF awaits extraction
+- **WHEN** a finalized batch contains an included invoice PDF without a supported completed extraction
+- **THEN** start returns batch_not_ready with no partial cases or requests
+
+#### Scenario: Unsupported or incomplete evidence
+- **WHEN** included evidence has failed normalization or an unsupported interpretation profile
+- **THEN** the batch remains inspectable and start fails without silently omitting that evidence
+
+#### Scenario: Missing tax and repeated line numbers
+- **WHEN** a supported normalized invoice has missing tax or repeated source line numbers
+- **THEN** publication preserves unknown tax and all attributable lines and findings without rounding, summing or inventing values
+
+### Requirement: Initial case publication from evidence
+Initial start SHALL publish exactly one case per supported normalized invoice source identity, with stable line identities, immutable initial field interpretations, source provenance and complete effective evidence membership. Identical bytes and business identifiers SHALL NOT merge distinct source occurrences. Reads, normalization and finalization SHALL NOT publish these cases.
+
+#### Scenario: Two occurrences of the same invoice
+- **WHEN** two finalized supported invoice records have identical business identifiers or document hashes
+- **THEN** both retain separate cases and source identities for later duplicate analysis
+
+#### Scenario: Retry inspects initial membership
+- **WHEN** a start is replayed and its cases are read
+- **THEN** their original case, revision, line and effective membership identities remain unchanged
+
+### Requirement: Atomic batch analysis publication
+Batch start SHALL commit its receipt, initial cases/revisions, immutable shared snapshot, per-case requests, active assignments, pending deliveries and attributable history in one transaction. No partial success SHALL be returned. Processing SHALL be queued without fabricated check results or business clearance. Dispatch SHALL occur only after commit in the separate dispatch workflow.
+
+#### Scenario: Failure after first request insertion
+- **WHEN** publication fails after one case request is inserted
+- **THEN** all new publication effects roll back and a later valid start can publish once
+
+#### Scenario: Workflow unavailable
+- **WHEN** application publication succeeds while the workflow service is unavailable
+- **THEN** the durable receipt and pending deliveries remain recoverable without a network call in the publication transaction
+
+### Requirement: Batch start idempotency
+Start SHALL persist a canonical command identity scoped to organization and batch. Equal retries SHALL return the original receipt and per-case request identities before current-version checks, under current authority. Changed payload under the same key SHALL return idempotency_conflict. A different initial-start key after successful start SHALL conflict rather than create a second initial run.
+
+#### Scenario: Response lost across restart
+- **WHEN** an equal start command is retried after commit and API restart
+- **THEN** it returns the original receipt and requests without duplicate case, delivery or history effects
+
+#### Scenario: Concurrent distinct starts
+- **WHEN** two different start identities compete for the same batch
+- **THEN** at most one initial publication commits and the other returns a conflict
+
+### Requirement: Reproducible application request snapshots
+Each request SHALL freeze effective case revision and evidence membership, batch context generation, reference versions, invoice registry/rejection state, candidate/confirmed relationships and exact schema, pack, rule and evaluator versions. Historical inputs SHALL remain immutable and independent of mutable dispatch state. Runtime snapshots SHALL exclude evaluation labels, private storage paths and credentials.
+
+#### Scenario: Correction races snapshot publication
+- **WHEN** a correction and start or rerun compete
+- **THEN** the frozen request represents one complete committed context and revision combination, never mixed pre-edit and post-edit evidence
+
+#### Scenario: Request inspected after later edits
+- **WHEN** a case or shared context changes after submission
+- **THEN** the earlier request retains its original values, context and versions while current case freshness follows the newer authoritative state
+
+### Requirement: Deliberate case reruns
+A new authorized rerun SHALL require expected case and batch context versions and create a new request/run identity using current immutable inputs. Equal same-key retries SHALL replay before version comparison. Unchanged inputs SHALL retain input revision, context identity and accepted freshness; rejected cases SHALL refuse new runs. Superseded requests and deliveries SHALL remain historical.
+
+#### Scenario: Unchanged rerun queued
+- **WHEN** an owner submits a new-key rerun against current unchanged inputs
+- **THEN** run and concurrency identities advance, processing becomes queued, and accepted outcome, freshness and input revision remain unchanged
+
+#### Scenario: Stale new rerun
+- **WHEN** a new-key rerun supplies an outdated expected case or context version
+- **THEN** it returns version_conflict with no request or delivery effects
+
+#### Scenario: Replacement while pending
+- **WHEN** a current-version rerun supersedes a pending active request
+- **THEN** only the new request is active and prior request bytes and delivery history remain intact for dispatch/import fencing
+
+### Requirement: Bounded submission contracts and inspection
+Submission SHALL publish closed versioned commands, 202 receipts, bounded request collections and safe error examples. Current authorized readers SHALL recover receipt/request metadata after restart without receiving raw frozen payloads, private paths, credentials or labels. Dependency absence SHALL fail safely without a false receipt. Submission SHALL NOT import results or authorize payment.
+
+#### Scenario: Large batch receipt
+- **WHEN** a successful batch contains more requests than one response page permits
+- **THEN** its receipt exposes durable counts and a scoped paginated request collection instead of an unbounded embedded array
+
+#### Scenario: Persistence unavailable
+- **WHEN** required submission persistence or supported configuration is unavailable
+- **THEN** the command returns dependency_unavailable and claims no successful publication
+
+### Requirement: Owner browser analysis start
+The owner batch page SHALL submit the released analysis command with current version/configuration and CSRF authority, retain command identity across uncertain retries, and display actual readiness, queued and error state. It SHALL NOT invent completion, imported checks or business outcomes.
+
+#### Scenario: CSV owner batch starts
+- **WHEN** an authorized owner starts a finalized supported CSV invoice/reference batch
+- **THEN** the browser displays its committed submission identity and queued state and cases are readable from persisted publication
+
+#### Scenario: Deferred PDF blocks browser start
+- **WHEN** included evidence still needs PDF extraction
+- **THEN** the browser shows the server readiness blocker without silently excluding evidence or claiming analysis completion
+
+#### Scenario: Refresh after a lost successful response
+- **WHEN** start commits but its response is lost and the owner refreshes the batch page
+- **THEN** the browser recovers the durable submission through authorized server inspection and offers its persisted cases without creating another start
+
+#### Scenario: Uncertain command remains unconfirmed
+- **WHEN** no committed receipt is yet visible after refresh and an exact uncertain command is retained
+- **THEN** an explicit retry uses its original key and payload with fresh CSRF rather than creating a new command or rebinding configuration
+
+#### Scenario: Identity changes during recovery
+- **WHEN** the owner signs out or changes user or organization during recovery
+- **THEN** retained command state is cleared and late responses cannot repopulate the new context
+
+### Requirement: Server analysis readiness and configuration
+Authorized readiness inspection SHALL expose bounded blockers, current context versions, approved configuration and any committed initial submission without writing business state. Fresh commands SHALL revalidate the selected configuration and context atomically. The browser SHALL obtain configuration from the server rather than hardcoding rule identities.
+
+#### Scenario: Configuration changes after readiness
+- **WHEN** an owner starts using a configuration superseded since readiness was fetched
+- **THEN** the fresh command returns version_conflict with no partial publication and the browser requests explicit refresh and resubmission
+
+#### Scenario: Historical retry after configuration change
+- **WHEN** an identical committed command is retried after the active configuration changes
+- **THEN** current authorized replay returns its original receipt and pinned versions without adopting the newer configuration
+
+### Requirement: Explicit immutable policy provisioning
+Supported versioned analysis policy SHALL be installed explicitly for the selected organization with immutable definition content and fingerprint. Equal installation SHALL be idempotent; changed content under the same version SHALL conflict. Startup, readiness reads and browser starts SHALL NOT implicitly provision policy or substitute test definitions.
+
+#### Scenario: Missing analysis policy
+- **WHEN** no compatible approved configuration is installed
+- **THEN** readiness identifies configuration unavailability and a fresh start fails safely without cases, requests or an implicit policy installation
+
+#### Scenario: Definition rewritten under an existing version
+- **WHEN** an operator attempts to install changed rule content under an existing immutable version
+- **THEN** installation conflicts and prior requests remain reproducible against their original definition

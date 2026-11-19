@@ -1,5 +1,10 @@
 # PostgreSQL migrations and service roles
 
+Owner analysis migration `app_0014` adds protected owner-origin attestations,
+immutable submission receipts and request associations, explicit policy selection,
+and atomic case/request publication. Deploy explicitly before the new intake code;
+see [analysis setup, bounds and retained-data rollback](../backend/ANALYSIS.md).
+
 Owner correction migration `app_0013` adds immutable revision-link membership and correction provenance/receipts, plus shared batch context generation and narrow owner publication capabilities. See [correction rollout, forward rollback and disposable acceptance](../backend/CORRECTIONS.md#verification-and-rollout). Populated correction history is retained; ordinary rollback uses a forward correction.
 
 Story [006](../tasks/xSyncrAI-006.md) implements the [reviewed 005 model](../docs/architecture/xSyncrAI-PostgreSQL-Data-Model.md). The migration baseline contains 47 application, 2 workflow and 2 restricted evaluation tables, plus three Alembic version tables. Table installation does not implement authentication, intake, reconciliation, reviewer APIs or worker processes.

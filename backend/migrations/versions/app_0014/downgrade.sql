@@ -1,0 +1,17 @@
+DROP FUNCTION app.submit_owner_analysis(uuid,uuid,uuid,text,jsonb,jsonb);
+DROP FUNCTION app.analysis_fingerprint(jsonb);
+DROP FUNCTION app.analysis_canonical(jsonb);
+DROP FUNCTION app.analysis_readiness(uuid,uuid);
+DROP FUNCTION app.analysis_evidence_ready(uuid,uuid,uuid[]);
+DROP TRIGGER protect_document_origin ON app.documents;
+DROP TRIGGER protect_intake_origin ON app.intake_operations;
+DROP FUNCTION app.guard_document_origin();
+DROP FUNCTION app.guard_intake_origin();
+DROP FUNCTION app.attest_owner_origin(uuid,uuid,uuid);
+DROP TABLE app.analysis_submission_requests;
+DROP TABLE app.analysis_submissions;
+DROP TABLE app.analysis_selections;
+DROP TABLE app.analysis_configurations;
+DROP TABLE app.owner_occurrence_origins;
+DROP TABLE app.owner_batch_origins;
+REVOKE INSERT ON app.analysis_deliveries,app.analysis_requests,app.batch_snapshots,app.case_lines,app.cases,app.provenance_inputs,app.snapshot_analyses FROM xs_gate;
