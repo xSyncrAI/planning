@@ -26,6 +26,11 @@ async def execute(request, mode):
         from src.workflows.extraction_provider import OpenAIExtractor
 
         provider = OpenAIExtractor(ExtractionSettings.load())
+    if mode == "anthropic":
+        from src.extraction_config import AnthropicExtractionSettings
+        from src.workflows.extraction_anthropic import AnthropicExtractor
+
+        provider = AnthropicExtractor(AnthropicExtractionSettings.load())
     if mode == "scripted":
         from src.workflows.extraction_scripted import ScriptedExtractor
 
@@ -40,7 +45,9 @@ async def execute(request, mode):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--provider", choices=["normalized", "scripted", "openai"], default="normalized"
+        "--provider",
+        choices=["normalized", "scripted", "openai", "anthropic"],
+        default="normalized",
     )
     args = parser.parse_args()
     try:

@@ -104,6 +104,52 @@ reservations for unknown usage. With the recorded November 17 pricing and defaul
 caps, the maximum three-document reservation is $0.033576. This is a local test
 budget guard, not account-wide billing enforcement; usage estimates are not bills.
 Changing models/prices requires updating and verifying the pricing profile.
+If a later document cannot be admitted within the ceiling, completed documents and
+their accounting are kept, the rest are reported as `not_run_budget` without any
+request, and the run does not pass; if the first cannot be admitted, nothing runs.
+
+#### Optional Anthropic extraction (070)
+
+OpenAI stays the default real provider. Anthropic runs only when selected with
+`--provider anthropic`; it then needs `ANTHROPIC_API_KEY` (root `.env` or process,
+process wins) and `SYNCRAI_EXTRACTION_MODEL=claude-opus-5-5`, the only allowlisted
+model. An OpenAI model name or key is refused before dispatch. The wrapper forwards
+only `ANTHROPIC_API_KEY`, by name, in this mode:
+
+```sh
+agentic-workflow/.venv/bin/python agentic-workflow/tools/extraction_linux.py --provider anthropic --model claude-opus-5-5 < agentic-workflow/examples/extraction/classic-request.json
+```
+
+**No Anthropic live run has been made or authorized for this change.** Any live
+request or evaluation needs a separate recorded decision with request, retry and
+spend limits.
+
+The adapter reuses the same prompt content, parsed text regions, local citations
+and proposal verification as OpenAI; PDF bytes are never sent. Recorded settings:
+first-party Messages endpoint with explicit key and base URL (other credential
+sources, `ANTHROPIC_BASE_URL` and profiles are not consulted; a set
+`ANTHROPIC_CUSTOM_HEADERS` is refused), effort `low`, model-default adaptive
+thinking, no tools, no server-side fallbacks and SDK retries disabled. Usage must be
+nonnegative integers and the returned model must equal the requested one, otherwise
+the request fails permanently with unknown usage recorded. Provider records use a
+closed local status vocabulary and never copy provider text.
+
+The schema sent to Anthropic is the OpenAI wire schema with only the field-list
+`maxItems` removed; the 100-field cap is still enforced locally on every response.
+Whether Anthropic accepts this schema is **unverified** until an approved live run.
+
+Input is checked against an **unverified estimate**: UTF-8 bytes of prompt, payload
+and provider schema plus 2,048 framing tokens (5,419 for `classic`/`variant`, 7,715
+for `five-missing-tax`). Claude's tokenizer is not published, so this is not a
+guaranteed token or spending bound. An estimate above
+`SYNCRAI_EXTRACTION_INPUT_TOKENS` yields an `extraction_input_limit` limitation with
+no request; reported usage above the estimate fails closed after the request. The
+calibration plan is in the
+[change design](../openspec/changes/add-anthropic-extraction-provider/design.md).
+
+`src.extraction_evaluate --provider anthropic` uses a dated reservation basis of
+USD 4 / 20 per million tokens (USD 0.42368 per document at the default caps,
+including its retry). Re-verify the price before any approved run.
 
 See [snapshot shapes and trust boundary](examples/extraction/README.md) and
 [046 verification evidence](../tasks/xSyncrAI-046.md). To repeat the offline Linux

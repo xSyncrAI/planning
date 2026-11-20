@@ -1,0 +1,2 @@
+id=sha256:2dfe19e88603fb4840de0a7cae8705878fc6a1c483032ed194bc7ac062733bb1 created=2026-11-20T00:37:25.192984715Z os=linux/arm64 user=app
+{'anthropic': '2.10.0', 'openai': '2.54.0', 'httpx2': '2.16.0', 'httpx': '0.28.1', 'pydantic': '2.14.1'} 3.13.18 uid 10001

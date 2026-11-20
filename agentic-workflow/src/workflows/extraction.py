@@ -367,11 +367,11 @@ class ExtractionRunner:
         budget = self.budget_factory()
         if hasattr(self.provider, "records"):
             self.provider.records.clear()
+        method = getattr(self.provider, "method", None)
         budget.attempt_factory = lambda **kw: ExtractionAttempt(
             **kw,
-            provider="openai"
-            if getattr(self.provider, "method", None) == "openai"
-            else "scripted",
+            # Attribute the selected real provider; anything else is a stub.
+            provider=method if method in {"openai", "anthropic"} else "scripted",
             requested_model=getattr(
                 getattr(self.provider, "settings", None), "model", None
             ),

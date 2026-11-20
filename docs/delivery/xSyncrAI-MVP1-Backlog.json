@@ -1309,6 +1309,25 @@
       "acceptance_criteria": "After the 20-task owner-prototype sequence, one documented local command verifies isolated real services with synthetic CSV invoice/reference inputs: owner upload, validation/normalization, finalization, browser Start analysis, initial case publication, durable dispatch through the real 046\u2013049 pipeline, idempotent result import, 050 outcome policy, API-backed queue/evidence navigation and overview counts/filter links. Retain original scoped evidence/audit/provenance, separate extraction/explanations/fallback, durable lease/recovery and versioned correction API checks. Test foreign/client/unclassified provenance denial, unsupported/deferred PDF rejection, retries, stale-result rejection after correction, worker/API interruption and cleanup. Reuse 060 while preserving its quick command; report stages/platform and fail nonzero on unexpected assertion or cleanup failure. No fabricated outcomes or runtime answer labels. Client intake, PDF extraction import, full review/decision workspace, evaluation UI and held-out evaluation remain deferred; clearance never authorizes payment.",
       "demo_focus": "Gate",
       "demo_order": 21
+    },
+    {
+      "id": "xSyncrAI-070",
+      "summary": "Add an optional Anthropic extraction provider",
+      "epic": "Agentic workflow",
+      "phase": "Phase 2",
+      "type": "Story",
+      "scope": "Stretch",
+      "priority": "P2",
+      "status": "In Review",
+      "assignee": "Hao Huynh",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-046",
+        "xSyncrAI-047",
+        "xSyncrAI-048",
+        "xSyncrAI-049"
+      ],
+      "acceptance_criteria": "Anthropic PDF field interpretation runs only when explicitly selected (OpenAI stays the default real provider) with a server-side key and allowlisted model, inside 046's existing pipeline: parsed text regions in, region spans out, the existing prompt content, local citations and proposal verification, and an extraction-v1 result attributed to Anthropic that 047/048 replay accepts and 049 is unaffected by. Recorded request settings use no tools, SDK retries or provider fallbacks; the provider-facing schema transformation is recorded while the local field cap stays enforced; a documented input estimate refuses before dispatch and fails closed on excess reported usage without being claimed as a token or spending guarantee. Offline tests cover request shape and credential isolation, parity, failure and retry mapping, configuration, attribution and downstream replay. Provider schema acceptance and live quality need a separately approved live run with explicit request, retry and spend limits; no held-out or production claim."
     }
   ]
 }

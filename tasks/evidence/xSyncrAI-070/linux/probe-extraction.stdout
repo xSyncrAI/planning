@@ -1,0 +1,1 @@
+{"platform": "linux", "pdfs": 3, "timeout_reaped": true, "cancellation_reaped": true, "output_cap": true, "memory_cap": true, "filesystem_denied": true, "network_denied": true, "fork_denied": true, "environment_scrubbed": true}

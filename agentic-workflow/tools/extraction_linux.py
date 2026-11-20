@@ -17,7 +17,9 @@ def main():
     parser.add_argument("--budget-usd")
     parser.add_argument("--build", action="store_true")
     parser.add_argument(
-        "--provider", choices=["normalized", "scripted", "openai"], default="scripted"
+        "--provider",
+        choices=["normalized", "scripted", "openai", "anthropic"],
+        default="scripted",
     )
     args = parser.parse_args()
     image = "xsyncrai-extraction-046:local"
@@ -46,17 +48,27 @@ def main():
             "--mount",
             f"type=bind,src={SERVICE / name},dst=/app/{name},readonly",
         ]
-    if args.live or args.provider == "openai":
-        from src.extraction_config import ExtractionSettings
+    real = "anthropic" if args.provider == "anthropic" else "openai"
+    if args.live or args.provider in {"openai", "anthropic"}:
+        from src.extraction_config import (
+            AnthropicExtractionSettings,
+            ExtractionSettings,
+        )
 
         if args.model:
             env["SYNCRAI_EXTRACTION_MODEL"] = args.model
         # Settings reads process variables; temporary override does not write .env.
         if args.model:
             os.environ["SYNCRAI_EXTRACTION_MODEL"] = args.model
-        settings = ExtractionSettings.load()
+        if real == "anthropic":
+            settings = AnthropicExtractionSettings.load()
+            key_name = "ANTHROPIC_API_KEY"
+        else:
+            settings = ExtractionSettings.load()
+            key_name = "OPENAI_API_KEY"
+        # Forward only the selected provider's key, by name.
         for name, value in [
-            ("OPENAI_API_KEY", settings.api_key.get_secret_value()),
+            (key_name, settings.api_key.get_secret_value()),
             ("SYNCRAI_EXTRACTION_MODEL", settings.model),
             ("SYNCRAI_EXTRACTION_INPUT_TOKENS", str(settings.input_tokens)),
             ("SYNCRAI_EXTRACTION_OUTPUT_TOKENS", str(settings.output_tokens)),
@@ -73,6 +85,8 @@ def main():
             "--live",
             "--budget-usd",
             args.budget_usd,
+            "--provider",
+            real,
         ]
     else:
         tail = ["python", "-m", "src.extraction_worker", "--provider", args.provider]
