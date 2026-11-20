@@ -31,6 +31,7 @@ def test_prepare_is_private_repeatable_and_separates_capabilities(
                 "api-auth.json",
                 "api-app.json",
                 "runtime-workflow.json",
+                "runtime-sync.json",
                 "workflow-service-secret",
             }
             else 0o600

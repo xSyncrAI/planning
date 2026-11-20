@@ -56,7 +56,10 @@ def validate_transport(settings):
 def load_database(path, *, capability="auth"):
     try:
         data = json.loads(Path(path).read_text())
-        if capability not in {"auth", "app"} or data["capability"] != capability:
+        if (
+            capability not in {"auth", "app", "sync"}
+            or data["capability"] != capability
+        ):
             raise ValueError
         url = URL.create(
             "postgresql+psycopg",

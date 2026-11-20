@@ -23,7 +23,9 @@ from database.provision import bootstrap
 
 
 def initialize(target, admin_url):
-    return initialize_current(target, admin_url, revisions={"app": "app_0002", "workflow": "wf_0001"})
+    return initialize_current(
+        target, admin_url, revisions={"app": "app_0002", "workflow": "wf_0001"}
+    )
 
 
 def migrate(target, history, revision="head", **kwargs):
@@ -483,10 +485,8 @@ def real_logins(cluster):
                         ),
                     )
                 elif purpose == "sync":
-                    assert (
-                        c.scalar(text("SELECT count(*) FROM app.dispatch_candidates()"))
-                        == 0
-                    )
+                    assert c.scalar(text("SELECT app.sync_claim()")) is None
+                    assert_error(c, "SELECT * FROM app.dispatch_candidates()", "42501")
                 else:
                     assert c.scalar(text("SELECT count(*) FROM workflow.jobs")) == 0
             # Same pooled physical connection is reused after all three exit paths.
@@ -579,7 +579,9 @@ def run():
         with reference.admin() as a, migrated.admin() as b:
             for difference in compare(a, b).values():
                 for rows in difference.values():
-                    assert all(json.loads(row)[0] in {"app", "workflow"} for row in rows)
+                    assert all(
+                        json.loads(row)[0] in {"app", "workflow"} for row in rows
+                    )
         # Make's real upgrade command advances application and workflow to head.
         # Baseline parity was proved before that forward upgrade.
         from runpy import run_path

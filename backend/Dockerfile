@@ -35,3 +35,8 @@ FROM validation-test AS validation-check
 RUN useradd --uid 10001 --create-home app
 USER app
 RUN python -m pytest tests/test_evidence_validation.py tests/test_structured_evidence.py tests/test_normalization_parser.py tests/test_evidence_normalization.py tests/test_evidence_content.py tests/test_intake_provenance.py -q -p no:cacheprovider
+
+# Harness-only contract peer; never referenced by the product Compose file.
+FROM runtime AS sync-peer
+COPY localdev/sync_peer.py /app/sync_peer.py
+CMD ["uvicorn", "sync_peer:app", "--host", "0.0.0.0", "--port", "8002", "--no-access-log"]

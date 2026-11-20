@@ -865,5 +865,20 @@ def test_workflow_worker_is_quiesced_and_recorded_for_reset(wrapper):
     result = wrapper.run(*RESET)
     assert result.returncode == 0, result.stderr
     calls = wrapper.calls()
-    assert any("stop api workflow workflow-worker frontend" in c for c in calls)
+    assert any(
+        "stop api workflow workflow-worker sync-worker frontend" in c for c in calls
+    )
     assert any("--services api workflow workflow-worker frontend" in c for c in calls)
+
+
+def test_sync_worker_is_quiesced_and_recorded_for_reset(wrapper):
+    wrapper.claim()
+    (wrapper.stub / "ps-0").write_text(
+        "postgres\napi\nworkflow\nsync-worker\nfrontend\n"
+    )
+    assert wrapper.run(*RESET).returncode == 0
+    calls = wrapper.calls()
+    assert any(
+        "stop api workflow workflow-worker sync-worker frontend" in c for c in calls
+    )
+    assert any("--services api workflow sync-worker frontend" in c for c in calls)

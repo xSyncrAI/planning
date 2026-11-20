@@ -12,7 +12,8 @@ Updated November 19, 2026: the owner-only connected demo adds **038 → 039 → 
 | 4 | [xSyncrAI-054](xSyncrAI-054.md) | Top | Build batches and evidence-library pages |
 | 5 | [xSyncrAI-036](xSyncrAI-036.md) | Top | Implement case list and detail APIs |
 | 6 | [xSyncrAI-057](xSyncrAI-057.md) | Top | Build the exception queue page |
-| 7 | [xSyncrAI-043](xSyncrAI-043.md) | Top | Design the bounded LangGraph pipeline |
+| 7 | [xSyncrAI-039](xSyncrAI-039.md) | Implement sync dispatch and result import | Done | Unassigned |
+| [xSyncrAI-043](xSyncrAI-043.md) | Top | Design the bounded LangGraph pipeline |
 | 8 | [xSyncrAI-044](xSyncrAI-044.md) | Top | Build a simple end-to-end graph |
 | 9 | [xSyncrAI-060](xSyncrAI-060.md) | Top | Automate the three-service connectivity smoke test |
 | 10 | [xSyncrAI-046](xSyncrAI-046.md) | Top | Implement source-aware extraction and validation |
@@ -22,7 +23,7 @@ Updated November 19, 2026: the owner-only connected demo adds **038 → 039 → 
 | 14 | [xSyncrAI-045](xSyncrAI-045.md) | Stretch | Implement durable workflow jobs and leases |
 | 15 | [xSyncrAI-037](xSyncrAI-037.md) | Stretch | Implement validated corrections and evidence links |
 | 16 | [xSyncrAI-038](xSyncrAI-038.md) | Top | Submit immutable analysis requests |
-| 17 | [xSyncrAI-039](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Implement sync dispatch and result import |
+| 17 | [xSyncrAI-039](xSyncrAI-039.md) | Top | Implement sync dispatch and result import |
 | 18 | [xSyncrAI-050](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Integrate workflow output and auto-clear policy |
 | 19 | [xSyncrAI-042](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Implement summary and evaluation read APIs |
 | 20 | [xSyncrAI-053](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Build the overview page |

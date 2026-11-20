@@ -21,7 +21,7 @@ from database.manage import configuration, initialize, migrate
 from database.verify_validation import seed
 
 
-def run(cluster):
+def run(cluster, *, sync_check=None):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
     from fastapi.testclient import TestClient
     from src import intake
@@ -65,7 +65,9 @@ def run(cluster):
             )
             return callback(c)
 
-    def fixture(count=1):
+    source_bytes = {}
+
+    def fixture(count=1, *, repeat_lines=False):
         batch = call(lambda c: intake.create(c, principal, "Synthetic analysis"))["id"]
         attempt = call(lambda c: intake.reserve(c, principal, batch, "upload"))
         out = io.StringIO()
@@ -92,9 +94,17 @@ def run(cluster):
         )
         first = next(csv.DictReader(io.StringIO(out.getvalue())))
         for index in range(1, count):
-            writer.writerow(dict(first, source_invoice_record_id=f"record-{index + 1}"))
+            writer.writerow(
+                dict(
+                    first,
+                    source_invoice_record_id="record-1"
+                    if repeat_lines
+                    else f"record-{index + 1}",
+                )
+            )
         data = out.getvalue().encode()
         hash_ = hashlib.sha256(data).hexdigest()
+        source_bytes[hash_] = data
         doc = uuid4()
         call(
             lambda c: intake.admit(
@@ -805,6 +815,8 @@ def run(cluster):
                     "PASS owner-origin admission, normalization, finalization, immutable start, replay, conflict, request metadata and case reads",
                     flush=True,
                 )
+                if sync_check is not None:
+                    sync_check(cluster, client, principal, fixture, source_bytes)
     finally:
         engine.dispose()
 

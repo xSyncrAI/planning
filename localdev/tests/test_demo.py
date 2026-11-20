@@ -87,6 +87,7 @@ def test_bootstrap_writes_private_files_and_a_claim_without_identifier(private):
     assert modes.pop("api-auth.json") == 0o644
     assert modes.pop("api-app.json") == 0o644
     assert modes.pop("runtime-workflow.json") == 0o644
+    assert modes.pop("runtime-sync.json") == 0o644
     assert modes.pop("workflow-service-secret") == 0o644
     assert set(modes.values()) == {0o600}
     assert not (private / demo.PASSWORDS).exists()
@@ -290,6 +291,7 @@ def test_ordinary_prepare_is_unchanged_without_a_claim(private):
             "api-auth.json",
             "api-app.json",
             "runtime-workflow.json",
+            "runtime-sync.json",
             "workflow-service-secret",
             *(f"{c}.json" for c in manage.CAPABILITIES),
         ]

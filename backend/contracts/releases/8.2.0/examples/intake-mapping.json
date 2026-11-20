@@ -1,0 +1,395 @@
+{
+  "description": "Synthetic intake mapping cases. Each retry uses the same authorized organization, intake scope and idempotency key; scope and key outcomes are in retries.json. A null retry response means no occurrence is returned.",
+  "cases": [
+    {
+      "name": "multi-file",
+      "submitted": [
+        {
+          "name": "invoices.csv",
+          "media_type": "text/csv",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "bytes": 120
+        },
+        {
+          "name": "receipts.csv",
+          "media_type": "text/csv",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "bytes": 80
+        },
+        {
+          "name": "invoice.pdf",
+          "media_type": "application/pdf",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "bytes": 4096
+        }
+      ],
+      "response": {
+        "occurrence_id": "00000000-0000-4000-8000-000000000001",
+        "document_ids": [
+          "00000000-0000-4000-8000-00000000000b",
+          "00000000-0000-4000-8000-00000000000c",
+          "00000000-0000-4000-8000-00000000000d"
+        ]
+      },
+      "expected": "mapped"
+    },
+    {
+      "name": "duplicate-file-names",
+      "submitted": [
+        {
+          "name": "invoices.csv",
+          "media_type": "text/csv",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "bytes": 120
+        },
+        {
+          "name": "invoices.csv",
+          "media_type": "text/csv",
+          "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "bytes": 130
+        }
+      ],
+      "response": {
+        "occurrence_id": "00000000-0000-4000-8000-000000000002",
+        "document_ids": [
+          "00000000-0000-4000-8000-000000000015",
+          "00000000-0000-4000-8000-000000000016"
+        ]
+      },
+      "expected": "mapped"
+    },
+    {
+      "name": "identical-bytes",
+      "submitted": [
+        {
+          "name": "invoice.pdf",
+          "media_type": "application/pdf",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "bytes": 4096
+        },
+        {
+          "name": "invoice-copy.pdf",
+          "media_type": "application/pdf",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "bytes": 4096
+        }
+      ],
+      "response": {
+        "occurrence_id": "00000000-0000-4000-8000-000000000003",
+        "document_ids": [
+          "00000000-0000-4000-8000-00000000001f",
+          "00000000-0000-4000-8000-000000000020"
+        ]
+      },
+      "expected": "mapped"
+    },
+    {
+      "name": "identical-bytes-and-name",
+      "submitted": [
+        {
+          "name": "invoice.pdf",
+          "media_type": "application/pdf",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "bytes": 4096
+        },
+        {
+          "name": "invoice.pdf",
+          "media_type": "application/pdf",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "bytes": 4096
+        }
+      ],
+      "response": {
+        "occurrence_id": "00000000-0000-4000-8000-000000000004",
+        "document_ids": [
+          "00000000-0000-4000-8000-000000000029",
+          "00000000-0000-4000-8000-00000000002a"
+        ]
+      },
+      "expected": "mapped"
+    },
+    {
+      "name": "replay-identical-mapping",
+      "submitted": [
+        {
+          "name": "invoices.csv",
+          "media_type": "text/csv",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "bytes": 120
+        },
+        {
+          "name": "receipts.csv",
+          "media_type": "text/csv",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "bytes": 80
+        },
+        {
+          "name": "invoice.pdf",
+          "media_type": "application/pdf",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "bytes": 4096
+        }
+      ],
+      "response": {
+        "occurrence_id": "00000000-0000-4000-8000-000000000005",
+        "document_ids": [
+          "00000000-0000-4000-8000-000000000033",
+          "00000000-0000-4000-8000-000000000034",
+          "00000000-0000-4000-8000-000000000035"
+        ]
+      },
+      "retry": {
+        "submitted": [
+          {
+            "name": "invoices.csv",
+            "media_type": "text/csv",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 120
+          },
+          {
+            "name": "receipts.csv",
+            "media_type": "text/csv",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "bytes": 80
+          },
+          {
+            "name": "invoice.pdf",
+            "media_type": "application/pdf",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "bytes": 4096
+          }
+        ],
+        "response": {
+          "occurrence_id": "00000000-0000-4000-8000-000000000005",
+          "document_ids": [
+            "00000000-0000-4000-8000-000000000033",
+            "00000000-0000-4000-8000-000000000034",
+            "00000000-0000-4000-8000-000000000035"
+          ]
+        }
+      },
+      "expected": "replay"
+    },
+    {
+      "name": "reordered-retry-conflicts",
+      "submitted": [
+        {
+          "name": "invoices.csv",
+          "media_type": "text/csv",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "bytes": 120
+        },
+        {
+          "name": "receipts.csv",
+          "media_type": "text/csv",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "bytes": 80
+        },
+        {
+          "name": "invoice.pdf",
+          "media_type": "application/pdf",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "bytes": 4096
+        }
+      ],
+      "response": {
+        "occurrence_id": "00000000-0000-4000-8000-000000000006",
+        "document_ids": [
+          "00000000-0000-4000-8000-00000000003d",
+          "00000000-0000-4000-8000-00000000003e",
+          "00000000-0000-4000-8000-00000000003f"
+        ]
+      },
+      "retry": {
+        "submitted": [
+          {
+            "name": "receipts.csv",
+            "media_type": "text/csv",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "bytes": 80
+          },
+          {
+            "name": "invoices.csv",
+            "media_type": "text/csv",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 120
+          },
+          {
+            "name": "invoice.pdf",
+            "media_type": "application/pdf",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "bytes": 4096
+          }
+        ],
+        "response": null
+      },
+      "expected": "idempotency_conflict"
+    },
+    {
+      "name": "partial-admission-cannot-claim-mapping",
+      "submitted": [
+        {
+          "name": "invoices.csv",
+          "media_type": "text/csv",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "bytes": 120
+        },
+        {
+          "name": "receipts.csv",
+          "media_type": "text/csv",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "bytes": 80
+        },
+        {
+          "name": "invoice.pdf",
+          "media_type": "application/pdf",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "bytes": 4096
+        }
+      ],
+      "response": {
+        "occurrence_id": "00000000-0000-4000-8000-000000000007",
+        "document_ids": [
+          "00000000-0000-4000-8000-000000000047",
+          "00000000-0000-4000-8000-000000000048"
+        ]
+      },
+      "expected": "length_mismatch"
+    },
+    {
+      "name": "duplicate-document-ids",
+      "submitted": [
+        {
+          "name": "invoices.csv",
+          "media_type": "text/csv",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "bytes": 120
+        },
+        {
+          "name": "invoices.csv",
+          "media_type": "text/csv",
+          "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "bytes": 130
+        }
+      ],
+      "response": {
+        "occurrence_id": "00000000-0000-4000-8000-000000000008",
+        "document_ids": [
+          "00000000-0000-4000-8000-000000000051",
+          "00000000-0000-4000-8000-000000000051"
+        ]
+      },
+      "expected": "duplicate_document_ids"
+    },
+    {
+      "name": "replay-reordered-list",
+      "submitted": [
+        {
+          "name": "invoices.csv",
+          "media_type": "text/csv",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "bytes": 120
+        },
+        {
+          "name": "receipts.csv",
+          "media_type": "text/csv",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "bytes": 80
+        },
+        {
+          "name": "invoice.pdf",
+          "media_type": "application/pdf",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "bytes": 4096
+        }
+      ],
+      "response": {
+        "occurrence_id": "00000000-0000-4000-8000-000000000009",
+        "document_ids": [
+          "00000000-0000-4000-8000-00000000005b",
+          "00000000-0000-4000-8000-00000000005c",
+          "00000000-0000-4000-8000-00000000005d"
+        ]
+      },
+      "retry": {
+        "submitted": [
+          {
+            "name": "invoices.csv",
+            "media_type": "text/csv",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 120
+          },
+          {
+            "name": "receipts.csv",
+            "media_type": "text/csv",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "bytes": 80
+          },
+          {
+            "name": "invoice.pdf",
+            "media_type": "application/pdf",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "bytes": 4096
+          }
+        ],
+        "response": {
+          "occurrence_id": "00000000-0000-4000-8000-000000000009",
+          "document_ids": [
+            "00000000-0000-4000-8000-00000000005c",
+            "00000000-0000-4000-8000-00000000005b",
+            "00000000-0000-4000-8000-00000000005d"
+          ]
+        }
+      },
+      "expected": "replay_mismatch"
+    },
+    {
+      "name": "replay-new-occurrence",
+      "submitted": [
+        {
+          "name": "invoices.csv",
+          "media_type": "text/csv",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "bytes": 120
+        },
+        {
+          "name": "receipts.csv",
+          "media_type": "text/csv",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "bytes": 80
+        }
+      ],
+      "response": {
+        "occurrence_id": "00000000-0000-4000-8000-00000000000a",
+        "document_ids": [
+          "00000000-0000-4000-8000-000000000065",
+          "00000000-0000-4000-8000-000000000066"
+        ]
+      },
+      "retry": {
+        "submitted": [
+          {
+            "name": "invoices.csv",
+            "media_type": "text/csv",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bytes": 120
+          },
+          {
+            "name": "receipts.csv",
+            "media_type": "text/csv",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "bytes": 80
+          }
+        ],
+        "response": {
+          "occurrence_id": "00000000-0000-4000-8000-00000000000b",
+          "document_ids": [
+            "00000000-0000-4000-8000-00000000006f",
+            "00000000-0000-4000-8000-000000000070"
+          ]
+        }
+      },
+      "expected": "replay_mismatch"
+    }
+  ]
+}

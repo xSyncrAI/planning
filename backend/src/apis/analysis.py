@@ -10,6 +10,8 @@ from src import analysis_requests as service
 from src.analysis_models import (
     AnalysisErrorEnvelope,
     Command,
+    ExecutionCounts,
+    ExecutionPage,
     Readiness,
     Receipt,
     RequestMetadata,
@@ -307,4 +309,47 @@ for path, resource in (
             **ERRORS,
         },
         openapi_extra=extra,
+    )
+
+
+@router.operation(
+    "/batches/{batch_id}/analysis-submissions/{submission_id}/execution",
+    permission="read",
+    methods=["GET"],
+    read_snapshot=True,
+    response_model=ExecutionCounts,
+    responses=ERRORS,
+    openapi_extra=metadata("batch_id", "submission_id"),
+)
+def execution(request, c, p):
+    return response(
+        ExecutionCounts,
+        service.execution(
+            c,
+            p,
+            identifier(request.path_params["batch_id"]),
+            identifier(request.path_params["submission_id"]),
+        ),
+    )
+
+
+@router.operation(
+    "/batches/{batch_id}/analysis-submissions/{submission_id}/execution/requests",
+    permission="read",
+    methods=["GET"],
+    read_snapshot=True,
+    response_model=ExecutionPage,
+    responses=ERRORS,
+    openapi_extra=metadata("batch_id", "submission_id", collection=True),
+)
+def execution_requests(request, c, p):
+    return response(
+        ExecutionPage,
+        service.execution_requests(
+            request,
+            c,
+            p,
+            identifier(request.path_params["batch_id"]),
+            identifier(request.path_params["submission_id"]),
+        ),
     )

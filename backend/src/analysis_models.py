@@ -1,7 +1,7 @@
 """Closed public metadata contracts for immutable owner analysis requests."""
 
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -79,3 +79,28 @@ class AnalysisError(Closed):
 
 class AnalysisErrorEnvelope(Closed):
     error: AnalysisError
+
+
+class ExecutionCounts(Closed):
+    total: int = Field(ge=0, le=1000)
+    pending: int = Field(ge=0, le=1000)
+    running: int = Field(ge=0, le=1000)
+    failed: int = Field(ge=0, le=1000)
+    completed: int = Field(ge=0, le=1000)
+    superseded: int = Field(ge=0, le=1000)
+    outcome_pending: int = Field(ge=0, le=1000)
+    sync_available: bool
+    reason_codes: list[str] = Field(default_factory=list, max_length=16)
+
+
+class ExecutionRequest(RequestMetadata):
+    processing: Literal["pending", "running", "failed", "completed"] = "pending"
+    last_error: str | None = Field(default=None, max_length=80)
+    disposition: Literal["stored_unpromoted", "historical"] | None = None
+    observed_at: datetime | None = None
+    active: bool = True
+
+
+class ExecutionPage(Closed):
+    items: list[ExecutionRequest] = Field(max_length=100)
+    next_cursor: str | None = Field(max_length=4096)
