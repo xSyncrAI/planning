@@ -125,11 +125,48 @@ it('captures native selection delivered immediately after foreground focus',asyn
   open(`/batches/${batch}`)
   const input=await screen.findByLabelText('Choose evidence files')
   const file=new File(['synthetic'], 'native-order.csv',{type:'text/csv'})
+  fireEvent.click(input)
   act(()=>{
     window.dispatchEvent(new Event('focus'))
     fireEvent.change(input,{target:{files:[file]}})
   })
   await waitFor(()=>expect(fetcher.mock.calls.filter(c=>String(c[0]).endsWith('/auth/me')).length).toBeGreaterThan(1))
   expect(await screen.findByText(/native-order.csv/)).toBeVisible()
+  expect(screen.getByRole('button',{name:'Upload files'})).toBeEnabled()
+})
+
+it('captures multiple native files delivered after the picker input was replaced by revalidation',async()=>{
+  open(`/batches/${batch}`)
+  const input=await screen.findByLabelText('Choose evidence files')
+  const files=[new File(['invoice'], 'late-invoices.csv',{type:'text/csv'}),new File(['receipts'], 'late-receipts.csv',{type:'text/csv'})]
+  fireEvent.click(screen.getByRole('button',{name:'Choose files'}))
+  act(()=>window.dispatchEvent(new Event('focus')))
+  await waitFor(()=>expect(input).not.toBeInTheDocument())
+  await screen.findByRole('button',{name:'Choose files'})
+  // The OS picker still owns the original input; its change event can arrive
+  // after the same-authority check has already mounted a new upload form.
+  fireEvent.change(input,{target:{files}})
+  expect(await screen.findByText(/late-invoices.csv/)).toBeVisible()
+  expect(screen.getByText(/late-receipts.csv/)).toBeVisible()
+  expect(screen.getByRole('button',{name:'Upload files'})).toBeEnabled()
+})
+
+it('retains native files arriving while the replacement session check is still pending',async()=>{
+  open(`/batches/${batch}`)
+  const input=await screen.findByLabelText('Choose evidence files')
+  const original=fetcher.getMockImplementation() as (path:string,init?:RequestInit)=>Promise<Response>
+  let release!:()=>void
+  const held=new Promise<void>(resolve=>{release=resolve})
+  fetcher.mockImplementation(async(path:string,init?:RequestInit)=>{
+    if(path.endsWith('/auth/me'))await held
+    return original(path,init)
+  })
+  fireEvent.click(screen.getByRole('button',{name:'Choose files'}))
+  act(()=>window.dispatchEvent(new Event('focus')))
+  await waitFor(()=>expect(input).not.toBeInTheDocument())
+  fireEvent.change(input,{target:{files:[new File(['invoice'],'pending-invoice.csv',{type:'text/csv'})]}})
+  expect(screen.queryByText(/pending-invoice.csv/)).not.toBeInTheDocument()
+  await act(async()=>release())
+  expect(await screen.findByText(/pending-invoice.csv/)).toBeVisible()
   expect(screen.getByRole('button',{name:'Upload files'})).toBeEnabled()
 })

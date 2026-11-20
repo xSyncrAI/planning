@@ -62,3 +62,19 @@ the user's existing `test_1` batch. The UI showed one admitted transfer, all thr
 security checks succeeded, CSV/EML normalization succeeded and PDF extraction was
 explicitly deferred. Left intake unfinalized for the user to continue testing.
 No database reset, other service restart, OpenAI call, commit or push was needed.
+
+## Late native-picker result follow-up — November 19, 2026
+
+The guided product walkthrough exposed a remaining event-order gap: choosing
+multiple files through Finder/Open lost the selection, while drag/drop worked.
+The [follow-up record](evidence/xSyncrAI-054/picker-regression-2026-11-19.md)
+documents the detached-input reproduction, scoped native listener correction and
+verification limits. This restores the existing Supported selection requirement;
+the original delivered story and archive retain their Done status and evidence.
+
+Two additional UI event-order regressions fail against the original production
+source. The candidate passes frontend typecheck/lint, **164 tests**, consumer
+contracts and production build. Session revalidation and authority changes remain
+enforced. The standalone browser harness could not launch Chromium in the author's
+Linux environment; real Mac Finder verification and independent re-review remain
+pending. The live demo, other services, database, policy and providers are unchanged.
