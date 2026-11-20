@@ -4,6 +4,9 @@
 publication, immutable requests/pending deliveries and recovery metadata. Its
 policy installation and `app_0014` migration are explicit operator actions.
 [Application sync (039)](SYNC.md) adds durable dispatch, verified evidence hydration, guarded transport result storage and owner progress. Business pipeline execution and outcome policy remain 050; no clearance or payment is produced here.
+[Owner upload requests (028)](UPLOAD_REQUESTS.md) adds owner-bound, expiring
+invitation creation and private metadata reads. Email, client sessions, uploads
+and invitation UI remain downstream work.
 
 FastAPI scaffold for xSyncrAI-001, following the previous `assistant_service`
 application entry point, application factory, and `src/apis` organization.
