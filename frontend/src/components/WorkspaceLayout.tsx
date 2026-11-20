@@ -10,6 +10,16 @@ import { useAppSelector } from '../session/store'
 import { workspaceRoutes } from '../app/routes'
 
 const drawerWidth = 224
+const navigationRowSx = { borderRadius: 1, mb: .75, color: '#c6d2d5', py: 1.25, px: 2 }
+
+function NavigationLabel({label,loading=false}:{label:string;loading?:boolean}) {
+  // Use the same text metrics and ListItemText margins in both states. Only
+  // public route labels reserve space; never keep account data for sizing.
+  return <ListItemText primary={loading?<Box component="span" sx={{display:'block',position:'relative'}}>
+    <Box component="span" sx={{visibility:'hidden'}}>{label}</Box>
+    <Skeleton animation={false} variant="rounded" width={112} height={8} sx={{position:'absolute',left:0,top:'50%',transform:'translateY(-50%)',maxWidth:'100%',bgcolor:'#ffffff20'}}/>
+  </Box>:label} slotProps={{primary:{sx:{fontSize:13}}}}/>
+}
 
 export function WorkspaceLayout() {
   const desktop = useMediaQuery(useTheme().breakpoints.up('md'))
@@ -41,14 +51,17 @@ export function WorkspaceLayout() {
       {allowed?<List component="nav" aria-label="Workspace navigation" id="workspace-navigation" sx={{ mt: .5 }}>
         {workspaceRoutes.map(({ path, label, icon: Icon }) => (
           <ListItemButton key={path} component={NavLink} to={path} onClick={() => setMenuOpen(false)}
-            sx={{ borderRadius: 1, mb: .75, color: '#c6d2d5', py: 1.25,
+            sx={{ ...navigationRowSx,
               '&:hover': { bgcolor: '#ffffff0c' },
               '&[aria-current="page"]': { bgcolor: '#ffffff12', color: '#fff', boxShadow: 'inset 3px 0 #e5a184' } }}>
             <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}><Icon fontSize="small" /></ListItemIcon>
-            <ListItemText primary={label} slotProps={{ primary: { sx: { fontSize: 13 } } }} />
+            <NavigationLabel label={label}/>
           </ListItemButton>
         ))}
-      </List>:<Box aria-hidden="true" sx={{mt:.5,py:1}}>{workspaceRoutes.map(route=><Box key={route.path} sx={{height:40,mb:.75,px:2,display:'flex',alignItems:'center',gap:2}}><Skeleton animation={false} variant="circular" width={18} height={18} sx={{bgcolor:'#ffffff20'}}/><Skeleton animation={false} width={112} sx={{bgcolor:'#ffffff20'}}/></Box>)}</Box>}
+      </List>:<List component="div" aria-hidden="true" sx={{mt:.5}}>{workspaceRoutes.map(route=><Box key={route.path} sx={{...navigationRowSx,display:'flex',alignItems:'center',minWidth:0}}>
+        <ListItemIcon sx={{minWidth:36}}><Skeleton animation={false} variant="circular" width={20} height={20} sx={{bgcolor:'#ffffff20'}}/></ListItemIcon>
+        <NavigationLabel label={route.label} loading/>
+      </Box>)}</List>}
       <Box sx={{ mt: 'auto', px: 2, pb: 2, pt: 5 }}>
         <Divider sx={{ borderColor: '#ffffff25', mb: 2 }} />
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>

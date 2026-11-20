@@ -10,7 +10,8 @@ The current boundary replaces the complete workspace with a standalone current-
 account loading page for every protected navigation and foreground recheck, then
 mounts the whole workspace again. This disposes the header and responsive drawer,
 not just the protected page. The candidate addresses that structural replacement;
-its subjective appearance has not yet been verified in the native browser.
+the initial candidate's native appearance was subsequently reviewed at `32e04791`,
+as recorded below.
 
 ## Candidate behavior and guard ownership
 
@@ -32,7 +33,8 @@ its subjective appearance has not yet been verified in the native browser.
 Two production files change: SessionBoundary.tsx and WorkspaceLayout.tsx.
 The application APIs, calculation/matching/clearance logic, policy, dependencies,
 HTTP releases and Mike's 050/042 are unchanged. Story 051 retains Done status;
-this follow-up still requires independent review and native visual verification.
+the initial candidate was independently reviewed at `32e04791`; the later sidebar
+geometry adjustment below still requires focused visual verification.
 
 ## Verification
 
@@ -48,11 +50,12 @@ this follow-up still requires independent review and native visual verification.
   contract snapshot change. Local link targets are checked against the repository
   inventory. No production tests require real accounts or paid APIs.
 
-## Native review still needed
+## Original native-review checklist
 
-The live Mac demo has not been rebuilt from this candidate. This workspace did
-not perform browser/native visual verification; the previous Chromium process-
+This checklist was the author's original handoff. The author workspace did not
+perform browser/native visual verification; the previous Chromium process-
 singleton socket restriction is not presented as a passing browser result.
+Independent completion at `32e04791` is recorded below.
 
 On a separate checkout of the review head:
 
@@ -73,3 +76,61 @@ security correctness from smooth animation or native smoothness from unit tests.
 No database reset, provider calls, policy installation or merge is part of the
 current verification. The demo's existing missing policy/050 pipeline remain
 separate issues.
+
+
+## Independent review of `32e04791` — November 20, 2026
+
+As supplied by Hao, the independent reviewer found **no blockers** at exact head
+`32e04791d5167289561794291d98e322a9da0662`.
+
+- Reproduced frontend checks (169/169 tests, clean typecheck/lint/contracts),
+  production build and both upload-picker harness scenarios. Reverting only the
+  two production files makes three of the five new tests fail: the two frame
+  tests previously checked by the author, plus the fail-closed context test.
+- Rebuilt only the demo frontend from a clean export. The seven other services
+  retained container IDs/start times. No existing data was changed/deleted and
+  no policy/provider settings changed. A new synthetic test owner and two staging
+  batches were added through the local account/Mailpit flow. No providers called.
+- Actual Chrome at desktop and 390px, all six tabs: header/sidebar remained
+  mounted, and the former full-page checking screen (1–3 frames in the control)
+  did not appear. The inert placeholders/status lasted 1–4 local frames.
+- While current-account responses were held, no identity/private content appeared
+  on screen or in HTML. 503, 401 and sign-out removed the frame as intended.
+  Keyboard menu, Escape/focus return, Enter navigation/menu closure and browser
+  history passed. Real Finder six-file selection/cancel/explicit upload passed
+  at both widths; Chrome drag handling passed for two real files (not physical
+  Finder dragging).
+- Installed Chrome used a throwaway profile and DevTools without focus emulation,
+  plus macOS keystrokes for Finder. Scripted application switching did not deliver
+  native Chrome focus events, so that path was not claimed as tested. Held
+  foreground checks and Finder-triggered checks provide the reported coverage.
+  An affected step was rerun after a brief Mac lock.
+
+Raw results, method and screenshots are on Hao's Mac under
+`/Users/cohahzy/xsyncrai-product-review-2026-11-19/pr12-native/`.
+Credentials retained locally by the reviewer are not copied into this record.
+The demo runs the reviewed initial candidate; rollback image is
+`xsyncrai-demo-frontend:pre-pr12-a84b5f0`.
+
+## Sidebar row geometry follow-up
+
+The review also measured a residual visual shift: placeholder rows had a 46px
+pitch while actual links were about 53px apart, accumulating about 35px by the
+last item. This follow-up removes the separate fixed-height placeholder rows.
+Both states now use the same List, row padding/margin, ListItemIcon spacing and
+NavigationLabel/ListItemText typography and margins. Invisible **public route
+labels**, not account data, reserve the actual line height; skeleton bars are
+positioned outside normal flow. No guessed replacement pixel height is used.
+The checked boundary contract and private-content conditions are unchanged.
+
+All 169 tests, typecheck/lint/contracts and production build were rerun after this
+adjustment and passed. No new CSS-mirroring unit assertion is presented as proof
+of browser geometry. The candidate has not been installed on the Mac; focused
+re-review should compare all six row tops/centres in held versus ready states
+at desktop and 390px (within normal subpixel rounding), confirm privacy still
+holds, then repeat the quick tab/Finder smoke check before merge.
+
+The first post-load navigation sometimes focused the body in both builds; the
+reviewer could not exclude driver effects. It is recorded as an inherited
+observation, not attributed to this PR or changed by this follow-up. No merge,
+policy change, provider call or database reset is performed by this update.

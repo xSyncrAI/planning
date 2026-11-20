@@ -54,7 +54,13 @@ rules and 050/042 are unchanged.
 [Scope and verification](evidence/xSyncrAI-051/navigation-transitions-2026-11-20.md):
 169 frontend tests, typecheck/lint, consumer contracts and production build pass.
 Two frame-preservation regressions fail against original main source and pass on
-the candidate. Existing picker/session regressions pass. Native visual review and
-demo frontend rebuild remain pending; no live demo, provider or database changes
-were performed. This is a follow-up to the delivered 051 behavior; its historical
+the candidate. Existing picker/session regressions pass. The independent review supplied by Hao found no blockers at `32e04791` and
+reproduced the checks, real Chrome transitions at desktop/390px, private-content
+gating, keyboard/history and Finder upload/cancel. Only the demo frontend was
+rebuilt; existing data, other services and policy/provider settings were preserved.
+A measured placeholder-row pitch mismatch is corrected in a subsequent visual-only
+follow-up using shared ListItemText/row metrics; its focused native recheck remains
+pending. The fail-closed test also fails against base, so three of all five new
+tests fail there (the author previously ran only the two frame tests). The record
+retains native evidence locations, limitations and an inherited focus observation. This is a follow-up to the delivered 051 behavior; its historical
 Done/archive evidence remains intact.
