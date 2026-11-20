@@ -1,0 +1,110 @@
+# Owner analysis requests (038)
+
+Explicitly deploy `app_0014` before the new owner intake/analysis code. Startup
+never migrates, creates cases or installs policy. Use the existing private app
+capability and [owner session setup](AUTHORIZATION.md). Network dispatch/import
+belongs to 039; this slice ends at pending application deliveries.
+
+## Explicit policy installation
+
+From the checkout root, after upgrading the selected target:
+
+```bash
+backend/.venv/bin/python -m database.configure_analysis --config /absolute/private/.env.database-demo.json --organization <organization-uuid>
+```
+
+The private profile must name the actual target. The command uses its application
+migration credential to install/select `procure_to_pay`, `fixture-v0.1`,
+`fixture-v0.1-zero-v1`: the maintained 048 zero-tolerance fixture rules, USD,
+EA/BOX, ROUND_HALF_UP monetary semantics, unknown missing values and no receipt
+allocation. It stores reproducible inputs, executes no checks and grants no
+clearance. Equal installation is idempotent; conflicting content under the same
+version fails. Selection and submission serialize on the organization row.
+Startup, GET and POST never provision policy or substitute empty test definitions.
+
+## Commands and recovery
+
+Routes below are relative to `/api/v1/organizations/{organization_id}`. Current
+owner/reviewer/viewer sessions can read; only owners can submit. POST requires
+trusted Origin, fresh X-CSRF-Token and an ASCII Idempotency-Key of 1–256 characters.
+Bodies are closed JSON, at most 32 KiB, received within ten seconds. Duplicate
+members, unknown keys and invalid version values fail with 422. Publication
+reauthorizes after body reception.
+
+- GET `/batches/{batch_id}/analysis-readiness` supplies role/evidence readiness,
+  bounded blockers, context generation, approved configuration/fingerprint and
+  any committed initial submission. Reads never publish business state.
+- POST `/batches/{batch_id}/analysis` copies that configuration plus
+  `expected_context_generation`. Initial cases, stable lines, revisions,
+  provenance, effective membership, frozen context, requests, pending deliveries
+  and history commit atomically.
+- GET `/cases/{case_id}/analysis-readiness` also supplies the case version.
+  POST `/cases/{case_id}/analysis` requires `expected_case_version` for a new run.
+- GET `/batches/{batch_id}/analysis-submissions/{submission_id}` recovers the
+  immutable receipt. Its `requests_url` is paginated metadata (default 25,
+  maximum 100, scoped opaque cursor). Append `/{request_id}` for one request.
+
+New and replayed success returns 202 after commit, with submission identity,
+context generation, count and metadata URL. Equal authorized retries replay
+before current-version/readiness comparison; changed payload under the key
+returns `idempotency_conflict`. Another initial-start key conflicts with
+`batch_analysis_started`; new stale commands return `version_conflict`. A rerun
+creates a new request/shared execution while preserving unchanged input revision,
+context and accepted freshness/outcome. Rejected cases refuse new runs. Prior
+requests/deliveries stay historical. No result import or clearance is created.
+
+## Evidence, persistence and bounds
+
+Only finalized included evidence with current security authority, completed
+supported normalization and protected owner-upload lineage can start. Missing
+business fields and repeated line numbers remain reviewable findings. Distinct
+occurrences are never merged by invoice number/hash. Client-origin, mixed and
+unclassified inputs fail closed; null client metadata is not proof. Immutable
+origin attestations follow creation/admission/audit lineage. Runtime cannot write
+attestations directly or relink occurrence/document anchors. Explicit upgrade
+backfills only demonstrable records; ambiguous legacy inputs remain denied.
+
+CSV invoices and supplier/PO/receipt references are the demo baseline. Deferred
+PDF/TXT, failed/unfinished interpretation and unmapped source rows block the
+whole start. No file is silently omitted or newly excluded to force readiness.
+Legacy cases without a start receipt are not automatically adopted.
+
+`application-analysis-v1` freezes input/context, pack/rule/evaluator versions,
+included evidence hashes/normalization versions, typed references, registry with
+rejection state, effective relationships, findings and provenance. Exact decimals
+are strings. Per-case requests reference shared immutable snapshots by UUID and
+canonical SHA-256 fingerprint. Reserved private/evaluation keys are rejected.
+Metadata reads never expose frozen payloads. Original-content retrieval still
+checks current authority and byte integrity. 039 must explicitly assemble a
+supported workflow envelope; this payload is not the 045 skeleton transport.
+
+Defaults: `SYNCRAI_ANALYSIS_MAX_CASES=1000`, `SYNCRAI_ANALYSIS_MAX_LINES=10000`,
+`SYNCRAI_ANALYSIS_MAX_SNAPSHOT_BYTES=16777216`,
+`SYNCRAI_ANALYSIS_MAX_REQUEST_BYTES=1048576`. Deployments may lower these caps.
+`analysis_capacity_exceeded` rolls back all publication, including materialized
+cases. Lock/statement waits are bounded to five/ten seconds. Missing policy or
+persistence fails safely without a false receipt. Disable new writes to roll
+back activation; retain evidence/history. Populated downgrade is refused; empty
+downgrade/re-upgrade is harness-only and retained targets use forward repair.
+
+## Browser and checks
+
+The batch page uses server readiness/configuration. Start analysis shows the
+committed submission and pending execution, with View cases filtered to its batch.
+Tab-scoped recovery retains only the exact command/key, without evidence,
+credentials or CSRF. Refresh/response loss first discovers the server receipt;
+an explicit uncertain retry uses the original payload/key and fresh CSRF.
+Changed identity/organization or sign-out clears retained state. If storage is
+disabled, server inspection remains available before another attempt.
+
+```bash
+backend/.venv/bin/python -m database.verify_analysis_requests
+backend/.venv/bin/python -m scripts.verify_analysis_workspace
+```
+
+Both own and remove only disposable targets; cleanup failure is nonzero. Browser
+checks require Docker/Compose, supported Node 24, frontend dependencies and
+Chromium; see [local setup](../localdev/README.md). They exercise real scanning,
+normalization, start/recovery and deferred PDF feedback, with synthetic screenshots
+under `tasks/evidence/xSyncrAI-038/`. No model call, result import, clearance or
+payment is asserted.

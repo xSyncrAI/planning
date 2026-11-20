@@ -6,7 +6,7 @@ Case reads run in the application API using the existing private app-capability 
 
 ## Lifecycle and routes
 
-Normalization (024) and intake finalization (027) do not create cases. Story 038's explicit Start analysis action owns initial case/line/revision publication from finalized included evidence, together with its analysis snapshot/outbox. Until that producer exists, an empty queue is expected. GET never creates cases, starts analysis or changes business records. Synthetic persisted cases exist only in the disposable acceptance harness.
+Normalization (024) and intake finalization (027) do not create cases. [038's explicit owner Start analysis](ANALYSIS.md) publishes initial cases/lines/revisions from supported finalized owner evidence together with its immutable snapshot/outbox. A queue remains empty until that explicit write succeeds. GET never creates cases, starts analysis or changes business records. Disposable case fixtures remain separate verification inputs.
 
 The route prefix is `/api/v1/organizations/{organization_id}/cases`:
 

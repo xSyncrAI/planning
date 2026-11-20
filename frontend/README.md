@@ -1,6 +1,12 @@
 # xSyncrAI frontend
 
 React, TypeScript, Vite, and Material UI foundation for **xSyncrAI-002**.
+
+038 adds owner-only **Start analysis** on finalized batch pages, server-provided
+readiness/configuration, exact-command retry recovery and navigation to persisted
+cases. CSV invoice/reference inputs are supported; deferred PDFs remain blocked.
+See [analysis setup and verification](../backend/ANALYSIS.md). Queued submission
+does not claim workflow completion, clearance or payment.
 The authenticated shell uses live cookie sessions and active organization memberships. Batches, Evidence library and read-only case browsing use application APIs; other business destinations remain placeholders. Overview provides a local diagnostic connection through the application API to the workflow demo.
 
 ## Setup

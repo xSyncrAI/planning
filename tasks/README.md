@@ -2,30 +2,35 @@
 
 ## Next demo deadline focus
 
-After completing **xSyncrAI-024**, follow this suggested order. **Top** is the 13-task target; **Stretch** is optional capacity after the target. **Gate** is the final verification task after all 15 listed implementation tasks, including the two stretch items, are delivered. These deadline tags supplement P0/P1/P2 and do not change acceptance criteria, dependencies, or completion status. Reserve time for integration fixes and rehearsal; story counts are not effort estimates.
+Updated November 19, 2026: the owner-only connected demo adds **038 → 039 → 050 → 042 → 053** after the original 15-task slice. **069** is now the final connected-demo verification gate. Tags supplement existing priorities; counts are not effort estimates. Existing delivered work and review statuses are preserved.
 
 | Order | Task | Demo focus | Work |
 | --- | --- | --- | --- |
-| 1 | [xSyncrAI-025](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Serve scoped evidence safely |
-| 2 | [xSyncrAI-026](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Record intake audit and field provenance |
-| 3 | [xSyncrAI-027](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Finalize intake and recover partial uploads |
-| 4 | [xSyncrAI-054](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Build batches and evidence-library pages |
-| 5 | [xSyncrAI-036](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Implement case list and detail APIs |
-| 6 | [xSyncrAI-057](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Build the exception queue page |
-| 7 | [xSyncrAI-043](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Design the bounded LangGraph pipeline |
-| 8 | [xSyncrAI-044](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Build a simple end-to-end graph |
-| 9 | [xSyncrAI-060](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Automate the three-service connectivity smoke test |
+| 1 | [xSyncrAI-025](xSyncrAI-025.md) | Top | Serve scoped evidence safely |
+| 2 | [xSyncrAI-026](xSyncrAI-026.md) | Top | Record intake audit and field provenance |
+| 3 | [xSyncrAI-027](xSyncrAI-027.md) | Top | Finalize intake and recover partial uploads |
+| 4 | [xSyncrAI-054](xSyncrAI-054.md) | Top | Build batches and evidence-library pages |
+| 5 | [xSyncrAI-036](xSyncrAI-036.md) | Top | Implement case list and detail APIs |
+| 6 | [xSyncrAI-057](xSyncrAI-057.md) | Top | Build the exception queue page |
+| 7 | [xSyncrAI-043](xSyncrAI-043.md) | Top | Design the bounded LangGraph pipeline |
+| 8 | [xSyncrAI-044](xSyncrAI-044.md) | Top | Build a simple end-to-end graph |
+| 9 | [xSyncrAI-060](xSyncrAI-060.md) | Top | Automate the three-service connectivity smoke test |
 | 10 | [xSyncrAI-046](xSyncrAI-046.md) | Top | Implement source-aware extraction and validation |
 | 11 | [xSyncrAI-047](xSyncrAI-047.md) | Top | Implement exact-first matching and ambiguity handling |
 | 12 | [xSyncrAI-048](xSyncrAI-048.md) | Top | Implement deterministic reconciliation rules |
 | 13 | [xSyncrAI-049](xSyncrAI-049.md) | Top | Generate grounded explanations with a fallback |
 | 14 | [xSyncrAI-045](xSyncrAI-045.md) | Stretch | Implement durable workflow jobs and leases |
-| 15 | [xSyncrAI-037](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Stretch | Implement validated corrections and evidence links |
-| 16 | [xSyncrAI-069](xSyncrAI-069.md) | Gate | Automate acceptance for this first prototype slice |
+| 15 | [xSyncrAI-037](xSyncrAI-037.md) | Stretch | Implement validated corrections and evidence links |
+| 16 | [xSyncrAI-038](xSyncrAI-038.md) | Top | Submit immutable analysis requests |
+| 17 | [xSyncrAI-039](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Implement sync dispatch and result import |
+| 18 | [xSyncrAI-050](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Integrate workflow output and auto-clear policy |
+| 19 | [xSyncrAI-042](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Implement summary and evaluation read APIs |
+| 20 | [xSyncrAI-053](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Build the overview page |
+| 21 | [xSyncrAI-069](xSyncrAI-069.md) | Gate | Automate first-prototype acceptance verification |
 
-Prerequisites: finish 024 and resolve the current reviews for 013/015/022/023. First 10 targets support owner intake, case browsing, connectivity, and a separate extraction walkthrough; targets 11–13 add matching, reconciliation checks, and explanations. Cases must come from implemented ingestion or explicit demo setup, never fabricated UI outcomes.
+036 technical prerequisite verification passed November 19; final acceptance remains In Review and does not alone block 038. 038 no longer requires 033 for owner uploads, but still requires actual 027/036/008 interface compatibility. Its active plan includes protected owner-origin proof and the browser Start analysis control. Client-origin, mixed and unclassified inputs fail closed; 028–033 remain required later MVP work, not demo prerequisites.
 
-Demo boundary: show the intake application and workflow engine separately. Application analysis submission/result import (038/039), integrated auto-clear policy (050), and the full review workspace (058) are outside this deadline target. Their existing dependencies remain authoritative. This is a supervised local synthetic-data demo, not complete MVP acceptance. 069 verifies this first-prototype boundary after task 15; browser/API intake and case browsing are tested separately from workflow execution, with corrections exercised through their APIs. It does not add the excluded integration or later MVP acceptance scope. The PowerPoint tracker remains an earlier snapshot.
+Demo: log in → upload supported synthetic invoice/reference CSVs → finalize → Start analysis → durable real pipeline execution → imported outcomes → overview counts and queue/evidence navigation. 039/050 must bridge the actual application snapshot and business pipeline; the durable skeleton is insufficient. Deferred PDF extraction/import, client intake, full reviewer decisions/workspace, evaluation UI and held-out evaluation remain outside this deadline. Keep separate PDF extraction demonstration clearly labeled. 069 now verifies the connected owner flow plus the original evidence, correction and workflow checks. No fabricated outcomes, runtime answer labels or payment authority. Reserve time for fixes and rehearsal; the PowerPoint remains an older snapshot.
 
 Store and track the team's working tasks here. The [MVP 1 backlog](../docs/delivery/xSyncrAI-MVP1-Backlog.md) provides the existing story IDs, scope, dependencies, and acceptance criteria.
 
@@ -64,6 +69,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-027](xSyncrAI-027.md) | Finalize intake and recover partial uploads | Done | Unassigned |
 | [xSyncrAI-036](xSyncrAI-036.md) | Implement case list and detail APIs | In Review | Unassigned |
 | [xSyncrAI-037](xSyncrAI-037.md) | Implement validated corrections and evidence links | In Review | Unassigned |
+| [xSyncrAI-038](xSyncrAI-038.md) | Submit immutable analysis requests | In Review | Unassigned |
 | [xSyncrAI-043](xSyncrAI-043.md) | Design the bounded LangGraph pipeline | Done | Unassigned |
 | [xSyncrAI-044](xSyncrAI-044.md) | Build a simple end-to-end graph | Done | Unassigned |
 | [xSyncrAI-045](xSyncrAI-045.md) | Implement durable workflow jobs and leases | In Review | Unassigned |

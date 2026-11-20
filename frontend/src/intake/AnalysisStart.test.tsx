@@ -1,0 +1,83 @@
+import { render,screen,waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+import { beforeEach,afterEach,expect,it,vi } from 'vitest'
+import { App } from '../app/App'
+import { createSessionRuntime } from '../session/runtime'
+import { createAppStore,workspaceActions,sessionActions } from '../session/store'
+import { clearAnalysisRecovery,recoveryKey,restore,retain } from './analysisRecovery'
+
+const org='20000000-0000-4000-8000-000000000001',batch='30000000-0000-4000-8000-000000000001',id='40000000-0000-4000-8000-000000000001'
+const cfg={business_pack_id:'procure_to_pay',pack_version:'fixture-v0.1',rule_set_id:id,schema_version:'application-analysis-v1',evaluator_version:'fixture-v0.1-zero-v1',definition_fingerprint:'a'.repeat(64)}
+let role='owner',reasons:string[]=[],committed=false,lose=false
+let requests:RequestInit[]=[]
+const receipt={id,batch_id:batch,case_id:null,context_generation:'1',request_count:1,created_at:'2026-11-19T00:00:00Z',requests_url:'/requests'}
+beforeEach(()=>{
+  clearAnalysisRecovery();role='owner';reasons=[];committed=false;lose=false;requests=[]
+  vi.stubGlobal('fetch',vi.fn(async(path:string,init?:RequestInit)=>{
+    let value:unknown
+    if(path.endsWith('/auth/me'))value={user:{id,display_name:'Owner',email:'owner@example.test'},expires_at:'2099-01-01T00:00:00Z',memberships:[{organization_id:org,organization_name:'Synthetic org',role}]}
+    else if(path.endsWith('/csrf'))value={csrf_token:'a'.repeat(43)}
+    else if(path.endsWith('/analysis-readiness'))value={allowed:role==='owner'&&!reasons.length&&!committed,owner_eligible:role==='owner',reason_codes:reasons,expected_context_generation:'1',configuration:cfg,submission:committed?receipt:null}
+    else if(path.endsWith('/analysis')){requests.push(init!);committed=true;if(lose)throw new TypeError('Lost response');value=receipt}
+    else if(path.endsWith(`/batches/${batch}`))value={id:batch,organization_id:org,name:'Synthetic batch',state:'ready',intakes:[],finalization:{id,batch_id:batch,user_id:id,state:'ready',created_at:'2026-11-19T00:00:00Z',included_document_ids:[id],excluded_document_ids:[]}}
+    else value={items:[],next_cursor:null}
+    return new Response(JSON.stringify(value),{status:200})
+  }))
+})
+afterEach(()=>{vi.unstubAllGlobals();clearAnalysisRecovery()})
+const open=()=>render(<MemoryRouter initialEntries={[`/batches/${batch}`]}><App/></MemoryRouter>)
+it('starts from server configuration with CSRF, then links persisted cases',async()=>{
+  const user=userEvent.setup();open()
+  const start=await screen.findByRole('button',{name:'Start analysis'});await waitFor(()=>expect(start).toBeEnabled());await user.click(start)
+  expect(await screen.findByText(/Queued for analysis/)).toBeVisible()
+  expect(screen.getByRole('link',{name:'View cases'})).toHaveAttribute('href',`/review?batch_id=${batch}`)
+  expect(JSON.parse(String(requests[0].body))).toEqual({...cfg,expected_context_generation:'1'})
+  expect((requests[0].headers as Record<string,string>)['X-CSRF-Token']).toBe('a'.repeat(43))
+  expect(restore(recoveryKey(id,org,batch))).toBeNull()
+})
+it('recovers a committed receipt after response loss without another start',async()=>{
+  lose=true;const user=userEvent.setup();const page=open()
+  const start=await screen.findByRole('button',{name:'Start analysis'});await waitFor(()=>expect(start).toBeEnabled());await user.click(start)
+  expect(await screen.findByText(/Queued for analysis/)).toBeVisible();page.unmount();open()
+  expect(await screen.findByText(/Queued for analysis/)).toBeVisible();expect(requests).toHaveLength(1)
+})
+it('shows interpretation blockers and offers no enabled start',async()=>{
+  reasons=['interpretation_not_ready'];open()
+  expect(await screen.findByText(/PDF extraction and TXT interpretation/)).toBeVisible()
+  expect(screen.getByRole('button',{name:'Start analysis'})).toBeDisabled();expect(requests).toHaveLength(0)
+})
+it('restores the exact bounded command and isolates recovery namespaces',()=>{
+  const key=recoveryKey(id,org,batch),value={key:crypto.randomUUID(),command:{...cfg,expected_context_generation:'1'}}
+  expect(retain(key,value)).toBe(true);expect(restore(key)).toEqual(value)
+  expect(restore(recoveryKey(id,org,id))).toBeNull()
+  clearAnalysisRecovery();expect(restore(key)).toBeNull()
+})
+
+it('keeps an uncertain command unchanged across remount and retries explicitly',async()=>{
+  const user=userEvent.setup();let posts=0;const baseFetch=globalThis.fetch
+  vi.stubGlobal('fetch',vi.fn(async(path:string,init?:RequestInit)=>{
+    if(path.endsWith('/analysis')&&++posts===1){requests.push(init!);throw new TypeError('Request not confirmed')}
+    return baseFetch(path,init)
+  }))
+  const page=open();const start=await screen.findByRole('button',{name:'Start analysis'});await waitFor(()=>expect(start).toBeEnabled());await user.click(start)
+  expect(await screen.findByRole('button',{name:'Retry identical analysis request'})).toBeEnabled()
+  const original=restore(recoveryKey(id,org,batch));expect(original).not.toBeNull();page.unmount();open()
+  await user.click(await screen.findByRole('button',{name:'Retry identical analysis request'}))
+  expect(await screen.findByText(/Queued for analysis/)).toBeVisible()
+  expect(requests).toHaveLength(2);expect(requests[0].body).toBe(requests[1].body)
+  expect((requests[0].headers as Record<string,string>)['Idempotency-Key']).toBe((requests[1].headers as Record<string,string>)['Idempotency-Key'])
+})
+it('clears retained commands on organization change and sign-out',()=>{
+  const store=createAppStore();createSessionRuntime(store)
+  store.dispatch(workspaceActions.select(org))
+  const key=recoveryKey(id,org,batch),value={key:crypto.randomUUID(),command:{...cfg,expected_context_generation:'1'}}
+  retain(key,value);store.dispatch(workspaceActions.select(batch));expect(restore(key)).toBeNull()
+  retain(key,value);store.dispatch(sessionActions.signingOut());expect(restore(key)).toBeNull()
+})
+it('fails storage recovery safely and rejects extra retained members',()=>{
+  const key=recoveryKey(id,org,batch),value={key:crypto.randomUUID(),command:{...cfg,expected_context_generation:'1'}}
+  sessionStorage.setItem(key,JSON.stringify({...value,credentials:'must not be retained'}));expect(restore(key)).toBeNull()
+  const blocked=vi.spyOn(Storage.prototype,'setItem').mockImplementation(()=>{throw new Error('Storage disabled')})
+  try{expect(retain(key,value)).toBe(false)}finally{blocked.mockRestore()}
+})

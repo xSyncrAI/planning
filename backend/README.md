@@ -1,5 +1,10 @@
 # xSyncrAI backend
 
+[Owner analysis submission (038)](ANALYSIS.md) adds explicit owner-origin case
+publication, immutable requests/pending deliveries and recovery metadata. Its
+policy installation and `app_0014` migration are explicit operator actions.
+Dispatch/import remains 039; no business clearance or payment is produced here.
+
 FastAPI scaffold for xSyncrAI-001, following the previous `assistant_service`
 application entry point, application factory, and `src/apis` organization.
 Requires Python 3.13 and Poetry 2.x.

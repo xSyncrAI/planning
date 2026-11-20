@@ -1,6 +1,6 @@
 # xSyncrAI HTTP contracts
 
-Story [008](../../tasks/xSyncrAI-008.md) publishes the HTTP foundation. The `CURRENT` pointer now names **8.0.0, the 037 owner correction metadata replacement awaiting review**. Release **2.0.0 was reviewed November 2, 2026 for its follow-up scope only** (see the follow-up section below); its immutable manifest keeps the original `candidate` state. Candidates 1.1.0 and 1.2.0 have no recorded review. The earlier foundation review is **1.0.1, reviewed November 1, 2026**. Its immutable manifest retains the original candidate publication state; review is recorded in the task archive. Version 1.0.0 remains immutable; 1.0.1 adds explicit valid Swagger response examples without changing wire shapes. It introduces no account, upload, case, analysis-job or decision endpoint. The live diagnostic stays synchronous and database/model independent.
+Story [008](../../tasks/xSyncrAI-008.md) publishes the HTTP foundation. The `CURRENT` pointer now names **8.1.0, the additive 038 owner analysis submission candidate awaiting review**. Release **2.0.0 was reviewed November 2, 2026 for its follow-up scope only** (see the follow-up section below); its immutable manifest keeps the original `candidate` state. Candidates 1.1.0 and 1.2.0 have no recorded review. The earlier foundation review is **1.0.1, reviewed November 1, 2026**. Its immutable manifest retains the original candidate publication state; review is recorded in the task archive. Version 1.0.0 remains immutable; 1.0.1 adds explicit valid Swagger response examples without changing wire shapes. It introduces no account, upload, case, analysis-job or decision endpoint. The live diagnostic stays synchronous and database/model independent.
 
 ## Inspect the contracts
 
@@ -231,3 +231,8 @@ Adds owner-only atomic case correction commands, bounded correction/revision ins
 ## Owner correction metadata replacement 8.0.0 (037)
 
 Replaces intermediate 7.4.0 with explicit already-enforced Origin/CSRF header declarations and collection-query metadata limited to collection routes. The comparator treats these declarations as breaking relative to 7.4.0, so the [migration plan](../../backend/contracts/migration-plans/8.0.0.md) accompanies a major candidate; the new capability remains additive relative to 7.3.0. Both candidates and all historical snapshots remain immutable. CURRENT and both consumers now select 8.0.0. This is pending review and introduces no analysis submission/import or correction UI.
+
+
+## Owner analysis submission candidate 8.1.0
+
+Adds owner-only batch start and case rerun commands, server readiness/configuration and bounded immutable submission/request metadata recovery. The comparator reports additive application paths/components and no breaking changes; workflow and foundation shapes are unchanged. Historical releases remain immutable and both consumers carry provenance-checked copies. Deploy `app_0014` and explicitly install the organization policy before enabling starts; see [analysis setup](../../backend/ANALYSIS.md). This candidate does not approve inherited releases, dispatch/import results, execute the workflow, grant clearance or authorize payment.

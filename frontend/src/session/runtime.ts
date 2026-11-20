@@ -1,8 +1,11 @@
 import { createSessionClient, SessionError } from '../api/session'
 import { createAppStore, sessionActions as s, workspaceActions as w } from './store'
 import type { AppStore } from './store'
+import { clearAnalysisRecovery } from '../intake/analysisRecovery'
 type SessionTransport = Pick<ReturnType<typeof createSessionClient>, 'me' | 'logout' | 'clear'>
 export function createSessionRuntime(store: AppStore = createAppStore(), client: SessionTransport = createSessionClient()) {
+  let previousOrganization=store.getState().workspace.selectedOrganization
+  store.subscribe(()=>{const state=store.getState();const current=state.workspace.selectedOrganization;if(previousOrganization&&previousOrganization!==current)clearAnalysisRecovery();if(state.session.status==='signingOut'||state.session.status==='anonymous')clearAnalysisRecovery();previousOrganization=current})
   let operation: AbortController | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   let foregroundTimer: ReturnType<typeof setTimeout> | undefined
@@ -31,7 +34,7 @@ export function createSessionRuntime(store: AppStore = createAppStore(), client:
       const previous = store.getState().session.profile
       const selection = store.getState().workspace
       const replaced = previous && (previous.user.id !== profile.user.id || previous.expires_at !== profile.expires_at)
-      if (replaced) { client.clear(); store.dispatch(w.reset()) }
+      if (replaced) { clearAnalysisRecovery(); client.clear(); store.dispatch(w.reset()) }
       const selected = replaced ? null : selection.selectedOrganization
       if (selected && !profile.memberships.some(m => m.organization_id === selected)) store.dispatch(w.revoke())
       else if (!selected && !store.getState().workspace.requiresSelection) store.dispatch(w.select([...profile.memberships].sort((a,b) => a.organization_id.localeCompare(b.organization_id))[0]?.organization_id ?? null))

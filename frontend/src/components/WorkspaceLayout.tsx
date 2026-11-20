@@ -78,7 +78,7 @@ export function WorkspaceLayout() {
         <Box sx={{ maxWidth: 1160, mx: 'auto' }}>
           <Box aria-live="polite" sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}>{workspaceRoutes.find(r => (r.path === location.pathname || location.pathname.startsWith(r.path + '/')))?.label}</Box><Outlet />
           <Box component="footer" sx={{ borderTop: '1px solid #dfe6e2', mt: 5, pt: 2 }}>
-            <Typography variant="caption" color="text.secondary">Intake readiness means evidence is finalized. Case browsing is read-only; analysis and review actions remain planned. Clearance never authorizes payment.</Typography>
+            <Typography variant="caption" color="text.secondary">Intake readiness means evidence is finalized. Owners can start analysis from supported finalized batches. Case browsing is read-only. Clearance never authorizes payment.</Typography>
           </Box>
         </Box>
       </Box>

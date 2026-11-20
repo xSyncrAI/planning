@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from src.access_policy import install_policy
 from src.apis.accounts import AccountRuntime
 from src.apis.accounts import router as account_router
+from src.apis.analysis import router as analysis_router
 from src.apis.case_corrections import router as correction_router
 from src.apis.cases import router as case_router
 from src.apis.demo import router as demo_router
@@ -75,6 +76,7 @@ def create_app(
     app.state.business = BusinessRuntime(settings)
     app.state.content = ContentRuntime(settings)
     app.include_router(account_router)
+    app.include_router(analysis_router)
     app.include_router(intake_router)
     app.include_router(collection_router)
     app.include_router(content_router)

@@ -42,6 +42,10 @@ def create(c, p, name):
         ),
         dict(id=bid, org=p.organization_id, name=name, uid=p.user_id),
     )
+    c.execute(
+        text("SELECT app.attest_owner_origin(:org,:bid,NULL)"),
+        dict(org=p.organization_id, bid=bid),
+    )
     return dict(id=bid, organization_id=p.organization_id, name=name, state="staging")
 
 
@@ -366,6 +370,10 @@ def admit(c, p, attempt, files, correlation):
             corr=UUID(str(correlation)),
             meta=canonical(dict(occurrence_id=str(occ), file_count=len(files))),
         ),
+    )
+    c.execute(
+        text("SELECT app.attest_owner_origin(:org,:bid,:occ)"),
+        dict(org=p.organization_id, bid=op["batch_id"], occ=occ),
     )
     return dict(occurrence_id=occ, document_ids=ids)
 
