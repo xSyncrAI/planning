@@ -85,3 +85,11 @@ only the demo frontend; other services, existing data, policy and providers were
 preserved. See the follow-up record for evidence locations, control methodology
 and non-blocking observations. [PR #11](https://github.com/xSyncrAI/planning/pull/11)
 is ready for merge; the author's completion update changes records only.
+
+
+## Corrective follow-up — normalization failure warning (draft, November 20, 2026)
+
+A reproduced missing-PO fixture exposed an intake dead end: security-valid reference CSVs with no data rows fail normalization, yet their batch can be finalized and cannot then start analysis or accept replacement uploads. The current UI now names such files before finalization and in confirmation, explains the analysis/admission consequences and gives the existing new-batch recovery path. This is a warning-only corrective follow-up; exclusion authority, finalization eligibility and application contracts are unchanged. Original Done evidence above remains historical; independent review of this follow-up is pending.
+
+[Scoped evidence, regression checks and limitations](evidence/xSyncrAI-054/normalization-finalization-warning-2026-11-20.md) includes the real PostgreSQL/guarded-route reproduction and the 174 → 186 frontend tests. Only one existing production file changes. No 053 work, retained demo deployment, merge or archive is claimed, and the underlying recovery-policy issue remains open.
+
