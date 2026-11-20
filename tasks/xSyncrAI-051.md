@@ -40,3 +40,21 @@ Synced `build-authenticated-workspace-shell` into maintained [workspace navigati
 The user's archive request authorized finalizing the reviewed 051 delivery. Archived `build-authenticated-workspace-shell` with all four artifacts and 11/11 CLI-tracked tasks complete; both maintained capabilities were already synced and their delta requirement blocks were verified against the main specs before moving. Story 051 is Done based on the recorded acceptance evidence, with owner and dependencies unchanged.
 
 Archive: [2026-11-05-build-authenticated-workspace-shell](../openspec/changes/archive/2026-11-05-build-authenticated-workspace-shell/proposal.md). Strict validation passed all 21 maintained specs and the change before archival. Relative artifact links were rebased, evidence retained, active inventory/backlog consistency and local links checked. Existing launcher regression and bundle-size limitations above remain recorded. No commit or push was performed. 052 account pages and 013 server authorization remain pending; their workflows were not started.
+
+
+## Navigation transition follow-up — November 20, 2026
+
+Hao reported a full-page layer/jump when selecting workspace tabs. The candidate
+retains only the inert header/sidebar frame across a warm session recheck, while
+removing private content, identity, organization/role and navigation controls until
+validation completes. Initial access, failure/no-access and sign-out keep their
+existing guarded handoff behavior. Runtime session checks/expiry, APIs, business
+rules and 050/042 are unchanged.
+
+[Scope and verification](evidence/xSyncrAI-051/navigation-transitions-2026-11-20.md):
+169 frontend tests, typecheck/lint, consumer contracts and production build pass.
+Two frame-preservation regressions fail against original main source and pass on
+the candidate. Existing picker/session regressions pass. Native visual review and
+demo frontend rebuild remain pending; no live demo, provider or database changes
+were performed. This is a follow-up to the delivered 051 behavior; its historical
+Done/archive evidence remains intact.

@@ -3,6 +3,7 @@ import { Alert, Box, Button, CircularProgress, MenuItem, Stack, TextField, Typog
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { useSessionRuntime, safeReturnTarget } from './context'
 import { useAppSelector } from './store'
+export interface WorkspaceAccess { checked: boolean }
 export function PublicPage({ title, children }: { title: string; children: React.ReactNode }) {
   const location = useLocation()
   useEffect(() => { document.title = `xSyncrAI · ${title}`; document.querySelector<HTMLElement>('h1')?.focus() }, [title, location.pathname])
@@ -37,8 +38,13 @@ export function SessionBoundary() {
     {session.status === 'logoutError' ? <SignOutButton /> : <Button variant="contained" onClick={() => void runtime.check(location.pathname)}>Retry</Button>}
     <Button component={Link} to="/diagnostics">Development diagnostics</Button>
   </PublicPage>
-  if (session.status !== 'ready' || session.path !== location.pathname) return <PublicPage title={session.status === 'signingOut' ? 'Signing out' : 'Checking your session'}><Box role="status"><CircularProgress size={24} aria-label="Checking account access" /><Typography>Please wait while we confirm your account access.</Typography></Box></PublicPage>
+  if (session.status !== 'ready' || session.path !== location.pathname) {
+    // Keep only the inert frame during a warm recheck. The layout must not
+    // mount its private Outlet or display cached identity/navigation yet.
+    if (['ready','checking'].includes(session.status) && session.profile?.memberships.some(m=>m.organization_id===selected)) return <Outlet context={{checked:false} satisfies WorkspaceAccess}/>
+    return <PublicPage title={session.status === 'signingOut' ? 'Signing out' : 'Checking your session'}><Box role="status"><CircularProgress size={24} aria-label="Checking account access" /><Typography>Please wait while we confirm your account access.</Typography></Box></PublicPage>
+  }
   if (!session.profile?.memberships.length) return <PublicPage title="No workspace access"><Typography>Your account has no active organization membership. Contact your organization administrator.</Typography><SignOutButton /></PublicPage>
   if (!selected) return <PublicPage title="Select an organization"><Typography>Your previous organization is no longer available. Choose an active organization to continue.</Typography><OrganizationSelector /><SignOutButton /></PublicPage>
-  return <Outlet />
+  return <Outlet context={{checked:true} satisfies WorkspaceAccess}/>
 }

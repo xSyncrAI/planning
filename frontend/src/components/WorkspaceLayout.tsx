@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { AppBar, Avatar, Box, Divider, Drawer, IconButton, List, ListItemButton,
-  ListItemIcon, ListItemText, Stack, Toolbar, Typography, useMediaQuery, useTheme } from '@mui/material'
+  ListItemIcon, ListItemText, Skeleton, CircularProgress, Stack, Toolbar, Typography, useMediaQuery, useTheme } from '@mui/material'
 import MenuOutlined from '@mui/icons-material/MenuOutlined'
 import CloseOutlined from '@mui/icons-material/CloseOutlined'
 import SyncAltOutlined from '@mui/icons-material/SyncAltOutlined'
-import { NavLink, Outlet, useLocation } from 'react-router'
-import { OrganizationSelector, SignOutButton } from '../session/SessionBoundary'
+import { NavLink, Outlet, useLocation, useOutletContext } from 'react-router'
+import { OrganizationSelector, SignOutButton, type WorkspaceAccess } from '../session/SessionBoundary'
 import { useAppSelector } from '../session/store'
 import { workspaceRoutes } from '../app/routes'
 
@@ -15,15 +15,19 @@ export function WorkspaceLayout() {
   const desktop = useMediaQuery(useTheme().breakpoints.up('md'))
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
-  const profile = useAppSelector(s => s.session.profile)!
+  const session = useAppSelector(s => s.session)
+  const access = useOutletContext<WorkspaceAccess | undefined>()
+  const checked = access?.checked === true && session.status === 'ready' && session.path === location.pathname
+  const profile = checked ? session.profile : null
   const selected = useAppSelector(s => s.workspace.selectedOrganization)
-  const membership = profile.memberships.find(m => m.organization_id === selected)!
-  const initials = profile.user.display_name.trim().split(/\s+/).slice(0, 2).map(n => n[0]).join('').toUpperCase()
+  const membership = profile?.memberships.find(m => m.organization_id === selected)
+  const allowed = checked && !!membership
+  const initials = allowed && profile ? profile.user.display_name.trim().split(/\s+/).slice(0, 2).map(n => n[0]).join('').toUpperCase() : ''
 
   useEffect(() => {
     document.title = `xSyncrAI · ${workspaceRoutes.find(route => (route.path === location.pathname || location.pathname.startsWith(route.path + '/')))?.label ?? 'Workspace'}`
-    document.querySelector<HTMLElement>('main h1')?.focus()
-  }, [location.pathname])
+    if(allowed)document.querySelector<HTMLElement>('main h1')?.focus()
+  }, [location.pathname,allowed])
 
   const navigation = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 2 }}>
@@ -32,9 +36,9 @@ export function WorkspaceLayout() {
         <Typography component="span" sx={{ color: '#fff', fontWeight: 700, fontSize: 25, letterSpacing: '-1px' }}>xSyncrAI</Typography>
         {!desktop && <IconButton aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} sx={{ color: '#c6d2d5', position: 'absolute', top: 0, right: 0 }}><CloseOutlined /></IconButton>}
       </Stack>
-      <Box sx={{ px: 1, py: 2, overflowWrap: 'anywhere', color: '#fff' }}><Typography variant="caption" sx={{ color: '#b4c6ce' }}>Organization</Typography><Typography sx={{ fontWeight: 600 }}>{membership.organization_name}</Typography><Typography variant="caption" sx={{ textTransform: 'capitalize' }}>{membership.role}</Typography></Box>
+      <Box sx={{ px: 1, py: 2, minHeight:100, overflowWrap: 'anywhere', color: '#fff' }}><Typography variant="caption" sx={{ color: '#b4c6ce' }}>Organization</Typography>{allowed?<><Typography sx={{ fontWeight: 600 }}>{membership.organization_name}</Typography><Typography variant="caption" sx={{ textTransform: 'capitalize' }}>{membership.role}</Typography></>:<Box aria-hidden="true"><Skeleton animation={false} width="85%" sx={{bgcolor:'#ffffff20'}}/><Skeleton animation={false} width="40%" sx={{bgcolor:'#ffffff20'}}/></Box>}</Box>
       <Typography variant="overline" sx={{ px: 2, mt: 2, color: '#b4c6ce', letterSpacing: '.16em', fontSize: 10 }}>Workspace</Typography>
-      <List component="nav" aria-label="Workspace navigation" id="workspace-navigation" sx={{ mt: .5 }}>
+      {allowed?<List component="nav" aria-label="Workspace navigation" id="workspace-navigation" sx={{ mt: .5 }}>
         {workspaceRoutes.map(({ path, label, icon: Icon }) => (
           <ListItemButton key={path} component={NavLink} to={path} onClick={() => setMenuOpen(false)}
             sx={{ borderRadius: 1, mb: .75, color: '#c6d2d5', py: 1.25,
@@ -44,14 +48,14 @@ export function WorkspaceLayout() {
             <ListItemText primary={label} slotProps={{ primary: { sx: { fontSize: 13 } } }} />
           </ListItemButton>
         ))}
-      </List>
+      </List>:<Box aria-hidden="true" sx={{mt:.5,py:1}}>{workspaceRoutes.map(route=><Box key={route.path} sx={{height:40,mb:.75,px:2,display:'flex',alignItems:'center',gap:2}}><Skeleton animation={false} variant="circular" width={18} height={18} sx={{bgcolor:'#ffffff20'}}/><Skeleton animation={false} width={112} sx={{bgcolor:'#ffffff20'}}/></Box>)}</Box>}
       <Box sx={{ mt: 'auto', px: 2, pb: 2, pt: 5 }}>
         <Divider sx={{ borderColor: '#ffffff25', mb: 2 }} />
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
           <Avatar sx={{ bgcolor: '#a9442d', width: 32, height: 32, fontSize: 13 }}>{initials}</Avatar>
-          <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}><Typography variant="body2" sx={{ color: '#fff' }}>{profile.user.display_name}</Typography><Typography variant="caption" sx={{ color: '#c6d2d5' }}>{profile.user.email}</Typography></Box>
+          <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>{allowed&&profile?<><Typography variant="body2" sx={{ color: '#fff' }}>{profile.user.display_name}</Typography><Typography variant="caption" sx={{ color: '#c6d2d5' }}>{profile.user.email}</Typography></>:<Box aria-hidden="true"><Skeleton animation={false} width={100} sx={{bgcolor:'#ffffff20'}}/><Skeleton animation={false} width={112} sx={{bgcolor:'#ffffff20'}}/></Box>}</Box>
         </Stack>
-        <SignOutButton />
+        {allowed?<SignOutButton />:<Box aria-hidden="true" sx={{height:36}}/>}
       </Box>
     </Box>
   )
@@ -65,18 +69,19 @@ export function WorkspaceLayout() {
         <Toolbar sx={{ gap: 1.5, minHeight: { xs: 64, md: 76 } }}>
           {!desktop && <IconButton edge="start" aria-label="Open navigation menu" aria-expanded={menuOpen}
             aria-controls={menuOpen ? 'workspace-navigation' : undefined} onClick={() => setMenuOpen(true)}><MenuOutlined /></IconButton>}
-          <Box sx={{ flexGrow: 1, minWidth: 0 }}><Typography variant="body2" noWrap title={membership.organization_name} sx={{ fontWeight: 600 }}>{membership.organization_name}</Typography><Typography variant="caption" color="text.secondary">Procure-to-pay workspace</Typography></Box>
-          {profile.memberships.length > 1 && <Box sx={{ width: { xs: 160, md: 260 }, minWidth: 0 }}><OrganizationSelector /></Box>}
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}>{allowed?<Typography variant="body2" noWrap title={membership.organization_name} sx={{ fontWeight: 600 }}>{membership.organization_name}</Typography>:<Skeleton animation={false} width={160}/>}<Typography variant="caption" color="text.secondary">Procure-to-pay workspace</Typography></Box>
+          {allowed && profile && profile.memberships.length > 1 && <Box sx={{ width: { xs: 160, md: 260 }, minWidth: 0 }}><OrganizationSelector /></Box>}
         </Toolbar>
       </AppBar>
       <Drawer variant={desktop ? 'permanent' : 'temporary'} open={desktop || menuOpen} onClose={() => setMenuOpen(false)} slotProps={{ paper: { 'aria-label': 'Workspace menu' } }}
         sx={{ '& .MuiDrawer-paper': { width: drawerWidth, maxWidth: '100vw', bgcolor: '#152934', color: '#fff', border: 0 } }}>
         {navigation}
       </Drawer>
-      <Box component="main" id="main-content" tabIndex={-1} sx={{ ml: desktop ? `${drawerWidth}px` : 0,
+      <Box component="main" id="main-content" tabIndex={-1} aria-busy={!allowed} sx={{ ml: desktop ? `${drawerWidth}px` : 0,
         pt: { xs: '96px', md: '112px' }, px: { xs: 3, md: 5 }, pb: 4, minWidth: 0 }}>
         <Box sx={{ maxWidth: 1160, mx: 'auto' }}>
-          <Box aria-live="polite" sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}>{workspaceRoutes.find(r => (r.path === location.pathname || location.pathname.startsWith(r.path + '/')))?.label}</Box><Outlet />
+          <Box aria-live="polite" sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}>{workspaceRoutes.find(r => (r.path === location.pathname || location.pathname.startsWith(r.path + '/')))?.label}</Box>
+          {allowed?<Outlet />:<Box role="status" sx={{minHeight:360}}><Stack direction="row" spacing={1.5} sx={{alignItems:'center',mb:4}}><CircularProgress size={20} aria-label="Checking account access"/><Typography color="text.secondary">Checking account access…</Typography></Stack><Box aria-hidden="true"><Skeleton animation={false} width="45%" height={48}/><Skeleton animation={false} width="70%"/><Skeleton animation={false} variant="rounded" height={220} sx={{mt:3}}/></Box></Box>}
           <Box component="footer" sx={{ borderTop: '1px solid #dfe6e2', mt: 5, pt: 2 }}>
             <Typography variant="caption" color="text.secondary">Intake readiness means evidence is finalized. Owners can start analysis from supported finalized batches. Case browsing is read-only. Clearance never authorizes payment.</Typography>
           </Box>
