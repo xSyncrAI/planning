@@ -3,6 +3,7 @@
 # Keep complete SQL statements readable for security review.
 # ruff: noqa: E501
 
+import base64
 import json
 import secrets
 import sys
@@ -116,7 +117,7 @@ def run(cluster):
             client_name="Synthetic Client",
             destination_email="recipient@EXAMPLE.test",
         )
-        with TestClient(app) as client:
+        with TestClient(app, raise_server_exceptions=False) as client:
 
             def actor(name):
                 client.cookies.clear()
@@ -191,6 +192,47 @@ def run(cluster):
             ).json()
             assert {r["id"] for r in page["items"] + page2["items"]} == ids
             assert page2["next_cursor"] is None
+            before = counts()
+            for position in (0, 1):
+                for invalid in (1, {}, [], None, True, 1.5):
+                    last = ["2026-11-20T00:00:00+00:00", str(rid)]
+                    last[position] = invalid
+                    malformed = base64.urlsafe_b64encode(
+                        json.dumps(
+                            [
+                                1,
+                                [
+                                    "upload-requests-v1",
+                                    str(org),
+                                    str(users["owner"]),
+                                    None,
+                                ],
+                                None,
+                                last,
+                            ]
+                        ).encode()
+                    ).decode()
+                    correlation = str(uuid4())
+                    error = client.get(
+                        path,
+                        params={"cursor": malformed},
+                        headers={"X-Correlation-ID": correlation},
+                    )
+                    assert error.status_code == 422, (
+                        position,
+                        invalid,
+                        error.status_code,
+                    )
+                    assert error.json() == {
+                        "error": {
+                            "code": "invalid_intake",
+                            "correlation_id": correlation,
+                            "details": [],
+                        }
+                    }
+                    assert error.headers["cache-control"] == "no-store"
+                    assert error.headers["x-correlation-id"] == correlation
+            assert counts() == before
             actor("second_owner")
             assert (
                 client.get(path, params={"cursor": page["next_cursor"]}).status_code

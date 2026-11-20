@@ -216,6 +216,39 @@ def test_cursor_cannot_cross_owner_organization_or_filter():
         service.boundary(request, principal)
 
 
+@pytest.mark.parametrize("position", [0, 1], ids=["timestamp", "uuid"])
+@pytest.mark.parametrize("value", [1, {}, [], None, True, 1.5])
+def test_nonstring_cursor_keys_return_safe_http_error(position, value):
+    class Connection:
+        def execute(self, *args):
+            raise AssertionError("Malformed cursor must not reach the query")
+
+    app, _ = app_for(connection=Connection())
+    last = ["2026-11-20T00:00:00+00:00", str(uuid4())]
+    last[position] = value
+    token = service.encode(
+        [1, ["upload-requests-v1", str(ORG), str(USER), None], None, last]
+    )
+    correlation = str(uuid4())
+    with TestClient(app, raise_server_exceptions=False) as client:
+        client.cookies.set("xs_owner_local", "a" * 43)
+        result = client.get(
+            PATH,
+            params={"cursor": token},
+            headers={"X-Correlation-ID": correlation},
+        )
+    assert result.status_code == 422
+    assert result.json() == {
+        "error": {
+            "code": "invalid_intake",
+            "correlation_id": correlation,
+            "details": [],
+        }
+    }
+    assert result.headers["x-correlation-id"] == correlation
+    assert result.headers["cache-control"] == "no-store"
+
+
 def test_missing_and_foreign_invitation_share_not_found():
     class Connection:
         def execute(self, *args):

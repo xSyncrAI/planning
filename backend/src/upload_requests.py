@@ -137,14 +137,14 @@ def boundary(request, p):
             raise ValueError()
         last = cursor(token, binding)
         if last is not None:
-            if len(last) != 2:
+            if len(last) != 2 or any(not isinstance(value, str) for value in last):
                 raise ValueError()
             at, rid = datetime.fromisoformat(last[0]), UUID(last[1])
             if at.tzinfo is None:
                 raise ValueError()
             last = at, rid
         return int(raw), bid, binding, last
-    except (ValueError, TypeError, KeyError, AccessDenied):
+    except (ValueError, TypeError, KeyError, AttributeError, AccessDenied):
         raise AccessDenied(422, "invalid_intake") from None
 
 

@@ -56,3 +56,26 @@ recovered after a lost response; delivery/reissue/revocation remain downstream.
 The broader shared database role remains a trusted backend capability; public
 read routes additionally enforce creator equality. Other owners cannot inspect
 these invitations through this API. No merge or archive is performed here.
+
+## Cursor correction after independent review
+
+The independent review supplied by Hao reviewed exact head `ce0bcae` against
+main `5368377` and reported one new P2: non-string UUID keys in a decoded cursor
+escaped validation as `AttributeError`, producing an uncorrelated HTTP 500.
+
+- Reproduced before fixing through the guarded HTTP route: of 12 new cases,
+  five UUID-key types (integer, object, array, boolean and float) returned 500;
+  the seven other cases were existing valid rejection controls. The same
+  integer UUID reproduced HTTP 500 with actual PostgreSQL 18.6/runtime authority.
+- Fix: require both timestamp and UUID keys to be strings before parsing and
+  normalize defensive `AttributeError` failures to `422 invalid_intake`.
+- All 12 HTTP regressions assert the exact correlated error envelope, echoed
+  correlation header, `Cache-Control: no-store` and no collection query. The real
+  PostgreSQL acceptance body also exercises all 12 cases and preserves valid
+  pagination and unchanged row counts.
+- Focused invitation suite: **46 passed**. Final backend `make check`: format
+  and lint clean, **492 passed, 1 skipped**, application contracts passed. Root
+  aggregate contracts, strict OpenSpec and backlog consistency passed. Database
+  migration/catalog and HTTP release 8.3.0 are unchanged. The native PostgreSQL server was stopped after the passing run.
+- This is the author's fix and verification; independent re-review remains
+  pending. No merge, archive, provider call or email send is performed.
