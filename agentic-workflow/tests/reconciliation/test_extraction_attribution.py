@@ -1,5 +1,6 @@
 """048 replay: reconciliation re-verifies extraction attribution through 047's
-evidence check (xSyncrAI-070 review finding 2). Offline; mock transport only."""
+evidence check (xSyncrAI-070 review finding 2), and still accepts legitimate
+Anthropic and OpenAI histories. Offline; mock transports only."""
 
 import asyncio
 import json
@@ -14,10 +15,13 @@ from src.workflows.reconciliation import ReconciliationRunner
 from tests.extraction.test_pdf import local_parser
 from tests.matching.test_extraction_attribution import (
     HISTORIES,
+    OPENAI_HISTORIES,
     TAMPERS,
     TRANSIENT_TAMPERS,
     anthropic_request,
+    assert_openai_history,
     history_request,
+    openai_request,
     retry_then_ok,
 )
 
@@ -83,3 +87,15 @@ def test_contradictory_transient_classification_is_rejected(case, with_correctio
     tampered = MatchingRequest.model_validate_json(json.dumps(raw))
     with pytest.raises(ProcessingFailure):
         reconcile(batch(tampered, matched))
+
+
+# ----- OpenAI results under the expanded verifier ----------------------------------
+
+
+@pytest.mark.parametrize("with_correction", [False, True])
+@pytest.mark.parametrize("kind", sorted(OPENAI_HISTORIES))
+def test_legitimate_openai_histories_reconcile(kind, with_correction):
+    matching = openai_request(kind, with_correction)
+    assert_openai_history(matching, kind, with_correction)
+    result = reconcile(batch(matching, MatchingRunner(parser=local_parser)(matching)))
+    assert not result.attempts and not result.production_eligible
