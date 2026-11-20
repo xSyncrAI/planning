@@ -1,0 +1,292 @@
+{
+  "commit": "e3ae65d1e5910a5b02f4ea81bb0defd819813e17",
+  "scan_attestation": "controlled fixture; no virus scan executed",
+  "variants": [
+    {
+      "variant": "original_four_files",
+      "files": [
+        "suppliers.csv",
+        "purchase_orders.csv",
+        "receipts.csv",
+        "invoices.csv"
+      ],
+      "documents": [
+        {
+          "id": "82e19f07-ec21-4fad-ae0c-eee1a61e1a28",
+          "filename": "suppliers.csv",
+          "state": "validated",
+          "validation": {
+            "state": "succeeded",
+            "reason": null,
+            "detected_profile": "csv",
+            "policy_version": "evidence-v1"
+          },
+          "normalization": {
+            "state": "succeeded",
+            "adapter_version": "structured-v1",
+            "schema_version": "fixture-v0.1",
+            "reason": null,
+            "record_count": 1,
+            "finding_count": 0
+          }
+        },
+        {
+          "id": "a2429669-5f40-425b-a17f-d4e5204414d7",
+          "filename": "purchase_orders.csv",
+          "state": "validated",
+          "validation": {
+            "state": "succeeded",
+            "reason": null,
+            "detected_profile": "csv",
+            "policy_version": "evidence-v1"
+          },
+          "normalization": {
+            "state": "failed",
+            "adapter_version": "structured-v1",
+            "schema_version": "fixture-v0.1",
+            "reason": "invalid_mapping",
+            "record_count": null,
+            "finding_count": null
+          }
+        },
+        {
+          "id": "b27b067f-0b0a-49ed-9c29-2e09aa702260",
+          "filename": "receipts.csv",
+          "state": "validated",
+          "validation": {
+            "state": "succeeded",
+            "reason": null,
+            "detected_profile": "csv",
+            "policy_version": "evidence-v1"
+          },
+          "normalization": {
+            "state": "failed",
+            "adapter_version": "structured-v1",
+            "schema_version": "fixture-v0.1",
+            "reason": "invalid_mapping",
+            "record_count": null,
+            "finding_count": null
+          }
+        },
+        {
+          "id": "ee863ac2-b81f-4ead-9b0f-a382f3d02723",
+          "filename": "invoices.csv",
+          "state": "validated",
+          "validation": {
+            "state": "succeeded",
+            "reason": null,
+            "detected_profile": "csv",
+            "policy_version": "evidence-v1"
+          },
+          "normalization": {
+            "state": "succeeded",
+            "adapter_version": "structured-v1",
+            "schema_version": "fixture-v0.1",
+            "reason": null,
+            "record_count": 1,
+            "finding_count": 0
+          }
+        }
+      ],
+      "before_finalize": {
+        "allowed": false,
+        "owner_eligible": true,
+        "reason_codes": [
+          "intake_not_finalized",
+          "no_supported_invoices"
+        ],
+        "invoice_count": 0,
+        "expected_context_generation": "1",
+        "expected_case_version": null,
+        "configuration": {
+          "business_pack_id": "procure_to_pay",
+          "pack_version": "fixture-v0.1",
+          "rule_set_id": "9afe9aef-2d77-4a30-95be-c9f95cf1372b",
+          "schema_version": "application-analysis-v1",
+          "evaluator_version": "fixture-v0.1-zero-v1",
+          "definition_fingerprint": "926cb84e12f271caa49d7e22063cfcdf2900b0e4ff9c26b1b20013f6de4efb82"
+        },
+        "submission": null,
+        "blockers_url": "/api/v1/organizations/bd4865bf-710d-41af-b47c-615ce65f1899/batches/6a24ae4d-3c9b-4537-8e45-26ea4e95c9b9"
+      },
+      "exclude_attempt": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "batch_not_ready",
+            "correlation_id": "8faf566e-667d-46e5-8f27-664523564881",
+            "details": []
+          }
+        }
+      },
+      "finalize_status": 201,
+      "finalize_body": {
+        "id": "7f7ffb2d-ecd6-4ad8-a294-0b9979810d2b",
+        "state": "ready",
+        "user_id": "aa057908-ed38-4582-ba99-0f7e7022b208",
+        "batch_id": "6a24ae4d-3c9b-4537-8e45-26ea4e95c9b9",
+        "created_at": "2026-11-20T16:40:37.446967-05:00",
+        "excluded_document_ids": [],
+        "included_document_ids": [
+          "82e19f07-ec21-4fad-ae0c-eee1a61e1a28",
+          "a2429669-5f40-425b-a17f-d4e5204414d7",
+          "b27b067f-0b0a-49ed-9c29-2e09aa702260",
+          "ee863ac2-b81f-4ead-9b0f-a382f3d02723"
+        ]
+      },
+      "after_finalize": {
+        "allowed": false,
+        "owner_eligible": true,
+        "reason_codes": [
+          "evidence_not_ready",
+          "interpretation_not_ready"
+        ],
+        "invoice_count": 1,
+        "expected_context_generation": "1",
+        "expected_case_version": null,
+        "configuration": {
+          "business_pack_id": "procure_to_pay",
+          "pack_version": "fixture-v0.1",
+          "rule_set_id": "9afe9aef-2d77-4a30-95be-c9f95cf1372b",
+          "schema_version": "application-analysis-v1",
+          "evaluator_version": "fixture-v0.1-zero-v1",
+          "definition_fingerprint": "926cb84e12f271caa49d7e22063cfcdf2900b0e4ff9c26b1b20013f6de4efb82"
+        },
+        "submission": null,
+        "blockers_url": "/api/v1/organizations/bd4865bf-710d-41af-b47c-615ce65f1899/batches/6a24ae4d-3c9b-4537-8e45-26ea4e95c9b9"
+      },
+      "submit_status": 409,
+      "submit_body": {
+        "error": {
+          "code": "batch_not_ready",
+          "correlation_id": "22c11cbc-15d3-4b0b-a2c0-c3e5bc643637",
+          "details": []
+        }
+      },
+      "reupload_status": 409,
+      "case_count": 0,
+      "request_count": 0,
+      "pipeline": null
+    },
+    {
+      "variant": "omit_empty_references",
+      "files": [
+        "suppliers.csv",
+        "invoices.csv"
+      ],
+      "documents": [
+        {
+          "id": "1a3ad1b2-2a61-43b6-b5a2-a52b732a877d",
+          "filename": "suppliers.csv",
+          "state": "validated",
+          "validation": {
+            "state": "succeeded",
+            "reason": null,
+            "detected_profile": "csv",
+            "policy_version": "evidence-v1"
+          },
+          "normalization": {
+            "state": "succeeded",
+            "adapter_version": "structured-v1",
+            "schema_version": "fixture-v0.1",
+            "reason": null,
+            "record_count": 1,
+            "finding_count": 0
+          }
+        },
+        {
+          "id": "fc0550fa-f1c0-4b8f-9fdf-0d6cc35c4c33",
+          "filename": "invoices.csv",
+          "state": "validated",
+          "validation": {
+            "state": "succeeded",
+            "reason": null,
+            "detected_profile": "csv",
+            "policy_version": "evidence-v1"
+          },
+          "normalization": {
+            "state": "succeeded",
+            "adapter_version": "structured-v1",
+            "schema_version": "fixture-v0.1",
+            "reason": null,
+            "record_count": 1,
+            "finding_count": 0
+          }
+        }
+      ],
+      "before_finalize": {
+        "allowed": false,
+        "owner_eligible": true,
+        "reason_codes": [
+          "intake_not_finalized",
+          "no_supported_invoices"
+        ],
+        "invoice_count": 0,
+        "expected_context_generation": "1",
+        "expected_case_version": null,
+        "configuration": {
+          "business_pack_id": "procure_to_pay",
+          "pack_version": "fixture-v0.1",
+          "rule_set_id": "9afe9aef-2d77-4a30-95be-c9f95cf1372b",
+          "schema_version": "application-analysis-v1",
+          "evaluator_version": "fixture-v0.1-zero-v1",
+          "definition_fingerprint": "926cb84e12f271caa49d7e22063cfcdf2900b0e4ff9c26b1b20013f6de4efb82"
+        },
+        "submission": null,
+        "blockers_url": "/api/v1/organizations/bd4865bf-710d-41af-b47c-615ce65f1899/batches/64fa2c6d-7fd9-461f-aa9f-9d9b3566129d"
+      },
+      "exclude_attempt": null,
+      "finalize_status": 201,
+      "finalize_body": {
+        "id": "8d23d1c5-65bd-492c-8892-9ee5f0f91d85",
+        "state": "ready",
+        "user_id": "aa057908-ed38-4582-ba99-0f7e7022b208",
+        "batch_id": "64fa2c6d-7fd9-461f-aa9f-9d9b3566129d",
+        "created_at": "2026-11-20T16:40:37.917435-05:00",
+        "excluded_document_ids": [],
+        "included_document_ids": [
+          "1a3ad1b2-2a61-43b6-b5a2-a52b732a877d",
+          "fc0550fa-f1c0-4b8f-9fdf-0d6cc35c4c33"
+        ]
+      },
+      "after_finalize": {
+        "allowed": true,
+        "owner_eligible": true,
+        "reason_codes": [],
+        "invoice_count": 1,
+        "expected_context_generation": "1",
+        "expected_case_version": null,
+        "configuration": {
+          "business_pack_id": "procure_to_pay",
+          "pack_version": "fixture-v0.1",
+          "rule_set_id": "9afe9aef-2d77-4a30-95be-c9f95cf1372b",
+          "schema_version": "application-analysis-v1",
+          "evaluator_version": "fixture-v0.1-zero-v1",
+          "definition_fingerprint": "926cb84e12f271caa49d7e22063cfcdf2900b0e4ff9c26b1b20013f6de4efb82"
+        },
+        "submission": null,
+        "blockers_url": null
+      },
+      "submit_status": 202,
+      "submit_body": {
+        "id": "350ce5a4-2a40-49d4-83e0-b411b98685dd",
+        "batch_id": "64fa2c6d-7fd9-461f-aa9f-9d9b3566129d",
+        "case_id": null,
+        "context_generation": "1",
+        "created_at": "2026-11-20T16:40:37.933400-05:00",
+        "request_count": 1,
+        "requests_url": "/api/v1/organizations/bd4865bf-710d-41af-b47c-615ce65f1899/batches/64fa2c6d-7fd9-461f-aa9f-9d9b3566129d/analysis-submissions/350ce5a4-2a40-49d4-83e0-b411b98685dd/requests"
+      },
+      "reupload_status": 409,
+      "case_count": 1,
+      "request_count": 1,
+      "pipeline": {
+        "application_policy_outcome": "awaiting_review",
+        "provider_attempts": 0,
+        "persisted_outcome": false,
+        "real_hydration": true,
+        "checks": 16
+      }
+    }
+  ]
+}

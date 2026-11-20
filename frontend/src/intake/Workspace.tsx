@@ -33,6 +33,24 @@ function Status({doc}:{doc:Document}) {
     {doc.failure_code && <Typography variant="body2" color="error">{finding(doc.failure_code)}</Typography>}
     {doc.disposition && <Typography variant="caption">Intake membership: {doc.disposition}</Typography>}</Stack>
 }
+function FinalizationWarning({documents}:{documents:Document[]}) {
+  const safeFiles=documents.filter(safe)
+  const blocked=safeFiles.filter(d=>['failed','deferred'].includes(d.normalization?.state??''))
+  const waiting=safeFiles.filter(d=>!d.normalization||['pending','running','retry_wait'].includes(d.normalization.state))
+  return <>
+    {!!blocked.length&&<Alert role="status" aria-live="polite" aria-label="File preparation warning" severity="warning" sx={{mb:2,overflowWrap:'anywhere'}}>
+      <Typography sx={{fontWeight:600}}>This batch cannot currently be analyzed.</Typography>
+      <Typography variant="body2">These files passed security checks, but their preparation failed or is deferred:</Typography>
+      <Box component="ul" sx={{my:1,pl:3}}>{blocked.map(d=><Box component="li" key={d.id}><Box component="span">{d.filename}</Box> ({d.normalization?.state==='deferred'?'preparation deferred':'preparation failed'})</Box>)}</Box>
+      <Typography variant="body2">These files cannot be removed or excluded from this batch. Create a new batch with corrected files or formats supported by the current analysis flow. Only an owner can start analysis once the new batch is ready.</Typography>
+    </Alert>}
+    {!!waiting.length&&<Alert role="status" aria-live="polite" aria-label="File preparation in progress" severity="info" sx={{mb:2,overflowWrap:'anywhere'}}>
+      <Typography sx={{fontWeight:600}}>File preparation is not finished.</Typography>
+      <Box component="ul" sx={{my:1,pl:3}}>{waiting.map(d=><Box component="li" key={d.id}>{d.filename}</Box>)}</Box>
+      <Typography variant="body2">The result is not known yet. Preparation may succeed, fail or be deferred. You can wait for it to finish before finalizing. Analysis cannot start until every included file is prepared successfully.</Typography>
+    </Alert>}
+  </>
+}
 function Heading({title,subtitle,action}:{title:string;subtitle:string;action?:React.ReactNode}) {
   useEffect(() => { document.title = `xSyncrAI · ${title}`; document.querySelector<HTMLElement>('h1')?.focus() },[title])
   return <Stack spacing={1.5} sx={{mb:3}}><Typography variant="overline" color="text.secondary">{title === 'Evidence library' ? 'Evidence / Library' : 'Intake / Batches'}</Typography><Stack direction={{xs:'column',sm:'row'}} sx={{gap:2,justifyContent:"space-between"}}><Typography component="h1" variant="h1" tabIndex={-1}>{title}</Typography>{action}</Stack><Typography color="text.secondary">{subtitle}</Typography></Stack>
@@ -184,10 +202,10 @@ function BatchDetail({client,signal,writable,error,fail,recheck,batchId}:Common 
         {documents.map(d=><Box key={d.id}><Stack sx={rowStyle}><DescriptionOutlined color="action"/><Box sx={{flex:1,minWidth:0,overflowWrap:'anywhere'}}><Typography sx={{fontWeight:600}}>{d.filename}</Typography><Typography variant="caption">{d.byte_count.toLocaleString()} bytes · {d.id}</Typography><Status doc={{...d,disposition:data.finalization?(data.finalization.excluded_document_ids.includes(d.id)?'excluded':'included'):'unfinalized'}}/>
           {writable&&data.state==='staging'&&d.state==='failed'&&d.validation?.state==='failed'&&<FormControlLabel control={<Checkbox checked={excluded.includes(d.id)} disabled={busy} onChange={(_,v)=>{setExcluded(prev=>v?[...prev,d.id]:prev.filter(id=>id!==d.id));finalAttempt.current=null}}/>} label={`Exclude ${d.filename} from ready intake; retain its history`}/>}</Box><Button variant="outlined" disabled={!safe(d)||evidence.busy} onClick={()=>void evidence.open(d)}>{d.validation?.detected_profile==='csv'?'Download CSV':'Inspect evidence'}</Button></Stack><Divider/></Box>)}
       </Paper>
-      {writable&&data.state==='staging'&&<Box sx={{my:3}}><Button variant="contained" disabled={busy||!ready?.allowed} onClick={()=>setConfirm(true)}>Finalize intake</Button><Typography variant="body2" color="text.secondary" sx={{mt:1}}>Wait for security validation and initial transfers. At least one safe file is required. Explicitly exclude each security-failed file.</Typography></Box>}
+      {writable&&data.state==='staging'&&<Box component="section" aria-label="Finalize intake" sx={{my:3}}><FinalizationWarning documents={documents}/><Button variant="contained" disabled={busy||!ready?.allowed} onClick={()=>setConfirm(true)}>Finalize intake</Button><Typography variant="body2" color="text.secondary" sx={{mt:1}}>Finalization closes this batch to new uploads. Wait for security validation and initial transfers; you can also wait for file preparation before finalizing. At least one safe file is required. Explicitly exclude each security-failed file.</Typography></Box>}
       {!!data.intakes.length&&<Paper variant="outlined" sx={{p:2.5,mt:3,overflowWrap:'anywhere'}}><Typography variant="h2" sx={{mb:2}}>Transfer history</Typography>{data.intakes.map(o=><Box key={o.id} sx={{mb:2}}><Typography variant="body2">Operation {o.id} · {o.state}</Typography>{o.attempts.map(a=><Typography key={a.id} variant="caption" sx={{display:"block"}}>{a.kind} · {a.state} · cleanup {a.cleanup_state}{a.failure_code?` · ${finding(a.failure_code)}`:''}</Typography>)}</Box>)}<Typography variant="body2" color="text.secondary">Stopped or interrupted transfers may already have committed. Refresh before starting another upload. Failed attempts and exclusions retain their history.</Typography></Paper>}
     </>}
     {!uuid.test(batchId)&&<Alert severity="error">Invalid batch identifier.</Alert>}
-    <Dialog open={confirm} onClose={()=>{if(!busy)setConfirm(false)}} fullWidth><DialogTitle>Finalize intake?</DialogTitle><DialogContent><Typography>Include {ready?.good.length??0} security-validated files and explicitly exclude {ready?.bad.length??0} security-failed files. Finalization closes this batch to new uploads and preserves all excluded files and their history.</Typography><Typography sx={{mt:2}}>Ready means intake finalized. It does not start analysis or authorize payment.</Typography></DialogContent><DialogActions><Button disabled={busy} onClick={()=>setConfirm(false)}>Cancel</Button><Button variant="contained" disabled={busy||!ready?.allowed} onClick={()=>void finalize()}>Confirm finalization</Button></DialogActions></Dialog>
+    <Dialog open={confirm} onClose={()=>{if(!busy)setConfirm(false)}} fullWidth><DialogTitle>Finalize intake?</DialogTitle><DialogContent><FinalizationWarning documents={documents}/><Typography>Include {ready?.good.length??0} security-validated files and explicitly exclude {ready?.bad.length??0} security-failed files. Finalization closes this batch to new uploads and preserves all excluded files and their history.</Typography><Typography sx={{mt:2}}>Ready means intake finalized. It does not start analysis or authorize payment.</Typography></DialogContent><DialogActions><Button disabled={busy} onClick={()=>setConfirm(false)}>Cancel</Button><Button variant="contained" disabled={busy||!ready?.allowed} onClick={()=>void finalize()}>Confirm finalization</Button></DialogActions></Dialog>
     {evidence.preview}</>
 }
