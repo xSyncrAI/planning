@@ -141,7 +141,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-025 | Serve scoped evidence safely | Evidence intake API | Phase 1 | Story | P0 | Top #1 | Core | In Review |
 | xSyncrAI-026 | Record intake audit and field provenance | Evidence intake API | Phase 1 | Story | P0 | Top #2 | Core | In Review |
 | xSyncrAI-027 | Finalize intake and recover partial uploads | Evidence intake API | Phase 1 | Story | P0 | Top #3 | Core | Done |
-| xSyncrAI-028 | Create owner-managed client upload requests | Secure client intake | Phase 1 | Story | P0 | — | Core | To Do |
+| xSyncrAI-028 | Create owner-managed client upload requests | Secure client intake | Phase 1 | Story | P0 | — | Core | In Review |
 | xSyncrAI-029 | Deliver real generated codes to Mailpit | Secure client intake | Phase 1 | Story | P0 | — | Core | To Do |
 | xSyncrAI-030 | Implement code verification, expiry, and throttling | Secure client intake | Phase 1 | Story | P0 | — | Core | To Do |
 | xSyncrAI-031 | Issue restricted client upload sessions | Secure client intake | Phase 1 | Story | P0 | — | Core | To Do |
@@ -456,13 +456,13 @@ Story · Phase 1 · Core · P0 · Done
 
 ### xSyncrAI-028 — Create owner-managed client upload requests
 
-Story · Phase 1 · Core · P0 · To Do
+Story · Phase 1 · Core · P0 · In Review
 
 **Acceptance:** Bind invitation to one client/email/org/batch, store secret digests and expiry, and let only its owner list or inspect the request.
 
 **Depends on:** xSyncrAI-013, xSyncrAI-022, xSyncrAI-026
 
-**Owner:** Unassigned. **Estimate:** Unestimated.
+**Owner:** Hao Huynh. **Estimate:** Unestimated.
 
 ### xSyncrAI-029 — Deliver real generated codes to Mailpit
 
