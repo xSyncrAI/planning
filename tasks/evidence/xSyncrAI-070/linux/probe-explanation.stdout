@@ -1,0 +1,1 @@
+{"explanation_linux_probe": [{"document": "classic", "checks": 14, "provider_calls": 0, "tampering_rejected": true}, {"document": "variant", "checks": 14, "provider_calls": 0, "tampering_rejected": true}, {"document": "five-missing-tax", "checks": 43, "provider_calls": 0, "tampering_rejected": true}]}

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review — offline implementation complete; draft PR awaiting Mike's review |
+| Status | In Review — implementation frozen at `2fd469a`; independent re-review found no new findings; credential-free Linux verification done; awaiting Mike's review and `extraction-v1` confirmation |
 | Owner | Hao Huynh |
 | Reviewer | Mike (required before merge, including the provisional `extraction-v1` decision) |
 | Dependencies | xSyncrAI-046 (Done), xSyncrAI-047 (In Review), xSyncrAI-048 (Done), xSyncrAI-049 (Done) |
@@ -129,10 +129,56 @@ Against the `461ffbb` sources, all 7 case 1–2 tests and all 44 contradiction t
 - `openspec validate --strict`: valid, tasks 18/18.
 - `render_backlog.py --check`: matches.
 
+## Independent re-review of `2fd469a` — November 19, 2026
+
+Outcome as reported by Hao Huynh for the independent reviewer of exact head `2fd469aa0ca9e06e090d2a16ef9b64418714774c`:
+
+- **No new findings** in the three round-2 fixes.
+- `make check` (**570 tests**) and the listed checks were **independently reproduced** by that reviewer.
+- The root aggregate contract check (`scripts/contracts.py check`) was **not rerun by that reviewer**. It was rerun on the final tree below.
+
+Implementation stays frozen at `2fd469a`; later commits add only evidence and records.
+
+## Linux verification — November 19, 2026 (credential-free, offline)
+
+Evidence: [`tasks/evidence/xSyncrAI-070/linux/`](evidence/xSyncrAI-070/linux/README.md).
+
+- **Setup.** Docker Desktop was started locally (server 29.9.3, `linux/arm64`). All keys were `canary-…` values under `env -i`, and every provider-capable container ran with `--network none`. No provider call was made and no real credential was used.
+- **Image rebuilt** through the real wrapper (`--build --provider scripted`): `sha256:2dfe19e88603fb4840de0a7cae8705878fc6a1c483032ed194bc7ac062733bb1`, user uid 10001, anthropic 2.10.0, openai 2.54.0. The scripted wrapper run completed (exit 0).
+- **Parser isolation, resource limits and cleanup.** Main's unchanged `tests.extraction.linux_probe` passes:
+  - 3 PDFs parsed;
+  - timeout and cancellation children reaped;
+  - output, memory and file-size caps enforced;
+  - filesystem, network and fork denied;
+  - parser environment scrubbed.
+
+  The 047, 048 and 049 Linux probes pass too.
+- **In-container SDK mock** (`anthropic_linux_probe.py`): the image's SDK over an `httpx2` mock transport with the adapter's own client arguments, plus the real isolated parser. Exit 0.
+  - Network-disabled preconditions hold.
+  - Exact wire request, one per document.
+  - The key is carried only in `Authorization: Bearer` (SDK 2.10.0 behavior).
+  - No PDF bytes are sent.
+  - Parity with the scripted span path on all three documents.
+  - 047/048 replay passes, and tampered attribution is rejected.
+  - A 529 → completed retry replays.
+  - The unmocked client cannot leave the container (`provider_unavailable`, 2 `connection` attempts).
+  - All parser children reaped with scrubbed environments; no canary in any output.
+- **Wrapper → container credential boundary.** The unmodified wrapper ran with an observer on `subprocess.run`. The real Docker CLI and daemon then ran its argv, with `--network none` inserted (and an environment-name dump instead of the worker for `--dump` runs).
+  - `scripted` and `normalized` forward no key, and the container has neither key.
+  - `anthropic` forwards only `ANTHROPIC_API_KEY` by name; `openai` forwards only `OPENAI_API_KEY`.
+  - No key value appears in the argv or in container output.
+  - Anthropic without a key: wrapper exit 2 before Docker.
+  - Anthropic with an OpenAI model: the worker refuses with exit 1 and a sanitized `extraction_failed`, as main's documented CLI contract specifies for config failures.
+- **Root aggregate contracts** on the final tree: `PASS aggregate contracts` (temporary backend `.venv` symlink, removed). `make check` on the final tree: **570 passed**.
+- **OpenAI replay under the expanded 047 check** (evidence only, not a repo test): with the unchanged OpenAI adapter over the SDK mock transport, one completion and five single-retry histories, including budget-deadline `timeout`/`failed`, replay through 047 and 048 ([script](evidence/xSyncrAI-070/openai_replay_check.py), [output](evidence/xSyncrAI-070/openai_replay_check.json)).
+- **Main moved** to `1cc7c14` (xSyncrAI-038). A read-only merge preview conflicts only in `docs/delivery/xSyncrAI-MVP1-Backlog.{json,md}`. On the previewed merge, root contracts PASS and 570 tests pass. The branch is not rebased.
+
+Reviewer handoff: [mike-handoff.md](evidence/xSyncrAI-070/mike-handoff.md).
+
 ## Limitations
 
-- **Provider schema acceptance is unverified.** Only consistency with documented keywords is shown.
+- **Provider schema acceptance is unverified.** Only consistency with documented keywords is shown. Likewise, provider acceptance of the SDK's `Authorization: Bearer` credential form is not established offline.
 - **The input estimate is unverified** and is not a guaranteed token or spending bound. The calibration approach is in the design.
-- **Outstanding until reproduced:** the Linux image rebuild, the parser isolation, resource and cleanup probes, and an in-container SDK mock run. The Docker daemon was unavailable. Host tests that mock `docker run` do **not** establish any of these. Tests use the in-process parser, as main's own tests do.
+- **Linux verification** (image rebuild, parser isolation, resource and cleanup probes, in-container SDK mock, wrapper credential boundary) was reproduced on `linux/arm64` only (see above). `linux/amd64` was not run. Host unit tests use the in-process parser, as main's own tests do.
 - **No live evidence.** No model quality, latency or usage has been observed for this adapter.
 - **Assumptions for review:** backlog scope `Stretch` and priority `P2`; the shared `SYNCRAI_EXTRACTION_MODEL` setting across providers; reusing `invoice-extraction-v1` as the prompt version.

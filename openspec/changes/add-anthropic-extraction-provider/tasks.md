@@ -36,10 +36,18 @@
 - [x] 6.3 Cross-check each real-provider attempt outcome against its record status with an explicit mapping; verify 11 contradictions, each with and without a correction, in 047 and 048, and five legitimate one-retry histories.
 - [x] 6.4 Rerun `make check`, the root contract check, strict OpenSpec validation and the backlog check; confirm the original round-1 variants still pass and the OpenAI adapter is unchanged.
 
+## 7. Credential-free Linux verification (implementation frozen at `2fd469a`)
+
+- [x] 7.1 Rebuild the extraction image from the current tree and rerun main's parser isolation, resource-limit and cleanup probe, plus the 047/048/049 Linux probes, with `--network none`.
+- [x] 7.2 Run an in-container Anthropic SDK mock with external access disabled: wire request, credential header, parity, 047/048 replay, retry, unmocked-client failure and canary absence.
+- [x] 7.3 Verify the wrapper → container credential boundary with the unmodified wrapper and the real Docker daemon for `scripted`, `normalized`, `anthropic` and `openai`, plus refusals for a missing key and an unsupported model.
+- [x] 7.4 Rerun the root aggregate contract check and `make check` on the final tree; record the independent re-review outcome and the reviewer handoff.
+
 ## Workflow follow-up
 
 - Mike's confirmation of the provisional `extraction-v1` decision before merge.
+- Rebase or merge onto current main before landing (backlog-only conflicts at `1cc7c14`).
 - Any live run needs a new owner decision with explicit request limits, retry limits, pricing assumptions and a spend estimate; the earlier USD 26 approval does not apply.
 - Sync and archive only after acceptance.
-- Outstanding until reproduced: Linux image rebuild, parser isolation/resource/cleanup probes, and an in-container SDK mock run.
-- Inherited OpenAI adapter follow-ups (design §8) need their own change.
+- `linux/amd64` Linux verification has not been run (only `linux/arm64`).
+- Inherited OpenAI adapter follow-ups (design §8) need their own change. Optionally add a repo test for OpenAI replay histories under the expanded 047 check.

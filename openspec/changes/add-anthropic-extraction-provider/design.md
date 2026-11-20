@@ -108,7 +108,7 @@ Four independent review findings were reproduced offline against `9baa1ed` befor
 
 The same remedies (validated usage, closed statuses, sanitized records) are proposed as a separate OpenAI change. The new replay consistency checks apply to OpenAI results too, but do not sanitize their text.
 
-**Still outstanding (not established by this change).** The Linux image rebuild, the parser isolation, resource and cleanup probes, and an in-container SDK mock run have **not** been reproduced; the Docker daemon was unavailable. Host-side tests that mock `docker run` do not establish them.
+**Still outstanding (not established by this change).** The Linux image rebuild, the parser isolation, resource and cleanup probes, and an in-container SDK mock run have **not** been reproduced; the Docker daemon was unavailable. Host-side tests that mock `docker run` do not establish them. *(Later reproduced on `linux/arm64`; see §10.)*
 
 ### 9. Re-review round 2 (exact head `461ffbb`)
 
@@ -129,13 +129,26 @@ Three remaining cases were reproduced on `461ffbb` before fixing.
 
 The tests for the original finding-1, finding-4 and finding-2 variants are unchanged and still pass. The only adjusted assertion is the round-1 record-construction test's final line: under its predicate both tiers now fail, so it asserts the explicit unrecorded count instead of a `record_unavailable` status.
 
+### 10. Linux verification (implementation frozen at `2fd469a`)
+
+An independent re-review of `2fd469a` found no new findings. Its reviewer reproduced the 570 tests and the listed checks but did not rerun the root aggregate contracts, which were rerun afterwards: PASS.
+
+The credential-free Linux checks were then run against the real Docker daemon (`linux/arm64`), with canary keys only and `--network none` on every provider-capable container. Evidence is in [`tasks/evidence/xSyncrAI-070/linux/`](../../../tasks/evidence/xSyncrAI-070/linux/README.md):
+
+- **Image rebuilt** from the tree, with anthropic 2.10.0 installed.
+- **Main's parser isolation, resource-limit and cleanup probe** passes, as do the 047/048/049 Linux probes.
+- **In-container SDK mock** passes: real SDK, mock transport, isolated parser, 047/048 replay, retry, and an unmocked client that cannot egress.
+- **Wrapper credential boundary holds:** only the selected key is forwarded, by name, and a missing key is refused before Docker.
+
+No implementation defect was found. One fact is recorded: SDK 2.10.0 sends the API key as `Authorization: Bearer`, not `x-api-key`. T1 already allows either header, and provider acceptance of that form is not established offline.
+
 ## Risks / Trade-offs
 
 - [The provider rejects the transformed schema or its grammar] → Unverified by design. The first approved live run records the result; rejection is a permanent failure, not a retry.
 - [The input estimate is wrong for Claude] → Fail-closed post-hoc check, explicit "unverified estimate" wording, and the calibration step before acceptance.
 - [Adaptive thinking consumes the output cap] → `max_tokens` stop is a permanent `incomplete_provider_output`. The cap is configurable up to 8,192; observed usage is recorded in the first live run.
 - [Enum widening breaks a strict external reader] → None exists today (inventory above). Mike confirms before merge; HTTP publication later follows release rules.
-- [047 is In Review and this edits its allowlist] → One-line, test-covered edit flagged in the PR for Mike.
+- [047 is In Review and this edits its replay verification] → Beyond the allowlist, `attributed_provider()` (§8, §9) now cross-checks field methods, attempts and records for OpenAI results too. It is test-covered for Anthropic. Legitimate OpenAI histories were checked offline only, with no repo test yet. Flagged for Mike in the [handoff](../../../tasks/evidence/xSyncrAI-070/mike-handoff.md).
 - [SDK environment side channels] → Explicit `api_key` / `base_url`; `ANTHROPIC_CUSTOM_HEADERS` refused; covered by T1.
 
 ## Migration Plan

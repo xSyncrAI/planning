@@ -1,0 +1,82 @@
+[
+ {
+  "history": "completed",
+  "pairs": [
+   [
+    "completed",
+    "completed"
+   ]
+  ],
+  "replay_047_048": true
+ },
+ {
+  "history": "server",
+  "pairs": [
+   [
+    "server",
+    "server"
+   ],
+   [
+    "completed",
+    "completed"
+   ]
+  ],
+  "replay_047_048": true
+ },
+ {
+  "history": "rate_limit",
+  "pairs": [
+   [
+    "rate_limit",
+    "rate_limit"
+   ],
+   [
+    "completed",
+    "completed"
+   ]
+  ],
+  "replay_047_048": true
+ },
+ {
+  "history": "connection",
+  "pairs": [
+   [
+    "connection",
+    "connection"
+   ],
+   [
+    "completed",
+    "completed"
+   ]
+  ],
+  "replay_047_048": true
+ },
+ {
+  "history": "timeout",
+  "pairs": [
+   [
+    "timeout",
+    "timeout"
+   ],
+   [
+    "completed",
+    "completed"
+   ]
+  ],
+  "replay_047_048": true
+ },
+ {
+  "history": "budget_timeout",
+  "pairs": [
+   [
+    "timeout",
+    "failed"
+   ],
+   [
+    "completed",
+    "completed"
+   ]
+  ],
+  "replay_047_048": true
+ }
+]
