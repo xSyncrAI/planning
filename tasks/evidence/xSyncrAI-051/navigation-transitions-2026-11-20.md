@@ -125,12 +125,58 @@ The checked boundary contract and private-content conditions are unchanged.
 
 All 169 tests, typecheck/lint/contracts and production build were rerun after this
 adjustment and passed. No new CSS-mirroring unit assertion is presented as proof
-of browser geometry. The candidate has not been installed on the Mac; focused
-re-review should compare all six row tops/centres in held versus ready states
-at desktop and 390px (within normal subpixel rounding), confirm privacy still
-holds, then repeat the quick tab/Finder smoke check before merge.
+of browser geometry. At the author's handoff the candidate had not been installed
+on the Mac; focused row measurements, privacy and tab/Finder smoke checks were
+requested. Their independent completion is recorded below.
 
 The first post-load navigation sometimes focused the body in both builds; the
 reviewer could not exclude driver effects. It is recorded as an inherited
 observation, not attributed to this PR or changed by this follow-up. No merge,
 policy change, provider call or database reset is performed by this update.
+
+
+## Focused native re-review of `33775d0b` — November 20, 2026
+
+Hao supplied the independent delta review of `32e04791` to exact head
+`33775d0bf07797837dc950ecaac28d3e5b35c3b6`: **no blockers; sidebar row drift
+resolved and privacy gating preserved**. Checks (169/169 tests, clean typecheck,
+lint/contracts, production build and both picker-harness scenarios) passed again.
+Only WorkspaceLayout.tsx changed in production; the checked/private-render
+conditions remain unchanged and public labels alone reserve row height.
+
+Only the demo frontend was rebuilt from a clean export of `33775d0`; served bundle
+matched the reviewer's build. The other seven services retained container IDs and
+start times. Rollback images remain `xsyncrai-demo-frontend:pr12-32e0479` and
+`xsyncrai-demo-frontend:pre-pr12-a84b5f0`.
+
+All six rows were measured in actual Chrome in each configuration:
+
+| Viewport / drawer | Check trigger | Largest top/height/icon-centre/label difference | Ready / held pitch |
+| --- | --- | --- | --- |
+| 1440px | Foreground | 0px | 53.5 / 53.5px |
+| 1440px | Tab switch | 0px | 53.5 / 53.5px |
+| 390px, open menu | Foreground | 0px | 53.5 / 53.5px |
+| 390px, open menu | Route change | 0px | 53.5 / 53.5px |
+
+No rows shifted when checks completed. No private text, navigation links or
+sign-out button appeared on screen or in HTML during held checks; 503 still
+removed the frame. All six tabs, keyboard/mobile menu and history passed at both
+widths without rebuilding the frame or flashing the full-page checking screen.
+
+Real Finder selection of six files at desktop preserved every name through the
+picker's session check, cancelling a reopened panel preserved the selection, and
+an actual application switch this time triggered a recheck and kept the files.
+Only explicit Upload sent one request; all six files passed security/processing.
+This closes the prior native app-switch verification limit for the reported run.
+
+One new synthetic staging batch, `PR12 frame review — row-metrics smoke batch`,
+was added; existing data, services, policy and provider settings were preserved.
+No providers called and no merge performed by the reviewer. Method, measurements
+and side-by-side evidence remain on the Mac at
+`~/xsyncrai-product-review-2026-11-19/pr12-native/delta-33775d0/`.
+
+Remaining non-blocking presentation observation: the ready email wraps to two
+lines, making the account block taller and moving its avatar about 10px. No
+further adjustment is included. The earlier first-tab heading-focus observation
+remains separate. The author's completion commit changes records only: reviewed
+source, tests, dependencies and contracts stay byte-identical to `33775d0b`.
