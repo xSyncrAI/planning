@@ -76,5 +76,12 @@ Two additional UI event-order regressions fail against the original production
 source. The candidate passes frontend typecheck/lint, **164 tests**, consumer
 contracts and production build. Session revalidation and authority changes remain
 enforced. The standalone browser harness could not launch Chromium in the author's
-Linux environment; real Mac Finder verification and independent re-review remain
-pending. The live demo, other services, database, policy and providers are unchanged.
+Linux environment. Hao subsequently supplied an independent review of exact head
+`a84b5f09dc6505e839e8c81f6c02149ab66e2b78`: no blocking findings; all checks and
+both browser-harness scenarios reproduced. Actual Finder multi-selection in Chrome
+passed on the candidate while the old frontend control failed. App switching,
+Cancel, explicit upload and Chrome drag handling also passed. The reviewer rebuilt
+only the demo frontend; other services, existing data, policy and providers were
+preserved. See the follow-up record for evidence locations, control methodology
+and non-blocking observations. [PR #11](https://github.com/xSyncrAI/planning/pull/11)
+is ready for merge; the author's completion update changes records only.

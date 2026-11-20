@@ -50,7 +50,7 @@ unchanged. This does not address policy installation or stories 050/042.
 - `npm run build` passes. Vite retains its large-chunk advisory; no bundling change
   is included. `node --check acceptance/upload-picker.mjs` passes.
 
-## Browser verification still required
+## Author browser verification limits and original handoff
 
 The standalone browser harness uses actual React and session revalidation, a
 Chromium file chooser and detached input, then explicit multipart submission and
@@ -78,5 +78,51 @@ click, and same-session focus revalidation still occurs. Keep the previous revie
 clone, demo database, 046/048 worktrees and all existing evidence intact. Do not
 reset databases, install a policy, enable providers or call paid APIs for this fix.
 
-The live Mac demo has not been rebuilt from this candidate. Native Finder closure,
-independent review and merge remain pending.
+The statements above describe the author's original handoff. The subsequent
+independent review and Mac deployment are recorded below.
+
+
+## Independent review and native closure — November 19, 2026
+
+As supplied by Hao, the independent reviewer inspected exact head
+`a84b5f09dc6505e839e8c81f6c02149ab66e2b78` in a fresh clone at
+`/Users/cohahzy/planning-pr11-review` and reported **no blocking findings**.
+
+- Independently reproduced `npm run check` (164/164 tests, clean typecheck/lint
+  and contracts), production build and both browser-harness scenarios. Reverting
+  only the two production source files to main caused the harness to fail because
+  filenames did not appear.
+- Rebuilt/recreated only the demo frontend using existing Compose configuration;
+  all seven other demo services kept running. Existing data and worktrees were
+  preserved; no policy/provider/database configuration was changed or reset.
+- In installed Google Chrome with a fresh temporary profile, real Finder
+  selection of six files followed by Open preserved all six names and enabled
+  Upload, despite an observed session check replacing the original input. The old
+  frontend control lost the names and left Upload disabled on the same path.
+- Switching apps and returning preserved the selection. Reopening Finder and
+  cancelling preserved the prior six names. Selection alone sent zero upload
+  requests; explicit Upload sent one request and all six files passed security
+  and processing.
+- Two real files delivered through Chrome's drag handling remained unsubmitted
+  until explicit Upload, then were admitted. This was not a physical Finder drag.
+
+The reviewer discarded an initial Playwright-driven native attempt because its
+focus simulation suppressed the relevant real focus transitions. The reported
+native results use directly driven Chrome with foreground-window checks before
+keystrokes. The automated harness and real Finder evidence are distinct checks.
+
+Evidence supplied by Hao is retained on the Mac under
+`/Users/cohahzy/xsyncrai-product-review-2026-11-19/pr11-native/`, with README,
+raw results and screenshots cropped to the test window. Temporary browser
+profiles and a diagnostic full-screen capture showing unrelated windows were
+removed. The live demo now runs the PR build; rollback image is
+`xsyncrai-demo-frontend:pre-pr11-259bb1c`. Earlier batches remain intact; the
+review added two synthetic upload/control batches and one empty discarded-run
+batch. Synthetic picker inputs are in `/Users/cohahzy/xsyncrai-pr11-finder-files`.
+
+Non-blocking observations: browsers without input cancel events may retain an
+unused, file-free listener until a later selection or lifecycle cleanup. Picker
+capture depends on the current input-click path, exercised by the UI regressions.
+The stale 'Upload admitted' message after a new selection is inherited and remains
+outside this fix. Native Finder verification is complete at the reviewed head.
+The author completion commit updates only these records, preserving reviewed code.
