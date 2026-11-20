@@ -6,6 +6,7 @@
 | Owner | Hao Huynh |
 | Dependencies | 013, 022, 026: delivered on main, still In Review |
 | OpenSpec change | [create-owner-upload-requests](../openspec/changes/create-owner-upload-requests/proposal.md) |
+| Pull request | [#9 (draft)](https://github.com/xSyncrAI/planning/pull/9) |
 | Base | main `53683770f5c3c647366ae1435a0282f69a7739cd` (backend implementation base `265a036`) |
 
 ## Delivered boundary

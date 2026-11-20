@@ -10,7 +10,7 @@
 
 - [x] 2.1 Publish additive 8.3.0 candidate and synchronized consumer snapshots; verify compatibility and immutable release checks.
 - [x] 2.2 Run backend format/lint/test checks and strict OpenSpec/backlog checks; record results and platform limitations.
-- [ ] 2.3 Commit scoped implementation and open a separate draft PR with exact base, verification evidence and remaining review gates.
+- [x] 2.3 Commit scoped implementation and open a separate draft PR with exact base, verification evidence and remaining review gates.
 
 ## Workflow follow-up
 
