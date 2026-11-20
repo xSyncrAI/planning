@@ -68,7 +68,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-025](xSyncrAI-025.md) | Serve scoped evidence safely | In Review | Unassigned |
 | [xSyncrAI-026](xSyncrAI-026.md) | Record intake audit and field provenance | In Review | Unassigned |
 | [xSyncrAI-027](xSyncrAI-027.md) | Finalize intake and recover partial uploads | Done | Unassigned |
-| [xSyncrAI-028](xSyncrAI-028.md) | Create owner-managed client upload requests | In Review | Hao Huynh |
+| [xSyncrAI-028](xSyncrAI-028.md) | Create owner-managed client upload requests | Done | Hao Huynh |
 | [xSyncrAI-036](xSyncrAI-036.md) | Implement case list and detail APIs | In Review | Unassigned |
 | [xSyncrAI-037](xSyncrAI-037.md) | Implement validated corrections and evidence links | In Review | Unassigned |
 | [xSyncrAI-038](xSyncrAI-038.md) | Submit immutable analysis requests | In Review | Unassigned |
