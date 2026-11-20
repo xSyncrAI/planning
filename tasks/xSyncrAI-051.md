@@ -40,3 +40,37 @@ Synced `build-authenticated-workspace-shell` into maintained [workspace navigati
 The user's archive request authorized finalizing the reviewed 051 delivery. Archived `build-authenticated-workspace-shell` with all four artifacts and 11/11 CLI-tracked tasks complete; both maintained capabilities were already synced and their delta requirement blocks were verified against the main specs before moving. Story 051 is Done based on the recorded acceptance evidence, with owner and dependencies unchanged.
 
 Archive: [2026-11-05-build-authenticated-workspace-shell](../openspec/changes/archive/2026-11-05-build-authenticated-workspace-shell/proposal.md). Strict validation passed all 21 maintained specs and the change before archival. Relative artifact links were rebased, evidence retained, active inventory/backlog consistency and local links checked. Existing launcher regression and bundle-size limitations above remain recorded. No commit or push was performed. 052 account pages and 013 server authorization remain pending; their workflows were not started.
+
+
+## Navigation transition follow-up — November 20, 2026
+
+Hao reported a full-page layer/jump when selecting workspace tabs. The candidate
+retains only the inert header/sidebar frame across a warm session recheck, while
+removing private content, identity, organization/role and navigation controls until
+validation completes. Initial access, failure/no-access and sign-out keep their
+existing guarded handoff behavior. Runtime session checks/expiry, APIs, business
+rules and 050/042 are unchanged.
+
+[Scope and verification](evidence/xSyncrAI-051/navigation-transitions-2026-11-20.md):
+169 frontend tests, typecheck/lint, consumer contracts and production build pass.
+Two frame-preservation regressions fail against original main source and pass on
+the candidate. Existing picker/session regressions pass. The independent review supplied by Hao found no blockers at `32e04791` and
+reproduced the checks, real Chrome transitions at desktop/390px, private-content
+gating, keyboard/history and Finder upload/cancel. Only the demo frontend was
+rebuilt; existing data, other services and policy/provider settings were preserved.
+A measured placeholder-row pitch mismatch is corrected in a subsequent visual-only
+follow-up using shared ListItemText/row metrics. Hao's focused native re-review
+of `33775d0b` reports no blockers: all six rows have 0px position/size drift and
+53.5px pitch in held/ready states at 1440px and 390px. Privacy, tab/keyboard/history,
+Finder/cancel and a real app-switch recheck pass; 169 tests/checks/build and both
+picker scenarios pass again. The fail-closed test also fails against base, so three of all five new
+tests fail there (the author previously ran only the two frame tests). The record
+retains native evidence locations, limitations and an inherited focus observation. This is a follow-up to the delivered 051 behavior; its historical
+Done/archive evidence remains intact.
+
+
+The demo now runs the reviewed `33775d0b` build; only its frontend was replaced.
+The completion record preserves the local evidence location and remaining minor
+account-footer movement (about 10px on email wrapping). No additional code change
+is included, and no business policy/provider/database reset is performed. The
+reviewed transition fix is ready to merge via [PR #12](https://github.com/xSyncrAI/planning/pull/12).
