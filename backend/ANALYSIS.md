@@ -107,3 +107,20 @@ Chromium; see [local setup](../localdev/README.md). They exercise real scanning,
 normalization, start/recovery and deferred PDF feedback, with synthetic screenshots
 under `tasks/evidence/xSyncrAI-038/`. No model call, result import, clearance or
 payment is asserted.
+
+## Frozen rejection authority (050)
+
+Explicit `app_0017` upgrade makes future snapshots retain each rejected registry
+member's persisted decision UUID, actor, authority basis/reference, timestamp and
+rationale. Unattributable rejection fails publication; a workflow cannot invent
+that authority. Existing snapshots and request bytes remain unchanged. Upgrade
+advances only affected legacy batch contexts so an authorized owner can explicitly
+rerun a non-rejected case against a fresh snapshot. Dispatch rejects a legacy
+rejected member without frozen authority; it never fills history with a later
+decision. Rejected cases remain uneditable and retained for duplicate detection,
+while their demand is excluded only through attributable frozen rejection.
+
+`backend/.venv/bin/python -m database.verify_business_pipeline` verifies initial
+publication, rejection/rerun, missing-authority denial and historical immutability
+in disposable PostgreSQL before exercising the connected pipeline. This is not
+an operator rollout command and does not reset developer/demo environments.

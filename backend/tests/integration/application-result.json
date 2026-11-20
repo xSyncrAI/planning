@@ -1,0 +1,3024 @@
+{
+  "transport_version": "durable-business-v2",
+  "graph_version": "business-pipeline-v1",
+  "request_id": "325ac5b9-071c-4b72-9a9b-7e71c86f6e9a",
+  "organization_id": "e8e8a0a9-1988-4791-a40d-6e83482d0c4e",
+  "batch_id": "73a83cb2-961e-42c9-9bcd-552e08b8e082",
+  "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+  "case_revision_id": "9177cceb-9275-4ddb-ae0a-e681b12d403d",
+  "input_revision": "1",
+  "expected_case_version": "2",
+  "snapshot_id": "eb5d37f1-45de-440e-811a-cddc9df95f3d",
+  "context_generation": "2",
+  "request_fingerprint": "35af34089eec997b735f85945033163a7709b1061089c371e52b49c12c0206b0",
+  "envelope_fingerprint": "bf0b84db7a09d9df490131cffa27deeb3c11ca68fd7dfcfb3acafeeca6c54867",
+  "configuration": {
+    "business_pack_id": "procure_to_pay",
+    "pack_version": "fixture-v0.1",
+    "rule_set_id": "822d9f0f-102e-41dc-b0e4-580bcadcf61a",
+    "schema_version": "application-analysis-v1",
+    "evaluator_version": "fixture-v0.1-zero-v1",
+    "definition_fingerprint": "926cb84e12f271caa49d7e22063cfcdf2900b0e4ff9c26b1b20013f6de4efb82"
+  },
+  "checks": [
+    {
+      "id": "6190feea-4cdf-56d1-b63e-8d0e2cabef55",
+      "check_type": "supplier_identity",
+      "scope": "invoice",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ],
+      "codes": [
+        "supplier_unresolved"
+      ],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "33de6d82-5c71-598d-86e8-6ec847a9b3f4",
+      "check_type": "record_structure",
+      "scope": "invoice",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "pass",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ],
+      "codes": [],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "63f43b1c-9c7d-52c7-9071-b0e71f62398e",
+      "check_type": "required_fields",
+      "scope": "invoice",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ],
+      "codes": [
+        "missing_required_field"
+      ],
+      "applicability": "required gates: tax,shipping,discount",
+      "tolerance": "0"
+    },
+    {
+      "id": "255f2971-f2c8-5553-ab4a-e75aeb7ebd7a",
+      "check_type": "line_arithmetic",
+      "scope": "line",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": "175f0705-d609-4c4a-bdd5-3fddbe7d04bb",
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "pass",
+      "issue_category": null,
+      "compared": {
+        "expected_line_amount": "40",
+        "stated_line_amount": "40"
+      },
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6",
+        "f9ccd2d1533d937c93eebb7ab0348eb4332d93e63bb4351fbf441ef751a0c286",
+        "78bc88f10bc4dc5544faab4bc9ea16aeee035b8b1d29e09ded708127e240ef72"
+      ],
+      "codes": [],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "b631b03e-38bc-523e-a36e-44194f67dd71",
+      "check_type": "receipt_coverage",
+      "scope": "line",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": "175f0705-d609-4c4a-bdd5-3fddbe7d04bb",
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ],
+      "codes": [
+        "po_line_unresolved"
+      ],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "03ff2dbf-96d2-5779-975e-f937b22b8650",
+      "check_type": "input_validation",
+      "scope": "field",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.discount",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "fail",
+      "issue_category": "input",
+      "compared": {},
+      "provenance_ids": [
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ],
+      "codes": [
+        "required_field_blocked"
+      ],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "34c2fbf2-413e-53dd-9474-43c3ad0d8c03",
+      "check_type": "po_link",
+      "scope": "invoice",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ],
+      "codes": [
+        "missing_po"
+      ],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "e856c783-b622-5cb8-9890-2d5ce1fcd36c",
+      "check_type": "po_line_link",
+      "scope": "line",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": "175f0705-d609-4c4a-bdd5-3fddbe7d04bb",
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ],
+      "codes": [
+        "po_line_unresolved"
+      ],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "690f7702-86ad-548e-8519-d8865754f0d0",
+      "check_type": "duplicate_detection",
+      "scope": "invoice",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {
+        "candidate_case_ids": ""
+      },
+      "provenance_ids": [
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dcfde4dea4f3118e5d180af16641b3bd41aa098b12fd093b8b6c9b64fead6dfc"
+      ],
+      "codes": [],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "ea0b04bc-05c8-5821-bfe5-fe6cbf426415",
+      "check_type": "input_validation",
+      "scope": "field",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d.tax",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "fail",
+      "issue_category": "input",
+      "compared": {},
+      "provenance_ids": [
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ],
+      "codes": [
+        "required_field_blocked"
+      ],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "ad832bf5-9fc3-5ebf-898e-e7392d81c907",
+      "check_type": "required_fields",
+      "scope": "line",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": "175f0705-d609-4c4a-bdd5-3fddbe7d04bb",
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "pass",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ],
+      "codes": [],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "633f0b7f-ef2f-5cd1-82c0-7918746d5709",
+      "check_type": "input_validation",
+      "scope": "field",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.shipping",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "fail",
+      "issue_category": "input",
+      "compared": {},
+      "provenance_ids": [
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ],
+      "codes": [
+        "required_field_blocked"
+      ],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "32f3a40e-20a5-511a-821b-7cbf82ff13a3",
+      "check_type": "duplicate_detection",
+      "scope": "invoice",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {
+        "candidate_case_ids": ""
+      },
+      "provenance_ids": [
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dcfde4dea4f3118e5d180af16641b3bd41aa098b12fd093b8b6c9b64fead6dfc"
+      ],
+      "codes": [],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "2c876128-64a7-548d-a91c-0f12a52fefdc",
+      "check_type": "po_quantity_ceiling",
+      "scope": "line",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": "175f0705-d609-4c4a-bdd5-3fddbe7d04bb",
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ],
+      "codes": [
+        "po_line_unresolved"
+      ],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "9e261571-8a00-5310-b57d-2b98aace3fd7",
+      "check_type": "required_fields",
+      "scope": "line",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": "67833f08-cfbe-4d8f-91bd-85b5a7c5f25a",
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "pass",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ],
+      "codes": [],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "068cd3c6-1bab-5960-9781-e613defca712",
+      "check_type": "unit_compatibility",
+      "scope": "line",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": "175f0705-d609-4c4a-bdd5-3fddbe7d04bb",
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ],
+      "codes": [],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "715a1064-c39f-5c09-a916-d9915f0c7e34",
+      "check_type": "receipt_coverage",
+      "scope": "line",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": "67833f08-cfbe-4d8f-91bd-85b5a7c5f25a",
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ],
+      "codes": [
+        "po_line_unresolved"
+      ],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "306f1a99-d13f-522f-abd5-f6616b0506c9",
+      "check_type": "required_fields",
+      "scope": "invoice",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ],
+      "codes": [
+        "missing_required_field"
+      ],
+      "applicability": "required gates: tax,shipping,discount",
+      "tolerance": "0"
+    },
+    {
+      "id": "3caae1b6-f04a-5174-8db5-b6b607faca36",
+      "check_type": "po_link",
+      "scope": "invoice",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ],
+      "codes": [
+        "missing_po"
+      ],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "ef8bd1bf-1a24-527f-913a-2ceeacdbd361",
+      "check_type": "record_structure",
+      "scope": "invoice",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "pass",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ],
+      "codes": [],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "ae0f41fc-f3bd-5064-a6d9-ee496917fe3a",
+      "check_type": "unit_compatibility",
+      "scope": "line",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": "67833f08-cfbe-4d8f-91bd-85b5a7c5f25a",
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ],
+      "codes": [],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "a0f2e67c-53a3-53c8-bce9-45330e4c4e52",
+      "check_type": "currency_supported",
+      "scope": "invoice",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "pass",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ],
+      "codes": [],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "06e4ae0c-eb3d-5a1d-8429-967a8bc3b4d7",
+      "check_type": "input_validation",
+      "scope": "field",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d.shipping",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "fail",
+      "issue_category": "input",
+      "compared": {},
+      "provenance_ids": [
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ],
+      "codes": [
+        "required_field_blocked"
+      ],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "868642db-2fcf-5458-8562-90be03a18c32",
+      "check_type": "unit_price_vs_po",
+      "scope": "line",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": "175f0705-d609-4c4a-bdd5-3fddbe7d04bb",
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {
+        "invoice_price": "20",
+        "po_price": null
+      },
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6",
+        "78405ca75a0208885f5ef2b5e04db53a13d612790b64bedf0291627ead2735ce"
+      ],
+      "codes": [],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "e845068e-9d89-5e09-bec4-c8f4449f7a2a",
+      "check_type": "invoice_total_arithmetic",
+      "scope": "invoice",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {
+        "expected_total": null,
+        "stated_total": null
+      },
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ],
+      "codes": [],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "e3e56692-7cfa-5b0b-8346-c39032a43ee3",
+      "check_type": "supplier_identity",
+      "scope": "invoice",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ],
+      "codes": [
+        "supplier_unresolved"
+      ],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "8d5c950f-4366-5186-a22c-748935155b0e",
+      "check_type": "currency_supported",
+      "scope": "invoice",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "pass",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ],
+      "codes": [],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "4ba36742-81f5-54fb-bb9d-03b28b7d8723",
+      "check_type": "po_line_link",
+      "scope": "line",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": "67833f08-cfbe-4d8f-91bd-85b5a7c5f25a",
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ],
+      "codes": [
+        "po_line_unresolved"
+      ],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "d9798d38-ee34-5722-89e8-46d2bf13f6c4",
+      "check_type": "input_validation",
+      "scope": "field",
+      "subject": "d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d.discount",
+      "participants": [
+        {
+          "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "fail",
+      "issue_category": "input",
+      "compared": {},
+      "provenance_ids": [
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ],
+      "codes": [
+        "required_field_blocked"
+      ],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "c3042eba-12c7-5240-b300-cdade901d8aa",
+      "check_type": "unit_price_vs_po",
+      "scope": "line",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": "67833f08-cfbe-4d8f-91bd-85b5a7c5f25a",
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {
+        "invoice_price": "20",
+        "po_price": null
+      },
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053",
+        "19708b505c3c3fc7589ebdc89f5e8b30a9cde6f2e7dfe10797a140e58bc48731"
+      ],
+      "codes": [],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "bbe6ee5b-de5e-5a96-b381-3d6447e04d3c",
+      "check_type": "po_quantity_ceiling",
+      "scope": "line",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": "67833f08-cfbe-4d8f-91bd-85b5a7c5f25a",
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {},
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ],
+      "codes": [
+        "po_line_unresolved"
+      ],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "d083349f-270d-5842-a834-01bb4a2d8e06",
+      "check_type": "invoice_total_arithmetic",
+      "scope": "invoice",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "unable_to_evaluate",
+      "issue_category": null,
+      "compared": {
+        "expected_total": null,
+        "stated_total": null
+      },
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ],
+      "codes": [],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "e724b60d-b233-5eea-9147-570c8c730f95",
+      "check_type": "line_arithmetic",
+      "scope": "line",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": "67833f08-cfbe-4d8f-91bd-85b5a7c5f25a",
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "pass",
+      "issue_category": null,
+      "compared": {
+        "expected_line_amount": "40",
+        "stated_line_amount": "40"
+      },
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053",
+        "9aab2b64cf42f9062872e55d4fa6017f19812de15920dfdc47fff399e61eea64",
+        "a09007b4fc55e8ea08c3e0d80efbfe4e87e6e19f65cb12ee605f9f2f9e82b97d"
+      ],
+      "codes": [],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    },
+    {
+      "id": "0767ce47-edee-56ca-89f9-3411910fe3c5",
+      "check_type": "input_validation",
+      "scope": "field",
+      "subject": "ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.tax",
+      "participants": [
+        {
+          "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+          "line_id": null,
+          "role": "invoice"
+        }
+      ],
+      "execution_state": "completed",
+      "result": "fail",
+      "issue_category": "input",
+      "compared": {},
+      "provenance_ids": [
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ],
+      "codes": [
+        "required_field_blocked"
+      ],
+      "applicability": "fixture-v0.1 prerequisites",
+      "tolerance": "0"
+    }
+  ],
+  "provenance": [
+    {
+      "id": "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "unit",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 3,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "EA"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "invoice_total",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 3,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "40.00"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "po_number",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 3,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "PO-1"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "item_code",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 3,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "ITEM-1"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "19708b505c3c3fc7589ebdc89f5e8b30a9cde6f2e7dfe10797a140e58bc48731",
+      "kind": "derived",
+      "citation": null,
+      "authority_id": null,
+      "parents": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ],
+      "value": "invoice_price=20"
+    },
+    {
+      "id": "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "currency",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 3,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "USD"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "source_invoice_record_id",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 3,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "record-2"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4717f8e9-bed4-496a-9c59-17171c5c349d",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "invoice_date",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 2,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "2026-11-19"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4717f8e9-bed4-496a-9c59-17171c5c349d",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "unit",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 2,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "EA"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4717f8e9-bed4-496a-9c59-17171c5c349d",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "line_number",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 2,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "1"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "supplier_name",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 3,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "Synthetic"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4717f8e9-bed4-496a-9c59-17171c5c349d",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "supplier_id",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 2,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "SUP-1"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "line_number",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 3,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "1"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "supplier_id",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 3,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "SUP-1"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "line_amount",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 3,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "40.00"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "invoice_number",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 3,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "INV-1"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4717f8e9-bed4-496a-9c59-17171c5c349d",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "po_line_number",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 2,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "1"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4717f8e9-bed4-496a-9c59-17171c5c349d",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "po_number",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 2,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "PO-1"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "78405ca75a0208885f5ef2b5e04db53a13d612790b64bedf0291627ead2735ce",
+      "kind": "derived",
+      "citation": null,
+      "authority_id": null,
+      "parents": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ],
+      "value": "invoice_price=20"
+    },
+    {
+      "id": "78bc88f10bc4dc5544faab4bc9ea16aeee035b8b1d29e09ded708127e240ef72",
+      "kind": "derived",
+      "citation": null,
+      "authority_id": null,
+      "parents": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ],
+      "value": "stated_line_amount=40"
+    },
+    {
+      "id": "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4717f8e9-bed4-496a-9c59-17171c5c349d",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "invoice_total",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 2,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "40.00"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "unit_price",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 3,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "20.00"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4717f8e9-bed4-496a-9c59-17171c5c349d",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "item_code",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 2,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "ITEM-1"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "po_line_number",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 3,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "1"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "9aab2b64cf42f9062872e55d4fa6017f19812de15920dfdc47fff399e61eea64",
+      "kind": "derived",
+      "citation": null,
+      "authority_id": null,
+      "parents": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ],
+      "value": "expected_line_amount=40"
+    },
+    {
+      "id": "a09007b4fc55e8ea08c3e0d80efbfe4e87e6e19f65cb12ee605f9f2f9e82b97d",
+      "kind": "derived",
+      "citation": null,
+      "authority_id": null,
+      "parents": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ],
+      "value": "stated_line_amount=40"
+    },
+    {
+      "id": "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4717f8e9-bed4-496a-9c59-17171c5c349d",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "currency",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 2,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "USD"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4717f8e9-bed4-496a-9c59-17171c5c349d",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "invoice_number",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 2,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "INV-1"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "quantity",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 3,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "2"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4717f8e9-bed4-496a-9c59-17171c5c349d",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "line_amount",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 2,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "40.00"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4717f8e9-bed4-496a-9c59-17171c5c349d",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "unit_price",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 2,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "20.00"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+      "kind": "context",
+      "citation": null,
+      "authority_id": null,
+      "parents": [],
+      "value": "7271904f2f7ef5592e3aaabd5946b91854ec99deadb929fd78832affbb0aac07"
+    },
+    {
+      "id": "dcfde4dea4f3118e5d180af16641b3bd41aa098b12fd093b8b6c9b64fead6dfc",
+      "kind": "derived",
+      "citation": null,
+      "authority_id": null,
+      "parents": [
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ],
+      "value": "candidate_case_ids="
+    },
+    {
+      "id": "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "invoice_date",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 3,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "2026-11-19"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4717f8e9-bed4-496a-9c59-17171c5c349d",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "supplier_name",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 2,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "Synthetic"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "f9ccd2d1533d937c93eebb7ab0348eb4332d93e63bb4351fbf441ef751a0c286",
+      "kind": "derived",
+      "citation": null,
+      "authority_id": null,
+      "parents": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ],
+      "value": "expected_line_amount=40"
+    },
+    {
+      "id": "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4717f8e9-bed4-496a-9c59-17171c5c349d",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "quantity",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 2,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "2"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    },
+    {
+      "id": "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6",
+      "kind": "source",
+      "citation": {
+        "document_id": "66de1b74-43ab-454e-b0be-d38cdeec3952",
+        "occurrence_id": "b90e6118-8abe-4f80-94f6-f809bef34a7f",
+        "source_record_id": "4717f8e9-bed4-496a-9c59-17171c5c349d",
+        "content_hash": "e0b7c4f2c58e22d064989f231042735b9ec7a0c2e5575a1a291896430ce01db5",
+        "location": {
+          "column": "source_invoice_record_id",
+          "end": null,
+          "header_name": null,
+          "kind": "csv",
+          "page": null,
+          "part": null,
+          "record": 2,
+          "region": null,
+          "start": null
+        },
+        "text_raw": "record-1"
+      },
+      "authority_id": null,
+      "parents": [],
+      "value": null
+    }
+  ],
+  "explanations": [
+    {
+      "check_id": "6190feea-4cdf-56d1-b63e-8d0e2cabef55",
+      "sentence": "Supplier identity could not be evaluated for ef525e94-83f7-4f17-adbd-320a55aa2c72. Findings: supplier_unresolved. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ]
+    },
+    {
+      "check_id": "33de6d82-5c71-598d-86e8-6ec847a9b3f4",
+      "sentence": "Invoice structure passed for ef525e94-83f7-4f17-adbd-320a55aa2c72. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ]
+    },
+    {
+      "check_id": "63f43b1c-9c7d-52c7-9071-b0e71f62398e",
+      "sentence": "Required fields could not be evaluated for d604376f-d38f-4572-922d-0a3540a663bb. Findings: missing_required_field. Basis: required gates: tax,shipping,discount.",
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ]
+    },
+    {
+      "check_id": "255f2971-f2c8-5553-ab4a-e75aeb7ebd7a",
+      "sentence": "Invoice line arithmetic passed for d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d. Compared values: expected line amount: 40; stated line amount: 40. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6",
+        "f9ccd2d1533d937c93eebb7ab0348eb4332d93e63bb4351fbf441ef751a0c286",
+        "78bc88f10bc4dc5544faab4bc9ea16aeee035b8b1d29e09ded708127e240ef72"
+      ]
+    },
+    {
+      "check_id": "b631b03e-38bc-523e-a36e-44194f67dd71",
+      "sentence": "Receipt quantity coverage could not be evaluated for d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d. Findings: po_line_unresolved. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ]
+    },
+    {
+      "check_id": "03ff2dbf-96d2-5779-975e-f937b22b8650",
+      "sentence": "Input validation failed for ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.discount. Findings: required_field_blocked. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ]
+    },
+    {
+      "check_id": "34c2fbf2-413e-53dd-9474-43c3ad0d8c03",
+      "sentence": "Purchase order link could not be evaluated for d604376f-d38f-4572-922d-0a3540a663bb. Findings: missing_po. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ]
+    },
+    {
+      "check_id": "e856c783-b622-5cb8-9890-2d5ce1fcd36c",
+      "sentence": "Purchase order line link could not be evaluated for d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d. Findings: po_line_unresolved. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ]
+    },
+    {
+      "check_id": "690f7702-86ad-548e-8519-d8865754f0d0",
+      "sentence": "Duplicate candidate check could not be evaluated for d604376f-d38f-4572-922d-0a3540a663bb. Compared values: candidate case ids: . Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dcfde4dea4f3118e5d180af16641b3bd41aa098b12fd093b8b6c9b64fead6dfc"
+      ]
+    },
+    {
+      "check_id": "ea0b04bc-05c8-5821-bfe5-fe6cbf426415",
+      "sentence": "Input validation failed for d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d.tax. Findings: required_field_blocked. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ]
+    },
+    {
+      "check_id": "ad832bf5-9fc3-5ebf-898e-e7392d81c907",
+      "sentence": "Required fields passed for d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ]
+    },
+    {
+      "check_id": "633f0b7f-ef2f-5cd1-82c0-7918746d5709",
+      "sentence": "Input validation failed for ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.shipping. Findings: required_field_blocked. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ]
+    },
+    {
+      "check_id": "32f3a40e-20a5-511a-821b-7cbf82ff13a3",
+      "sentence": "Duplicate candidate check could not be evaluated for ef525e94-83f7-4f17-adbd-320a55aa2c72. Compared values: candidate case ids: . Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dcfde4dea4f3118e5d180af16641b3bd41aa098b12fd093b8b6c9b64fead6dfc"
+      ]
+    },
+    {
+      "check_id": "2c876128-64a7-548d-a91c-0f12a52fefdc",
+      "sentence": "Purchase order quantity ceiling could not be evaluated for d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d. Findings: po_line_unresolved. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ]
+    },
+    {
+      "check_id": "9e261571-8a00-5310-b57d-2b98aace3fd7",
+      "sentence": "Required fields passed for ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ]
+    },
+    {
+      "check_id": "068cd3c6-1bab-5960-9781-e613defca712",
+      "sentence": "Unit compatibility could not be evaluated for d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ]
+    },
+    {
+      "check_id": "715a1064-c39f-5c09-a916-d9915f0c7e34",
+      "sentence": "Receipt quantity coverage could not be evaluated for ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc. Findings: po_line_unresolved. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ]
+    },
+    {
+      "check_id": "306f1a99-d13f-522f-abd5-f6616b0506c9",
+      "sentence": "Required fields could not be evaluated for ef525e94-83f7-4f17-adbd-320a55aa2c72. Findings: missing_required_field. Basis: required gates: tax,shipping,discount.",
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ]
+    },
+    {
+      "check_id": "3caae1b6-f04a-5174-8db5-b6b607faca36",
+      "sentence": "Purchase order link could not be evaluated for ef525e94-83f7-4f17-adbd-320a55aa2c72. Findings: missing_po. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ]
+    },
+    {
+      "check_id": "ef8bd1bf-1a24-527f-913a-2ceeacdbd361",
+      "sentence": "Invoice structure passed for d604376f-d38f-4572-922d-0a3540a663bb. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ]
+    },
+    {
+      "check_id": "ae0f41fc-f3bd-5064-a6d9-ee496917fe3a",
+      "sentence": "Unit compatibility could not be evaluated for ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ]
+    },
+    {
+      "check_id": "a0f2e67c-53a3-53c8-bce9-45330e4c4e52",
+      "sentence": "Currency support passed for ef525e94-83f7-4f17-adbd-320a55aa2c72. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ]
+    },
+    {
+      "check_id": "06e4ae0c-eb3d-5a1d-8429-967a8bc3b4d7",
+      "sentence": "Input validation failed for d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d.shipping. Findings: required_field_blocked. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ]
+    },
+    {
+      "check_id": "868642db-2fcf-5458-8562-90be03a18c32",
+      "sentence": "Invoice price versus purchase order price could not be evaluated for d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d. Compared values: invoice price: 20; po price: unknown. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6",
+        "78405ca75a0208885f5ef2b5e04db53a13d612790b64bedf0291627ead2735ce"
+      ]
+    },
+    {
+      "check_id": "e845068e-9d89-5e09-bec4-c8f4449f7a2a",
+      "sentence": "Invoice total arithmetic could not be evaluated for d604376f-d38f-4572-922d-0a3540a663bb. Compared values: expected total: unknown; stated total: unknown. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "25e2c9b5f46529795151f5d772c160b1805eeb08f81aff10a2cbed7aca79ffa4",
+        "2ab080f1f4ee8181058c5c64180cdc1035f21a3d3d8337d5b3668b82a93f71ad",
+        "30878679b499d13fbaeeb074bebb800442f86a0e7d768369cb14259f0b2f9f6a",
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "63e7fd641ca7343bdc16abdddb0e19393831a01d50c227af79148f66ca59ec8f",
+        "6c723a053399febc01accda9e6afaa860bdb04808419a38219ec0c08c785892c",
+        "7efaac2a86115532bfb794065b45b29f008598b2756f1c6215556082a76409c5",
+        "974540fa37d6a242785a57dbda75259e82e654a1231cc0316125770165168ed3",
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "c18932ff819dfd456632d8be8b910c204ec7db586b67279300f6b165b6901818",
+        "d1c499067686eefa3cd059592c0d78bb87e8ce517656c83aacf44b7d0b673175",
+        "d55159a39120517fba6dc91061dcc214b1e09dbe485ca6e83120ab0225ae1614",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "ea25f007e21ce463e33fac62fb74adbf388acaa80ec8f2e607b7606f8d39e611",
+        "fb09126c205cc3dc3b26094f14efe746718bb9284c9ebb9ff808d50dd381e890",
+        "fee73289448065355118d59ceaad57756fe73d58e949a4b9de78a3c06de6f8a6"
+      ]
+    },
+    {
+      "check_id": "e3e56692-7cfa-5b0b-8346-c39032a43ee3",
+      "sentence": "Supplier identity could not be evaluated for d604376f-d38f-4572-922d-0a3540a663bb. Findings: supplier_unresolved. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "43d0ec0a33289313a87e0a05d5be9c507af18efac1532cc98a01d49eed39c40a",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ]
+    },
+    {
+      "check_id": "8d5c950f-4366-5186-a22c-748935155b0e",
+      "sentence": "Currency support passed for d604376f-d38f-4572-922d-0a3540a663bb. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "abe9bf679156459aac8f37643133440b94a3acd13414663e3757734d54958010",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ]
+    },
+    {
+      "check_id": "4ba36742-81f5-54fb-bb9d-03b28b7d8723",
+      "sentence": "Purchase order line link could not be evaluated for ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc. Findings: po_line_unresolved. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ]
+    },
+    {
+      "check_id": "d9798d38-ee34-5722-89e8-46d2bf13f6c4",
+      "sentence": "Input validation failed for d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d.discount. Findings: required_field_blocked. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ]
+    },
+    {
+      "check_id": "c3042eba-12c7-5240-b300-cdade901d8aa",
+      "sentence": "Invoice price versus purchase order price could not be evaluated for ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc. Compared values: invoice price: 20; po price: unknown. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053",
+        "19708b505c3c3fc7589ebdc89f5e8b30a9cde6f2e7dfe10797a140e58bc48731"
+      ]
+    },
+    {
+      "check_id": "bbe6ee5b-de5e-5a96-b381-3d6447e04d3c",
+      "sentence": "Purchase order quantity ceiling could not be evaluated for ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc. Findings: po_line_unresolved. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ]
+    },
+    {
+      "check_id": "d083349f-270d-5842-a834-01bb4a2d8e06",
+      "sentence": "Invoice total arithmetic could not be evaluated for ef525e94-83f7-4f17-adbd-320a55aa2c72. Compared values: expected total: unknown; stated total: unknown. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053"
+      ]
+    },
+    {
+      "check_id": "e724b60d-b233-5eea-9147-570c8c730f95",
+      "sentence": "Invoice line arithmetic passed for ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc. Compared values: expected line amount: 40; stated line amount: 40. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "0260d115c728294415963c0e3b2909064e4728ed1be6c76026b6327bdc37ab8a",
+        "08498cd45039f5ad217d147cf3221401555e2e391ded04d7ef9c4da44fc2b98e",
+        "0c3d4df93d3597549e6fb97fac5271875745de35e138453e355b7a9c7fb2f3c6",
+        "1702ea0d0f02b59c34c554069050646a2f171a6925a299313b612b8fd06bc6ce",
+        "2020c81ecd8311494d629ba8ae193c78250998eb629e0c09c02fa20aae79311b",
+        "21cae604c619a14e73ad0053195a04d8a8b3411a38da6d11f75345989cb91d56",
+        "43951ff798ef1eb0131f0cac7962c3410e2f4d0e2e60929e35ba36d9f647b8f6",
+        "4fb003cc65c191ecc1beba652b012ce5cbfdffd8bcd903170cf944b2a67bd9ba",
+        "5435e6d4e4847347333d11985a98d7b463ff81e8e3f82089ceb1e13500a4eaf1",
+        "5b2442663deacc39a1762c97eb4fc0cc5e83e23efc79fbc08c90babf23d4f92d",
+        "5f06acda3f7201297fc5dffa54ea09c0d28919534d6e1d8526757df9700e2f53",
+        "93b06faa089ae7532a909a9e9196c7f17849849d77ce679238228b52ddb67cd2",
+        "978ab1e1e2d50585876983a82b1414f5ce8f518a7bc4da146439720c7f7cd5b1",
+        "ce681fe73da76c62526562c7cc13bbdfa82a82f166f868a2fce59fc7f7509f29",
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e",
+        "dd440e306e8eafdc5b0f9b0b1aa13ececcc3e9dda345d23874eb98cebe8ac053",
+        "9aab2b64cf42f9062872e55d4fa6017f19812de15920dfdc47fff399e61eea64",
+        "a09007b4fc55e8ea08c3e0d80efbfe4e87e6e19f65cb12ee605f9f2f9e82b97d"
+      ]
+    },
+    {
+      "check_id": "0767ce47-edee-56ca-89f9-3411910fe3c5",
+      "sentence": "Input validation failed for ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.tax. Findings: required_field_blocked. Basis: fixture-v0.1 prerequisites.",
+      "provenance_ids": [
+        "db78a219f7dcdbe54089239393b70fe8c67c0f6fca60fd121a467f3baf5df57e"
+      ]
+    }
+  ],
+  "model_version": null,
+  "prompt_version": null,
+  "production_eligible": false,
+  "mapping_version": "application-source-v2",
+  "execution_kind": "deterministic-business",
+  "notices": [
+    {
+      "origin": "batch.blockers.0",
+      "case_id": null,
+      "code": "duplicate_detection:d604376f-d38f-4572-922d-0a3540a663bb",
+      "sentence": "Review information: duplicate_detection:d604376f-d38f-4572-922d-0a3540a663bb [batch.blockers.0]."
+    },
+    {
+      "origin": "batch.blockers.1",
+      "case_id": null,
+      "code": "duplicate_detection:ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "sentence": "Review information: duplicate_detection:ef525e94-83f7-4f17-adbd-320a55aa2c72 [batch.blockers.1]."
+    },
+    {
+      "origin": "batch.blockers.2",
+      "case_id": null,
+      "code": "input_validation:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d.discount",
+      "sentence": "Review information: input_validation:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d.discount [batch.blockers.2]."
+    },
+    {
+      "origin": "batch.blockers.3",
+      "case_id": null,
+      "code": "input_validation:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d.shipping",
+      "sentence": "Review information: input_validation:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d.shipping [batch.blockers.3]."
+    },
+    {
+      "origin": "batch.blockers.4",
+      "case_id": null,
+      "code": "input_validation:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d.tax",
+      "sentence": "Review information: input_validation:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d.tax [batch.blockers.4]."
+    },
+    {
+      "origin": "batch.blockers.5",
+      "case_id": null,
+      "code": "input_validation:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.discount",
+      "sentence": "Review information: input_validation:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.discount [batch.blockers.5]."
+    },
+    {
+      "origin": "batch.blockers.6",
+      "case_id": null,
+      "code": "input_validation:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.shipping",
+      "sentence": "Review information: input_validation:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.shipping [batch.blockers.6]."
+    },
+    {
+      "origin": "batch.blockers.7",
+      "case_id": null,
+      "code": "input_validation:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.tax",
+      "sentence": "Review information: input_validation:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.tax [batch.blockers.7]."
+    },
+    {
+      "origin": "batch.blockers.8",
+      "case_id": null,
+      "code": "invoice_total_arithmetic:d604376f-d38f-4572-922d-0a3540a663bb",
+      "sentence": "Review information: invoice_total_arithmetic:d604376f-d38f-4572-922d-0a3540a663bb [batch.blockers.8]."
+    },
+    {
+      "origin": "batch.blockers.9",
+      "case_id": null,
+      "code": "invoice_total_arithmetic:ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "sentence": "Review information: invoice_total_arithmetic:ef525e94-83f7-4f17-adbd-320a55aa2c72 [batch.blockers.9]."
+    },
+    {
+      "origin": "batch.blockers.10",
+      "case_id": null,
+      "code": "po_line_link:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d",
+      "sentence": "Review information: po_line_link:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d [batch.blockers.10]."
+    },
+    {
+      "origin": "batch.blockers.11",
+      "case_id": null,
+      "code": "po_line_link:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+      "sentence": "Review information: po_line_link:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc [batch.blockers.11]."
+    },
+    {
+      "origin": "batch.blockers.12",
+      "case_id": null,
+      "code": "po_link:d604376f-d38f-4572-922d-0a3540a663bb",
+      "sentence": "Review information: po_link:d604376f-d38f-4572-922d-0a3540a663bb [batch.blockers.12]."
+    },
+    {
+      "origin": "batch.blockers.13",
+      "case_id": null,
+      "code": "po_link:ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "sentence": "Review information: po_link:ef525e94-83f7-4f17-adbd-320a55aa2c72 [batch.blockers.13]."
+    },
+    {
+      "origin": "batch.blockers.14",
+      "case_id": null,
+      "code": "po_quantity_ceiling:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d",
+      "sentence": "Review information: po_quantity_ceiling:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d [batch.blockers.14]."
+    },
+    {
+      "origin": "batch.blockers.15",
+      "case_id": null,
+      "code": "po_quantity_ceiling:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+      "sentence": "Review information: po_quantity_ceiling:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc [batch.blockers.15]."
+    },
+    {
+      "origin": "batch.blockers.16",
+      "case_id": null,
+      "code": "receipt_coverage:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d",
+      "sentence": "Review information: receipt_coverage:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d [batch.blockers.16]."
+    },
+    {
+      "origin": "batch.blockers.17",
+      "case_id": null,
+      "code": "receipt_coverage:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+      "sentence": "Review information: receipt_coverage:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc [batch.blockers.17]."
+    },
+    {
+      "origin": "batch.blockers.18",
+      "case_id": null,
+      "code": "required_fields:d604376f-d38f-4572-922d-0a3540a663bb",
+      "sentence": "Review information: required_fields:d604376f-d38f-4572-922d-0a3540a663bb [batch.blockers.18]."
+    },
+    {
+      "origin": "batch.blockers.19",
+      "case_id": null,
+      "code": "required_fields:ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "sentence": "Review information: required_fields:ef525e94-83f7-4f17-adbd-320a55aa2c72 [batch.blockers.19]."
+    },
+    {
+      "origin": "batch.blockers.20",
+      "case_id": null,
+      "code": "supplier_identity:d604376f-d38f-4572-922d-0a3540a663bb",
+      "sentence": "Review information: supplier_identity:d604376f-d38f-4572-922d-0a3540a663bb [batch.blockers.20]."
+    },
+    {
+      "origin": "batch.blockers.21",
+      "case_id": null,
+      "code": "supplier_identity:ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "sentence": "Review information: supplier_identity:ef525e94-83f7-4f17-adbd-320a55aa2c72 [batch.blockers.21]."
+    },
+    {
+      "origin": "batch.blockers.22",
+      "case_id": null,
+      "code": "unit_compatibility:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d",
+      "sentence": "Review information: unit_compatibility:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d [batch.blockers.22]."
+    },
+    {
+      "origin": "batch.blockers.23",
+      "case_id": null,
+      "code": "unit_compatibility:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+      "sentence": "Review information: unit_compatibility:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc [batch.blockers.23]."
+    },
+    {
+      "origin": "batch.blockers.24",
+      "case_id": null,
+      "code": "unit_price_vs_po:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d",
+      "sentence": "Review information: unit_price_vs_po:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d [batch.blockers.24]."
+    },
+    {
+      "origin": "batch.blockers.25",
+      "case_id": null,
+      "code": "unit_price_vs_po:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+      "sentence": "Review information: unit_price_vs_po:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc [batch.blockers.25]."
+    },
+    {
+      "origin": "d604376f-d38f-4572-922d-0a3540a663bb.extraction.blockers.0",
+      "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+      "code": "records.4717f8e9-bed4-496a-9c59-17171c5c349d.discount:required_field_blocked",
+      "sentence": "Review information: records.4717f8e9-bed4-496a-9c59-17171c5c349d.discount:required_field_blocked [d604376f-d38f-4572-922d-0a3540a663bb.extraction.blockers.0]."
+    },
+    {
+      "origin": "d604376f-d38f-4572-922d-0a3540a663bb.extraction.blockers.1",
+      "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+      "code": "records.4717f8e9-bed4-496a-9c59-17171c5c349d.shipping:required_field_blocked",
+      "sentence": "Review information: records.4717f8e9-bed4-496a-9c59-17171c5c349d.shipping:required_field_blocked [d604376f-d38f-4572-922d-0a3540a663bb.extraction.blockers.1]."
+    },
+    {
+      "origin": "d604376f-d38f-4572-922d-0a3540a663bb.extraction.blockers.2",
+      "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+      "code": "records.4717f8e9-bed4-496a-9c59-17171c5c349d.tax:required_field_blocked",
+      "sentence": "Review information: records.4717f8e9-bed4-496a-9c59-17171c5c349d.tax:required_field_blocked [d604376f-d38f-4572-922d-0a3540a663bb.extraction.blockers.2]."
+    },
+    {
+      "origin": "d604376f-d38f-4572-922d-0a3540a663bb.records.4717f8e9-bed4-496a-9c59-17171c5c349d.tax.findings.0",
+      "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+      "code": "required_field_blocked",
+      "sentence": "Review information: required_field_blocked [d604376f-d38f-4572-922d-0a3540a663bb.records.4717f8e9-bed4-496a-9c59-17171c5c349d.tax.findings.0]."
+    },
+    {
+      "origin": "d604376f-d38f-4572-922d-0a3540a663bb.records.4717f8e9-bed4-496a-9c59-17171c5c349d.shipping.findings.0",
+      "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+      "code": "required_field_blocked",
+      "sentence": "Review information: required_field_blocked [d604376f-d38f-4572-922d-0a3540a663bb.records.4717f8e9-bed4-496a-9c59-17171c5c349d.shipping.findings.0]."
+    },
+    {
+      "origin": "d604376f-d38f-4572-922d-0a3540a663bb.records.4717f8e9-bed4-496a-9c59-17171c5c349d.discount.findings.0",
+      "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+      "code": "required_field_blocked",
+      "sentence": "Review information: required_field_blocked [d604376f-d38f-4572-922d-0a3540a663bb.records.4717f8e9-bed4-496a-9c59-17171c5c349d.discount.findings.0]."
+    },
+    {
+      "origin": "d604376f-d38f-4572-922d-0a3540a663bb.matching.links.0",
+      "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+      "code": "unresolved_supplier:supplier_unresolved",
+      "sentence": "Review information: unresolved_supplier:supplier_unresolved [d604376f-d38f-4572-922d-0a3540a663bb.matching.links.0]."
+    },
+    {
+      "origin": "d604376f-d38f-4572-922d-0a3540a663bb.matching.links.1",
+      "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+      "code": "unresolved_po:missing_po",
+      "sentence": "Review information: unresolved_po:missing_po [d604376f-d38f-4572-922d-0a3540a663bb.matching.links.1]."
+    },
+    {
+      "origin": "d604376f-d38f-4572-922d-0a3540a663bb.matching.links.2",
+      "case_id": "d604376f-d38f-4572-922d-0a3540a663bb",
+      "code": "unresolved_po_line:po_line_unresolved",
+      "sentence": "Review information: unresolved_po_line:po_line_unresolved [d604376f-d38f-4572-922d-0a3540a663bb.matching.links.2]."
+    },
+    {
+      "origin": "ef525e94-83f7-4f17-adbd-320a55aa2c72.extraction.blockers.0",
+      "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "code": "records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.discount:required_field_blocked",
+      "sentence": "Review information: records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.discount:required_field_blocked [ef525e94-83f7-4f17-adbd-320a55aa2c72.extraction.blockers.0]."
+    },
+    {
+      "origin": "ef525e94-83f7-4f17-adbd-320a55aa2c72.extraction.blockers.1",
+      "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "code": "records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.shipping:required_field_blocked",
+      "sentence": "Review information: records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.shipping:required_field_blocked [ef525e94-83f7-4f17-adbd-320a55aa2c72.extraction.blockers.1]."
+    },
+    {
+      "origin": "ef525e94-83f7-4f17-adbd-320a55aa2c72.extraction.blockers.2",
+      "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "code": "records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.tax:required_field_blocked",
+      "sentence": "Review information: records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.tax:required_field_blocked [ef525e94-83f7-4f17-adbd-320a55aa2c72.extraction.blockers.2]."
+    },
+    {
+      "origin": "ef525e94-83f7-4f17-adbd-320a55aa2c72.records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.tax.findings.0",
+      "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "code": "required_field_blocked",
+      "sentence": "Review information: required_field_blocked [ef525e94-83f7-4f17-adbd-320a55aa2c72.records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.tax.findings.0]."
+    },
+    {
+      "origin": "ef525e94-83f7-4f17-adbd-320a55aa2c72.records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.shipping.findings.0",
+      "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "code": "required_field_blocked",
+      "sentence": "Review information: required_field_blocked [ef525e94-83f7-4f17-adbd-320a55aa2c72.records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.shipping.findings.0]."
+    },
+    {
+      "origin": "ef525e94-83f7-4f17-adbd-320a55aa2c72.records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.discount.findings.0",
+      "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "code": "required_field_blocked",
+      "sentence": "Review information: required_field_blocked [ef525e94-83f7-4f17-adbd-320a55aa2c72.records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.discount.findings.0]."
+    },
+    {
+      "origin": "ef525e94-83f7-4f17-adbd-320a55aa2c72.matching.links.0",
+      "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "code": "unresolved_supplier:supplier_unresolved",
+      "sentence": "Review information: unresolved_supplier:supplier_unresolved [ef525e94-83f7-4f17-adbd-320a55aa2c72.matching.links.0]."
+    },
+    {
+      "origin": "ef525e94-83f7-4f17-adbd-320a55aa2c72.matching.links.1",
+      "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "code": "unresolved_po:missing_po",
+      "sentence": "Review information: unresolved_po:missing_po [ef525e94-83f7-4f17-adbd-320a55aa2c72.matching.links.1]."
+    },
+    {
+      "origin": "ef525e94-83f7-4f17-adbd-320a55aa2c72.matching.links.2",
+      "case_id": "ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "code": "unresolved_po_line:po_line_unresolved",
+      "sentence": "Review information: unresolved_po_line:po_line_unresolved [ef525e94-83f7-4f17-adbd-320a55aa2c72.matching.links.2]."
+    }
+  ],
+  "selected_ids": [
+    "03ff2dbf-96d2-5779-975e-f937b22b8650",
+    "ea0b04bc-05c8-5821-bfe5-fe6cbf426415",
+    "633f0b7f-ef2f-5cd1-82c0-7918746d5709",
+    "06e4ae0c-eb3d-5a1d-8429-967a8bc3b4d7",
+    "d9798d38-ee34-5722-89e8-46d2bf13f6c4",
+    "0767ce47-edee-56ca-89f9-3411910fe3c5",
+    "6190feea-4cdf-56d1-b63e-8d0e2cabef55",
+    "63f43b1c-9c7d-52c7-9071-b0e71f62398e",
+    "b631b03e-38bc-523e-a36e-44194f67dd71",
+    "34c2fbf2-413e-53dd-9474-43c3ad0d8c03",
+    "e856c783-b622-5cb8-9890-2d5ce1fcd36c",
+    "690f7702-86ad-548e-8519-d8865754f0d0",
+    "32f3a40e-20a5-511a-821b-7cbf82ff13a3",
+    "2c876128-64a7-548d-a91c-0f12a52fefdc",
+    "068cd3c6-1bab-5960-9781-e613defca712",
+    "715a1064-c39f-5c09-a916-d9915f0c7e34",
+    "306f1a99-d13f-522f-abd5-f6616b0506c9",
+    "3caae1b6-f04a-5174-8db5-b6b607faca36",
+    "ae0f41fc-f3bd-5064-a6d9-ee496917fe3a",
+    "868642db-2fcf-5458-8562-90be03a18c32",
+    "e845068e-9d89-5e09-bec4-c8f4449f7a2a",
+    "e3e56692-7cfa-5b0b-8346-c39032a43ee3",
+    "4ba36742-81f5-54fb-bb9d-03b28b7d8723",
+    "c3042eba-12c7-5240-b300-cdade901d8aa",
+    "bbe6ee5b-de5e-5a96-b381-3d6447e04d3c",
+    "d083349f-270d-5842-a834-01bb4a2d8e06",
+    "33de6d82-5c71-598d-86e8-6ec847a9b3f4",
+    "255f2971-f2c8-5553-ab4a-e75aeb7ebd7a",
+    "ad832bf5-9fc3-5ebf-898e-e7392d81c907",
+    "9e261571-8a00-5310-b57d-2b98aace3fd7",
+    "ef8bd1bf-1a24-527f-913a-2ceeacdbd361",
+    "a0f2e67c-53a3-53c8-bce9-45330e4c4e52",
+    "8d5c950f-4366-5186-a22c-748935155b0e",
+    "e724b60d-b233-5eea-9147-570c8c730f95"
+  ],
+  "case_findings": {
+    "d604376f-d38f-4572-922d-0a3540a663bb": [
+      "63f43b1c-9c7d-52c7-9071-b0e71f62398e",
+      "255f2971-f2c8-5553-ab4a-e75aeb7ebd7a",
+      "b631b03e-38bc-523e-a36e-44194f67dd71",
+      "34c2fbf2-413e-53dd-9474-43c3ad0d8c03",
+      "e856c783-b622-5cb8-9890-2d5ce1fcd36c",
+      "690f7702-86ad-548e-8519-d8865754f0d0",
+      "ea0b04bc-05c8-5821-bfe5-fe6cbf426415",
+      "ad832bf5-9fc3-5ebf-898e-e7392d81c907",
+      "2c876128-64a7-548d-a91c-0f12a52fefdc",
+      "068cd3c6-1bab-5960-9781-e613defca712",
+      "ef8bd1bf-1a24-527f-913a-2ceeacdbd361",
+      "06e4ae0c-eb3d-5a1d-8429-967a8bc3b4d7",
+      "868642db-2fcf-5458-8562-90be03a18c32",
+      "e845068e-9d89-5e09-bec4-c8f4449f7a2a",
+      "e3e56692-7cfa-5b0b-8346-c39032a43ee3",
+      "8d5c950f-4366-5186-a22c-748935155b0e",
+      "d9798d38-ee34-5722-89e8-46d2bf13f6c4"
+    ],
+    "ef525e94-83f7-4f17-adbd-320a55aa2c72": [
+      "6190feea-4cdf-56d1-b63e-8d0e2cabef55",
+      "33de6d82-5c71-598d-86e8-6ec847a9b3f4",
+      "03ff2dbf-96d2-5779-975e-f937b22b8650",
+      "633f0b7f-ef2f-5cd1-82c0-7918746d5709",
+      "32f3a40e-20a5-511a-821b-7cbf82ff13a3",
+      "9e261571-8a00-5310-b57d-2b98aace3fd7",
+      "715a1064-c39f-5c09-a916-d9915f0c7e34",
+      "306f1a99-d13f-522f-abd5-f6616b0506c9",
+      "3caae1b6-f04a-5174-8db5-b6b607faca36",
+      "ae0f41fc-f3bd-5064-a6d9-ee496917fe3a",
+      "a0f2e67c-53a3-53c8-bce9-45330e4c4e52",
+      "4ba36742-81f5-54fb-bb9d-03b28b7d8723",
+      "c3042eba-12c7-5240-b300-cdade901d8aa",
+      "bbe6ee5b-de5e-5a96-b381-3d6447e04d3c",
+      "d083349f-270d-5842-a834-01bb4a2d8e06",
+      "e724b60d-b233-5eea-9147-570c8c730f95",
+      "0767ce47-edee-56ca-89f9-3411910fe3c5"
+    ]
+  },
+  "blockers": {
+    "d604376f-d38f-4572-922d-0a3540a663bb": [
+      "candidate_context_incomplete",
+      "duplicate_detection:d604376f-d38f-4572-922d-0a3540a663bb",
+      "input_validation:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d.discount",
+      "input_validation:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d.shipping",
+      "input_validation:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d.tax",
+      "invoice_total_arithmetic:d604376f-d38f-4572-922d-0a3540a663bb",
+      "missing_po",
+      "po_line_link:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d",
+      "po_line_unresolved",
+      "po_link:d604376f-d38f-4572-922d-0a3540a663bb",
+      "po_quantity_ceiling:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d",
+      "receipt_coverage:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d",
+      "records.4717f8e9-bed4-496a-9c59-17171c5c349d.discount:required_field_blocked",
+      "records.4717f8e9-bed4-496a-9c59-17171c5c349d.shipping:required_field_blocked",
+      "records.4717f8e9-bed4-496a-9c59-17171c5c349d.tax:required_field_blocked",
+      "required_fields:d604376f-d38f-4572-922d-0a3540a663bb",
+      "supplier_identity:d604376f-d38f-4572-922d-0a3540a663bb",
+      "supplier_unresolved",
+      "unit_compatibility:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d",
+      "unit_price_vs_po:d604376f-d38f-4572-922d-0a3540a663bb:records.4717f8e9-bed4-496a-9c59-17171c5c349d"
+    ],
+    "ef525e94-83f7-4f17-adbd-320a55aa2c72": [
+      "candidate_context_incomplete",
+      "duplicate_detection:ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "input_validation:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.discount",
+      "input_validation:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.shipping",
+      "input_validation:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.tax",
+      "invoice_total_arithmetic:ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "missing_po",
+      "po_line_link:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+      "po_line_unresolved",
+      "po_link:ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "po_quantity_ceiling:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+      "receipt_coverage:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+      "records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.discount:required_field_blocked",
+      "records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.shipping:required_field_blocked",
+      "records.4063b1aa-f27a-4a13-8da5-78add00e3bfc.tax:required_field_blocked",
+      "required_fields:ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "supplier_identity:ef525e94-83f7-4f17-adbd-320a55aa2c72",
+      "supplier_unresolved",
+      "unit_compatibility:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc",
+      "unit_price_vs_po:ef525e94-83f7-4f17-adbd-320a55aa2c72:records.4063b1aa-f27a-4a13-8da5-78add00e3bfc"
+    ]
+  },
+  "versions": {
+    "extraction": "extraction-v1",
+    "matching": "matching-v1",
+    "reconciliation": "reconciliation-v1",
+    "explanation": "explanation-v1",
+    "rule": "fixture-v0.1-zero-v1",
+    "renderer": "check-sentences-v1",
+    "evaluator": "application-clearance-v1"
+  },
+  "provider_attempts": 0
+}

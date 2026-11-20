@@ -21,5 +21,6 @@ class Settings(BaseSettings):
     debug: bool = False
 
     durable_enabled: bool = False
+    business_enabled: bool = False
     database_file: str | None = Field(default=None, repr=False)
     service_secret_file: str | None = Field(default=None, repr=False)

@@ -194,3 +194,21 @@ Amounts remain exact decimal strings with per-row currency. Discrepancy, currenc
 The destination is read-only. Full evidence comparisons, original viewers, corrections, decisions and reruns remain 058; Start analysis/case production remains 038. Finalized intake alone leaves an empty queue. New batch opens delivered Batches. Reconciliation clearance never authorizes payment.
 
 Run `backend/.venv/bin/python -m scripts.verify_case_workspace` from the repository root for disposable real-session Chromium acceptance. It requires Docker/Compose, the existing backend Python environment and installed frontend Playwright Chromium. It builds an exclusively owned test project, verifies a real empty queue before test-only database seeding, then reads persisted synthetic cases across two tenants with current cookies. It saves desktop/390-pixel screenshots in `tasks/evidence/xSyncrAI-057/`, asserts business records are unchanged, and removes only its own project/volumes in a `finally` cleanup. Outage and delayed-response checks are explicitly labeled fault injection. It accepts no existing database/reset target and adds no runtime fixture endpoint. Normal frontend checks/build remain `npm run check` and `npm run build` under Node 24.
+
+## Integrated reconciliation inspection (050)
+
+The existing Batches → queue → case flow now reads actual accepted deterministic
+046–049 results. Batch execution distinguishes stored output awaiting promotion,
+accepted reconciliation, historical output and invalid results. A completed job
+alone is not clearance. Case inspection shows bounded grounded sentences, exact
+compared values, shared findings and source-evidence navigation. Long sentences
+and further checks use scoped paginated reads; changed organization/case cancels
+old requests. These are read-only extensions of the Batches/queue/case mock flows
+in [the mock walkthrough](../mocks/README.md#review-workflow-update-walkthrough).
+Persistent PDF extraction/correction and full reviewer mutation controls remain
+later MVP work. Clearance never authorizes payment.
+
+Run `backend/.venv/bin/python -m scripts.verify_business_workspace` from the root
+under Node 24 for harness-owned real scanner/normalizer/Linux worker/sync/browser
+acceptance. It accepts no retained target, uses no result peer and removes only
+its own resources. Screenshots are in `tasks/evidence/xSyncrAI-050/`.

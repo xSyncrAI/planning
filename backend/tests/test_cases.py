@@ -110,7 +110,7 @@ def test_openapi_case_contract():
                 and "/analysis" not in p
             ]
         )
-        == 9
+        == 10
     )
     assert paths[base]["get"]["security"] == [{"OwnerCookie": []}]
     assert (
@@ -119,6 +119,8 @@ def test_openapi_case_contract():
         ]
         == 100
     )
+
+    assert base + "/{case_id}/explanation" in paths
 
 
 @pytest.mark.parametrize("key", [[[], []], [None, None], [{}, {}], ["bad", "bad"]])

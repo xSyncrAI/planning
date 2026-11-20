@@ -101,7 +101,7 @@ For browser review, `./scripts/compose-verify.sh --keep` retains only a successf
 
 On startup, `scripts/compose.sh` removes recognizable unused legacy `.env.compose-check.*` folders in this checkout. It preserves `.env.compose`, the selected configuration directory, mounted profiles (including stopped containers), symlinks, and folders containing unexpected files. Because legacy profiles have no project mapping, cleanup conservatively keeps them all while any verification volumes remain. If Docker inventory fails, nothing is removed. New temporary-directory profiles are outside this cleanup. The default harness always cleans up. No global prune or ordinary developer reset is performed.
 
-The default Compose API lifecycle runs automatic evidence validation and normalization. Story **039** activates a separate application-image sync process with its restricted sync capability and read-only original-evidence access; **045** supplies the separate durable skeleton worker. **050** still owns real business pipeline execution and outcome integration. The existing one-shot diagnostic CLI is available separately and is not a background consumer. **023** owns scan-before-parse upload enforcement and **060** owns later minimal business-graph acceptance automation.
+The default Compose API lifecycle runs automatic evidence validation and normalization. Story **039** activates a separate application-image sync process with its restricted sync capability and read-only original-evidence access; **045** supplies the separate durable skeleton worker. **050** connects real deterministic 046–049 business execution and guarded outcome promotion. The existing one-shot diagnostic CLI is available separately and is not a background consumer. **023** owns scan-before-parse upload enforcement and **060** owns later minimal business-graph acceptance automation.
 
 ## Demo environment
 
@@ -234,6 +234,26 @@ migration credentials enter it. Preparation preserves `runtime-sync.json` and
 existing service credentials; schema upgrades remain explicit. The demo lifecycle
 stops/quiesces sync before target replacement and restarts only recorded services.
 Ordinary shutdown retains history. See [sync operation and limits](../backend/SYNC.md).
-Process/schema readiness is distinct from business capability: until 050 installs
-the executor, the real workflow reports unavailable and owner execution fails
-safely without reconciliation outcomes. A running skeleton is not that executor.
+Process/schema readiness is distinct from business capability: disabled,
+incompatible or absent business workers report unavailable and dispatch fails
+safely. A running skeleton alone cannot establish business readiness.
+
+## Integrated business execution (050)
+
+Compose enables `SYNCRAI_WORKFLOW_BUSINESS_ENABLED` on workflow API/worker and runs
+the independent application sync/promotion loops. Explicitly upgrade application
+history through `app_0018` and workflow through `wf_0003`; startup does not migrate
+or install policy. Provision an organization policy explicitly with
+`database.configure_analysis` as described in [analysis setup](../backend/ANALYSIS.md).
+No provider keys are required. Workflow has no evidence mount; only sync reads
+private originals. A fresh business worker heartbeat is required for dispatch.
+Disabling business execution retains existing requests/results; an explicit
+owner rerun replaces unsupported retained v1 work with a new v2 request.
+
+Ordinary restarts retain queue attempts, frozen envelopes, stored results and
+promotion schedules. Existing shutdown/reset stops workflow and sync processes
+before target replacement. Never downgrade populated business histories; disable
+activation and use forward repair. The disposable
+`scripts.verify_business_workspace` harness exercises real owner CSV/EML intake,
+clear/review/shared/duplicate outcomes and worker restoration while preserving a
+neighboring database sentinel. It does not establish the separate 069 gate.

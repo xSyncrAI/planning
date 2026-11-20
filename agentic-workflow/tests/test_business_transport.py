@@ -7,6 +7,78 @@ from src.apis import create_app
 from src.config import Settings
 
 
+def test_v2_http_replay_conflict_versions_and_readiness():
+    from src.contracts.business_transport import canonical, fingerprint
+    from src.contracts.business_v2 import BusinessStatusV2
+    from src.durable_store import Conflict
+    from tests.integration.helpers import envelope
+
+    request = envelope()
+
+    class Store:
+        ready = True
+        retained = None
+
+        def business_ready(self):
+            return self.ready
+
+        def business_enqueue(self, value):
+            wire = canonical(value)
+            if self.retained is not None and self.retained != wire:
+                raise Conflict
+            self.retained = wire
+            return self.business_status(str(value.request.request_id))
+
+        def business_status(self, identity):
+            if identity != str(request.request.request_id):
+                return None
+            return BusinessStatusV2(
+                request_id=request.request.request_id,
+                state="queued",
+                job_id=request.request.request_id,
+                envelope_fingerprint=fingerprint(request),
+                organization_id=request.request.organization_id,
+                case_id=request.request.case_id,
+            )
+
+    app = create_app(Settings(_env_file=None))
+    app.state.settings.durable_enabled = True
+    app.state.settings.business_enabled = True
+    app.state.durable_secret = SecretStr("a" * 64)
+    with TestClient(app) as client:
+        store = Store()
+        app.state.durable_store = store
+        auth = {"Authorization": "Bearer " + "a" * 64}
+        path = "/internal/v1/business-runs"
+        payload = request.model_dump(mode="json")
+        first = client.post(path, headers=auth, json=payload)
+        assert first.status_code == 202, first.text
+        assert client.post(path, headers=auth, json=payload).json() == first.json()
+        assert (
+            client.get(
+                path + "/" + str(request.request.request_id), headers=auth
+            ).status_code
+            == 200
+        )
+        changed = request.model_copy(update={"documents": request.documents[::-1]})
+        assert (
+            client.post(
+                path, headers=auth, json=changed.model_dump(mode="json")
+            ).status_code
+            == 409
+        )
+        payload["transport_version"] = "durable-business-v1"
+        assert client.post(path, headers=auth, json=payload).status_code == 422
+        store.ready = False
+        assert (
+            client.get("/internal/v1/business-capability", headers=auth).json()[
+                "available"
+            ]
+            is False
+        )
+        assert client.post(path, headers=auth, json=payload).status_code == 503
+
+
 def test_disabled_business_capability_does_not_enable_skeleton():
     app = create_app(Settings(_env_file=None))
     with TestClient(app) as client:

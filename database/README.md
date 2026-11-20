@@ -208,3 +208,20 @@ incompatible legacy attempt-limit rejection, rollback on disposable targets,
 concurrent claims/replays, stale fences, backoff/exhaustion and real skeleton
 execution. Retained environments should disable the worker for rollback and use
 a reviewed forward repair; the migration never silently truncates old budgets.
+
+## Integrated outcome migrations (050)
+
+`app_0017` freezes rejection authority in future snapshots; `app_0018` schedules
+recoverable promotion and installs narrow sync claim/renew/fail/promote helpers.
+`wf_0003` separates typed business output capacity and worker capability while
+preserving skeleton history. Apply upgrades explicitly with the existing service
+migration commands. See [application acceptance and recovery](../backend/SYNC.md)
+and [snapshot recovery](../backend/ANALYSIS.md#frozen-rejection-authority-050).
+The sync role receives no direct case writes or generic import authority.
+Published migration SQL/catalogs remain fixed; retained business history requires
+forward repair. Disabling activation does not erase snapshots or accepted output.
+
+`backend/.venv/bin/python -m database.verify_business_pipeline` owns disposable
+PostgreSQL and real local workflow subprocesses, verifies actual 038/039 hydration,
+046–049 execution, atomic promotion, restart recovery, lease/currentness fences and
+scoped inspection. It never uses a retained target or a business-result peer.

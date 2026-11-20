@@ -2,6 +2,8 @@
 
 import sys
 
+from src.contracts.business_transport import MAX_INPUT as BUSINESS_MAX_INPUT
+from src.contracts.business_v2 import BusinessChildSuccessV2, BusinessSubmissionV2
 from src.contracts.durable import (
     MAX_INPUT,
     ChildFailure,
@@ -11,16 +13,26 @@ from src.contracts.durable import (
 )
 from src.workflows.business import BusinessRunner
 from src.workflows.business_budget import ProcessingFailure
+from src.workflows.business_pipeline import BusinessPipeline
 
 
 def main(runner=None):
     try:
-        raw = sys.stdin.buffer.read(MAX_INPUT + 1)
-        if len(raw) > MAX_INPUT:
+        raw = sys.stdin.buffer.read(BUSINESS_MAX_INPUT + 1)
+        if len(raw) > BUSINESS_MAX_INPUT:
             raise ValueError
-        request = RunSubmission.model_validate_json(raw)
-        result = (runner or BusinessRunner())(request.input)
-        output = ChildSuccess(kind="completed", result=result)
+        import json
+
+        if json.loads(raw).get("transport_version") == "durable-business-v2":
+            request = BusinessSubmissionV2.model_validate_json(raw)
+            result = (runner or BusinessPipeline())(request)
+            output = BusinessChildSuccessV2(result=result)
+        else:
+            if len(raw) > MAX_INPUT:
+                raise ValueError
+            request = RunSubmission.model_validate_json(raw)
+            result = (runner or BusinessRunner())(request.input)
+            output = ChildSuccess(kind="completed", result=result)
     except Exception as exc:
         code = "business_execution_failed"
         retryable = False

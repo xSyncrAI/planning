@@ -85,7 +85,14 @@ class SyncWorker:
                 code = response.status_code
             if code in (200, 202):
                 parsed = json.loads(bytes(body), object_pairs_hook=unique_object)
-                status = Status.model_validate_json(canonical(parsed))
+                from src.contracts.business_v2 import BusinessStatusV2
+
+                model = (
+                    BusinessStatusV2
+                    if envelope.transport_version == "durable-business-v2"
+                    else Status
+                )
+                status = model.model_validate_json(canonical(parsed))
                 req = envelope.request
                 if (
                     str(status.request_id) != job["request_id"]
@@ -178,7 +185,9 @@ class SyncWorker:
                 source = await self.db(self.store.owned, "sync_sources", job)
                 if source is None:
                     return
-                envelope = await asyncio.to_thread(hydrate, source, self.root)
+                envelope = await asyncio.to_thread(
+                    hydrate, source, self.root, integrated=True
+                )
                 if not await self.db(
                     self.store.owned,
                     "sync_freeze",
@@ -221,7 +230,7 @@ class SyncWorker:
                 task, renewal_task, stop, fence, return_exceptions=True
             )
 
-    async def run(self):
+    async def deliveries(self):
         while not self.stopping.is_set():
             try:
                 await self.db(self.store.call, "sync_heartbeat", worker=self.worker_id)
@@ -234,6 +243,79 @@ class SyncWorker:
                 await asyncio.wait_for(self.stopping.wait(), 1)
             except TimeoutError:
                 pass
+
+    async def promote(self, job):
+        lost = asyncio.Event()
+
+        async def renewal():
+            while not self.stopping.is_set():
+                try:
+                    await asyncio.wait_for(self.stopping.wait(), self.heartbeat_seconds)
+                    return
+                except TimeoutError:
+                    if not await self.db(self.store.owned, "business_renew", job):
+                        lost.set()
+                        return
+
+        async def work():
+            try:
+                from src.business_policy import validate
+                from src.contracts.business_v2 import BusinessSubmissionV2
+
+                envelope = BusinessSubmissionV2.model_validate_json(
+                    canonical(job["envelope"])
+                )
+                await asyncio.to_thread(validate, job["payload"], envelope)
+                await self.db(
+                    self.store.owned,
+                    "business_promote",
+                    job,
+                    fingerprint=job["fingerprint"],
+                )
+            except (ValueError, KeyError, TypeError):
+                await self.db(
+                    self.store.owned,
+                    "business_fail",
+                    job,
+                    error="invalid_business_result",
+                )
+
+        tasks = [
+            asyncio.create_task(work()),
+            asyncio.create_task(renewal()),
+            asyncio.create_task(lost.wait()),
+            asyncio.create_task(self.stopping.wait()),
+        ]
+        try:
+            await asyncio.wait(
+                (tasks[0], tasks[2], tasks[3]), return_when=asyncio.FIRST_COMPLETED
+            )
+            if tasks[0].done():
+                await tasks[0]
+        finally:
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+
+    async def promotions(self):
+        while not self.stopping.is_set():
+            try:
+                job = await self.db(self.store.call, "business_claim")
+                if job:
+                    await self.promote(job)
+            except Exception:
+                print(
+                    "application_promotion_cycle_unavailable",
+                    file=sys.stderr,
+                    flush=True,
+                )
+            try:
+                await asyncio.wait_for(self.stopping.wait(), 1)
+            except TimeoutError:
+                pass
+
+    async def run(self):
+        await asyncio.gather(self.deliveries(), self.promotions())
 
 
 def main():

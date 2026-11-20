@@ -14,6 +14,7 @@ from src.case_models import (
     Detail,
     Event,
     Evidence,
+    ExplanationPage,
     Fragment,
     Line,
     Page,
@@ -101,6 +102,16 @@ def case_detail(request, c, p):
     )
 
 
+@router.operation("/{case_id}/explanation", **options(ExplanationPage))
+def case_explanation(request, c, p):
+    from src.business_inspection import explanation
+
+    return response(
+        ExplanationPage,
+        explanation(request, c, p, service.identifier(request.path_params["case_id"])),
+    )
+
+
 def register(kind, model):
     def read(request, c, p):
         row = service.get_case(c, p, service.identifier(request.path_params["case_id"]))
@@ -124,7 +135,15 @@ fragment_options["openapi_extra"]["parameters"] = [
         required=True,
         schema=dict(
             type="string",
-            enum=["revisions", "lines", "checks", "shared", "decisions", "citations"],
+            enum=[
+                "revisions",
+                "lines",
+                "checks",
+                "shared",
+                "decisions",
+                "citations",
+                "explanations",
+            ],
         ),
     ),
     dict(

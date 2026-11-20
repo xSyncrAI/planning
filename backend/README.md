@@ -3,7 +3,7 @@
 [Owner analysis submission (038)](ANALYSIS.md) adds explicit owner-origin case
 publication, immutable requests/pending deliveries and recovery metadata. Its
 policy installation and `app_0014` migration are explicit operator actions.
-[Application sync (039)](SYNC.md) adds durable dispatch, verified evidence hydration, guarded transport result storage and owner progress. Business pipeline execution and outcome policy remain 050; no clearance or payment is produced here.
+[Application sync (039)](SYNC.md) adds durable dispatch, verified evidence hydration, guarded transport result storage and owner progress. [Integrated outcomes (050)](SYNC.md#integrated-business-execution-and-promotion-050) connect real deterministic execution to independently guarded acceptance and bounded grounded case reads. Reconciliation clearance never authorizes payment.
 [Owner upload requests (028)](UPLOAD_REQUESTS.md) adds owner-bound, expiring
 invitation creation and private metadata reads. Email, client sessions, uploads
 and invitation UI remain downstream work.

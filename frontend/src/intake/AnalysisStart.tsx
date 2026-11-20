@@ -6,7 +6,7 @@ import { useSessionRuntime } from '../session/context'
 import { forget, recoveryKey, restore, retain, type Attempt } from './analysisRecovery'
 import { uuid } from './api'
 
-interface Execution { total:number;pending:number;running:number;failed:number;completed:number;superseded:number;outcome_pending:number;sync_available:boolean;reason_codes:string[] }
+interface Execution { total:number;pending:number;running:number;failed:number;completed:number;superseded:number;outcome_pending:number;accepted?:number;historical?:number;invalid?:number;sync_available:boolean;reason_codes:string[] }
 interface Receipt { id:string;batch_id:string;request_count:number }
 interface Readiness { allowed:boolean;owner_eligible:boolean;reason_codes:string[];expected_context_generation:string;configuration:Record<string,string>|null;submission:Receipt|null }
 const object=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==='object'&&!Array.isArray(x)
@@ -71,7 +71,7 @@ export function AnalysisStart({batchId,signal}:{batchId:string;signal:AbortSigna
     finally{lock.current=false;if(!signal.aborted)setBusy(false)}
   }
   return <Paper variant="outlined" sx={{p:3,my:3}}><Stack spacing={2}><Typography variant="h2">Analysis</Typography>
-    {accepted?<Alert severity="info">{execution?.running?'Analysis running':execution?.failed?'Analysis has failures':execution?.completed===accepted.request_count?'Execution completed':'Queued for analysis'} · {accepted.request_count} case{accepted.request_count===1?'':'s'} · Submission {accepted.id}. {execution?`${execution.pending} pending · ${execution.running} running · ${execution.failed} failed · ${execution.completed} completed. ${execution.outcome_pending} completed result(s) await an accepted business outcome.${execution.sync_available?'':' Sync process is unavailable.'}`:'Execution and results are pending.'}</Alert>:<>
+    {accepted?<Alert severity="info">{execution?.running?'Analysis running':execution?.failed?'Analysis has failures':execution?.completed===accepted.request_count?'Execution completed':'Queued for analysis'} · {accepted.request_count} case{accepted.request_count===1?'':'s'} · Submission {accepted.id}. {execution?`${execution.pending} pending · ${execution.running} running · ${execution.failed} failed · ${execution.completed} completed. ${execution.outcome_pending} completed result(s) await an accepted business outcome. ${execution.accepted??0} accepted reconciliation result(s); review may remain open. ${execution.invalid??0} result(s) could not be accepted.${execution.sync_available?'':' Sync process is unavailable.'}`:'Execution and results are pending.'}</Alert>:<>
       {!ready&&<Typography role="status">Checking analysis readiness…</Typography>}
       {ready?.reason_codes.map(code=><Alert severity="warning" key={code}>{reasons[code]??'Analysis is not ready for this evidence.'}</Alert>)}
       {owner?<Button variant="contained" disabled={busy||(!attempt&&!ready?.allowed)} onClick={()=>void start()}>{busy?'Submitting analysis…':attempt?'Retry identical analysis request':'Start analysis'}</Button>:<Typography>Only an organization owner can start analysis.</Typography>}

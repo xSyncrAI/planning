@@ -89,6 +89,9 @@ class ExecutionCounts(Closed):
     completed: int = Field(ge=0, le=1000)
     superseded: int = Field(ge=0, le=1000)
     outcome_pending: int = Field(ge=0, le=1000)
+    accepted: int = Field(default=0, ge=0, le=1000)
+    historical: int = Field(default=0, ge=0, le=1000)
+    invalid: int = Field(default=0, ge=0, le=1000)
     sync_available: bool
     reason_codes: list[str] = Field(default_factory=list, max_length=16)
 
@@ -96,7 +99,9 @@ class ExecutionCounts(Closed):
 class ExecutionRequest(RequestMetadata):
     processing: Literal["pending", "running", "failed", "completed"] = "pending"
     last_error: str | None = Field(default=None, max_length=80)
-    disposition: Literal["stored_unpromoted", "historical"] | None = None
+    disposition: (
+        Literal["stored_unpromoted", "historical", "accepted", "invalid"] | None
+    ) = None
     observed_at: datetime | None = None
     active: bool = True
 

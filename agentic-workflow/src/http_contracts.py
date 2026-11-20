@@ -71,15 +71,26 @@ def install_http_contracts(app):
             "application/json"
         ]["schema"] = {"$ref": "#/components/schemas/RunSubmission"}
         from src.contracts.business_transport import Submission
+        from src.contracts.business_v2 import BusinessSubmissionV2
 
         business_schema = Submission.model_json_schema(
             ref_template="#/components/schemas/{model}"
         )
         schema["components"]["schemas"].update(business_schema.pop("$defs", {}))
         schema["components"]["schemas"]["BusinessSubmission"] = business_schema
+        v2 = BusinessSubmissionV2.model_json_schema(
+            ref_template="#/components/schemas/{model}"
+        )
+        schema["components"]["schemas"].update(v2.pop("$defs", {}))
+        schema["components"]["schemas"]["BusinessSubmissionV2"] = v2
         schema["paths"]["/internal/v1/business-runs"]["post"]["requestBody"]["content"][
             "application/json"
-        ]["schema"] = {"$ref": "#/components/schemas/BusinessSubmission"}
+        ]["schema"] = {
+            "anyOf": [
+                {"$ref": "#/components/schemas/BusinessSubmission"},
+                {"$ref": "#/components/schemas/BusinessSubmissionV2"},
+            ]
+        }
         schema["components"].setdefault("securitySchemes", {})[
             "WorkflowServiceBearer"
         ] = {"type": "http", "scheme": "bearer"}

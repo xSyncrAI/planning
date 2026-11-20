@@ -24,7 +24,7 @@ Updated November 19, 2026: the owner-only connected demo adds **038 → 039 → 
 | 15 | [xSyncrAI-037](xSyncrAI-037.md) | Stretch | Implement validated corrections and evidence links |
 | 16 | [xSyncrAI-038](xSyncrAI-038.md) | Top | Submit immutable analysis requests |
 | 17 | [xSyncrAI-039](xSyncrAI-039.md) | Top | Implement sync dispatch and result import |
-| 18 | [xSyncrAI-050](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Integrate workflow output and auto-clear policy |
+| 18 | [xSyncrAI-050](xSyncrAI-050.md) | Top | Integrate workflow output and auto-clear policy |
 | 19 | [xSyncrAI-042](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Implement summary and evaluation read APIs |
 | 20 | [xSyncrAI-053](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Build the overview page |
 | 21 | [xSyncrAI-069](xSyncrAI-069.md) | Gate | Automate first-prototype acceptance verification |
@@ -79,6 +79,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-047](xSyncrAI-047.md) | Implement exact-first matching and ambiguity handling | In Review | Unassigned |
 | [xSyncrAI-048](xSyncrAI-048.md) | Implement deterministic reconciliation rules | Done | Unassigned |
 | [xSyncrAI-049](xSyncrAI-049.md) | Generate grounded explanations with a fallback | Done | Unassigned |
+| [xSyncrAI-050](xSyncrAI-050.md) | Integrate workflow output and auto-clear policy | Done | Unassigned |
 | [xSyncrAI-051](xSyncrAI-051.md) | Build the authenticated Material UI shell | Done | Unassigned |
 | [xSyncrAI-052](xSyncrAI-052.md) | [Build account and organization onboarding pages](../openspec/changes/archive/2026-11-05-build-owner-account-pages/proposal.md) | Done | Unassigned |
 | [xSyncrAI-054](xSyncrAI-054.md) | Build batches and evidence-library pages | Done | Unassigned |

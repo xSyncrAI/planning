@@ -165,6 +165,30 @@ class Fragment(Public):
     encoding: Literal["text", "json"]
 
 
+class ExplainedCheck(Public):
+    id: UUID
+    sentence: str = Field(max_length=4096)
+    incomplete: bool
+    sentence_url: Token
+    citations_url: Token
+    check_type: Text
+    result: Literal["pass", "fail", "unable_to_evaluate"]
+    issue_category: Literal["business", "input", "unsupported", "processing"] | None
+    compared: dict[str, str | None]
+    scope: Literal["invoice", "line", "field", "reference", "po_line"]
+
+
+class ExplanationPage(Public):
+    organization_id: UUID
+    case_id: UUID
+    analysis_id: UUID | None
+    current: bool
+    renderer_version: Literal["check-sentences-v1"] | None
+    items: list[ExplainedCheck] = Field(max_length=100)
+    next_cursor: Token | None
+    next_url: Token | None
+
+
 class Analysis(Public):
     id: UUID
     request_id: UUID

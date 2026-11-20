@@ -1,27 +1,57 @@
-"""039 contract boundary; 050 installs the real executor. Never enqueue a stub."""
+"""Authenticated real business execution; retained v1 never becomes a skeleton."""
+
+from uuid import UUID
 
 from fastapi import APIRouter, Request
+from starlette.concurrency import run_in_threadpool
 
 from src.apis.durable import authorize, failure
-from src.contracts.business_transport import Capability, Status, Submission
+from src.contracts.business_transport import (
+    MAX_INPUT,
+    Capability,
+    Status,
+    Submission,
+    canonical,
+)
+from src.contracts.business_v2 import (
+    BusinessCapabilityV2,
+    BusinessStatusV2,
+    BusinessSubmissionV2,
+)
 from src.contracts.durable import DurableFailure
+from src.durable_store import Conflict
 
 router = APIRouter(tags=["durable business workflow"])
 
 
 @router.get(
     "/internal/v1/business-capability",
-    response_model=Capability,
+    response_model=Capability | BusinessCapabilityV2,
     responses={401: {"model": DurableFailure}, 503: {"model": DurableFailure}},
 )
 async def capability(request: Request):
     denied = await authorize(request)
-    return denied if denied is not None else Capability()
+    if denied is not None:
+        return denied
+    available = await business_ready(request)
+    return BusinessCapabilityV2(
+        available=available,
+        reason=None if available else "business_pipeline_unavailable",
+    )
+
+
+async def business_ready(request):
+    if not request.app.state.settings.business_enabled:
+        return False
+    try:
+        return await run_in_threadpool(request.app.state.durable_store.business_ready)
+    except Exception:
+        return False
 
 
 @router.post(
     "/internal/v1/business-runs",
-    response_model=Status,
+    response_model=Status | BusinessStatusV2,
     status_code=202,
     responses={401: {"model": DurableFailure}, 503: {"model": DurableFailure}},
     openapi_extra={
@@ -39,22 +69,49 @@ async def capability(request: Request):
 )
 async def submit(request: Request):
     denied = await authorize(request)
-    return (
-        denied
-        if denied is not None
-        else failure(request, "business_pipeline_unavailable", 503)
-    )
+    if denied is not None:
+        return denied
+    if not await business_ready(request):
+        return failure(request, "business_pipeline_unavailable", 503)
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > MAX_INPUT:
+            return failure(request, "request_too_large", 413)
+        body.extend(chunk)
+    try:
+        # Pydantic JSON parsing rejects unsupported v1/foreign mapping versions.
+        payload = BusinessSubmissionV2.model_validate_json(body)
+        if len(canonical(payload).encode()) > MAX_INPUT:
+            return failure(request, "request_too_large", 413)
+    except (ValueError, TypeError):
+        return failure(request, "invalid_business_request", 422)
+    try:
+        return await run_in_threadpool(
+            request.app.state.durable_store.business_enqueue, payload
+        )
+    except Conflict:
+        return failure(request, "workflow_payload_conflict", 409)
+    except Exception:
+        return failure(request, "business_pipeline_unavailable", 503)
 
 
 @router.get(
     "/internal/v1/business-runs/{request_id}",
-    response_model=Status,
+    response_model=Status | BusinessStatusV2,
     responses={401: {"model": DurableFailure}, 503: {"model": DurableFailure}},
 )
 async def status(request_id: str, request: Request):
     denied = await authorize(request)
-    return (
-        denied
-        if denied is not None
-        else failure(request, "business_pipeline_unavailable", 503)
-    )
+    if denied is not None:
+        return denied
+    if not request.app.state.settings.business_enabled:
+        return failure(request, "business_pipeline_unavailable", 503)
+    try:
+        if str(UUID(request_id)) != request_id:
+            return failure(request, "invalid_request_id", 422)
+        result = await run_in_threadpool(
+            request.app.state.durable_store.business_status, request_id
+        )
+        return result if result is not None else failure(request, "run_not_found", 404)
+    except Exception:
+        return failure(request, "business_pipeline_unavailable", 503)

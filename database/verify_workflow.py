@@ -343,11 +343,92 @@ def main():
             c.execute("DELETE FROM workflow.jobs")
         migrate(cluster.target, "workflow")
         command.downgrade(configuration(cluster.target, "workflow"), "wf_0001")
+        migrate(cluster.target, "workflow", "wf_0002")
+        with cluster.admin() as c:
+            retained = uuid4()
+            c.execute(
+                "INSERT INTO workflow.jobs(id,request_id,organization_id,case_id,"
+                "input_payload,input_fingerprint,schema_version,business_pack_id,"
+                "pack_version,state,result) "
+                "VALUES(%s,%s,%s,%s,%s::jsonb,%s,'1','p','1','completed','{\"retained\":true}')",
+                (
+                    retained,
+                    uuid4(),
+                    uuid4(),
+                    uuid4(),
+                    json.dumps({"transport_version": "durable-skeleton-v1"}),
+                    "a" * 64,
+                ),
+            )
+            before = c.execute(
+                "SELECT input_payload,result FROM workflow.jobs WHERE id=%s",
+                (retained,),
+            ).fetchone()
         migrate(cluster.target, "workflow")
+        with cluster.admin() as c:
+            assert (
+                c.execute(
+                    "SELECT input_payload,result FROM workflow.jobs WHERE id=%s",
+                    (retained,),
+                ).fetchone()
+                == before
+            )
+            assert (
+                c.execute(
+                    "SELECT job_kind FROM workflow.jobs WHERE id=%s", (retained,)
+                ).fetchone()[0]
+                == "skeleton"
+            )
+            c.execute("DELETE FROM workflow.jobs WHERE id=%s", (retained,))
+        print(
+            "PASS populated wf_0002 to wf_0003 preserves skeleton "
+            "input and result bytes"
+        )
         print(
             "PASS baseline upgrade, preflight rollback, disposable downgrade "
             "and frozen catalog checks"
         )
+        # Separate persisted output capacities, including PostgreSQL JSON spacing.
+        with cluster.admin() as c:
+            for business in (False, True):
+                jid, request, org, case, token = (uuid4() for _ in range(5))
+                payload = {
+                    "transport_version": "durable-business-v2"
+                    if business
+                    else "durable-skeleton-v1"
+                }
+                c.execute(
+                    "INSERT INTO workflow.jobs(id,request_id,organization_id,case_id,"
+                    "input_payload,input_fingerprint,schema_version,business_pack_id,"
+                    "pack_version,state,lease_token,lease_generation,lease_expires_at) "
+                    "VALUES(%s,%s,%s,%s,%s::jsonb,%s,'1','p','1','running',"
+                    "%s,1,clock_timestamp()+interval '60 seconds')",
+                    (jid, request, org, case, json.dumps(payload), "a" * 64, token),
+                )
+                output = {
+                    **payload,
+                    "request_id": str(request),
+                    "organization_id": str(org),
+                    "case_id": str(case),
+                    "padding": "x" * (4 * 1024 * 1024),
+                }
+                if business:
+                    assert c.execute(
+                        "SELECT workflow.finish(%s,%s,1,%s::jsonb)",
+                        (jid, token, json.dumps(output)),
+                    ).fetchone()[0]
+                else:
+                    try:
+                        c.execute(
+                            "SELECT workflow.finish(%s,%s,1,%s::jsonb)",
+                            (jid, token, json.dumps(output)),
+                        )
+                    except Exception as exc:
+                        assert "invalid output" in str(exc)
+                    else:
+                        raise AssertionError("skeleton output capacity expanded")
+                c.execute("DELETE FROM workflow.jobs WHERE id=%s", (jid,))
+        print("PASS business output exceeds 4MiB while skeleton output remains bounded")
         run(cluster)
     finally:
         cluster.close()

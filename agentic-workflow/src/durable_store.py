@@ -84,6 +84,8 @@ class DurableStore:
             )
             if row is None:
                 return None
+            if row["input_payload"].get("transport_version") != "durable-skeleton-v1":
+                return None
             req = RunSubmission.model_validate_json(json.dumps(row["input_payload"]))
             attempts = (
                 c.execute(
@@ -141,6 +143,19 @@ class DurableStore:
             )
             return dict(row) if row else None
 
+    def business_claim(self):
+        with self.tx() as c:
+            c.scalar(text("SELECT workflow.recover()"))
+            row = (
+                c.execute(
+                    text("SELECT * FROM workflow.claim_business(:token)"),
+                    dict(token=uuid4()),
+                )
+                .mappings()
+                .one_or_none()
+            )
+            return dict(row) if row else None
+
     def fenced(self, function, job, **extra):
         allowed = {
             "renew": ",CAST(:progress AS jsonb)",
@@ -163,12 +178,99 @@ class DurableStore:
     def heartbeat(self, worker):
         self.operation("SELECT workflow.heartbeat(:worker)", worker=worker)
 
-    def ready(self):
+    def business_heartbeat(self, worker):
+        self.operation("SELECT workflow.business_heartbeat(:worker)", worker=worker)
+
+    def business_ready(self):
         with self.tx() as c:
             if (
                 c.scalar(text("SELECT version_num FROM workflow.alembic_version"))
-                != "wf_0002"
+                != "wf_0003"
             ):
+                return False
+            return bool(
+                c.scalar(
+                    text(
+                        "SELECT EXISTS(SELECT 1 FROM workflow.workers WHERE "
+                        "heartbeat_at>clock_timestamp()-interval '60 seconds' "
+                        "AND business_version='business-pipeline-v1')"
+                    )
+                )
+            )
+
+    def business_enqueue(self, request):
+        from sqlalchemy.exc import IntegrityError
+
+        from src.contracts.business_transport import canonical, fingerprint
+
+        try:
+            with self.tx() as c:
+                req = request.request
+                c.scalar(
+                    text(
+                        "SELECT workflow.enqueue(:id,:request,:org,:case,"
+                        "CAST(:payload AS jsonb),:hash,:schema,:pack,:version)"
+                    ),
+                    dict(
+                        id=uuid4(),
+                        request=req.request_id,
+                        org=req.organization_id,
+                        case=req.case_id,
+                        payload=canonical(request),
+                        hash=fingerprint(request),
+                        schema="durable-business-v2",
+                        pack=req.configuration.business_pack_id,
+                        version=req.configuration.pack_version,
+                    ),
+                )
+        except IntegrityError as exc:
+            if getattr(exc.orig, "sqlstate", None) == "23505":
+                raise Conflict from None
+            raise
+        return self.business_status(request.request.request_id)
+
+    def business_status(self, request_id):
+        from src.contracts.business_transport import fingerprint
+        from src.contracts.business_v2 import BusinessStatusV2, BusinessSubmissionV2
+
+        with self.tx() as c:
+            row = (
+                c.execute(
+                    text("SELECT * FROM workflow.jobs WHERE request_id=:id"),
+                    dict(id=request_id),
+                )
+                .mappings()
+                .one_or_none()
+            )
+            if (
+                row is None
+                or row["input_payload"].get("transport_version")
+                != "durable-business-v2"
+            ):
+                return None
+            request = BusinessSubmissionV2.model_validate_json(
+                json.dumps(row["input_payload"])
+            )
+            return BusinessStatusV2.model_validate_json(
+                json.dumps(
+                    dict(
+                        request_id=str(row["request_id"]),
+                        job_id=str(row["id"]),
+                        organization_id=str(row["organization_id"]),
+                        case_id=str(row["case_id"]),
+                        envelope_fingerprint=fingerprint(request),
+                        state=row["state"],
+                        result=row["result"],
+                        terminal_error=row["terminal_error"],
+                    )
+                )
+            )
+
+    def ready(self):
+        with self.tx() as c:
+            if c.scalar(
+                text("SELECT version_num FROM workflow.alembic_version")
+            ) not in {"wf_0002", "wf_0003"}:
                 return False
             c.execute(text("SELECT * FROM workflow.jobs LIMIT 0"))
             return bool(

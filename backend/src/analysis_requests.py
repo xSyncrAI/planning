@@ -181,6 +181,9 @@ def execution(c, p, batch, submission):
         count(*) FILTER(WHERE j.state='completed') AS completed,
         count(*) FILTER(WHERE cs.active_request_id IS DISTINCT FROM r.id) AS superseded,
         count(*) FILTER(WHERE j.disposition='stored_unpromoted' AND cs.active_request_id=r.id AND cs.version=r.expected_case_version AND cs.rejected_at IS NULL) AS outcome_pending,
+        count(*) FILTER(WHERE j.disposition='accepted') AS accepted,
+        count(*) FILTER(WHERE j.disposition='historical') AS historical,
+        count(*) FILTER(WHERE j.disposition='invalid') AS invalid,
         app.sync_ready() AS sync_available
         FROM app.analysis_submission_requests m
         JOIN app.analysis_requests r ON r.organization_id=m.organization_id AND r.id=m.request_id

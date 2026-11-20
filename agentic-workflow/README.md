@@ -636,9 +636,11 @@ readiness. Neither uses live provider credentials. Full service checks remain
 
 ## Application business transport (039)
 
-Authenticated `/internal/v1/business-capability` publishes the independently
-versioned `durable-business-v1` boundary. `/internal/v1/business-runs` and its
-request-status path currently report `business_pipeline_unavailable` without
-enqueue or skeleton substitution: 050 installs the real 046–049 executor.
-The existing durable skeleton and diagnostic endpoints remain compatible.
-See [source mapping, limits, result authority and verification](../backend/SYNC.md).
+The configured real executor uses `durable-business-v2` / `application-source-v2`.
+See [integrated pipeline mapping, limits and invocation](PIPELINE.md). Explicitly
+upgrade workflow history to `wf_0003` and set
+`SYNCRAI_WORKFLOW_BUSINESS_ENABLED=true` on API and worker. Capability requires a
+fresh business-capable heartbeat; disabled or incompatible execution fails safely.
+Retained v1 envelopes and old contract releases remain unchanged and cannot become
+skeleton jobs or accepted outcomes. The original diagnostic/skeleton routes stay
+independent. Compose enables the real executor without provider credentials.

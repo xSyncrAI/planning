@@ -32,9 +32,9 @@ be smaller than 038 publication capacity. No evidence is silently dropped or
 shared demand split to fit. Capacity errors retain the original request.
 
 The workflow exposes authenticated `/internal/v1/business-capability` and
-`/internal/v1/business-runs` contracts. **050 has not installed the business
-executor:** capability is explicitly unavailable and requests fail safely with
-`business_pipeline_unavailable`. Existing `/internal/v1/runs` skeleton and
+`/internal/v1/business-runs` contracts. Before the explicit 050 upgrades or with business execution disabled, capability
+is unavailable and requests fail safely with `business_pipeline_unavailable`.
+The integrated v2 path is described below. Existing `/internal/v1/runs` skeleton and
 synchronous diagnostics remain independent. A contract peer used by verification
 is synthetic infrastructure evidence, not real reconciliation.
 
@@ -99,3 +99,44 @@ worker/peer restart, browser-close independence, mixed terminal states and corru
 output rejection. Synthetic desktop/mobile evidence is under
 [`tasks/evidence/xSyncrAI-039`](../tasks/evidence/xSyncrAI-039/). The peer target is
 absent from ordinary Compose and cannot authorize business outcomes.
+
+## Integrated business execution and promotion (050)
+
+With the explicit `app_0017`/`app_0018` and `wf_0003` upgrades, new unfrozen
+requests use `durable-business-v2` / `application-source-v2`. The real
+[046–049 executor](../agentic-workflow/PIPELINE.md) runs automatically in configured
+Compose; no contract peer or skeleton result can establish an accepted outcome.
+Existing frozen v1 envelopes and transport results retain their bytes and stay
+ineligible for promotion. Explicit owner rerun creates a fresh logical request.
+
+The application independently checks complete required-check coverage, input and
+policy identities, source/correction authority, acyclic provenance, participants
+and deterministic sentences before storage or promotion. Empty or partial
+all-pass lists are invalid. Valid complete blocked findings become awaiting_review;
+only current evidence and every required passing gate permit auto_cleared.
+Neither result grants payment authority. The supported variant uses no provider;
+model/prompt versions are explicitly null, with actual stage/renderer versions.
+
+A separate bounded loop in sync recovers stored results awaiting promotion even
+when no HTTP deliveries remain. Promotion claims have independently renewed leases
+and every transition checks current ownership after locks. Narrow helpers recheck
+organization, batch, case/input/context versions, selected policy, security
+validation, active request and decisions, then commit accepted result/checks,
+shared participation, issues, citations, explanations, case outcome and history
+atomically. Shared checks use snapshot/rule/type/subject identity; case projections
+use request-specific identities without multiplying the canonical shared finding.
+Late output remains historical. Failed unchanged reruns preserve prior accepted
+outcomes and freshness. Sync still cannot call the old generic outcome helper or
+write case outcomes directly.
+
+Accepted explanations are available through the scoped case `explanation` page;
+long sentences use bounded text fragments. Queue types derive from actual rule
+codes. Existing case/evidence access controls still govern source navigation.
+Execution metadata distinguishes completed, outcome-pending, accepted, historical
+and invalid results. Browser closure does not interrupt any worker.
+
+Runtime startup never migrates or installs policy. Stop/fence consumers to disable
+activation; retain populated history and use forward repair. Do not downgrade a
+populated target. `backend/.venv/bin/python -m database.verify_business_pipeline`
+uses disposable PostgreSQL and real loopback API/worker processes; the scoped
+Compose/browser harness separately verifies actual upload/security/normalization.

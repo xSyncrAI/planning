@@ -321,7 +321,7 @@ def lifecycle(cluster, temp):
 
     profile = Path(temp) / ".env.database-profile.json"
     target.save(profile)
-    for folder, head in [("backend", "app_0002"), ("agentic-workflow", "wf_0002")]:
+    for folder, head in [("backend", "app_0002"), ("agentic-workflow", "wf_0003")]:
         for goal in ["db-current", "db-upgrade"]:
             command_run = subprocess.run(
                 ["make", goal, "DB_CONFIG=" + str(profile)],

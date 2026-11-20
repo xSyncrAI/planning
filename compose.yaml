@@ -48,6 +48,7 @@ services:
     build: ./agentic-workflow
     environment:
       SYNCRAI_WORKFLOW_DURABLE_ENABLED: "true"
+      SYNCRAI_WORKFLOW_BUSINESS_ENABLED: "true"
       SYNCRAI_WORKFLOW_DATABASE_FILE: /run/secrets/workflow_runtime
       SYNCRAI_WORKFLOW_SERVICE_SECRET_FILE: /run/secrets/workflow_service
     secrets:
@@ -85,6 +86,7 @@ services:
     stop_grace_period: 10s
     environment:
       SYNCRAI_WORKFLOW_DURABLE_ENABLED: "true"
+      SYNCRAI_WORKFLOW_BUSINESS_ENABLED: "true"
       SYNCRAI_WORKFLOW_DATABASE_FILE: /run/secrets/workflow_runtime
     secrets:
       - workflow_runtime

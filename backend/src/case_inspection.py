@@ -18,11 +18,29 @@ from src.contracts.foundation import CaseState
 
 # Only persisted rule categories/codes determine queue type, never model prose.
 TYPES = {
-    "price": ("price", "price_mismatch"),
-    "quantity": ("quantity", "quantity_mismatch", "receipt_coverage"),
-    "missing": ("missing_po", "missing_evidence", "required_evidence"),
+    "price": ("price", "price_mismatch", "unit_price_vs_po"),
+    "quantity": (
+        "quantity",
+        "quantity_mismatch",
+        "receipt_coverage",
+        "po_quantity_ceiling",
+    ),
+    "missing": (
+        "missing_po",
+        "missing_evidence",
+        "required_evidence",
+        "po_link",
+        "po_line_link",
+        "supplier_identity",
+        "required_fields",
+    ),
     "duplicate": ("duplicate", "possible_duplicate"),
-    "extraction": ("extraction", "field_validation"),
+    "extraction": (
+        "extraction",
+        "field_validation",
+        "input_validation",
+        "record_structure",
+    ),
     "unsupported": ("unsupported",),
     "processing": ("processing",),
 }
@@ -36,14 +54,21 @@ FROM app.case_decisions d WHERE d.organization_id=c.organization_id AND
 d.case_id=c.id ORDER BY d.created_at DESC,d.id DESC LIMIT 1) d ON true"""
 FIELDS = """c.id,c.organization_id,c.batch_id,c.source_record_id,c.created_at,
  c.business_pack_id,c.pack_version,c.input_revision,c.version,c.processing,
- c.last_accepted_outcome,c.rejected_at,c.accepted_is_stale,c.accepted_result_id,
+ c.last_accepted_outcome,c.rejected_at,(NOT app.business_current(c.organization_id,c.id)) AS accepted_is_stale,c.accepted_result_id,
  r.id AS revision_id,r.invoice_number,r.supplier_id,r.supplier_name,r.po_number,
  r.invoice_total::text,r.currency,r.invoice_date,r.remit_to_address,
  r.tax::text,r.shipping::text,r.discount::text,s.document_id,
  a.request_id,a.disposition,a.model_version,a.prompt_version,a.graph_version,
- d.kind AS last_decision"""
+ d.kind AS last_decision,
+ (SELECT CASE WHEN count(*)>0 AND bool_and(x.execution_state='completed'
+ AND x.result IN ('pass','fail') AND coalesce(x.compared_values->>'price_variance','') ~ '^-?[0-9]+([.][0-9]+)?$')
+ THEN sum(CASE WHEN coalesce(x.compared_values->>'price_variance','') ~ '^-?[0-9]+([.][0-9]+)?$' THEN (x.compared_values->>'price_variance')::numeric END)::text ELSE NULL END
+ FROM app.check_results x WHERE x.organization_id=c.organization_id AND x.result_id=c.accepted_result_id
+ AND x.check_type='unit_price_vs_po' AND NOT EXISTS(SELECT 1 FROM app.check_results other
+ WHERE other.organization_id=c.organization_id AND other.result_id=c.accepted_result_id
+ AND other.check_type<>'unit_price_vs_po' AND other.result IS DISTINCT FROM 'pass')) AS computed_price_discrepancy"""
 OUTCOME = """CASE WHEN c.rejected_at IS NOT NULL THEN 'rejected'  WHEN
-c.accepted_result_id IS NULL THEN 'pending'  WHEN c.accepted_is_stale THEN
+c.accepted_result_id IS NULL THEN 'pending'  WHEN (NOT app.business_current(c.organization_id,c.id)) THEN
 'stale'  WHEN c.last_accepted_outcome='awaiting_review' AND
 d.kind='request_more' THEN 'awaiting_information'  ELSE
 c.last_accepted_outcome END"""
@@ -54,12 +79,12 @@ i.category FROM app.issue_observations o JOIN app.issues i ON
 i.organization_id=o.organization_id AND i.id=o.issue_id  WHERE
 o.organization_id=x.organization_id AND o.check_result_id=x.id ORDER BY i.id
 LIMIT 1) AS issue_category  FROM app.check_results x WHERE
-x.organization_id=:org AND x.case_id=:case AND x.result_id=:result  UNION
+x.organization_id=:org AND x.case_id=:case AND x.result_id=:result AND coalesce(x.scope,'')<>'po_line_projection' UNION
 ALL  SELECT
 x.id,NULL::uuid,true,x.check_type,x.execution_state,x.result,x.reason_code,NULL::text
 FROM app.po_line_check_results x JOIN app.analysis_requests req ON
 req.organization_id=x.organization_id AND
-req.snapshot_analysis_id=x.snapshot_analysis_id AND req.id=:request  WHERE
+(req.snapshot_analysis_id=x.snapshot_analysis_id OR EXISTS(SELECT 1 FROM app.business_shared_analyses bs WHERE bs.organization_id=x.organization_id AND bs.check_id=x.id AND bs.snapshot_analysis_id=req.snapshot_analysis_id)) AND req.id=:request  WHERE
 x.organization_id=:org AND EXISTS(SELECT 1 FROM app.check_participations p
 WHERE p.organization_id=x.organization_id AND p.shared_check_id=x.id AND
 p.case_id=:case)"""
@@ -196,8 +221,10 @@ def project(row):
         result["status"] == "awaiting_review" and row["last_decision"] == "request_more"
     ):
         result["status"] = "awaiting_information"
+    # Only supported price observations are summed. Shared quantity and other
+    # overlapping/unknown issues do not become a fabricated combined exposure.
     result["discrepancy"] = (
-        None  # No rule execution or inferred loss at the read boundary.
+        row.get("computed_price_discrepancy") if not row["accepted_is_stale"] else None
     )
     return result
 
@@ -274,7 +301,7 @@ ILIKE :q OR r.po_number ILIKE :q)"""
             if q["type"] == "processing"
             else "t.execution_state='completed' AND t.result IN ('fail','unable_to_evaluate')"
         )
-        where += f" AND NOT c.accepted_is_stale AND EXISTS(SELECT 1 FROM ({checks}) t WHERE ({execution}) AND ({' OR '.join(predicates)} OR {special}))"
+        where += f" AND NOT (NOT app.business_current(c.organization_id,c.id)) AND EXISTS(SELECT 1 FROM ({checks}) t WHERE ({execution}) AND ({' OR '.join(predicates)} OR {special}))"
     if after is not None:
         try:
             if len(after) != 2:
@@ -351,7 +378,7 @@ d.id=x.decision_id WHERE x.organization_id=:org AND x.case_id=:case"""
 app.check_participations x JOIN app.po_line_check_results sc ON
 sc.organization_id=x.organization_id AND sc.id=x.shared_check_id JOIN
 app.analysis_requests req ON req.organization_id=sc.organization_id AND
-req.snapshot_analysis_id=sc.snapshot_analysis_id AND req.id=:request WHERE
+(req.snapshot_analysis_id=sc.snapshot_analysis_id OR EXISTS(SELECT 1 FROM app.business_shared_analyses bs WHERE bs.organization_id=sc.organization_id AND bs.check_id=sc.id AND bs.snapshot_analysis_id=req.snapshot_analysis_id)) AND req.id=:request WHERE
 x.organization_id=:org AND x.case_id=:case"""
     elif kind == "citations":
         sql = """SELECT
@@ -368,7 +395,7 @@ OR EXISTS(SELECT 1 FROM app.check_participations cp JOIN
 app.po_line_check_results sc ON sc.organization_id=cp.organization_id AND
 sc.id=cp.shared_check_id JOIN app.analysis_requests req ON
 req.organization_id=sc.organization_id AND
-req.snapshot_analysis_id=sc.snapshot_analysis_id WHERE
+(req.snapshot_analysis_id=sc.snapshot_analysis_id OR EXISTS(SELECT 1 FROM app.business_shared_analyses bs WHERE bs.organization_id=sc.organization_id AND bs.check_id=sc.id AND bs.snapshot_analysis_id=req.snapshot_analysis_id)) WHERE
 cp.organization_id=x.organization_id AND cp.case_id=:case AND
 cp.shared_check_id=x.shared_check_id AND req.id=:request))"""
     elif kind == "evidence":
@@ -558,7 +585,7 @@ organization_id=:org AND case_id=:case AND id=:id AND result_id=:result"""
     elif kind == "shared":
         sql = """SELECT x.compared_values::text AS value FROM app.po_line_check_results x
 JOIN app.analysis_requests req ON req.organization_id=x.organization_id AND
-req.snapshot_analysis_id=x.snapshot_analysis_id AND req.id=:request WHERE
+(req.snapshot_analysis_id=x.snapshot_analysis_id OR EXISTS(SELECT 1 FROM app.business_shared_analyses bs WHERE bs.organization_id=x.organization_id AND bs.check_id=x.id AND bs.snapshot_analysis_id=req.snapshot_analysis_id)) AND req.id=:request WHERE
 x.organization_id=:org AND x.id=:id AND EXISTS(SELECT 1 FROM
 app.check_participations p WHERE p.organization_id=x.organization_id AND
 p.case_id=:case AND p.shared_check_id=x.id)"""
@@ -566,6 +593,12 @@ p.case_id=:case AND p.shared_check_id=x.id)"""
     elif kind == "decisions":
         sql = """SELECT rationale AS value FROM app.case_decisions WHERE organization_id=:org
 AND case_id=:case AND id=:id"""
+        encoding = "text"
+    elif kind == "explanations":
+        sql = """SELECT f->>'sentence' AS value FROM app.business_explanations e,
+jsonb_array_elements(e.payload->'findings') f WHERE e.organization_id=:org
+AND e.case_id=:case AND e.result_id=:result AND f->>'check_id'=CAST(:id AS text)
+AND e.payload->'case_findings' ? (f->>'check_id')"""
         encoding = "text"
     elif kind == "citations":
         # Reuse the exact authorized citation relation without an unbounded list.
@@ -582,7 +615,7 @@ ck.case_id=:case AND ck.result_id=:result) OR EXISTS(SELECT 1 FROM
 app.check_participations cp JOIN app.po_line_check_results sc ON
 sc.organization_id=cp.organization_id AND sc.id=cp.shared_check_id JOIN
 app.analysis_requests req ON req.organization_id=sc.organization_id AND
-req.snapshot_analysis_id=sc.snapshot_analysis_id WHERE
+(req.snapshot_analysis_id=sc.snapshot_analysis_id OR EXISTS(SELECT 1 FROM app.business_shared_analyses bs WHERE bs.organization_id=sc.organization_id AND bs.check_id=sc.id AND bs.snapshot_analysis_id=req.snapshot_analysis_id)) WHERE
 cp.organization_id=x.organization_id AND cp.case_id=:case AND
 cp.shared_check_id=x.shared_check_id AND req.id=:request))"""
         encoding = "text"

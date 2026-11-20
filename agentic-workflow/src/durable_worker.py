@@ -9,6 +9,20 @@ import time
 from uuid import uuid4
 
 from src.config import Settings
+from src.contracts.business_transport import (
+    MAX_INPUT as BUSINESS_MAX_INPUT,
+)
+from src.contracts.business_transport import (
+    MAX_OUTPUT as BUSINESS_MAX_OUTPUT,
+)
+from src.contracts.business_transport import (
+    canonical,
+)
+from src.contracts.business_v2 import (
+    BusinessChildSuccessV2,
+    BusinessSubmissionV2,
+    validate_business_identity,
+)
 from src.contracts.durable import (
     MAX_INPUT,
     MAX_OUTPUT,
@@ -24,9 +38,16 @@ from src.workflows.business import validate_result
 
 class Worker:
     def __init__(
-        self, store, *, command=None, heartbeat_seconds=20, deadline_seconds=180
+        self,
+        store,
+        *,
+        command=None,
+        heartbeat_seconds=20,
+        deadline_seconds=180,
+        business_enabled=False,
     ):
         self.store = store
+        self.business_enabled = business_enabled
         self.id = uuid4()
         self.stopping = asyncio.Event()
         self.command = command or [sys.executable, "-I", "-m", "src.durable_child"]
@@ -49,12 +70,57 @@ class Worker:
     async def db(self, method, *args, **kw):
         return await asyncio.to_thread(method, *args, **kw)
 
+    async def verify_business(self, request, result, job, started, stop):
+        from src.workflows.business_budget import Budget, ProcessingFailure
+        from src.workflows.business_pipeline import BusinessPipeline
+
+        budget = Budget()
+        budget.deadline = started + self.deadline_seconds
+        verification = asyncio.create_task(
+            BusinessPipeline().run(request, budget=budget)
+        )
+        try:
+            while not verification.done():
+                remaining = self.deadline_seconds - (time.monotonic() - started)
+                if remaining <= 0:
+                    raise ValueError("business_verification_deadline")
+                done, _ = await asyncio.wait(
+                    (verification, stop),
+                    timeout=min(self.heartbeat_seconds, remaining),
+                    return_when=asyncio.FIRST_COMPLETED,
+                )
+                if stop in done:
+                    return False
+                await self.heartbeat()
+                if not await self.db(
+                    self.store.fenced,
+                    "renew",
+                    job,
+                    progress=json.dumps({"stage": "validating"}),
+                ):
+                    return False
+            if await verification != result:
+                raise ValueError("business_child_fact_mismatch")
+            return True
+        except ProcessingFailure as exc:
+            raise ValueError("business_verification_failed") from exc
+        finally:
+            verification.cancel()
+            await asyncio.gather(verification, return_exceptions=True)
+
     async def execute(self, job):
         started = time.monotonic()
+        business = (
+            job["input_payload"].get("transport_version") == "durable-business-v2"
+        )
+        input_limit = BUSINESS_MAX_INPUT if business else MAX_INPUT
+        output_limit = BUSINESS_MAX_OUTPUT if business else MAX_OUTPUT
         try:
-            request = RunSubmission.model_validate_json(
-                json.dumps(job["input_payload"])
-            )
+            if business and not self.business_enabled:
+                raise ValueError("business_executor_disabled")
+            request = (
+                BusinessSubmissionV2 if business else RunSubmission
+            ).model_validate_json(json.dumps(job["input_payload"]))
         except (ValueError, TypeError):
             await self.db(
                 self.store.fenced,
@@ -64,8 +130,8 @@ class Worker:
                 retryable=False,
             )
             return
-        raw = request.canonical().encode()
-        if len(raw) > MAX_INPUT:
+        raw = (canonical(request) if business else request.canonical()).encode()
+        if len(raw) > input_limit:
             await self.db(
                 self.store.fenced,
                 "fail",
@@ -102,7 +168,7 @@ class Worker:
             await child.stdin.drain()
             child.stdin.close()
             stdout, stderr = await asyncio.gather(
-                bounded(child.stdout, MAX_OUTPUT), bounded(child.stderr, 16384)
+                bounded(child.stdout, output_limit + 1024), bounded(child.stderr, 16384)
             )
             await child.wait()
             if stderr or child.returncode:
@@ -135,7 +201,7 @@ class Worker:
                     return
                 if task in done:
                     break
-                await self.db(self.store.heartbeat, self.id)
+                await self.heartbeat()
                 if not await self.db(
                     self.store.fenced,
                     "renew",
@@ -148,13 +214,26 @@ class Worker:
                     output = task.result()
                     data = json.loads(output)
                     if data.get("kind") == "completed":
-                        response = ChildSuccess.model_validate_json(output)
-                        result = validate_result(response.result, request.input)
+                        if business:
+                            response = BusinessChildSuccessV2.model_validate_json(
+                                output
+                            )
+                            result = validate_business_identity(
+                                response.result, request
+                            )
+                            if not await self.verify_business(
+                                request, result, job, started, stop
+                            ):
+                                return
+                        else:
+                            response = ChildSuccess.model_validate_json(output)
+                            result = validate_result(response.result, request.input)
                         if time.monotonic() - started >= self.deadline_seconds:
                             failure = "deadline_exhausted"
                         else:
                             obs = Observations(
-                                complete=True, attempts=result.execution.attempts
+                                complete=True,
+                                attempts=() if business else result.execution.attempts,
                             )
                             if await self.db(
                                 self.store.fenced,
@@ -211,8 +290,12 @@ class Worker:
     async def run(self):
         while not self.stopping.is_set():
             try:
-                await self.db(self.store.heartbeat, self.id)
-                job = await self.db(self.store.claim)
+                await self.heartbeat()
+                job = await self.db(
+                    self.store.business_claim
+                    if self.business_enabled
+                    else self.store.claim
+                )
                 if job is not None and not self.stopping.is_set():
                     await self.execute(job)
             except Exception:
@@ -223,6 +306,14 @@ class Worker:
             except TimeoutError:
                 pass
 
+    async def heartbeat(self):
+        await self.db(
+            self.store.business_heartbeat
+            if self.business_enabled
+            else self.store.heartbeat,
+            self.id,
+        )
+
 
 def main():
     store = None
@@ -231,7 +322,7 @@ def main():
         if not settings.durable_enabled:
             raise ValueError
         store = DurableStore(database_file(settings.database_file))
-        worker = Worker(store)
+        worker = Worker(store, business_enabled=settings.business_enabled)
 
         async def run():
             loop = asyncio.get_running_loop()

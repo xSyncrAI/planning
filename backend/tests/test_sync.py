@@ -188,7 +188,7 @@ def test_renewal_runs_during_http_and_lost_ownership_cancels_publication(monkeyp
             return True
 
     store = LeaseStore()
-    monkeypatch.setattr(sync_worker, "hydrate", lambda *args: Envelope())
+    monkeypatch.setattr(sync_worker, "hydrate", lambda *args, **kwargs: Envelope())
     cancelled = []
 
     async def slow_exchange(self, job, envelope):
@@ -221,7 +221,7 @@ def test_stopping_worker_cancels_outstanding_http(monkeypatch):
         def owned(self, fn, job, **kwargs):
             return {} if fn == "sync_sources" else True
 
-    monkeypatch.setattr(sync_worker, "hydrate", lambda *args: Envelope())
+    monkeypatch.setattr(sync_worker, "hydrate", lambda *args, **kwargs: Envelope())
     started = asyncio.Event()
     cancelled = []
 

@@ -34,6 +34,10 @@ class SyncStore:
             "sync_import",
             "sync_heartbeat",
             "sync_ready",
+            "business_claim",
+            "business_renew",
+            "business_fail",
+            "business_promote",
         }
         if function not in allowed:
             raise ValueError("Unsupported sync operation")
