@@ -37,7 +37,7 @@ Hao supplied an independent review of exact head `30b3873f6841a4c69eac7cb802b1aa
 
 As reported by the reviewer: fresh npm ci; 186 tests and 3 contract checks, typecheck/lint/build and the 5-failure/7-control base run were reproduced. Eleven of twelve deliberate mutations were caught; deleting the closure consequence survived. Scratch headless Chrome at 1440px and 390px showed no overflow, clean long-filename wrapping and visible dialog actions. This was not native Safari or real-device verification. Their PostgreSQL reproduction was not rerun, and no GitHub posting or retained-demo deployment was performed. These are supplied review results, not checks independently rerun here.
 
-The current revision addresses the disclosed copy/coverage/test/accessibility issues; its new implementation still requires focused independent re-review. In particular, unfinished-state disclosure mitigates the surprise but does not close the early-finalization/recovery limitation.
+The revision addresses the disclosed copy/coverage/test/accessibility issues; its subsequent focused independent re-review is recorded below. Unfinished-state disclosure mitigates the surprise but does not close the early-finalization/recovery limitation.
 
 ## Verification of current revision
 
@@ -54,5 +54,28 @@ The original 30b3873 candidate had 12 new tests and a 5-failure/7-control base c
 
 ## Review and operational limits
 
-No updated native desktop/390px visual pass or screenshot is claimed for the current revision. The longer mixed-state dialog should be checked again on a narrow viewport. The retained Mac demo was not rebuilt. File-picker acceptance scripts and real Finder were not rerun; existing component/session regressions pass in the full suite. No provider call, retained database change, merge or archive occurred. The underlying removal/recovery policy remains open; do not mark it closed because the UI explains it.
+Updated scratch headless-Chrome checks at desktop/390px are reported in the re-review below; native Safari, real devices and actual screen-reader behavior remain unverified. The retained Mac demo was not rebuilt. File-picker acceptance scripts and real Finder were not rerun; existing component/session regressions pass in the full suite. The review activities made no provider call or retained database change. The underlying removal/recovery policy remains open; do not mark it closed because the UI explains it.
 
+
+## Independent re-review and landing decision — November 20, 2026
+
+Hao supplied a focused independent re-review of exact head `b13f5cacad1a0f1b700ca50753b30a7e5a56ac75`: **all five earlier findings are closed; no new merge-blocking defect was found; ready to merge as a disclosure-only change**. The remaining low-severity items below are retained as follow-ups. This closeout freezes implementation and tests at that reviewed head; its additional commit changes records only.
+
+As independently reported, using an isolated clone and fresh npm ci:
+
+- Typecheck/lint, **190 frontend tests**, **3 contract checks** and production build pass. Dependencies are unchanged, and Workspace.tsx remains the only production file changed against base.
+- All 16 deliberate implementation breaks are caught, including either notice/closure sentence, deferred handling/labeling, polite status/aria-live, live polling and dialog data, security filtering and viewer suppression.
+- The polling test passes six isolated runs; the full suite also passes under artificial CPU load (23 seconds).
+- Scratch headless Chrome with a read-only mock API at 1440px and 390px, including seven mixed-state files and a long unbroken filename, has no page/dialog horizontal overflow. Names wrap; actions remain visible at 390×844, with bottom edge at 812px.
+- The reviewer's checkout/demo were untouched; scratch services stopped. No provider calls or GitHub posting/merge were performed by the reviewer. Screenshots remain in the reviewer-reported scratch location; they were not copied or independently inspected here.
+
+The accepted delivery boundary remains explicit: finalization does not wait for preparation, failed/deferred batches have no in-place recovery, and normalization-failed files cannot be excluded. No recovery or readiness-policy change is claimed. The supplied review evidence is recorded with attribution; this closeout does not claim to have rerun those checks.
+
+### Open low-severity follow-ups
+
+1. **Not-started polling gap.** A security-valid file without a normalization row is not counted by the inherited pending() polling predicate. The reviewer reproduced no additional batch read after 4.5 seconds as not-started changed to failed. Refresh status works; automatic waiting may stall. Follow-up: count safe/not-started files as unfinished or explicitly instruct manual refresh.
+2. **Polite live-region reliability.** Notices and their text mount together. A persistent status container may announce later changes more reliably. Actual screen-reader behavior was not tested; do not treat role/aria attributes alone as verified announcements.
+3. **Mobile disclosure visibility.** At 390px with mixed states, content scrolls (1125px inside a 664px area) while actions stay pinned. The dialog closure sentence can be below the fold, although it is also visible in the page section. Follow-up: keep the key consequence visible near confirmation while preserving readable file details.
+4. **Mixed-state wording.** The waiting suggestion remains visible alongside a known failed/deferred blocker. Follow-up: qualify waiting advice when another file already blocks the batch.
+
+These items do not alter the scope or readiness recommendation for this disclosure-only patch. Native Safari/real-device views, a real screen reader, the PostgreSQL/normalizer/deferred-PDF backend reproduction and Finder were not reverified in this re-review. No full 069 acceptance or retained demo deployment is claimed. GitHub [PR #13](https://github.com/xSyncrAI/planning/pull/13) records the eventual landing state.
