@@ -43,11 +43,16 @@
 - [x] 7.3 Verify the wrapper → container credential boundary with the unmodified wrapper and the real Docker daemon for `scripted`, `normalized`, `anthropic` and `openai`, plus refusals for a missing key and an unsupported model.
 - [x] 7.4 Rerun the root aggregate contract check and `make check` on the final tree; record the independent re-review outcome and the reviewer handoff.
 
+## 8. Review readiness on current main
+
+- [x] 8.1 Merge main `1cc7c14` into the branch, preserving the reviewed commits; resolve the backlog conflict from JSON (main plus story 070) and regenerate the Markdown.
+- [x] 8.2 Add 047 and 048 regression tests showing that legitimate OpenAI histories replay under the expanded verifier: one completion and five single-retry histories, with and without a correction, all mocked; mutation-check them.
+- [x] 8.3 On the combined tree, rerun `make check`, the root contract check, strict validation, the backlog check and the Linux/arm64 probes; confirm the implementation is unchanged since `2fd469a`.
+
 ## Workflow follow-up
 
-- Mike's confirmation of the provisional `extraction-v1` decision before merge.
-- Rebase or merge onto current main before landing (backlog-only conflicts at `1cc7c14`).
+- Mike's confirmation of the provisional `extraction-v1` decision, and his review of the expanded 047 replay validation, before merge.
 - Any live run needs a new owner decision with explicit request limits, retry limits, pricing assumptions and a spend estimate; the earlier USD 26 approval does not apply.
 - Sync and archive only after acceptance.
 - `linux/amd64` Linux verification has not been run (only `linux/arm64`).
-- Inherited OpenAI adapter follow-ups (design §8) need their own change. Optionally add a repo test for OpenAI replay histories under the expanded 047 check.
+- Inherited OpenAI adapter follow-ups (design §8) need their own change.

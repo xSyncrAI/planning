@@ -142,13 +142,15 @@ The credential-free Linux checks were then run against the real Docker daemon (`
 
 No implementation defect was found. One fact is recorded: SDK 2.10.0 sends the API key as `Authorization: Bearer`, not `x-api-key`. T1 already allows either header, and provider acceptance of that form is not established offline.
 
+
+The branch was then merged with main `1cc7c14`, with a backlog-only conflict resolved from JSON. Regression tests now pin that legitimate OpenAI results still replay under `attributed_provider()`. The combined tree passes `make check` (594), the root contract check and the Linux/arm64 probes. The implementation is unchanged since `2fd469a`.
 ## Risks / Trade-offs
 
 - [The provider rejects the transformed schema or its grammar] → Unverified by design. The first approved live run records the result; rejection is a permanent failure, not a retry.
 - [The input estimate is wrong for Claude] → Fail-closed post-hoc check, explicit "unverified estimate" wording, and the calibration step before acceptance.
 - [Adaptive thinking consumes the output cap] → `max_tokens` stop is a permanent `incomplete_provider_output`. The cap is configurable up to 8,192; observed usage is recorded in the first live run.
 - [Enum widening breaks a strict external reader] → None exists today (inventory above). Mike confirms before merge; HTTP publication later follows release rules.
-- [047 is In Review and this edits its replay verification] → Beyond the allowlist, `attributed_provider()` (§8, §9) now cross-checks field methods, attempts and records for OpenAI results too. It is test-covered for Anthropic. Legitimate OpenAI histories were checked offline only, with no repo test yet. Flagged for Mike in the [handoff](../../../tasks/evidence/xSyncrAI-070/mike-handoff.md).
+- [047 is In Review and this edits its replay verification] → Beyond the allowlist, `attributed_provider()` (§8, §9) now cross-checks field methods, attempts and records for OpenAI results too. It is test-covered for Anthropic, and for legitimate OpenAI histories (one completion and five single-retry histories, with and without a correction, in 047 and 048). Flagged for Mike in the [handoff](../../../tasks/evidence/xSyncrAI-070/mike-handoff.md).
 - [SDK environment side channels] → Explicit `api_key` / `base_url`; `ANTHROPIC_CUSTOM_HEADERS` refused; covered by T1.
 
 ## Migration Plan

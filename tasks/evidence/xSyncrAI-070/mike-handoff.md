@@ -1,6 +1,12 @@
 # xSyncrAI-070 — reviewer handoff for Mike
 
-**PR:** [#8 (draft)](https://github.com/xSyncrAI/planning/pull/8). **Implementation frozen at** `2fd469aa0ca9e06e090d2a16ef9b64418714774c`; later commits only add evidence and records. Owner: Hao Huynh. Your review is the merge gate.
+**PR:** [#8 (draft)](https://github.com/xSyncrAI/planning/pull/8).
+
+- **Implementation frozen at** `2fd469aa0ca9e06e090d2a16ef9b64418714774c`.
+- **Merged with main** `1cc7c140675562043d7edd9caaf17a1e1d47876f`, with a backlog-only conflict resolved from JSON.
+- **Tested tree:** `0bf9a1b7c6fa8710a2c8fa64d70e79f772de72e8`. Since `2fd469a`, later commits add only that merge, 24 regression tests, evidence and records.
+
+Owner: Hao Huynh. Your review is the merge gate.
 
 Two things need your decision or review.
 
@@ -50,8 +56,9 @@ Two things need your decision or review.
 
 **Effect on OpenAI.** Results that 047 accepted before but whose attempts, records or methods disagree are now rejected with `invalid_extraction_attribution`. Legitimate OpenAI results still replay.
 
-- Checked offline with your adapter over the OpenAI SDK mock transport, through 047 and 048: one completion, plus the server, rate-limit, connection, SDK-timeout and budget-deadline (`timeout`/`failed`) retry histories. See [`openai_replay_check.py`](openai_replay_check.py) and its [output](openai_replay_check.json).
-- That check is evidence only; **no repo test** covers OpenAI histories under the new check yet. Consider asking for one.
+- **Regression-tested.** Your unchanged adapter runs through the real OpenAI SDK over an httpx mock transport, through 047 and 048. The tests cover one completion, plus the server, rate-limit, connection, SDK-timeout and budget-deadline (`timeout`/`failed`) retry histories, each with and without a correction: 24 tests, `test_legitimate_openai_histories_{replay,reconcile}` in `tests/{matching,reconciliation}/test_extraction_attribution.py`.
+- A mutation check confirms the tests catch an over-strict OpenAI mapping.
+- These tests supersede the earlier [evidence script](openai_replay_check.py).
 
 **Not changed:** the OpenAI adapter (0-line diff vs main). Its inherited weaknesses (design §8: negative or boolean usage, and provider text copied into records) need their own change. The new checks don't sanitize OpenAI text.
 
@@ -59,10 +66,10 @@ Two things need your decision or review.
 
 | Check | Result |
 | --- | --- |
-| `make check` | 570 passed, format/lint clean, workflow contracts PASS |
+| `make check` on the combined tree (`0bf9a1b`, main `1cc7c14`) | 594 passed, format/lint clean, workflow contracts PASS |
 | Independent re-review of `2fd469a` | no new findings; 570 tests and the listed checks reproduced by the reviewer (root aggregate contracts not rerun by them) |
-| Root `scripts/contracts.py check` | PASS on the final tree |
-| Linux, rebuilt image `sha256:2dfe19e8…` (`linux/arm64`) | parser isolation, resource-limit and cleanup probes pass; 047/048/049 Linux probes pass; in-container SDK mock passes; wrapper credential boundary holds. See [Linux evidence](linux/README.md) |
-| Merge preview against current main `1cc7c14` | textual conflicts only in `docs/delivery/xSyncrAI-MVP1-Backlog.{json,md}` (story rows). Root contracts PASS and 570 tests pass on the previewed merge. Needs a rebase or merge before landing (not done) |
+| Root `scripts/contracts.py check` | PASS on the combined tree |
+| Linux, rebuilt image `sha256:2dfe19e8…` (`linux/arm64`) | at `2fd469a`: parser isolation, resource-limit and cleanup probes pass; 047/048/049 Linux probes pass; in-container SDK mock passes; wrapper credential boundary holds. The probes and the SDK mock were rerun on the combined tree and pass. See [Linux evidence](linux/README.md) |
+| Merge with main `1cc7c14` (`129661c`) | conflicts only in `docs/delivery/xSyncrAI-MVP1-Backlog.{json,md}`; resolved as main's JSON plus story 070, with the Markdown regenerated |
 
 **Not established:** provider acceptance of the schema or the `Authorization: Bearer` credential form, the accuracy of the input estimate, model quality, and `linux/amd64`. No live run was made or is authorized.

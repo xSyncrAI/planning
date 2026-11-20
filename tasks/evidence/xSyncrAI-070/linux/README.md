@@ -91,3 +91,7 @@ The argv never contains a key value, and the docker CLI receives keys only throu
 - Provider acceptance of the request, the schema, or the `Authorization: Bearer` credential form.
 - Model quality, latency or usage, and the accuracy of the input estimate.
 - Behavior on `linux/amd64`; only `linux/arm64` was run.
+
+## Addendum — combined tree (merge with main `1cc7c14`, tested at `0bf9a1b`)
+
+The image inputs (`src`, `pyproject.toml`, `poetry.lock`, the Dockerfile, `application.py`, the README) are unchanged since `2fd469a`, so the same image `sha256:2dfe19e8…` was reused. The four Linux probes and `anthropic_linux_probe.py` were rerun with the same flags: all exit 0, with no canary in the output ([`combined-tree-rerun.txt`](combined-tree-rerun.txt)). The rebuild and wrapper-boundary results above are from `2fd469a`.

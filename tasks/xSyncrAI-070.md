@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review — implementation frozen at `2fd469a`; independent re-review found no new findings; credential-free Linux verification done; awaiting Mike's review and `extraction-v1` confirmation |
+| Status | In Review — implementation frozen at `2fd469a`; merged with main `1cc7c14`; OpenAI replay regression tests added; Linux/arm64 verification done; awaiting Mike's review of the expanded 047 replay and his `extraction-v1` confirmation |
 | Owner | Hao Huynh |
 | Reviewer | Mike (required before merge, including the provisional `extraction-v1` decision) |
 | Dependencies | xSyncrAI-046 (Done), xSyncrAI-047 (In Review), xSyncrAI-048 (Done), xSyncrAI-049 (Done) |
@@ -174,6 +174,35 @@ Evidence: [`tasks/evidence/xSyncrAI-070/linux/`](evidence/xSyncrAI-070/linux/REA
 - **Main moved** to `1cc7c14` (xSyncrAI-038). A read-only merge preview conflicts only in `docs/delivery/xSyncrAI-MVP1-Backlog.{json,md}`. On the previewed merge, root contracts PASS and 570 tests pass. The branch is not rebased.
 
 Reviewer handoff: [mike-handoff.md](evidence/xSyncrAI-070/mike-handoff.md).
+
+## Merge with main and OpenAI replay regression tests — November 19, 2026
+
+**Tested tree:** commit `0bf9a1b7c6fa8710a2c8fa64d70e79f772de72e8`, which contains main `1cc7c140675562043d7edd9caaf17a1e1d47876f`. The record commit that follows changes only documentation and evidence.
+
+- **Merge** (`129661c`, a merge commit; the reviewed commits are preserved, not rebased).
+  - The only conflicts were the two backlog files, as previewed. No unexpected conflicts.
+  - **JSON resolution:** main's file with story 070 appended unchanged. It was the branch's only backlog change; main changed 033, 038, 039, 042, 050, 053 and 069 and did not add 070.
+  - **Markdown:** regenerated with `scripts/render_backlog.py` from main's Markdown. The branch's Markdown edits were generated sections only.
+  - **Auto-merged files:** the architecture document and the task index keep both sides.
+  - **What main brought into `agentic-workflow/`:** only contract release `8.1.0` and `contracts/CURRENT`, identical to main.
+- **Implementation unchanged.**
+  - `agentic-workflow/src`, `pyproject.toml`, `poetry.lock`, the Dockerfile and the README have no diff against `2fd469a`.
+  - `backend`, `frontend`, `database`, `localdev` and `scripts` have no diff against main.
+  - The only test change is the new tests below, plus two reworded module docstrings.
+- **Regression tests** (24 new). These turn the earlier [`openai_replay_check.py`](evidence/xSyncrAI-070/openai_replay_check.py) evidence into repo tests, which supersede it.
+  - The unchanged OpenAI adapter runs through the real OpenAI SDK over an httpx mock transport.
+  - Histories covered: a single completion, plus server, rate limit, connection, SDK timeout and budget-deadline (`timeout`/`failed`) retries.
+  - Each runs with and without a correction, through 047 (`test_legitimate_openai_histories_replay`) and 048 (`test_legitimate_openai_histories_reconcile`).
+  - Each test asserts methods, provider and every outcome/status pair before replay.
+  - **Mutation check** on `matching_evidence.py` (restored after each): OpenAI interrupted status `failed`→`cancelled` fails 4 tests; OpenAI dropped from `REAL_PROVIDERS` fails 24; `rate_limit` dropped from `TRANSIENT_OUTCOMES` fails 4.
+- **Checks on the combined tree:**
+  - `make check`: format and lint clean, **594 passed** (570 + 24), `PASS workflow contracts`;
+  - root `scripts/contracts.py check`: `PASS aggregate contracts` (temporary backend `.venv` symlink, removed);
+  - `openspec validate --strict`: valid;
+  - `render_backlog.py --check`: matches.
+- **Linux/arm64 on the combined tree** ([rerun](evidence/xSyncrAI-070/linux/combined-tree-rerun.txt)): the image inputs are unchanged, so the same image `sha256:2dfe19e8…` was reused. The extraction, 047, 048 and 049 probes and the in-container Anthropic SDK mock all exit 0, with no canary in the output. The full Linux evidence above (rebuild and wrapper boundary) is from `2fd469a`, with identical image inputs.
+
+**Still outstanding for Mike:** confirmation of `extraction-v1`, and review of the expanded 047 replay validation.
 
 ## Limitations
 
