@@ -468,7 +468,7 @@
       "type": "Story",
       "scope": "Core",
       "priority": "P0",
-      "status": "In Review",
+      "status": "Done",
       "assignee": "Hao Huynh",
       "estimate": "Unestimated",
       "depends_on": [
@@ -894,7 +894,7 @@
         "xSyncrAI-048",
         "xSyncrAI-049"
       ],
-      "acceptance_criteria": "Final result includes pack/rule/model/prompt versions; only current validated inputs and all required passing checks permit auto-clearance; no payment authority. Connect the durable worker to the delivered 046\u2013049 business pipeline and validate its application result mapping; skeleton/stub output cannot establish reconciliation outcomes.",
+      "acceptance_criteria": "Final result includes pack/rule/model/prompt versions; only current validated inputs and all required passing checks permit auto-clearance; no payment authority. Connect the durable worker to the delivered 046–049 business pipeline and validate its application result mapping; skeleton/stub output cannot establish reconciliation outcomes.",
       "demo_focus": "Top",
       "demo_order": 18
     },
@@ -1306,7 +1306,7 @@
         "xSyncrAI-042",
         "xSyncrAI-053"
       ],
-      "acceptance_criteria": "After the 20-task owner-prototype sequence, one documented local command verifies isolated real services with synthetic CSV invoice/reference inputs: owner upload, validation/normalization, finalization, browser Start analysis, initial case publication, durable dispatch through the real 046\u2013049 pipeline, idempotent result import, 050 outcome policy, API-backed queue/evidence navigation and overview counts/filter links. Retain original scoped evidence/audit/provenance, separate extraction/explanations/fallback, durable lease/recovery and versioned correction API checks. Test foreign/client/unclassified provenance denial, unsupported/deferred PDF rejection, retries, stale-result rejection after correction, worker/API interruption and cleanup. Reuse 060 while preserving its quick command; report stages/platform and fail nonzero on unexpected assertion or cleanup failure. No fabricated outcomes or runtime answer labels. Client intake, PDF extraction import, full review/decision workspace, evaluation UI and held-out evaluation remain deferred; clearance never authorizes payment.",
+      "acceptance_criteria": "After the 20-task owner-prototype sequence, one documented local command verifies isolated real services with synthetic CSV invoice/reference inputs: owner upload, validation/normalization, finalization, browser Start analysis, initial case publication, durable dispatch through the real 046–049 pipeline, idempotent result import, 050 outcome policy, API-backed queue/evidence navigation and overview counts/filter links. Retain original scoped evidence/audit/provenance, separate extraction/explanations/fallback, durable lease/recovery and versioned correction API checks. Test foreign/client/unclassified provenance denial, unsupported/deferred PDF rejection, retries, stale-result rejection after correction, worker/API interruption and cleanup. Reuse 060 while preserving its quick command; report stages/platform and fail nonzero on unexpected assertion or cleanup failure. No fabricated outcomes or runtime answer labels. Client intake, PDF extraction import, full review/decision workspace, evaluation UI and held-out evaluation remain deferred; clearance never authorizes payment.",
       "demo_focus": "Gate",
       "demo_order": 21
     },

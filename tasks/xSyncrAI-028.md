@@ -2,16 +2,16 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review — implementation and local checks complete; draft PR requires independent review |
+| Status | Done |
 | Owner | Hao Huynh |
 | Dependencies | 013, 022, 026: delivered on main, still In Review |
-| OpenSpec change | [create-owner-upload-requests](../openspec/changes/create-owner-upload-requests/proposal.md) |
+| OpenSpec change | [create-owner-upload-requests](../openspec/changes/archive/2026-11-19-create-owner-upload-requests/proposal.md) |
 | Pull request | [#9 (draft)](https://github.com/xSyncrAI/planning/pull/9) |
 | Base | main `53683770f5c3c647366ae1435a0282f69a7739cd` (backend implementation base `265a036`) |
 
 ## Delivered boundary
 
-Implements the existing [028 acceptance](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-028--create-owner-managed-client-upload-requests). See the [API guide](../backend/UPLOAD_REQUESTS.md) and [design](../openspec/changes/create-owner-upload-requests/design.md) for commands, security choices and explicit downstream boundaries.
+Implements the existing [028 acceptance](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-028--create-owner-managed-client-upload-requests). See the [API guide](../backend/UPLOAD_REQUESTS.md) and [design](../openspec/changes/archive/2026-11-19-create-owner-upload-requests/design.md) for commands, security choices and explicit downstream boundaries.
 
 Owner-only creation binds a distinct client/email/org/staging batch and creator,
 returns a 32-byte-random token once, and atomically persists only its digest,
@@ -50,7 +50,7 @@ implementation is included here.
 
 ## Review and limitations
 
-Independent implementation/security review remains required. No browser UI is
+Independent implementation/security review and fix re-review are complete; see the completion record below. No browser UI is
 part of this API story. Creation is non-idempotent and the raw token cannot be
 recovered after a lost response; delivery/reissue/revocation remain downstream.
 The broader shared database role remains a trusted backend capability; public
@@ -77,5 +77,27 @@ escaped validation as `AttributeError`, producing an uncorrelated HTTP 500.
   and lint clean, **492 passed, 1 skipped**, application contracts passed. Root
   aggregate contracts, strict OpenSpec and backlog consistency passed. Database
   migration/catalog and HTTP release 8.3.0 are unchanged. The native PostgreSQL server was stopped after the passing run.
-- This is the author's fix and verification; independent re-review remains
-  pending. No merge, archive, provider call or email send is performed.
+- The author verification above preceded the independent re-review recorded below.
+  No provider call or email was sent.
+
+## Reviewed completion and archive — November 19, 2026
+
+Hao supplied the independent full review of `ce0bcae` and focused re-review of
+`199df701d5e5555eea8942a300d793f7d8f9ce4a`. The sole P2 is closed; the fix
+introduced no new findings. The reviewer independently reproduced 46 HTTP tests
+and all 12 malformed-key cases against disposable PostgreSQL 18.6 Linux/aarch64
+Docker, including correlated/no-store errors, unchanged row counts, pagination,
+authorization, lifecycle and rollback checks. The focused re-review did not rerun
+the full 492-test suite, native Linux/amd64 checks or Compose integration.
+
+Hao authorized merge after this evidence. [PR #9](https://github.com/xSyncrAI/planning/pull/9)
+merged the reviewed head into main as `225609c235cc05d6316afb87d099c1b9c0962d9d`.
+The subsequent completion step synchronizes all four requirements into the
+maintained owner-upload-requests specification and preserves all eight completed
+OpenSpec tasks in the linked archive. No runtime source, migration, catalog or
+HTTP release is changed by archival.
+
+The scoped specification passes strict validation. Whole-spec normal validation
+passes; whole-spec strict validation reports an inherited long-requirement warning
+in unchanged `workspace-navigation`, which is outside 028. Other story statuses
+and their review/acceptance are unchanged.
