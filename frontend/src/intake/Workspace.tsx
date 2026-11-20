@@ -127,6 +127,10 @@ function BatchDetail({client,signal,writable,error,fail,recheck,batchId}:Common 
   const [excluded,setExcluded]=useState<string[]>([]);const [confirm,setConfirm]=useState(false)
   const finalAttempt=useRef<{key:string;good:string[];bad:string[]}|null>(null)
   const cancel=useRef<AbortController|null>(null);const failures=useRef(0); const serial=useRef(0)
+  useEffect(()=>selection.subscribe(()=>{
+    if(lock.current)return
+    const chosen=selection.read(batchId);setFiles(chosen);setFileError(selectable(chosen))
+  }),[selection,batchId])
   const load=useCallback(async()=>{const id=++serial.current;setLoading(true)
     try {const result=await client.inspect(batchId);if(!signal.aborted&&id===serial.current){setData(result);failures.current=0;return result}}catch(e){if(!signal.aborted&&id===serial.current){fail(e);failures.current=Math.min(failures.current+1,4)}}finally{if(!signal.aborted&&id===serial.current)setLoading(false)}
   },[client,batchId,signal,fail])
@@ -149,8 +153,8 @@ function BatchDetail({client,signal,writable,error,fail,recheck,batchId}:Common 
     if(lock.current)return
     const attempt=upload??{key:crypto.randomUUID(),files:[...files]}
     const issue=selectable(attempt.files);if(issue){setFileError(issue);return}
-    selection.clear()
-    lock.current=true;setBusy(true);setUpload(attempt);setProgress(null);setStage('Transferring files. Admission and validation are separate.');fail(null);cancel.current=new AbortController()
+    lock.current=true;selection.clear()
+    setBusy(true);setUpload(attempt);setProgress(null);setStage('Transferring files. Admission and validation are separate.');fail(null);cancel.current=new AbortController()
     try {await client.upload(batchId,attempt.key,attempt.files,setProgress,cancel.current.signal);if(!signal.aborted){setUpload(null);setFiles([]);setStage('Upload admitted. Follow the current security-validation status below.')}}
     catch(e){if(!signal.aborted){fail(e);setStage('Upload not confirmed. Inspect transfer history before retrying.');if(e instanceof IntakeError&&['intake_failed','batch_closed','idempotency_conflict'].includes(e.code))setStage('This attempt cannot be retried unchanged. Review history and start a new upload if appropriate.')}}
     finally{lock.current=false;if(!signal.aborted){setBusy(false);await load()}}
@@ -169,7 +173,7 @@ function BatchDetail({client,signal,writable,error,fail,recheck,batchId}:Common 
     {data&&<><Stack direction="row" sx={{gap:2,alignItems:"center",flexWrap:"wrap",mb:2}}><Chip label={data.finalization?'Intake finalized':data.state}/><Typography variant="caption" sx={{overflowWrap:'anywhere'}}>{data.id}</Typography><Button disabled={loading} onClick={()=>{fail(null);void load()}}>Refresh status</Button><Button component={Link} to={`/evidence?batch_id=${data.id}`}>Browse batch evidence</Button></Stack>
       {data.finalization&&<Alert severity="success" sx={{mb:3,overflowWrap:'anywhere'}}>Intake finalized at {new Date(data.finalization.created_at).toLocaleString()}. Receipt: {data.finalization.id}. Included: {data.finalization.included_document_ids.length}; excluded: {data.finalization.excluded_document_ids.length}. This does not indicate analysis, clearance or payment approval.</Alert>}
       {data.finalization&&<AnalysisStart batchId={batchId} signal={signal}/>}
-      {writable&&data.state==='staging'&&<Paper variant="outlined" sx={{p:3,mb:3}}><Typography variant="h2" sx={{mb:2}}>Add evidence</Typography><Box onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();select(Array.from(e.dataTransfer.files))}} sx={{border:'1px dashed #9aaea6',borderRadius:2,p:3,textAlign:'center',bgcolor:'#fafaf7'}}><UploadOutlined color="action"/><Typography sx={{mb:1}}>Drop documents here or choose files</Typography><Button variant="outlined" disabled={busy||!!upload} onClick={()=>fileInput.current?.click()}>Choose files</Button><input ref={fileInput} aria-label="Choose evidence files" tabIndex={-1} type="file" multiple accept=".pdf,.csv,.txt,.eml" disabled={busy||!!upload} onChange={e=>{select(Array.from(e.target.files??[]));e.target.value=''}} style={{position:'absolute',width:1,height:1,clipPath:'inset(50%)'}}/><Typography variant="caption" sx={{display:"block",mt:1}}>PDF, CSV, TXT or EML · 10 files · 10 MB each · 50 MB per request. Synthetic evidence only.</Typography></Box>
+      {writable&&data.state==='staging'&&<Paper variant="outlined" sx={{p:3,mb:3}}><Typography variant="h2" sx={{mb:2}}>Add evidence</Typography><Box onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();select(Array.from(e.dataTransfer.files))}} sx={{border:'1px dashed #9aaea6',borderRadius:2,p:3,textAlign:'center',bgcolor:'#fafaf7'}}><UploadOutlined color="action"/><Typography sx={{mb:1}}>Drop documents here or choose files</Typography><Button variant="outlined" disabled={busy||!!upload} onClick={()=>fileInput.current?.click()}>Choose files</Button><input ref={fileInput} aria-label="Choose evidence files" tabIndex={-1} type="file" multiple accept=".pdf,.csv,.txt,.eml" disabled={busy||!!upload} onClick={e=>selection.capturePicker(batchId,e.currentTarget)} style={{position:'absolute',width:1,height:1,clipPath:'inset(50%)'}}/><Typography variant="caption" sx={{display:"block",mt:1}}>PDF, CSV, TXT or EML · 10 files · 10 MB each · 50 MB per request. Synthetic evidence only.</Typography></Box>
         {files.map((f,i)=><Typography key={i} variant="body2" sx={{mt:1,overflowWrap:'anywhere'}}>{f.name} · {f.size.toLocaleString()} bytes</Typography>)}
         {fileError&&<Alert severity="error" sx={{mt:2}}>{fileError}</Alert>}
         {busy&&<Box sx={{mt:2}}><LinearProgress aria-label="File transfer progress" variant={progress===null?'indeterminate':'determinate'} value={progress??0}/><Typography variant="caption">{progress===null?'Operation in progress':`${progress}% bytes transferred; admission and validation may still be pending.`}</Typography></Box>}
