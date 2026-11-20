@@ -1,6 +1,6 @@
 # xSyncrAI HTTP contracts
 
-Story [008](../../tasks/xSyncrAI-008.md) publishes the HTTP foundation. The `CURRENT` pointer now names **8.3.0, the additive 028 owner upload-request candidate awaiting review**, following 039's 8.2.0 transport candidate. Release **2.0.0 was reviewed November 2, 2026 for its follow-up scope only** (see the follow-up section below); its immutable manifest keeps the original `candidate` state. Candidates 1.1.0 and 1.2.0 have no recorded review. The earlier foundation review is **1.0.1, reviewed November 1, 2026**. Its immutable manifest retains the original candidate publication state; review is recorded in the task archive. Version 1.0.0 remains immutable; 1.0.1 adds explicit valid Swagger response examples without changing wire shapes. It introduces no account, upload, case, analysis-job or decision endpoint. The live diagnostic stays synchronous and database/model independent.
+Story [008](../../tasks/xSyncrAI-008.md) publishes the HTTP foundation. The `CURRENT` pointer now names **9.2.1, the additive 042 summary/evaluation-availability candidate awaiting review**, following the merged 9.1.0 owner invitation and business pipeline contracts. Release **2.0.0 was reviewed November 2, 2026 for its follow-up scope only** (see the follow-up section below); its immutable manifest keeps the original `candidate` state. Candidates 1.1.0 and 1.2.0 have no recorded review. The earlier foundation review is **1.0.1, reviewed November 1, 2026**. Its immutable manifest retains the original candidate publication state; review is recorded in the task archive. Version 1.0.0 remains immutable; 1.0.1 adds explicit valid Swagger response examples without changing wire shapes. It introduces no account, upload, case, analysis-job or decision endpoint. The live diagnostic stays synchronous and database/model independent.
 
 ## Inspect the contracts
 
@@ -247,3 +247,8 @@ skeleton contracts remain unchanged. Independent consumer copies retain manifest
 provenance. The business capability returns unavailable until 050 installs its
 executor; schema publication is not evidence of business reconciliation. See
 [operation, exact limits and source/result mapping](../../backend/SYNC.md).
+
+
+## Summary and evaluation availability candidate 9.2.1 (042)
+
+Adds organization/batch aggregate reads and a separate authorized batch evaluation-availability response. Counts preserve current case-state semantics, explicit denominators, overlapping case-per-type attention counts and exact invoice values by currency with missingness coverage. Evaluation values and dataset/run metadata remain unavailable/null; no label grants or measured-result publication are included. See the [API guide and Overview handoff](../../backend/SUMMARY.md). Both consumers independently check executable summary examples. Candidate 9.2.0 is preserved; 9.2.1 corrects the empty-batch example's queue-filter scope without changing schemas. Publication does not approve this candidate or inherited releases.

@@ -48,6 +48,8 @@ limitations. Application dispatch/import and 046–049 orchestration remain sepa
 
 [Owner correction APIs](tasks/xSyncrAI-037.md) now preserve immutable field/evidence-link history, enforce expected-version retries and mark batch analyses stale after material edits. [Owner Start analysis](backend/ANALYSIS.md) now supplies initial case creation and immutable submission; result dispatch/import remains separate.
 
+[Organization and batch summary APIs](tasks/xSyncrAI-042.md) now supply authoritative state counts, queue-compatible attention counts and exact review invoice amounts by currency. Evaluation remains explicitly unavailable pending measured-result publication; Overview page integration remains story 053.
+
 The [HTML prototype](mocks/index.html) illustrates the intended experience; its uploads, codes, processing, and access controls are simulations. See [mock usage notes](mocks/README.md). Auto-clearance never authorizes payment.
 
 ## Run all three services for manual testing

@@ -367,6 +367,9 @@ def connected(
             )
             assert detail.status_code == 200, detail.text
             assert detail.json()["checks"]["items"], detail.json()
+            from database.verify_summary import connected_summary
+
+            connected_summary(client, principal.organization_id, batch)
             base = f"/api/v1/organizations/{principal.organization_id}/cases/{case}"
             explained = client.get(base + "/explanation?limit=1")
             assert explained.status_code == 200, explained.text
@@ -644,6 +647,9 @@ def promotion_races(
                 assert observed and serialized
         response = client.get(f"/api/v1/organizations/{org}/cases/{case}")
         assert response.json()["state"]["current_outcome"] is None
+        from database.verify_summary import connected_summary
+
+        connected_summary(client, org, batch)
         with cluster.admin() as c:
             c.execute(
                 "UPDATE app.organizations SET validation_enabled=true WHERE id=%s",
@@ -689,6 +695,7 @@ def promotion_races(
                 assert observed and serialized
         response = client.get(f"/api/v1/organizations/{org}/cases/{case}")
         assert response.json()["state"]["current_outcome"] is not None
+        connected_summary(client, org, batch)
     finally:
         store.close()
     store, job = pending("correction")

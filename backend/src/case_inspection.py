@@ -252,6 +252,35 @@ def get_case(c, p, case):
     return dict(row)
 
 
+def type_predicate(kind, params, prefix="t"):
+    """Canonical accepted-check filter shared by queue and summary reads."""
+    codes = TYPES[kind]
+    predicates = []
+    for i, code in enumerate(codes):
+        params[f"{prefix}{i}"] = code
+        predicates.append(f"(t.check_type=:{prefix}{i} OR t.reason_code=:{prefix}{i})")
+    special = (
+        "t.execution_state='processing_failed'"
+        if kind == "processing"
+        else "t.issue_category='input'"
+        if kind == "extraction"
+        else "t.issue_category='unsupported'"
+        if kind == "unsupported"
+        else "false"
+    )
+    checks = (
+        CHECKS.replace(":case", "c.id")
+        .replace(":result", "c.accepted_result_id")
+        .replace(":request", "a.request_id")
+    )
+    execution = (
+        "(t.result IN ('fail','unable_to_evaluate') OR t.execution_state='processing_failed')"
+        if kind == "processing"
+        else "t.execution_state='completed' AND t.result IN ('fail','unable_to_evaluate')"
+    )
+    return f"NOT (NOT app.business_current(c.organization_id,c.id)) AND EXISTS(SELECT 1 FROM ({checks}) t WHERE ({execution}) AND ({' OR '.join(predicates)} OR {special}))"
+
+
 def list_cases(request, c, p):
     limit, q = query(request, filters=True)
     filters = {k: v for k, v in q.items() if k not in ("cursor", "limit")}
@@ -276,32 +305,7 @@ def list_cases(request, c, p):
         where += """ AND (r.invoice_number ILIKE :q OR r.supplier_name ILIKE :q OR r.supplier_id
 ILIKE :q OR r.po_number ILIKE :q)"""
     if "type" in filters:
-        # Correlated accepted checks, including shared participation, without fan-out.
-        codes = TYPES[q["type"]]
-        predicates = []
-        for i, code in enumerate(codes):
-            params[f"t{i}"] = code
-            predicates.append(f"(t.check_type=:t{i} OR t.reason_code=:t{i})")
-        special = (
-            "t.execution_state='processing_failed'"
-            if q["type"] == "processing"
-            else "t.issue_category='input'"
-            if q["type"] == "extraction"
-            else "t.issue_category='unsupported'"
-            if q["type"] == "unsupported"
-            else "false"
-        )
-        checks = (
-            CHECKS.replace(":case", "c.id")
-            .replace(":result", "c.accepted_result_id")
-            .replace(":request", "a.request_id")
-        )
-        execution = (
-            "(t.result IN ('fail','unable_to_evaluate') OR t.execution_state='processing_failed')"
-            if q["type"] == "processing"
-            else "t.execution_state='completed' AND t.result IN ('fail','unable_to_evaluate')"
-        )
-        where += f" AND NOT (NOT app.business_current(c.organization_id,c.id)) AND EXISTS(SELECT 1 FROM ({checks}) t WHERE ({execution}) AND ({' OR '.join(predicates)} OR {special}))"
+        where += " AND " + type_predicate(q["type"], params)
     if after is not None:
         try:
             if len(after) != 2:

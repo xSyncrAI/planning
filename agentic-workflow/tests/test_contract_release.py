@@ -34,6 +34,9 @@ def relabel(tmp_path, version):
     if tuple(map(int, version.split("."))) < (7, 4, 0):
         manifest["artifacts"].pop("examples/case-corrections.json", None)
         (target / "examples/case-corrections.json").unlink(missing_ok=True)
+    if tuple(map(int, version.split("."))) < (9, 2, 0):
+        manifest["artifacts"].pop("examples/summary.json", None)
+        (target / "examples/summary.json").unlink(missing_ok=True)
     return target, manifest
 
 
@@ -91,4 +94,21 @@ def test_correction_examples_required_and_checked(tmp_path, monkeypatch):
     add_artifact(target, manifest, name, json.dumps(examples))
     save(target, manifest)
     with pytest.raises(ValueError, match="Correction wire example mismatch"):
+        check.main()
+
+
+def test_summary_examples_required_and_checked(tmp_path, monkeypatch):
+    monkeypatch.setattr(check, "SERVICE", tmp_path)
+    target, manifest = relabel(tmp_path, "9.2.0")
+    name = "examples/summary.json"
+    record = manifest["artifacts"].pop(name)
+    save(target, manifest)
+    with pytest.raises(ValueError, match="Incomplete workflow release manifest"):
+        check.main()
+    manifest["artifacts"][name] = record
+    examples = json.loads((target / name).read_text())
+    examples[0]["value"]["cases"]["total"] = "-1"
+    add_artifact(target, manifest, name, json.dumps(examples))
+    save(target, manifest)
+    with pytest.raises(ValueError, match="Summary wire example mismatch"):
         check.main()

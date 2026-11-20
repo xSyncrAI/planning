@@ -14,7 +14,7 @@ from database.manage import initialize
 from database.verify_validation import seed
 
 
-def fixtures(cluster, org, doc, count=5):
+def fixtures(cluster, org, doc, count=5, *, header_values=None):
     ids = []
     with cluster.admin() as c:
         batch, user = c.execute(
@@ -38,8 +38,14 @@ def fixtures(cluster, org, doc, count=5):
                 (case, org, batch, source),
             )
             c.execute(
-                "INSERT INTO app.case_revisions(id,organization_id,case_id,revision,invoice_number,supplier_id,supplier_name,po_number,invoice_total,currency) VALUES(%s,%s,%s,1,%s,'SUP-1','Synthetic supplier','PO-1',4200.01,'USD')",
-                (revision, org, case, f"INV-{i}"),
+                "INSERT INTO app.case_revisions(id,organization_id,case_id,revision,invoice_number,supplier_id,supplier_name,po_number,invoice_total,currency) VALUES(%s,%s,%s,1,%s,'SUP-1','Synthetic supplier','PO-1',%s,%s)",
+                (
+                    revision,
+                    org,
+                    case,
+                    f"INV-{i}",
+                    *(header_values[i] if header_values else ("4200.01", "USD")),
+                ),
             )
             c.execute(
                 "INSERT INTO app.case_lines(id,organization_id,case_id,source_row_id) VALUES(%s,%s,%s,%s)",
@@ -74,22 +80,25 @@ def fixtures(cluster, org, doc, count=5):
     return ids, batch, user
 
 
-def accepted(cluster, org, batch, f):
+def accepted(
+    cluster, org, batch, f, *, context_version=1, check_type="price", shared_failed=True
+):
     rule, snapshot, analysis, request, result, check, shared = [
         uuid4() for _ in range(7)
     ]
     shared = check  # UUIDs in independent check tables can legally collide.
     with cluster.admin() as c:
         c.execute(
-            "INSERT INTO app.rule_sets(id,organization_id,business_pack_id,pack_version,rule_version,definition) VALUES(%s,%s,'procure_to_pay','1','1','{}')",
-            (rule, org),
+            "INSERT INTO app.rule_sets(id,organization_id,business_pack_id,pack_version,rule_version,definition) VALUES(%s,%s,'procure_to_pay','1',%s,'{}')",
+            (rule, org, str(context_version)),
         )
         c.execute(
-            "INSERT INTO app.batch_snapshots(id,organization_id,batch_id,context_version,schema_version,composition,content_fingerprint) VALUES(%s,%s,%s,1,'1',%s,%s)",
+            "INSERT INTO app.batch_snapshots(id,organization_id,batch_id,context_version,schema_version,composition,content_fingerprint) VALUES(%s,%s,%s,%s,'1',%s,%s)",
             (
                 snapshot,
                 org,
                 batch,
+                context_version,
                 json.dumps(
                     dict(
                         registry=[],
@@ -120,12 +129,26 @@ def accepted(cluster, org, batch, f):
             (result, f["case"]),
         )
         c.execute(
-            'INSERT INTO app.check_results(id,organization_id,case_id,result_id,line_id,check_type,execution_state,result,reason_code,compared_values) VALUES(%s,%s,%s,%s,%s,\'price\',\'completed\',\'fail\',\'price_mismatch\',\'{"invoice":"105.00","po":"100.00","difference":"5.00"}\')',
-            (check, org, f["case"], result, f["line"]),
+            'INSERT INTO app.check_results(id,organization_id,case_id,result_id,line_id,check_type,execution_state,result,reason_code,compared_values) VALUES(%s,%s,%s,%s,%s,%s,\'completed\',\'fail\',%s,\'{"invoice":"105.00","po":"100.00","difference":"5.00"}\')',
+            (
+                check,
+                org,
+                f["case"],
+                result,
+                f["line"],
+                check_type,
+                "price_mismatch" if check_type == "price" else check_type,
+            ),
         )
         c.execute(
-            "INSERT INTO app.po_line_check_results(id,organization_id,snapshot_analysis_id,po_line_key,check_type,execution_state,result) VALUES(%s,%s,%s,'PO-1/1','receipt_coverage','processing_failed',NULL)",
-            (shared, org, analysis),
+            "INSERT INTO app.po_line_check_results(id,organization_id,snapshot_analysis_id,po_line_key,check_type,execution_state,result) VALUES(%s,%s,%s,'PO-1/1','receipt_coverage',%s,%s)",
+            (
+                shared,
+                org,
+                analysis,
+                "processing_failed" if shared_failed else "completed",
+                None if shared_failed else "fail",
+            ),
         )
         c.execute(
             "INSERT INTO app.check_participations(id,organization_id,shared_check_id,case_id,line_id,demand_class,quantity) VALUES(%s,%s,%s,%s,%s,'confirmed',40.125)",
@@ -138,8 +161,13 @@ def accepted(cluster, org, batch, f):
         supplier, record, link = [uuid4() for _ in range(3)]
         link = f["source"]  # Source and link identities have separate namespaces.
         c.execute(
-            "INSERT INTO app.source_records(id,organization_id,document_id,record_kind,source_record_id,schema_version) VALUES(%s,%s,%s,'supplier','SUP-1','1')",
-            (record, org, f["doc"]),
+            "INSERT INTO app.source_records(id,organization_id,document_id,record_kind,source_record_id,schema_version) VALUES(%s,%s,%s,'supplier',%s,'1')",
+            (
+                record,
+                org,
+                f["doc"],
+                "SUP-1" if context_version == 1 else f"SUP-1-{context_version}",
+            ),
         )
         c.execute(
             "INSERT INTO app.supplier_versions(id,organization_id,source_record_id,schema_version,supplier_id) VALUES(%s,%s,%s,'1','SUP-1')",

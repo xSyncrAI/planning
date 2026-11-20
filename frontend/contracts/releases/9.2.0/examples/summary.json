@@ -1,0 +1,612 @@
+[
+  {
+    "name": "empty-organization",
+    "component": "Summary",
+    "value": {
+      "scope": {
+        "organization_id": "00000000-0000-4000-8000-000000000001",
+        "batch_id": null,
+        "observed_at": "2026-11-20T00:00:00Z",
+        "counting_unit": "invoice_case"
+      },
+      "batches": {
+        "total": "0",
+        "denominator": "0",
+        "by_state": {
+          "staging": "0",
+          "ready": "0",
+          "analyzing": "0",
+          "failed": "0"
+        }
+      },
+      "cases": {
+        "total": "0",
+        "processing": {
+          "denominator": "0",
+          "not_started": "0",
+          "queued": "0",
+          "running": "0",
+          "completed": "0",
+          "failed": "0"
+        },
+        "freshness": {
+          "denominator": "0",
+          "never_analyzed": "0",
+          "current": "0",
+          "stale": "0"
+        },
+        "outcomes": {
+          "denominator": "0",
+          "pending": "0",
+          "stale": "0",
+          "awaiting_review": "0",
+          "awaiting_information": "0",
+          "auto_cleared": "0",
+          "human_resolved": "0",
+          "rejected": "0"
+        }
+      },
+      "review_required": {
+        "count": "0",
+        "denominator": "0"
+      },
+      "attention": {
+        "counting_unit": "case_per_type",
+        "categories_overlap": true,
+        "items": [
+          {
+            "count": "0",
+            "denominator": "0",
+            "type": "price",
+            "filters": [
+              {
+                "status": "awaiting_review",
+                "type": "price",
+                "batch_id": null
+              },
+              {
+                "status": "awaiting_information",
+                "type": "price",
+                "batch_id": null
+              }
+            ]
+          },
+          {
+            "count": "0",
+            "denominator": "0",
+            "type": "quantity",
+            "filters": [
+              {
+                "status": "awaiting_review",
+                "type": "quantity",
+                "batch_id": null
+              },
+              {
+                "status": "awaiting_information",
+                "type": "quantity",
+                "batch_id": null
+              }
+            ]
+          },
+          {
+            "count": "0",
+            "denominator": "0",
+            "type": "missing",
+            "filters": [
+              {
+                "status": "awaiting_review",
+                "type": "missing",
+                "batch_id": null
+              },
+              {
+                "status": "awaiting_information",
+                "type": "missing",
+                "batch_id": null
+              }
+            ]
+          },
+          {
+            "count": "0",
+            "denominator": "0",
+            "type": "duplicate",
+            "filters": [
+              {
+                "status": "awaiting_review",
+                "type": "duplicate",
+                "batch_id": null
+              },
+              {
+                "status": "awaiting_information",
+                "type": "duplicate",
+                "batch_id": null
+              }
+            ]
+          },
+          {
+            "count": "0",
+            "denominator": "0",
+            "type": "extraction",
+            "filters": [
+              {
+                "status": "awaiting_review",
+                "type": "extraction",
+                "batch_id": null
+              },
+              {
+                "status": "awaiting_information",
+                "type": "extraction",
+                "batch_id": null
+              }
+            ]
+          },
+          {
+            "count": "0",
+            "denominator": "0",
+            "type": "unsupported",
+            "filters": [
+              {
+                "status": "awaiting_review",
+                "type": "unsupported",
+                "batch_id": null
+              },
+              {
+                "status": "awaiting_information",
+                "type": "unsupported",
+                "batch_id": null
+              }
+            ]
+          },
+          {
+            "count": "0",
+            "denominator": "0",
+            "type": "processing",
+            "filters": [
+              {
+                "status": "awaiting_review",
+                "type": "processing",
+                "batch_id": null
+              },
+              {
+                "status": "awaiting_information",
+                "type": "processing",
+                "batch_id": null
+              }
+            ]
+          }
+        ]
+      },
+      "amount_under_review": {
+        "basis": "invoice_total",
+        "eligible_case_count": "0",
+        "included_case_count": "0",
+        "excluded_case_count": "0",
+        "missing_amount_count": "0",
+        "missing_currency_count": "0",
+        "currencies": []
+      }
+    },
+    "schema_valid": true
+  },
+  {
+    "name": "empty-batch",
+    "component": "Summary",
+    "value": {
+      "scope": {
+        "organization_id": "00000000-0000-4000-8000-000000000001",
+        "batch_id": "00000000-0000-4000-8000-000000000002",
+        "observed_at": "2026-11-20T00:00:00Z",
+        "counting_unit": "invoice_case"
+      },
+      "batches": {
+        "total": "1",
+        "denominator": "1",
+        "by_state": {
+          "staging": "1",
+          "ready": "0",
+          "analyzing": "0",
+          "failed": "0"
+        }
+      },
+      "cases": {
+        "total": "0",
+        "processing": {
+          "denominator": "0",
+          "not_started": "0",
+          "queued": "0",
+          "running": "0",
+          "completed": "0",
+          "failed": "0"
+        },
+        "freshness": {
+          "denominator": "0",
+          "never_analyzed": "0",
+          "current": "0",
+          "stale": "0"
+        },
+        "outcomes": {
+          "denominator": "0",
+          "pending": "0",
+          "stale": "0",
+          "awaiting_review": "0",
+          "awaiting_information": "0",
+          "auto_cleared": "0",
+          "human_resolved": "0",
+          "rejected": "0"
+        }
+      },
+      "review_required": {
+        "count": "0",
+        "denominator": "0"
+      },
+      "attention": {
+        "counting_unit": "case_per_type",
+        "categories_overlap": true,
+        "items": [
+          {
+            "count": "0",
+            "denominator": "0",
+            "type": "price",
+            "filters": [
+              {
+                "status": "awaiting_review",
+                "type": "price",
+                "batch_id": null
+              },
+              {
+                "status": "awaiting_information",
+                "type": "price",
+                "batch_id": null
+              }
+            ]
+          },
+          {
+            "count": "0",
+            "denominator": "0",
+            "type": "quantity",
+            "filters": [
+              {
+                "status": "awaiting_review",
+                "type": "quantity",
+                "batch_id": null
+              },
+              {
+                "status": "awaiting_information",
+                "type": "quantity",
+                "batch_id": null
+              }
+            ]
+          },
+          {
+            "count": "0",
+            "denominator": "0",
+            "type": "missing",
+            "filters": [
+              {
+                "status": "awaiting_review",
+                "type": "missing",
+                "batch_id": null
+              },
+              {
+                "status": "awaiting_information",
+                "type": "missing",
+                "batch_id": null
+              }
+            ]
+          },
+          {
+            "count": "0",
+            "denominator": "0",
+            "type": "duplicate",
+            "filters": [
+              {
+                "status": "awaiting_review",
+                "type": "duplicate",
+                "batch_id": null
+              },
+              {
+                "status": "awaiting_information",
+                "type": "duplicate",
+                "batch_id": null
+              }
+            ]
+          },
+          {
+            "count": "0",
+            "denominator": "0",
+            "type": "extraction",
+            "filters": [
+              {
+                "status": "awaiting_review",
+                "type": "extraction",
+                "batch_id": null
+              },
+              {
+                "status": "awaiting_information",
+                "type": "extraction",
+                "batch_id": null
+              }
+            ]
+          },
+          {
+            "count": "0",
+            "denominator": "0",
+            "type": "unsupported",
+            "filters": [
+              {
+                "status": "awaiting_review",
+                "type": "unsupported",
+                "batch_id": null
+              },
+              {
+                "status": "awaiting_information",
+                "type": "unsupported",
+                "batch_id": null
+              }
+            ]
+          },
+          {
+            "count": "0",
+            "denominator": "0",
+            "type": "processing",
+            "filters": [
+              {
+                "status": "awaiting_review",
+                "type": "processing",
+                "batch_id": null
+              },
+              {
+                "status": "awaiting_information",
+                "type": "processing",
+                "batch_id": null
+              }
+            ]
+          }
+        ]
+      },
+      "amount_under_review": {
+        "basis": "invoice_total",
+        "eligible_case_count": "0",
+        "included_case_count": "0",
+        "excluded_case_count": "0",
+        "missing_amount_count": "0",
+        "missing_currency_count": "0",
+        "currencies": []
+      }
+    },
+    "schema_valid": true
+  },
+  {
+    "name": "unmeasured-batch",
+    "component": "Evaluation",
+    "value": {
+      "availability": "unavailable",
+      "reason": "no_published_evaluation",
+      "scope": {
+        "organization_id": "00000000-0000-4000-8000-000000000001",
+        "batch_id": "00000000-0000-4000-8000-000000000002",
+        "observed_at": "2026-11-20T00:00:00Z",
+        "counting_unit": "invoice_case"
+      },
+      "dataset_version": null,
+      "evaluation_run_id": null,
+      "path": null,
+      "stage": null,
+      "metrics": [
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "unsafe_auto_clear_rate",
+          "unit": "case_ratio_among_auto_clears",
+          "value": null,
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "unsafe_review_required_rate",
+          "unit": "case_ratio_among_ground_truth_review_required",
+          "value": null,
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "exception_precision",
+          "unit": "issue_classification_ratio",
+          "value": null,
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "exception_recall",
+          "unit": "issue_classification_ratio",
+          "value": null,
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "extraction_value_correctness",
+          "unit": "field_ratio",
+          "value": null,
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "evidence_traceability",
+          "unit": "field_claim_support_ratio",
+          "value": null,
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "structured_output_validity",
+          "unit": "execution_ratio",
+          "value": null,
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "latency",
+          "unit": "milliseconds_per_execution",
+          "value": null,
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "retries",
+          "unit": "attempt_count",
+          "value": null,
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "failure_isolation",
+          "unit": "execution_ratio",
+          "value": null,
+          "numerator": null,
+          "denominator": null
+        }
+      ]
+    },
+    "schema_valid": true
+  },
+  {
+    "name": "query-error",
+    "component": "SummaryErrorEnvelope",
+    "value": {
+      "error": {
+        "code": "invalid_summary_query",
+        "correlation_id": "00000000-0000-4000-8000-000000000001",
+        "details": []
+      }
+    },
+    "schema_valid": true
+  },
+  {
+    "name": "evaluation-must-not-invent-zero",
+    "component": "Evaluation",
+    "value": {
+      "availability": "unavailable",
+      "reason": "no_published_evaluation",
+      "scope": {
+        "organization_id": "00000000-0000-4000-8000-000000000001",
+        "batch_id": "00000000-0000-4000-8000-000000000002",
+        "observed_at": "2026-11-20T00:00:00Z",
+        "counting_unit": "invoice_case"
+      },
+      "dataset_version": null,
+      "evaluation_run_id": null,
+      "path": null,
+      "stage": null,
+      "metrics": [
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "unsafe_auto_clear_rate",
+          "unit": "case_ratio_among_auto_clears",
+          "value": "0",
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "unsafe_review_required_rate",
+          "unit": "case_ratio_among_ground_truth_review_required",
+          "value": "0",
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "exception_precision",
+          "unit": "issue_classification_ratio",
+          "value": "0",
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "exception_recall",
+          "unit": "issue_classification_ratio",
+          "value": "0",
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "extraction_value_correctness",
+          "unit": "field_ratio",
+          "value": "0",
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "evidence_traceability",
+          "unit": "field_claim_support_ratio",
+          "value": "0",
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "structured_output_validity",
+          "unit": "execution_ratio",
+          "value": "0",
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "latency",
+          "unit": "milliseconds_per_execution",
+          "value": "0",
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "retries",
+          "unit": "attempt_count",
+          "value": "0",
+          "numerator": null,
+          "denominator": null
+        },
+        {
+          "availability": "unavailable",
+          "reason": "no_published_evaluation",
+          "id": "failure_isolation",
+          "unit": "execution_ratio",
+          "value": "0",
+          "numerator": null,
+          "denominator": null
+        }
+      ]
+    },
+    "schema_valid": false
+  }
+]

@@ -150,6 +150,19 @@ def check_correction_examples(path, *, semantic=True):
                 raise ValueError("Correction example mismatch: " + example["name"])
 
 
+def check_summary_examples(path):
+    """Validate summary examples against the released application schema."""
+    document = json.loads((path / "application.openapi.json").read_text())
+    for example in json.loads((path / "examples/summary.json").read_text()):
+        schema = {
+            "$ref": "#/components/schemas/" + example["component"],
+            "components": document["components"],
+        }
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        if validator.is_valid(example["value"]) != example["schema_valid"]:
+            raise ValueError("Summary example mismatch: " + example["name"])
+
+
 def check_release(path, *, semantic=True, require_workflow=True):
     manifest = json.loads((path / "manifest.json").read_text())
     required = {
@@ -164,6 +177,8 @@ def check_release(path, *, semantic=True, require_workflow=True):
 
     if version_tuple(manifest["version"]) >= SEMANTIC_EXAMPLES_SINCE:
         required.update(SEMANTIC_EXAMPLES)
+    if version_tuple(manifest["version"]) >= (9, 2, 0):
+        required.add("examples/summary.json")
     if not required.issubset(manifest["artifacts"]):
         raise ValueError("Incomplete contract manifest")
     if manifest["version"] != path.name:
@@ -223,6 +238,8 @@ def check_release(path, *, semantic=True, require_workflow=True):
         check_semantic_examples(path)
     if "examples/case-corrections.json" in manifest["artifacts"]:
         check_correction_examples(path, semantic=semantic)
+    if "examples/summary.json" in manifest["artifacts"]:
+        check_summary_examples(path)
     return manifest
 
 

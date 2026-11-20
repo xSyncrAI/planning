@@ -25,7 +25,7 @@ Updated November 19, 2026: the owner-only connected demo adds **038 → 039 → 
 | 16 | [xSyncrAI-038](xSyncrAI-038.md) | Top | Submit immutable analysis requests |
 | 17 | [xSyncrAI-039](xSyncrAI-039.md) | Top | Implement sync dispatch and result import |
 | 18 | [xSyncrAI-050](xSyncrAI-050.md) | Top | Integrate workflow output and auto-clear policy |
-| 19 | [xSyncrAI-042](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Implement summary and evaluation read APIs |
+| 19 | [xSyncrAI-042](xSyncrAI-042.md) | Top | Implement summary and evaluation read APIs |
 | 20 | [xSyncrAI-053](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Build the overview page |
 | 21 | [xSyncrAI-069](xSyncrAI-069.md) | Gate | Automate first-prototype acceptance verification |
 
@@ -72,6 +72,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-036](xSyncrAI-036.md) | Implement case list and detail APIs | In Review | Unassigned |
 | [xSyncrAI-037](xSyncrAI-037.md) | Implement validated corrections and evidence links | In Review | Unassigned |
 | [xSyncrAI-038](xSyncrAI-038.md) | Submit immutable analysis requests | In Review | Unassigned |
+| [xSyncrAI-042](xSyncrAI-042.md) | Implement summary and evaluation read APIs | Done | Unassigned |
 | [xSyncrAI-043](xSyncrAI-043.md) | Design the bounded LangGraph pipeline | Done | Unassigned |
 | [xSyncrAI-044](xSyncrAI-044.md) | Build a simple end-to-end graph | Done | Unassigned |
 | [xSyncrAI-045](xSyncrAI-045.md) | Implement durable workflow jobs and leases | In Review | Unassigned |

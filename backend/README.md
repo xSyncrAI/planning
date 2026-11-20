@@ -163,3 +163,9 @@ See [batch creation, private staging, retries and maintenance](INTAKE.md) for co
 Persistent organization-scoped case list/detail APIs and bounded history/evidence reads: [case inspection guide](CASES.md). Case creation remains the explicit Start analysis responsibility of 038.
 
 Owner-only validated corrections, immutable evidence membership, history and shared batch invalidation: [correction API guide](CORRECTIONS.md). Submission/reruns remain with 038/039.
+
+## Reconciliation summaries (042)
+
+See [summary APIs and counting rules](SUMMARY.md) for authorized organization/batch aggregates, exact per-currency review amounts and explicit evaluation unavailability. Overview delivery remains story 053.
+
+042 is [reviewed and archived](../tasks/xSyncrAI-042.md); the maintained [reconciliation-summary specification](../openspec/specs/reconciliation-summary/spec.md) records the delivered operational-summary and evaluation-unavailability contract.
