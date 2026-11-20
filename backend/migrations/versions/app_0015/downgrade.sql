@@ -1,0 +1,16 @@
+DROP FUNCTION app.sync_pending_promotion(integer);
+DROP FUNCTION app.sync_import(uuid,uuid,bigint,jsonb);
+DROP FUNCTION app.sync_observe(uuid,uuid,bigint,uuid);
+DROP FUNCTION app.sync_dispatch(uuid,uuid,bigint);
+DROP FUNCTION app.sync_transition(uuid,uuid,bigint,text,text,text,integer,boolean);
+DROP FUNCTION app.sync_freeze(uuid,uuid,bigint,jsonb);
+DROP FUNCTION app.sync_sources(uuid,uuid,bigint);
+DROP FUNCTION app.sync_authorized(uuid);
+DROP FUNCTION app.sync_renew(uuid,uuid,bigint);
+DROP FUNCTION app.sync_owned(uuid,uuid,bigint);
+DROP FUNCTION app.sync_claim();
+DROP FUNCTION app.sync_ready();
+DROP FUNCTION app.sync_heartbeat(uuid);
+DROP TABLE app.sync_heartbeats,app.sync_shared_checks,app.sync_results,app.sync_envelopes,app.sync_jobs;
+GRANT EXECUTE ON FUNCTION app.import_result(uuid,uuid,uuid,app.fingerprint,jsonb,text) TO xs_sync;
+GRANT EXECUTE ON FUNCTION app.dispatch_candidates(integer) TO xs_sync;

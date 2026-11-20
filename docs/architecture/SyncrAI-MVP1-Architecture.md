@@ -38,7 +38,7 @@ flowchart LR
     APPWORKER --> ADB
 ```
 
-**007 local environment boundary:** The [Compose setup](../../localdev/README.md) packages the existing synchronous diagnostic with persistent dependencies. Worker activation is deferred to 039 (application sync) and 045 (durable workflow); the diagram above remains the target business topology. No synchronous business reconciliation is introduced by 007.
+**007 local environment boundary:** The [Compose setup](../../localdev/README.md) packages the existing synchronous diagnostic with persistent dependencies. 039 now supplies application sync and 045 supplies durable skeleton execution; 050 still owns the real business pipeline and outcome integration, so the diagram above remains the target business topology. No synchronous business reconciliation is introduced by 007.
 
 The application sync worker belongs to the application API repository and can use the same image with a different startup command. It keeps submission and result import reliable even when the browser is closed. These workers are processes, not additional repositories or independently designed products.
 
@@ -381,3 +381,12 @@ application request creation/dispatch/import (038/039), reviewer state, producti
 clearance or payment. Results remain explicit skeleton/stub demonstrations. See
 [workflow operation](../../agentic-workflow/README.md#durable-skeleton-jobs-045) and
 [045 evidence](../../tasks/xSyncrAI-045.md).
+
+
+Story 039 now supplies the [application sync process](../../backend/SYNC.md):
+snapshot-pinned source hydration with verified original evidence, frozen business
+transport, recoverable dispatch/polling, guarded immutable transport-result storage
+and scoped owner progress. Its `stored_unpromoted` results do not update accepted
+analysis or business outcomes. The separate business endpoint reports unavailable
+until 050 installs 046–049 execution and application outcome policy. Existing
+skeleton execution remains a diagnostic demonstration.

@@ -167,3 +167,66 @@ def request_metadata(c, p, batch, submission, identity):
     if not row:
         raise AccessDenied(404, "not_found")
     return dict(row)
+
+
+def execution(c, p, batch, submission):
+    receipt(c, p, batch, submission)
+    row = (
+        c.execute(
+            text("""
+        SELECT count(*) AS total,
+        count(*) FILTER(WHERE coalesce(j.state,'pending')='pending') AS pending,
+        count(*) FILTER(WHERE j.state='running') AS running,
+        count(*) FILTER(WHERE j.state='failed') AS failed,
+        count(*) FILTER(WHERE j.state='completed') AS completed,
+        count(*) FILTER(WHERE cs.active_request_id IS DISTINCT FROM r.id) AS superseded,
+        count(*) FILTER(WHERE j.disposition='stored_unpromoted' AND cs.active_request_id=r.id AND cs.version=r.expected_case_version AND cs.rejected_at IS NULL) AS outcome_pending,
+        app.sync_ready() AS sync_available
+        FROM app.analysis_submission_requests m
+        JOIN app.analysis_requests r ON r.organization_id=m.organization_id AND r.id=m.request_id
+        JOIN app.cases cs ON cs.organization_id=r.organization_id AND cs.id=r.case_id
+        LEFT JOIN app.sync_jobs j ON j.organization_id=r.organization_id AND j.request_id=r.id
+        WHERE m.organization_id=:org AND m.submission_id=:submission
+    """),
+            dict(org=p.organization_id, submission=submission),
+        )
+        .mappings()
+        .one()
+    )
+    value = dict(row)
+    value["reason_codes"] = list(
+        c.scalars(
+            text(
+                "SELECT DISTINCT j.last_error FROM app.sync_jobs j JOIN app.analysis_submission_requests m ON m.organization_id=j.organization_id AND m.request_id=j.request_id WHERE m.organization_id=:org AND m.submission_id=:submission AND j.last_error IS NOT NULL ORDER BY j.last_error LIMIT 16"
+            ),
+            dict(org=p.organization_id, submission=submission),
+        )
+    )
+    return value
+
+
+def execution_metadata(c, org, row):
+    state = (
+        c.execute(
+            text("""
+        SELECT coalesce(j.state,'pending') AS processing,j.last_error,j.disposition,
+               j.observed_at,cs.active_request_id=r.id AS active
+        FROM app.analysis_requests r
+        JOIN app.cases cs ON cs.organization_id=r.organization_id AND cs.id=r.case_id
+        LEFT JOIN app.sync_jobs j ON j.organization_id=r.organization_id AND j.request_id=r.id
+        WHERE r.organization_id=:org AND r.id=:id
+    """),
+            dict(org=org, id=row["id"]),
+        )
+        .mappings()
+        .one()
+    )
+    return {**row, **dict(state)}
+
+
+def execution_requests(request, c, p, batch, submission):
+    page = requests(request, c, p, batch, submission)
+    page["items"] = [
+        execution_metadata(c, p.organization_id, row) for row in page["items"]
+    ]
+    return page

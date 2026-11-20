@@ -236,3 +236,14 @@ Replaces intermediate 7.4.0 with explicit already-enforced Origin/CSRF header de
 ## Owner analysis submission candidate 8.1.0
 
 Adds owner-only batch start and case rerun commands, server readiness/configuration and bounded immutable submission/request metadata recovery. The comparator reports additive application paths/components and no breaking changes; workflow and foundation shapes are unchanged. Historical releases remain immutable and both consumers carry provenance-checked copies. Deploy `app_0014` and explicitly install the organization policy before enabling starts; see [analysis setup](../../backend/ANALYSIS.md). This candidate does not approve inherited releases, dispatch/import results, execute the workflow, grant clearance or authorize payment.
+
+
+## 039 business transport candidate
+
+Candidate **8.2.0** adds authenticated workflow business capability/submission/status
+schemas and organization-scoped application submission execution counts plus
+paginated execution metadata. Original 038 request metadata, diagnostic and durable
+skeleton contracts remain unchanged. Independent consumer copies retain manifest
+provenance. The business capability returns unavailable until 050 installs its
+executor; schema publication is not evidence of business reconciliation. See
+[operation, exact limits and source/result mapping](../../backend/SYNC.md).

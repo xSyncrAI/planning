@@ -87,6 +87,10 @@ class Settings(BaseSettings):
                 raise ValueError("Explicit proxy networks required")
         return values
 
+    sync_enabled: bool = False
+    sync_database_file: str | None = None
+    sync_service_secret_file: str | None = None
+
     validation_enabled: bool = False
     normalization_enabled: bool = False
     validation_scanner_host: str = "scanner"
@@ -105,6 +109,16 @@ class Settings(BaseSettings):
         from src.account_config import validate_transport
 
         validate_transport(self)
+        if self.sync_enabled and not all(
+            (
+                self.sync_database_file,
+                self.sync_service_secret_file,
+                self.intake_quarantine_root,
+            )
+        ):
+            raise ValueError(
+                "Sync requires runtime, service and private evidence capabilities"
+            )
         if self.validation_enabled or self.normalization_enabled:
             import sys
 

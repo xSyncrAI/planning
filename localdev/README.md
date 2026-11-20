@@ -101,7 +101,7 @@ For browser review, `./scripts/compose-verify.sh --keep` retains only a successf
 
 On startup, `scripts/compose.sh` removes recognizable unused legacy `.env.compose-check.*` folders in this checkout. It preserves `.env.compose`, the selected configuration directory, mounted profiles (including stopped containers), symlinks, and folders containing unexpected files. Because legacy profiles have no project mapping, cleanup conservatively keeps them all while any verification volumes remain. If Docker inventory fails, nothing is removed. New temporary-directory profiles are outside this cleanup. The default harness always cleans up. No global prune or ordinary developer reset is performed.
 
-The default Compose API lifecycle runs the automatic evidence validator; separate analysis workers remain deferred. Story **039** will activate the application sync worker using the application image and its sync capability; **045** will activate the durable workflow worker using the workflow image. The existing one-shot diagnostic CLI is available separately and is not a background consumer. **023** owns scan-before-parse upload enforcement and **060** owns later minimal business-graph acceptance automation.
+The default Compose API lifecycle runs automatic evidence validation and normalization. Story **039** activates a separate application-image sync process with its restricted sync capability and read-only original-evidence access; **045** supplies the separate durable skeleton worker. **050** still owns real business pipeline execution and outcome integration. The existing one-shot diagnostic CLI is available separately and is not a background consumer. **023** owns scan-before-parse upload enforcement and **060** owns later minimal business-graph acceptance automation.
 
 ## Demo environment
 
@@ -224,3 +224,16 @@ Use `backend/.venv/bin/python -m localdev.workflow_smoke` from the root for isol
 045 Compose acceptance. It builds only its own project, uses random loopback ports,
 verifies HTTP completion/restart/readiness/mount boundaries and removes only its
 project resources. See [workflow commands and limits](../agentic-workflow/README.md#durable-skeleton-jobs-045).
+
+
+## Application sync process (039)
+
+Configured Compose runs `sync-worker` with a sync-only runtime export, internal
+workflow secret and read-only private original-evidence mount. No workflow DB or
+migration credentials enter it. Preparation preserves `runtime-sync.json` and
+existing service credentials; schema upgrades remain explicit. The demo lifecycle
+stops/quiesces sync before target replacement and restarts only recorded services.
+Ordinary shutdown retains history. See [sync operation and limits](../backend/SYNC.md).
+Process/schema readiness is distinct from business capability: until 050 installs
+the executor, the real workflow reports unavailable and owner execution fails
+safely without reconciliation outcomes. A running skeleton is not that executor.

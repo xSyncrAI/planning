@@ -3,7 +3,7 @@
 [Owner analysis submission (038)](ANALYSIS.md) adds explicit owner-origin case
 publication, immutable requests/pending deliveries and recovery metadata. Its
 policy installation and `app_0014` migration are explicit operator actions.
-Dispatch/import remains 039; no business clearance or payment is produced here.
+[Application sync (039)](SYNC.md) adds durable dispatch, verified evidence hydration, guarded transport result storage and owner progress. Business pipeline execution and outcome policy remain 050; no clearance or payment is produced here.
 
 FastAPI scaffold for xSyncrAI-001, following the previous `assistant_service`
 application entry point, application factory, and `src/apis` organization.

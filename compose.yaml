@@ -58,6 +58,27 @@ services:
     healthcheck:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/live',timeout=2)"]
       <<: *python-health
+  sync-worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: runtime
+    command: [python, -m, src.sync_worker]
+    stop_grace_period: 40s
+    environment:
+      SYNCRAI_SYNC_ENABLED: "true"
+      SYNCRAI_SYNC_DATABASE_FILE: /run/secrets/application_sync
+      SYNCRAI_SYNC_SERVICE_SECRET_FILE: /run/secrets/workflow_service
+      SYNCRAI_INTAKE_QUARANTINE_ROOT: /data/quarantine
+      SYNCRAI_WORKFLOW_BASE_URL: http://workflow:8001
+    secrets:
+      - application_sync
+      - workflow_service
+    volumes:
+      - quarantine:/data/quarantine:ro
+    healthcheck:
+      test: [CMD, python, -m, src.sync_readiness]
+      <<: *python-health
   workflow-worker:
     build: ./agentic-workflow
     command: [python, -m, src.durable_worker]
@@ -118,6 +139,8 @@ services:
       SYNCRAI_SCANNER_TIMEOUT: ${SYNCRAI_SCANNER_TIMEOUT:-600}
 
 secrets:
+  application_sync:
+    file: ${SYNCRAI_CONFIG_DIR:-./.env.compose}/runtime-sync.json
   workflow_runtime:
     file: ${SYNCRAI_CONFIG_DIR:-./.env.compose}/runtime-workflow.json
   workflow_service:

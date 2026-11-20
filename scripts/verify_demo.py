@@ -197,6 +197,11 @@ class Project:
                 self.name,
                 "--file",
                 str(ROOT / "compose.yaml"),
+                *[
+                    part
+                    for file in getattr(self, "extra_compose_files", [])
+                    for part in ("--file", str(file))
+                ],
                 "--profile",
                 "tools",
                 *args,

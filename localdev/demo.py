@@ -43,7 +43,7 @@ JOURNAL = "reset-state.json"
 LOCK_NAMES = {".demo-lock", ".demo-lock.takeover"}
 
 PHASES = ("quiescing", "removing-files", "replacing", "replaced")
-RESTARTABLE = ("api", "workflow", "workflow-worker", "frontend")
+RESTARTABLE = ("api", "workflow", "workflow-worker", "sync-worker", "frontend")
 TOKEN_PATTERN = re.compile(r"[0-9a-f]{32,}")
 MAIL_TOKEN = re.compile(r"/verify-email#token=([A-Za-z0-9_-]{43})")
 FENCE_WAIT_SECONDS = 10

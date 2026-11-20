@@ -81,6 +81,16 @@ def capability_exports(private, t):
         os.chmod(runtime, 0o644)
     elif runtime.read_bytes() != content or runtime.stat().st_mode & 0o777 != 0o644:
         raise ValueError("Workflow runtime capability does not match profile")
+    sync_runtime = private / "runtime-sync.json"
+    sync_content = (private / "sync.json").read_bytes()
+    if not sync_runtime.exists():
+        exclusive(sync_runtime, sync_content.decode())
+        os.chmod(sync_runtime, 0o644)
+    elif (
+        sync_runtime.read_bytes() != sync_content
+        or sync_runtime.stat().st_mode & 0o777 != 0o644
+    ):
+        raise ValueError("Sync runtime capability does not match profile")
     service_secret = private / "workflow-service-secret"
     if not service_secret.exists():
         exclusive(service_secret, secrets.token_hex(32) + "\n")

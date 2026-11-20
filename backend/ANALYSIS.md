@@ -2,8 +2,7 @@
 
 Explicitly deploy `app_0014` before the new owner intake/analysis code. Startup
 never migrates, creates cases or installs policy. Use the existing private app
-capability and [owner session setup](AUTHORIZATION.md). Network dispatch/import
-belongs to 039; this slice ends at pending application deliveries.
+capability and [owner session setup](AUTHORIZATION.md). [Network dispatch/import](SYNC.md) is supplied by 039; submission itself ends at pending application deliveries.
 
 ## Explicit policy installation
 

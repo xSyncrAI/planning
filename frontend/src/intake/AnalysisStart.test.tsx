@@ -10,15 +10,17 @@ import { clearAnalysisRecovery,recoveryKey,restore,retain } from './analysisReco
 const org='20000000-0000-4000-8000-000000000001',batch='30000000-0000-4000-8000-000000000001',id='40000000-0000-4000-8000-000000000001'
 const cfg={business_pack_id:'procure_to_pay',pack_version:'fixture-v0.1',rule_set_id:id,schema_version:'application-analysis-v1',evaluator_version:'fixture-v0.1-zero-v1',definition_fingerprint:'a'.repeat(64)}
 let role='owner',reasons:string[]=[],committed=false,lose=false
+let execution={total:1,pending:1,running:0,failed:0,completed:0,superseded:0,outcome_pending:0,sync_available:true,reason_codes:[] as string[]}
 let requests:RequestInit[]=[]
 const receipt={id,batch_id:batch,case_id:null,context_generation:'1',request_count:1,created_at:'2026-11-19T00:00:00Z',requests_url:'/requests'}
 beforeEach(()=>{
-  clearAnalysisRecovery();role='owner';reasons=[];committed=false;lose=false;requests=[]
+  execution={total:1,pending:1,running:0,failed:0,completed:0,superseded:0,outcome_pending:0,sync_available:true,reason_codes:[]};clearAnalysisRecovery();role='owner';reasons=[];committed=false;lose=false;requests=[]
   vi.stubGlobal('fetch',vi.fn(async(path:string,init?:RequestInit)=>{
     let value:unknown
     if(path.endsWith('/auth/me'))value={user:{id,display_name:'Owner',email:'owner@example.test'},expires_at:'2099-01-01T00:00:00Z',memberships:[{organization_id:org,organization_name:'Synthetic org',role}]}
     else if(path.endsWith('/csrf'))value={csrf_token:'a'.repeat(43)}
     else if(path.endsWith('/analysis-readiness'))value={allowed:role==='owner'&&!reasons.length&&!committed,owner_eligible:role==='owner',reason_codes:reasons,expected_context_generation:'1',configuration:cfg,submission:committed?receipt:null}
+    else if(path.endsWith('/execution'))value=execution
     else if(path.endsWith('/analysis')){requests.push(init!);committed=true;if(lose)throw new TypeError('Lost response');value=receipt}
     else if(path.endsWith(`/batches/${batch}`))value={id:batch,organization_id:org,name:'Synthetic batch',state:'ready',intakes:[],finalization:{id,batch_id:batch,user_id:id,state:'ready',created_at:'2026-11-19T00:00:00Z',included_document_ids:[id],excluded_document_ids:[]}}
     else value={items:[],next_cursor:null}
@@ -80,4 +82,22 @@ it('fails storage recovery safely and rejects extra retained members',()=>{
   sessionStorage.setItem(key,JSON.stringify({...value,credentials:'must not be retained'}));expect(restore(key)).toBeNull()
   const blocked=vi.spyOn(Storage.prototype,'setItem').mockImplementation(()=>{throw new Error('Storage disabled')})
   try{expect(retain(key,value)).toBe(false)}finally{blocked.mockRestore()}
+})
+
+it('displays actual running counts without claiming completion',async()=>{
+  committed=true;execution={...execution,pending:0,running:1};open()
+  expect(await screen.findByText(/Analysis running/)).toBeVisible()
+  expect(await screen.findByText(/0 pending · 1 running · 0 failed · 0 completed/)).toBeVisible()
+  expect(requests).toHaveLength(0)
+})
+it('shows unavailable business capability and retains case navigation',async()=>{
+  committed=true;execution={...execution,pending:0,failed:1,reason_codes:['business_pipeline_unavailable']};open()
+  expect(await screen.findByText(/Analysis is unavailable for this batch/)).toBeVisible()
+  expect(screen.getByRole('link',{name:'View cases'})).toHaveAttribute('href',`/review?batch_id=${batch}`)
+  expect(requests).toHaveLength(0)
+})
+it('distinguishes stored completion from an accepted business outcome',async()=>{
+  committed=true;execution={...execution,pending:0,completed:1,outcome_pending:1};open()
+  expect(await screen.findByText(/Execution completed/)).toBeVisible()
+  expect(await screen.findByText(/1 completed result\(s\) await an accepted business outcome/)).toBeVisible()
 })

@@ -2,7 +2,7 @@
 
 Story data is maintained in [the JSON source](xSyncrAI-MVP1-Backlog.json). The story index, details, progress, and totals below are generated; edit JSON and run `python3 scripts/render_backlog.py` from the repository root. Milestone guidance outside generated sections remains editable here. The PowerPoint is a presentation snapshot. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
 
-Current progress: **29 of 70 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
+Current progress: **30 of 70 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
 
 ## Tracking conventions
 
@@ -32,11 +32,11 @@ Mock data, fixed sample outcomes, browser-only authentication, refresh resets an
 | Delivery group | Items | Done |
 | --- | --- | --- |
 | Phase 1 | 42 | 23 |
-| Phase 2 | 23 | 6 |
+| Phase 2 | 23 | 7 |
 | Phase 3 | 2 | 0 |
 | After core | 3 | 0 |
-| Total core | 66 | 29 |
-| Total including stretch | 70 | 29 |
+| Total core | 66 | 30 |
+| Total including stretch | 70 | 30 |
 
 ## Phase 1 — Foundations and Secure Intake
 
@@ -152,7 +152,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-036 | Implement case list and detail APIs | Application API and decisions | Phase 2 | Story | P0 | Top #5 | Core | In Review |
 | xSyncrAI-037 | Implement validated corrections and evidence links | Application API and decisions | Phase 2 | Story | P0 | Stretch #15 | Core | In Review |
 | xSyncrAI-038 | Submit immutable analysis requests | Application API and decisions | Phase 2 | Story | P0 | Top #16 | Core | In Review |
-| xSyncrAI-039 | Implement sync dispatch and result import | Application API and decisions | Phase 2 | Story | P0 | Top #17 | Core | To Do |
+| xSyncrAI-039 | Implement sync dispatch and result import | Application API and decisions | Phase 2 | Story | P0 | Top #17 | Core | Done |
 | xSyncrAI-040 | Implement scoped reviewer decisions | Application API and decisions | Phase 2 | Story | P0 | — | Core | To Do |
 | xSyncrAI-041 | Implement reruns and case history APIs | Application API and decisions | Phase 2 | Story | P0 | — | Core | To Do |
 | xSyncrAI-042 | Implement summary and evaluation read APIs | Application API and decisions | Phase 2 | Story | P0 | Top #19 | Core | To Do |
@@ -572,7 +572,7 @@ Story · Phase 2 · Core · P0 · In Review
 
 ### xSyncrAI-039 — Implement sync dispatch and result import
 
-Story · Phase 2 · Core · P0 · To Do
+Story · Phase 2 · Core · P0 · Done
 
 **Acceptance:** Sync worker retries submissions, polls workflow results, validates contract/revision, imports once, and cannot overwrite newer evidence or decisions. Explicitly map and validate immutable application snapshots against a versioned supported durable workflow contract; do not send them blindly to the diagnostic/skeleton endpoint. Expose real pending/running/failed/completed state for the owner demo; business outcome authority remains in 050.
 

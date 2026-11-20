@@ -1,0 +1,276 @@
+"""Application-owned dispatch supervisor; no business outcomes or payment writes."""
+
+import asyncio
+import json
+import signal
+import sys
+from datetime import datetime, timezone
+from uuid import uuid4
+
+import httpx
+
+from src.config import Settings
+from src.contracts.business_transport import MAX_OUTPUT, Status, canonical, fingerprint
+from src.correction_models import unique_object
+from src.sync_mapping import MappingFailure, hydrate, validate_result
+from src.sync_store import SyncStore, secret
+
+BACKOFF = (5, 15, 30, 60, 60)
+
+
+class SyncWorker:
+    def __init__(self, store, client, root, *, clock=None, heartbeat_seconds=20):
+        self.store, self.client, self.root = store, client, root
+        self.clock = clock or (lambda: datetime.now(timezone.utc))
+        self.stopping = asyncio.Event()
+        self.worker_id = uuid4()
+        self.heartbeat_seconds = heartbeat_seconds
+
+    async def db(self, function, *args, **kwargs):
+        return await asyncio.to_thread(function, *args, **kwargs)
+
+    async def transition(self, job, state, action, error=None, delay=5, count=False):
+        return await self.db(
+            self.store.owned,
+            "sync_transition",
+            job,
+            state=state,
+            action=action,
+            error=error,
+            delay=delay,
+            count=count,
+        )
+
+    async def exchange(self, job, envelope):
+        if not await self.db(
+            self.store.call, "sync_authorized", request=job["request_id"]
+        ):
+            raise MappingFailure("evidence_unavailable")
+        submitting = job["action"] == "submit"
+        if self.clock() >= datetime.fromisoformat(job["deadline"]) or (
+            submitting and job["attempts"] >= 5
+        ):
+            raise MappingFailure(
+                "observation_budget_exhausted"
+                if job["attempts"] < 5
+                else "submission_budget_exhausted"
+            )
+        if submitting and not await self.db(self.store.owned, "sync_dispatch", job):
+            return
+        method = "POST" if submitting else "GET"
+        url = "/internal/v1/business-runs" + (
+            "" if submitting else "/" + job["request_id"]
+        )
+        try:
+            async with self.client.stream(
+                method,
+                url,
+                content=canonical(envelope).encode() if submitting else None,
+            ) as response:
+                if (
+                    response.headers.get("content-encoding", "identity").lower()
+                    != "identity"
+                ):
+                    raise MappingFailure("invalid_workflow_response")
+                length = response.headers.get("content-length")
+                if length is not None and (
+                    not length.isdigit() or int(length) > MAX_OUTPUT
+                ):
+                    raise MappingFailure("invalid_workflow_response")
+                body = bytearray()
+                async for chunk in response.aiter_bytes():
+                    body.extend(chunk)
+                    if len(body) > MAX_OUTPUT:
+                        raise MappingFailure("invalid_workflow_response")
+                code = response.status_code
+            if code in (200, 202):
+                parsed = json.loads(bytes(body), object_pairs_hook=unique_object)
+                status = Status.model_validate_json(canonical(parsed))
+                req = envelope.request
+                if (
+                    str(status.request_id) != job["request_id"]
+                    or status.organization_id != req.organization_id
+                    or status.case_id != req.case_id
+                    or status.envelope_fingerprint != fingerprint(envelope)
+                ):
+                    raise MappingFailure("workflow_identity_mismatch")
+                if not await self.db(
+                    self.store.owned, "sync_observe", job, workflow_job=status.job_id
+                ):
+                    return
+                if status.state == "completed":
+                    result = validate_result(
+                        status.result.model_dump(mode="json"), envelope
+                    )
+                    await self.db(
+                        self.store.owned,
+                        "sync_import",
+                        job,
+                        payload=result.model_dump(mode="json"),
+                    )
+                elif status.state == "failed":
+                    await self.transition(
+                        job, "failed", "poll", status.terminal_error, count=False
+                    )
+                else:
+                    await self.transition(
+                        job,
+                        "running" if status.state == "running" else "pending",
+                        "poll",
+                        count=False,
+                    )
+                return
+            if code == 404 and not submitting:
+                await self.transition(
+                    job, "pending", "submit", "workflow_run_not_found"
+                )
+                return
+            if code == 503:
+                try:
+                    failure = json.loads(body).get("error", {}).get("code")
+                except (ValueError, AttributeError):
+                    failure = None
+                if failure in {
+                    "business_pipeline_unavailable",
+                    "unsupported_transport",
+                }:
+                    raise MappingFailure("business_pipeline_unavailable")
+            if code in (408, 429, 500, 502, 503, 504):
+                raise httpx.TransportError("transient")
+            raise MappingFailure(
+                "workflow_payload_conflict"
+                if code == 409
+                else "workflow_contract_rejected"
+            )
+        except httpx.TransportError:
+            attempt = job["attempts"]
+            await self.transition(
+                job,
+                "failed" if submitting and attempt >= 4 else "pending",
+                job["action"],
+                "workflow_unavailable",
+                BACKOFF[min(attempt, 4)],
+                False,
+            )
+
+    async def execute(self, job):
+        lost = asyncio.Event()
+
+        async def renewal():
+            while not self.stopping.is_set():
+                try:
+                    await asyncio.wait_for(self.stopping.wait(), self.heartbeat_seconds)
+                    return
+                except TimeoutError:
+                    try:
+                        await self.db(
+                            self.store.call, "sync_heartbeat", worker=self.worker_id
+                        )
+                        if not await self.db(self.store.owned, "sync_renew", job):
+                            lost.set()
+                            return
+                    except Exception:
+                        lost.set()
+                        return
+
+        async def work():
+            try:
+                source = await self.db(self.store.owned, "sync_sources", job)
+                if source is None:
+                    return
+                envelope = await asyncio.to_thread(hydrate, source, self.root)
+                if not await self.db(
+                    self.store.owned,
+                    "sync_freeze",
+                    job,
+                    payload=envelope.model_dump(mode="json"),
+                ):
+                    return
+                try:
+                    async with asyncio.timeout(30):
+                        await self.exchange(job, envelope)
+                except TimeoutError:
+                    await self.transition(
+                        job,
+                        "failed"
+                        if job["action"] == "submit" and job["attempts"] >= 4
+                        else "pending",
+                        job["action"],
+                        "workflow_timeout",
+                        BACKOFF[min(job["attempts"], 4)],
+                    )
+            except MappingFailure as exc:
+                await self.transition(job, "failed", job["action"], exc.code)
+            except (ValueError, KeyError, TypeError, UnicodeError):
+                await self.transition(
+                    job, "failed", job["action"], "invalid_workflow_mapping"
+                )
+
+        renewal_task = asyncio.create_task(renewal())
+        task = asyncio.create_task(work())
+        stop = asyncio.create_task(self.stopping.wait())
+        fence = asyncio.create_task(lost.wait())
+        try:
+            await asyncio.wait((task, stop, fence), return_when=asyncio.FIRST_COMPLETED)
+            if task.done():
+                await task
+        finally:
+            for pending in (task, renewal_task, stop, fence):
+                pending.cancel()
+            await asyncio.gather(
+                task, renewal_task, stop, fence, return_exceptions=True
+            )
+
+    async def run(self):
+        while not self.stopping.is_set():
+            try:
+                await self.db(self.store.call, "sync_heartbeat", worker=self.worker_id)
+                job = await self.db(self.store.claim)
+                if job:
+                    await self.execute(job)
+            except Exception:
+                print("application_sync_cycle_unavailable", file=sys.stderr, flush=True)
+            try:
+                await asyncio.wait_for(self.stopping.wait(), 1)
+            except TimeoutError:
+                pass
+
+
+def main():
+    store = None
+    try:
+        settings = Settings()
+        if not settings.sync_enabled:
+            raise ValueError("Application sync is disabled")
+        store = SyncStore(settings.sync_database_file)
+
+        async def run():
+            async with httpx.AsyncClient(
+                base_url=settings.workflow_base_url,
+                headers={
+                    "Authorization": "Bearer "
+                    + secret(settings.sync_service_secret_file),
+                    "Content-Type": "application/json",
+                },
+                timeout=httpx.Timeout(20, connect=5),
+                follow_redirects=False,
+                trust_env=False,
+            ) as client:
+                worker = SyncWorker(store, client, settings.intake_quarantine_root)
+                loop = asyncio.get_running_loop()
+                for sig in (signal.SIGINT, signal.SIGTERM):
+                    loop.add_signal_handler(sig, worker.stopping.set)
+                await worker.run()
+
+        asyncio.run(run())
+    except Exception:
+        print("application_sync_configuration_failed", file=sys.stderr)
+        return 1
+    finally:
+        if store:
+            store.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

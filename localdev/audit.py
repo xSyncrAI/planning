@@ -27,6 +27,14 @@ def audit(containers):
             assert all(not m["RW"] for m in container["Mounts"])
             if service == "workflow-worker":
                 assert not container["HostConfig"].get("PortBindings")
+        if service == "sync-worker":
+            assert {m["Destination"] for m in container["Mounts"]} == {
+                "/run/secrets/application_sync",
+                "/run/secrets/workflow_service",
+                "/data/quarantine",
+            }
+            assert all(not m["RW"] for m in container["Mounts"])
+            assert not container["HostConfig"].get("PortBindings")
         if service == "api":
             assert {m["Destination"] for m in container["Mounts"]} == {
                 "/data/quarantine",
@@ -49,6 +57,7 @@ def audit(containers):
         "api",
         "workflow",
         "workflow-worker",
+        "sync-worker",
         "postgres",
         "mailpit",
         "scanner",
