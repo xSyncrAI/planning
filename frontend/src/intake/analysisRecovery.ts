@@ -16,3 +16,6 @@ export function restore(key:string,caseRerun=false):Attempt|null {
   }catch{return null}
 }
 export function clearAnalysisRecovery() {try{for(let i=sessionStorage.length-1;i>=0;i--){const k=sessionStorage.key(i);if(k?.startsWith(prefix))sessionStorage.removeItem(k)}}catch{/* Storage may be disabled. */}}
+// Keys are `${prefix}${user}:${organization}:${batch}[:case:${case}]`. Keep only commands the
+// verified user could still submit as an owner; another account or organization never sees them.
+export function pruneAnalysisRecovery(user:string,ownedOrganizations:string[]) {try{for(let i=sessionStorage.length-1;i>=0;i--){const k=sessionStorage.key(i);if(!k?.startsWith(prefix))continue;const [owner,org]=k.slice(prefix.length).split(':');if(owner!==user||!ownedOrganizations.includes(org))sessionStorage.removeItem(k)}}catch{/* Storage may be disabled. */}}

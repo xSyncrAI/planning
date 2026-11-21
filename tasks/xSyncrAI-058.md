@@ -231,3 +231,11 @@ new request pinned the corrected PO and input revision, and the peer case
 remained stale with the same detail. Browser acceptance of the rerun UI and
 worker execution of that queued case remain for independent review. Full 058
 remains In Progress.
+
+### Analysis retry after reload
+
+A same-tab reload discarded the saved Start analysis or Rerun checks retry: the runtime's
+`pagehide` reset triggered the recovery cleanup meant for sign-out and organization changes.
+The [fix](../openspec/changes/preserve-analysis-retry-on-reload/proposal.md) keeps scoped
+commands through a page teardown and prunes them to the verified owner scope after the next
+session check. Reload never submits; a retry still needs an explicit click and fresh CSRF proof.

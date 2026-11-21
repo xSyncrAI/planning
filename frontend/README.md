@@ -4,7 +4,10 @@ React, TypeScript, Vite, and Material UI foundation for **xSyncrAI-002**.
 
 038 adds owner-only **Start analysis** on finalized batch pages, server-provided
 readiness/configuration, exact-command retry recovery and navigation to persisted
-cases. CSV invoice/reference inputs are supported; deferred PDFs remain blocked.
+cases. An uncertain Start analysis or Rerun checks command survives a same-tab
+reload; after the session is verified it is offered for explicit retry only to the same
+owner, organization and target. Sign-out, session loss and account or organization changes
+discard it. CSV invoice/reference inputs are supported; deferred PDFs remain blocked.
 See [analysis setup and verification](../backend/ANALYSIS.md). Queued submission
 does not claim workflow completion, clearance or payment.
 The authenticated shell uses live cookie sessions and active organization memberships. Overview, Batches, Evidence library and read-only case browsing use application APIs; other business destinations remain placeholders. Public /diagnostics provides the development connection through the application API to the workflow demo.

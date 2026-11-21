@@ -228,3 +228,70 @@ it.each(['owner', 'reviewer', 'viewer', 'rejected', 'running'])('wires the case 
   expect(screen.getByRole('button', { name: 'Check analysis progress' })).toBeVisible()
   expect(screen.queryByRole('button', { name: 'Rerun checks' })).not.toBeInTheDocument()
 })
+
+function reloadableCase(commit: boolean, verified: () => { user: string, role: string }) {
+  let queued = false, posts = 0
+  wire.mockImplementation(async path => {
+    if (path === '/api/v1/auth/me') {
+      const { user, role } = verified()
+      return json({ user: { id: user, display_name: 'Synthetic Owner', email: 'owner@example.test' }, expires_at: '2099-01-01T00:00:00Z',
+        memberships: [{ organization_id: org, organization_name: 'Org', role }] })
+    }
+    if (path === base) return json({ ...detail, version: queued ? '8' : detail.version, state: { ...detail.state, processing: queued ? 'queued' : detail.state.processing } })
+    if (path === readyPath) return json(readiness)
+    if (path === csrfPath) return json({ csrf_token: posts ? secondProof : firstProof })
+    if (path === writePath) {
+      if (++posts === 1) { if (commit) queued = true; throw new TypeError('Response lost') }
+      queued = true
+      return json(receipt, 202)
+    }
+    return json({}, 404)
+  })
+}
+const page = () => render(<MemoryRouter initialEntries={['/review/' + id]}><App runtime={createSessionRuntime()}/></MemoryRouter>)
+async function loseThenReload() {
+  const before = page()
+  await screen.findByText('Purchase order: PO-1')
+  await userEvent.click(await prepare())
+  expect(await screen.findByRole('heading', { name: 'Rerun outcome unconfirmed' })).toBeVisible()
+  // A same-tab reload fires pagehide on the old document; the next app starts from a fresh session check.
+  act(() => { window.dispatchEvent(new Event('pagehide')) })
+  before.unmount()
+  expect(restore(key, true)).toBeTruthy()
+  page()
+  await screen.findByText('Purchase order: PO-1')
+}
+
+it.each([['never reached the server', false], ['committed before its response was lost', true]])('after a same-tab reload, a rerun that %s is retried only explicitly with the identical command', async (_name, commit) => {
+  reloadableCase(commit, () => ({ user: actorId, role: 'owner' }))
+  await loseThenReload()
+  if (commit) expect(screen.getByText('Processing: queued')).toBeVisible()
+  const retry = await screen.findByRole('button', { name: 'Retry same rerun' })
+  expect(writes()).toHaveLength(1)
+  await userEvent.click(retry)
+  expect(await screen.findByRole('heading', { name: 'Rerun queued' })).toHaveFocus()
+  expect(writes()).toHaveLength(2)
+  const [first, second] = writes().map(([, init]) => init)
+  expect(second?.body).toEqual(first?.body)
+  expect(new Headers(second?.headers).get('Idempotency-Key')).toBe(new Headers(first?.headers).get('Idempotency-Key'))
+  expect(new Headers(first?.headers).get('X-CSRF-Token')).toBe(firstProof)
+  expect(new Headers(second?.headers).get('X-CSRF-Token')).toBe(secondProof)
+  expect(restore(key, true)).toBeNull()
+})
+
+it.each([['another account', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'owner'], ['a former owner now viewing', actorId, 'viewer']])('never restores a reloaded rerun retry for %s', async (_name, user, role) => {
+  let after = false
+  reloadableCase(false, () => after ? { user, role } : { user: actorId, role: 'owner' })
+  const before = page()
+  await screen.findByText('Purchase order: PO-1')
+  await userEvent.click(await prepare())
+  expect(await screen.findByRole('heading', { name: 'Rerun outcome unconfirmed' })).toBeVisible()
+  act(() => { window.dispatchEvent(new Event('pagehide')) })
+  before.unmount()
+  after = true
+  page()
+  await screen.findByText('Purchase order: PO-1')
+  expect(screen.queryByRole('button', { name: 'Retry same rerun' })).not.toBeInTheDocument()
+  expect(Object.keys(sessionStorage).filter(k => k.startsWith('xsyncrai.analysis-command.v1:'))).toEqual([])
+  expect(writes()).toHaveLength(1)
+})

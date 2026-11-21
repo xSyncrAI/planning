@@ -1,11 +1,14 @@
 import { createSessionClient, SessionError } from '../api/session'
 import { createAppStore, sessionActions as s, workspaceActions as w } from './store'
 import type { AppStore } from './store'
-import { clearAnalysisRecovery } from '../intake/analysisRecovery'
+import { clearAnalysisRecovery, pruneAnalysisRecovery } from '../intake/analysisRecovery'
 type SessionTransport = Pick<ReturnType<typeof createSessionClient>, 'me' | 'logout' | 'clear'>
 export function createSessionRuntime(store: AppStore = createAppStore(), client: SessionTransport = createSessionClient()) {
   let previousOrganization=store.getState().workspace.selectedOrganization
-  store.subscribe(()=>{const state=store.getState();const current=state.workspace.selectedOrganization;if(previousOrganization&&previousOrganization!==current)clearAnalysisRecovery();if(state.session.status==='signingOut'||state.session.status==='anonymous')clearAnalysisRecovery();previousOrganization=current})
+  // A page teardown (reload, bfcache) discards private memory but is not an authority change.
+  // Keep scoped retry commands then; the next verified profile prunes them before routes mount.
+  let tearingDown=false
+  store.subscribe(()=>{const state=store.getState();const current=state.workspace.selectedOrganization;if(!tearingDown&&(previousOrganization&&previousOrganization!==current||state.session.status==='signingOut'||state.session.status==='anonymous'))clearAnalysisRecovery();previousOrganization=current})
   let operation: AbortController | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   let foregroundTimer: ReturnType<typeof setTimeout> | undefined
@@ -35,6 +38,7 @@ export function createSessionRuntime(store: AppStore = createAppStore(), client:
       const selection = store.getState().workspace
       const replaced = previous && (previous.user.id !== profile.user.id || previous.expires_at !== profile.expires_at)
       if (replaced) { clearAnalysisRecovery(); client.clear(); store.dispatch(w.reset()) }
+      pruneAnalysisRecovery(profile.user.id, profile.memberships.filter(m => m.role === 'owner').map(m => m.organization_id))
       const selected = replaced ? null : selection.selectedOrganization
       if (selected && !profile.memberships.some(m => m.organization_id === selected)) store.dispatch(w.revoke())
       else if (!selected && !store.getState().workspace.requiresSelection) store.dispatch(w.select([...profile.memberships].sort((a,b) => a.organization_id.localeCompare(b.organization_id))[0]?.organization_id ?? null))
@@ -59,7 +63,7 @@ export function createSessionRuntime(store: AppStore = createAppStore(), client:
       else store.dispatch(s.failed({ logout: true, correlation: error instanceof SessionError ? error.correlation : '', error: error instanceof SessionError && error.status === 403 ? 'Sign out was not confirmed. The security proof changed. Retry sign out to obtain a fresh proof.' : 'Sign out could not be confirmed. Retry sign out.' }))
     } finally { signingOut = false }
   }
-  const hide = () => clear(!!store.getState().session.profile)
+  const hide = () => { tearingDown = true; try { clear(!!store.getState().session.profile) } finally { tearingDown = false } }
   const foreground = () => {
     // Chrome restores window focus before dispatching the native file picker's
     // change/cancel event. Let that event capture the File objects before a
