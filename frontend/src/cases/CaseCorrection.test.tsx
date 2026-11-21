@@ -22,7 +22,7 @@ function transport(path:string){
  if(path===base+'/lines?limit=100'||path===base+'/lines')return json(page([line]))
  if(path.startsWith(base+'/correction-sources?')){
   const params=new URLSearchParams(path.split('?')[1]),field=params.get('field'),lineId=params.get('line_id')
-  return json({context,field,line_id:lineId,has_more:false,items:[field==='unit_price'?{...source,id:b,value:'105.0000'}:source]})
+  return json({context,field,line_id:lineId,has_more:false,items:[field==='unit_price'?{...source,id:b,value:'100.0000'}:source]})
  }
  if(path===base+'/history?limit=1')return json({context})
  if(path==='/api/v1/auth/csrf')return json({csrf_token:'x'.repeat(43)})
@@ -55,8 +55,8 @@ it('sends explicit null when clearing a value, without turning it into empty tex
  await userEvent.click(screen.getByRole('button',{name:'Save correction'}));await vi.waitFor(()=>expect(writes()).toHaveLength(1));expect(JSON.parse(writes()[0][1]?.body as string).fields[0]).toEqual({field:'po_number',replacement_raw:null,citation_ids:[a]})
 })
 it('binds unit-price edits to the stable line ID and preserves exact raw decimals',async()=>{
- open();await prepare();await userEvent.click(screen.getByLabelText('Invoice or line'));await userEvent.click(screen.getByRole('option',{name:/^Line 2 ·/}));await userEvent.click(screen.getByLabelText('Field to correct'));await userEvent.click(screen.getByRole('option',{name:'Unit price'}));await screen.findByText('Source value: 105.0000')
- expect(fetch).toHaveBeenCalledWith(priceSources,expect.anything());expect(screen.getByLabelText('Replacement value (raw text)')).toHaveValue('105.0000');await userEvent.clear(screen.getByLabelText('Replacement value (raw text)'));await userEvent.type(screen.getByLabelText('Replacement value (raw text)'),'100.5000');await userEvent.type(screen.getByLabelText('Reason for correction'),'Confirmed source value');await userEvent.click(screen.getByRole('radio'));await userEvent.click(screen.getByRole('button',{name:'Review correction'}));expect(screen.getByText('Before: 105.0000')).toBeVisible();expect(screen.getByText('Cited value: 105.0000')).toBeVisible();await userEvent.click(screen.getByRole('button',{name:'Save correction'}))
+ open();await prepare();await userEvent.click(screen.getByLabelText('Invoice or line'));await userEvent.click(screen.getByRole('option',{name:/^Line 2 ·/}));await userEvent.click(screen.getByLabelText('Field to correct'));await userEvent.click(screen.getByRole('option',{name:'Unit price'}));await screen.findByText('Source value: 100.0000')
+ expect(fetch).toHaveBeenCalledWith(priceSources,expect.anything());expect(screen.getByLabelText('Replacement value (raw text)')).toHaveValue('105.0000');await userEvent.clear(screen.getByLabelText('Replacement value (raw text)'));await userEvent.type(screen.getByLabelText('Replacement value (raw text)'),'100.5000');await userEvent.type(screen.getByLabelText('Reason for correction'),'Confirmed source value');await userEvent.click(screen.getByRole('radio'));await userEvent.click(screen.getByRole('button',{name:'Review correction'}));expect(screen.getByText('Before: 105.0000')).toBeVisible();expect(screen.getByText('Original cell value: 100.0000')).toBeVisible();await userEvent.click(screen.getByRole('button',{name:'Save correction'}))
  await vi.waitFor(()=>expect(writes()).toHaveLength(1));expect(JSON.parse(writes()[0][1]?.body as string).fields[0]).toEqual({line_id:b,field:'unit_price',replacement_raw:'100.5000',citation_ids:[b]})
 })
 it('shows the selected source as plain text in edit and review',async()=>{
@@ -64,7 +64,7 @@ it('shows the selected source as plain text in edit and review',async()=>{
  const raw='<img src=x onerror=alert(1)>'
  vi.mocked(fetch).mockImplementation(async p=>String(p).includes('correction-sources')?json({context,field:'po_number',line_id:null,has_more:false,items:[{...source,value:raw}]}):transport(String(p)))
  await fill()
- expect(screen.getByText('Cited value: '+raw)).toBeVisible()
+ expect(screen.getByText('Original cell value: '+raw)).toBeVisible()
  expect(document.querySelector('img')).toBeNull()
  expect(writes()).toHaveLength(0)
 })
@@ -162,4 +162,13 @@ it('keeps the original command locked after a retry is rejected',async()=>{
  expect(screen.queryByLabelText('Replacement value (raw text)')).not.toBeInTheDocument()
  expect(screen.getByRole('heading',{name:'Correction outcome unconfirmed'})).toBeVisible()
  expect(writes()[0][1]?.body).toEqual(writes()[1][1]?.body)
+})
+
+it('tells the owner when the source list was capped', async () => {
+ open()
+ vi.mocked(fetch).mockImplementation(async path => String(path).startsWith(base+'/correction-sources?')
+  ? json({context,field:'po_number',line_id:null,has_more:true,items:[source]})
+  : transport(String(path)))
+ await prepare()
+ expect(screen.getByText('Showing the first 100 matching cells in invoice order.')).toBeVisible()
 })

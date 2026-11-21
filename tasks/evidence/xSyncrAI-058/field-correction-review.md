@@ -117,3 +117,23 @@ the existing case heading. A 422 still has a generic server reason, so the form
 shows the documented format for the chosen field. Multi-page line navigation,
 native keyboard/screen reader checks and the full 27-line walkthrough still need
 independent follow-up. The existing foreground recheck behavior remains open.
+
+## Follow-up to independent review of 97fceab
+
+The reviewer closed the Medium finding in Chrome and at the API boundary. The
+27-line walkthrough preserved exact raw values and cleared the selected cell
+when the target changed. PostgreSQL checks confirmed wrong citations left
+corrections and case versions unchanged. The reviewer found one new blocker:
+the backend OpenAPI case-route test still expected the previous route count.
+
+The test now asserts the explicit route set and checks the new endpoint's
+method and session security. The form labels the original source cell separately
+from the value recorded before the edit. Added frontend regression tests cover
+stale case version and analysis state, mismatched fields and lines, duplicate
+citation IDs, and disclosure of the source list cap.
+
+Local verification: full backend pytest 574 passed and one platform-dependent
+skip. Full frontend suite 405 passed with five workers; typecheck, frontend and
+live backend contract checks, and frontend build passed. The 14.0.0 release
+artifacts are unchanged. Its wire-example and GET metadata nits are follow-ups.
+The pre-existing standalone harness downgrade issue is outside this update.

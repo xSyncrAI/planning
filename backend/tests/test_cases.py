@@ -99,19 +99,31 @@ def test_openapi_case_contract():
     schema = create_app(Settings(_env_file=None)).openapi()
     paths = schema["paths"]
     base = "/api/v1/organizations/{organization_id}/cases"
-    assert (
-        len(
-            [
-                p
-                for p in paths
-                if p.startswith(base)
-                and "/corrections" not in p
-                and "/revisions" not in p
-                and "/analysis" not in p
-            ]
-        )
-        == 11
-    )
+    case_paths = {
+        p.removeprefix(base)
+        for p in paths
+        if p.startswith(base)
+        and "/corrections" not in p
+        and "/revisions" not in p
+        and "/analysis" not in p
+    }
+    assert case_paths == {
+        "",
+        "/{case_id}",
+        "/{case_id}/checks",
+        "/{case_id}/citations",
+        "/{case_id}/correction-sources",
+        "/{case_id}/evidence",
+        "/{case_id}/explanation",
+        "/{case_id}/history",
+        "/{case_id}/lines",
+        "/{case_id}/matching-assistance",
+        "/{case_id}/participations",
+        "/{case_id}/values/{kind}/{value_id}",
+    }
+    source_path = paths[base + "/{case_id}/correction-sources"]
+    assert set(source_path) == {"get"}
+    assert source_path["get"]["security"] == [{"OwnerCookie": []}]
     assert paths[base]["get"]["security"] == [{"OwnerCookie": []}]
     assert (
         schema["components"]["schemas"]["Page_CaseRow_"]["properties"]["items"][

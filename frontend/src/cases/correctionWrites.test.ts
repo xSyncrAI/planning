@@ -1,5 +1,5 @@
 import {afterEach,expect,it,vi} from 'vitest'
-import {correctionWriter,fieldCommand} from './correctionWrites'
+import {correctionWriter,fieldCommand,readCorrectionSources} from './correctionWrites'
 import {org,id} from './fixtures.test-support'
 const a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const base=`/api/v1/organizations/${org}/cases/${id}`,context={input_revision:'3',case_version:'7',accepted_result_id:b,analysis_current:true}
@@ -73,4 +73,19 @@ it.each([base+'/history?limit=1','/api/v1/auth/csrf'])('keeps pre-dispatch netwo
  vi.stubGlobal('fetch',f)
  await expect(writer().send()).rejects.toMatchObject({status:0,uncertain:false})
  expect(f.mock.calls.some(([path])=>path===base+'/corrections')).toBe(false)
+})
+
+const sourceCell = {id:a,document_id:b,record_number:28,value:'10.0000',truncated:false}
+const sourceResponse = {context,field:'unit_price',line_id:b,has_more:false,items:[sourceCell]}
+
+it.each([
+ ['case version', {context:{...context,case_version:'8'}}, 409],
+ ['analysis', {context:{...context,analysis_current:false}}, 409],
+ ['field', {field:'quantity'}, 0],
+ ['line', {line_id:a}, 0],
+ ['duplicate citation IDs', {items:[sourceCell,{...sourceCell,record_number:29}]}, 0],
+])('rejects a correction source response with mismatched %s', async (_reason, override, status) => {
+ vi.stubGlobal('fetch',vi.fn(async () => json({...sourceResponse,...override})))
+ await expect(readCorrectionSources(org,id,context,'unit_price',b,new AbortController().signal,vi.fn()))
+  .rejects.toMatchObject({status})
 })
