@@ -132,3 +132,20 @@ does not force focus back if the reader tabs elsewhere. This is separate from th
 existing window-focus session reset, which remains deferred. PO order-limit cards
 use a generic shared-finding counting note, not receipt-shortfall wording. Technical
 accordions use h5 headings beneath h4 card titles, without nested heading children.
+
+## Pagination focus follow-up after review of cabd065
+
+Successful explicit pagination moves focus to a programmatically focusable heading
+of the newly loaded section: Reconciliation checks, Cited source values, or Current
+invoice lines. This covers local source-page edge buttons becoming disabled, server
+block/line controls disappearing, and check controls removed during reload. Native
+button eligibility and bounded data reads remain unchanged. A visible focus outline
+is supplied on keyboard-focused section headings.
+
+The shared hook records only the initiating element and a heading ref. After React
+commits the new content it moves focus only if the reader has not focused another
+control. Deliberate Tab movement cancels restoration; initial loads, source/quote
+opening and filters do not trigger pagination focus. Request failure cancels pending
+restoration and unmount removes the listener and origin reference. No private content
+or authority is retained across the existing session boundary, whose window-focus
+reset remains explicitly deferred.

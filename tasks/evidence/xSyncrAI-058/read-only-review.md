@@ -203,3 +203,45 @@ a failing PO-ceiling case, historical/changed-revision data, >500 real citations
 other roles, real session expiry, native Finder, Safari or a real device. The inherited
 window-focus session reset remains deferred and open. No provider, business mutation,
 merge into main or archive.
+
+## Pagination focus follow-up after review of cabd065
+
+Parent: **cabd065f10301a6141a40a31e11f160ef2d93175**. The reviewer reports all
+prior findings closed, 294 passing tests/fresh install, strict change validation and
+real six-case desktop/390px checks. They identified one remaining low-severity
+pagination-edge focus issue; the foreground session reset remains deferred. These
+independent observations apply to the parent, not this follow-up.
+
+The follow-up adds a shared, disposable pagination-focus hook. After an explicit
+successful page change, it focuses the newly committed section heading. It handles
+native source-page controls becoming disabled, block controls disappearing, checks
+reloading and line-page controls disappearing. If the reader focuses another control
+while waiting, restoration is canceled. Initial loads and non-pagination source/quote
+reads do not trigger it. Failures cancel pending restoration and unmount removes the
+listener/reference. Existing authority, context checks and session gating are unchanged.
+
+### Author checks
+
+- With the reviewed production files unchanged, the focused reproduction had **4
+  failing pagination-focus tests** and **2 passing movement controls**. The Tab-away
+  test was then simplified to use bounded keyboard traversal rather than assuming
+  a fixed number of tabs; its DOM reference uses globalThis.document to avoid the
+  existing document-fixture helper name.
+- Final `npm run check`: **300 tests passed** (294 retained + 6 additions), clean
+  typecheck/lint, contract 13.0.0 manifest and **3 Node contract tests passed**.
+- Production build passed with the existing chunk warning. Backlog rendering matches
+  JSON and source diff has no whitespace errors.
+- Replacing the destination focus action with blur makes all **four** pagination
+  scenario tests fail. The hook was restored byte-for-byte afterwards.
+- New scenarios cover both source-page edges, two forward/back server-block steps,
+  check reloads in both directions and mocked line paging. Held check/source requests
+  verify that deliberate keyboard focus movement survives completion.
+
+These are DOM/mock response tests; native keyboard behavior and actual-service review
+of this head remain pending. Dependencies were reused, not freshly installed here.
+No new screenshot, native/browser, accessibility-device, real database, provider or
+retained-demo result is claimed. The reviewer's last demo is frontend cabd065 with
+backend/workflow/workers at a03e3dd; the author did not update it. No Mac services,
+data, volumes or frozen worktrees were touched. Proposal/spec requirements are
+unchanged; the reviewer validated cabd065 strictly, and local strict validation of
+this follow-up is not claimed. Keep the PR draft; no merge into main or archive.

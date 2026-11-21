@@ -303,3 +303,86 @@ it('keeps PO order-limit copy free of receipt shortfalls and technical headings 
  expect(screen.getByRole('heading',{name:'Ordered quantity check',level:4})).toBeVisible()
  expect(screen.getByRole('heading',{name:'Technical details',level:5})).toBeVisible()
 })
+
+it('moves focus to the source heading at both local pagination edges',async()=>{
+ const refs=Array.from({length:11},(_,n)=>citation('aaaaaaaa-aaaa-4aaa-8aaa-'+String(n).padStart(12,'0'),id,{record_number:n+2}))
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>new Response(JSON.stringify(page(path.includes('/lines')?[line]:refs)))))
+ render(<CaseSources {...props}/>)
+ await screen.findByText('OWN-LINE');await userEvent.click(screen.getByRole('button',{name:'View cited source values'}))
+ const heading=await screen.findByRole('heading',{name:'Cited source values'})
+ await userEvent.click(screen.getByRole('button',{name:'Next source page'}))
+ expect(screen.getByRole('button',{name:'Next source page'})).toBeDisabled();expect(heading).toHaveFocus()
+ await userEvent.click(screen.getByRole('button',{name:'Previous source page'}))
+ expect(screen.getByRole('button',{name:'Previous source page'})).toBeDisabled();expect(heading).toHaveFocus()
+})
+
+it('moves focus to the source heading when the final block controls disappear',async()=>{
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>{
+  if(path.includes('/lines'))return new Response(JSON.stringify(page([line])))
+  const n=Number(new URL(path,'http://local').searchParams.get('cursor')??0)
+  return new Response(JSON.stringify(page([citation('aaaaaaaa-aaaa-4aaa-8aaa-'+String(n).padStart(12,'0'),id,{record_number:n+2})],{next_cursor:n<11?String(n+1):null,next_url:n<11?base+'/citations?cursor='+(n+1):null})))
+ }))
+ render(<CaseSources {...props}/>)
+ await screen.findByText('OWN-LINE');await userEvent.click(screen.getByRole('button',{name:'View cited source values'}))
+ const heading=await screen.findByRole('heading',{name:'Cited source values'})
+ for(const row of [7,12]){
+  await userEvent.click(screen.getByRole('button',{name:'More source references'}))
+  await screen.findByText(`CSV row ${row} · Column: unit_price`);expect(heading).toHaveFocus()
+ }
+ expect(screen.queryByRole('button',{name:'More source references'})).not.toBeInTheDocument()
+ for(const row of [7,2]){
+  await userEvent.click(screen.getByRole('button',{name:'Previous reference block'}))
+  await screen.findByText(`CSV row ${row} · Column: unit_price`);expect(heading).toHaveFocus()
+ }
+ expect(screen.queryByRole('button',{name:'Previous reference block'})).not.toBeInTheDocument()
+})
+
+it('moves focus to the checks heading after forward and backward page loads',async()=>{
+ const urls=[base+'/explanation',base+'/explanation?cursor=one',base+'/explanation?cursor=two']
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>{const n=urls.indexOf(path);return new Response(JSON.stringify(explanation([finding({compared:{shortfall:String(n+1)}})],urls[n+1]??null)))}))
+ render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} unauthorized={()=>{}}/></MemoryRouter>)
+ await screen.findByRole('row',{name:'Quantity shortfall 1'})
+ const heading=screen.getByRole('heading',{name:'Reconciliation checks'})
+ expect(heading).not.toHaveFocus()
+ for(const n of [2,3]){await userEvent.click(screen.getByRole('button',{name:'More checks'}));await screen.findByRole('row',{name:'Quantity shortfall '+n});expect(heading).toHaveFocus()}
+ expect(screen.queryByRole('button',{name:'More checks'})).not.toBeInTheDocument()
+ for(const n of [2,1]){await userEvent.click(screen.getByRole('button',{name:'Previous checks'}));await screen.findByRole('row',{name:'Quantity shortfall '+n});expect(heading).toHaveFocus()}
+ expect(screen.queryByRole('button',{name:'Previous checks'})).not.toBeInTheDocument()
+})
+
+it('moves focus to the line heading when line-page controls disappear',async()=>{
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>{
+  const n=new URL(path,'http://local').searchParams.has('cursor')?1:0
+  return new Response(JSON.stringify(page([{...line,item_code:'LINE-'+n}],{next_cursor:n===0?'one':null,next_url:n===0?base+'/lines?cursor=one':null})))
+ }))
+ render(<CaseSources {...props}/>)
+ await screen.findByText('LINE-0')
+ await userEvent.click(screen.getByRole('button',{name:'More invoice lines'}))
+ await screen.findByText('LINE-1');expect(screen.getByRole('heading',{name:'Current invoice lines'})).toHaveFocus()
+ expect(screen.queryByRole('button',{name:'More invoice lines'})).not.toBeInTheDocument()
+ await userEvent.click(screen.getByRole('button',{name:'Previous invoice lines'}))
+ await screen.findByText('LINE-0');expect(screen.getByRole('heading',{name:'Current invoice lines'})).toHaveFocus()
+ expect(screen.queryByRole('button',{name:'Previous invoice lines'})).not.toBeInTheDocument()
+})
+
+it.each(['checks','sources'])('does not steal focus after the reader tabs away during %s pagination',async kind=>{
+ let release!:(r:Response)=>void;let hold=false
+ vi.stubGlobal('fetch',vi.fn((path:string)=>{
+  if(hold)return new Promise<Response>(r=>{release=r})
+  const n=Number(new URL(path,'http://local').searchParams.get('cursor')??0)
+  const body=path.includes('/explanation')?explanation([finding()],base+'/explanation?cursor=1'):path.includes('/lines')?page([line]):page([citation('aaaaaaaa-aaaa-4aaa-8aaa-'+String(n).padStart(12,'0'),id,{record_number:n+2})],{next_cursor:String(n+1),next_url:base+'/citations?cursor='+(n+1)})
+  return Promise.resolve(new Response(JSON.stringify(body)))
+ }))
+ render(<MemoryRouter>{kind==='checks'?<Analysis org={org} caseId={id} analysisId={a} batchId={id} unauthorized={()=>{}}/>:<CaseSources {...props}/>}<button>Elsewhere</button></MemoryRouter>)
+ if(kind==='sources'){
+  await screen.findByText('OWN-LINE');await userEvent.click(screen.getByRole('button',{name:'View cited source values'}))
+ }
+ const control=await screen.findByRole('button',{name:kind==='checks'?'More checks':'More source references'})
+ hold=true;await userEvent.click(control)
+ const elsewhere=screen.getByRole('button',{name:'Elsewhere'})
+ for(let n=0;n<5&&globalThis.document.activeElement!==elsewhere;n++)await userEvent.tab()
+ expect(elsewhere).toHaveFocus()
+ await act(async()=>release(new Response(JSON.stringify(kind==='checks'?explanation([finding()]):page([citation(b,id,{record_number:8})])))))
+ await waitFor(()=>expect(screen.queryByText(kind==='checks'?'Loading reconciliation checks…':'Loading case evidence…')).not.toBeInTheDocument())
+ expect(screen.getByRole('button',{name:'Elsewhere'})).toHaveFocus()
+})

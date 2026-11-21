@@ -75,3 +75,19 @@ The reviewer rebuilt only the walkthrough frontend to 4fbffbb. Their demo is mix
 version (frontend includes main 6b2d0a0; backend remains a03e3dd). This follow-up does
 not update that demo or establish live v2 matching-panel or failing PO-ceiling coverage.
 The inherited session-reset issue remains open. PR #14 stays draft; no merge/archive.
+
+## Pagination focus follow-up after review of cabd065
+
+The independent reviewer reported no blocking defects at cabd065 and closed all
+remaining presentation/source findings. They found one low-severity pagination focus
+issue: edge controls disable/disappear and check reloads leave focus on the body.
+This follow-up addresses that issue rather than treating it as accepted. Successful
+page changes focus their section heading, unless the reader has already moved focus.
+The same behavior is covered for mocked invoice-line pages, which the real demo
+could not exercise because every case has a single line.
+
+The reviewer independently reproduced 294 tests, strict change validation, all six
+real cases at desktop/390px, and the earlier source/access fixes. Those observations
+apply to cabd065. Author checks and the remaining exact-head/native verification gate
+are in the [evidence note](evidence/xSyncrAI-058/read-only-review.md). PR stays draft.
+No merge, archive, provider request or retained-demo update is performed here.
