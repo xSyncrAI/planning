@@ -54,3 +54,24 @@ The existing focus-triggered session check still resets private-page UI state an
 scroll; it is not fixed by this revision. Keep the PR draft for the actual-service
 six-case, desktop/390px re-review. No provider, demo service, database, policy,
 correction or review decision was exercised here; no merge into main or archive.
+
+## Follow-up after independent review of 4fbffbb
+
+The reviewer independently closed findings 1, 2, 5 and 6, partially closed source
+usability and PO wording, and mostly closed test strength. They corrected their
+earlier same-ID suggestion for `/checks`, and validated strict OpenSpec plus fresh
+frontend checks on 4fbffbb. They found field search matching check-name prefixes,
+filename lookup failures clearing the entire source view, and busy read buttons
+losing keyboard focus.
+
+The follow-up narrows field search to actual fields, makes filename-only service
+failures nonblocking with document-ID fallback, preserves hard access/revision
+failures, and keeps busy read controls focusable without duplicate dispatch. It also
+corrects the shared PO note and technical heading hierarchy, with regression tests
+for multi-step back navigation and empty source values. These remain author fix
+claims pending exact-head independent verification.
+
+The reviewer rebuilt only the walkthrough frontend to 4fbffbb. Their demo is mixed
+version (frontend includes main 6b2d0a0; backend remains a03e3dd). This follow-up does
+not update that demo or establish live v2 matching-panel or failing PO-ceiling coverage.
+The inherited session-reset issue remains open. PR #14 stays draft; no merge/archive.

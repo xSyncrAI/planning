@@ -111,3 +111,24 @@ This revision does not retain private DOM/data through a check or alter session 
 A future bounded UI-intent restoration change must revalidate the same authority and
 accepted revision before reopening anything. The broader transition work was deferred
 by the owner; this inherited UX issue remains visible rather than claimed fixed here.
+
+## Follow-up after independent review of 4fbffbb
+
+Field search matches the actual CSV column, email header or terminal field token,
+not enclosing check names in internal reference paths. Underscores, whitespace and
+case are normalized for the query and field. Document selection is a separate filter;
+searching a field does not imply an invoice/PO relationship from a check prefix.
+
+Filename lookup is optional display metadata. A 503, transport failure or malformed
+metadata response gives a nonblocking notice and document-ID fallback while retaining
+authorized citations, quotes and invoice lines. A 401, 403 or 409 from that lookup is
+not downgraded: it still ends the session or clears the source view as appropriate.
+Citation/quote context or access failures also remain blocking. Missing names never
+permit unvalidated citations or bypass the original-document guard.
+
+Asynchronous source-read controls use aria-disabled while busy and keep their native
+focusability. Click handling plus the read lock prevent repeated dispatch. The UI
+does not force focus back if the reader tabs elsewhere. This is separate from the
+existing window-focus session reset, which remains deferred. PO order-limit cards
+use a generic shared-finding counting note, not receipt-shortfall wording. Technical
+accordions use h5 headings beneath h4 card titles, without nested heading children.

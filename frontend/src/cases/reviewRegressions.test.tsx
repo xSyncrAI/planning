@@ -94,15 +94,17 @@ it('names source documents, hides derived lineage by default, retains exact refe
  render(<CaseSources {...props} batchId={id}/>)
  await userEvent.click(await screen.findByRole('button',{name:'View cited source values'}))
  expect(await screen.findByText('invoice.csv · '+id.slice(0,8))).toBeVisible()
- expect(screen.getByText('purchase-order.csv · '+b.slice(0,8))).toBeVisible()
+ expect(screen.getByText('purchase-order.csv · '+b.slice(0,8),{selector:'p'})).toBeVisible()
  expect(screen.queryByText('Derived reference — not a direct document quote.')).not.toBeInTheDocument()
  const details=screen.getAllByText('Reference details (1)')[0]
  await userEvent.click(details)
  expect(screen.getByText('Field path: invoice.unit_price')).toBeVisible()
  expect(screen.getByText('Document ID: '+id)).toBeVisible()
- await userEvent.type(screen.getByLabelText('Find a source field'),'po.unit price')
+ await userEvent.type(screen.getByLabelText('Find a source field'),'unit price')
+ await userEvent.click(screen.getByRole('combobox',{name:'Source document'}))
+ await userEvent.click(screen.getByRole('option',{name:'purchase-order.csv · '+b.slice(0,8)}))
  expect(screen.queryByText('invoice.csv · '+id.slice(0,8))).not.toBeInTheDocument()
- expect(screen.getByText('purchase-order.csv · '+b.slice(0,8))).toBeVisible()
+ expect(screen.getByText('purchase-order.csv · '+b.slice(0,8),{selector:'p'})).toBeVisible()
  await userEvent.clear(screen.getByLabelText('Find a source field'))
  await userEvent.click(screen.getByRole('button',{name:'Show derived references (1 loaded)'}))
  expect(screen.getByText('Derived reference — not a direct document quote.')).toBeVisible()
@@ -176,4 +178,128 @@ it.each(['source','analysis','technical'])('ignores a late unauthorized %s respo
   view.unmount();await act(async()=>release(new Response('{}',{status:401})))
  }
  expect(denied).not.toHaveBeenCalled()
+})
+
+it.each([['unit price','unit_price'],['quantity','quantity'],['po','po_number']])('searches actual source fields for %s without matching a check-name prefix', (query,field)=>{
+ const refs=['currency','unit_price','quantity','po_number'].map((column,n)=>citation('aaaaaaaa-aaaa-4aaa-8aaa-'+String(n).padStart(12,'0'),id,{column_name:column,field_path:'checks.unit_price_vs_po.source.'+column}))
+ expect(citationGroups(refs,false,'',query).map(g=>g.references[0].column_name)).toEqual([field])
+ expect(citationGroups(refs,false,'',' UNIT_PRICE ').map(g=>g.references[0].column_name)).toEqual(['unit_price'])
+ const pdf=citation(a,id,{column_name:null,location_kind:'pdf',field_path:'checks.quantity.line.unit_price'})
+ expect(citationGroups([pdf],false,'','quantity')).toHaveLength(0)
+ expect(citationGroups([pdf],false,'','unit price')).toHaveLength(1)
+})
+
+it.each(['503','network','malformed'])('keeps authorized sources and invoice lines when only filename lookup fails with %s',async failure=>{
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>{
+  if(path.includes('/documents?')){
+   if(failure==='network')throw new TypeError('Synthetic network failure')
+   return new Response(JSON.stringify(failure==='malformed'?{items:'invalid'}:{}),{status:failure==='503'?503:200})
+  }
+  return new Response(JSON.stringify(path.includes('/lines')?page([line]):path.includes('/values/')?{text:'105.0000',encoding:'text',offset:0,next_url:null,next_offset:null}:page([citation()])))
+ }))
+ render(<CaseSources {...props} batchId={id}/>)
+ await screen.findByText('OWN-LINE')
+ await userEvent.click(screen.getByRole('button',{name:'View cited source values'}))
+ expect(await screen.findByText('Source document · '+id.slice(0,8))).toBeVisible()
+ expect(screen.getByText('OWN-LINE')).toBeVisible()
+ expect(screen.getByText(/Document names could not be loaded/)).toBeVisible()
+ await userEvent.click(screen.getByRole('button',{name:'Show quoted value'}))
+ expect(await screen.findByText('105.0000')).toBeVisible()
+})
+
+it.each([401,403,409])('does not treat filename lookup status %s as optional metadata failure',async status=>{
+ const denied=vi.fn()
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>new Response(JSON.stringify(path.includes('/documents?')?{}:path.includes('/lines')?page([line]):page([citation()])),{status:path.includes('/documents?')?status:200})))
+ render(<CaseSources {...props} batchId={id} unauthorized={denied}/>)
+ await screen.findByText('OWN-LINE')
+ await userEvent.click(screen.getByRole('button',{name:'View cited source values'}))
+ await screen.findByRole('alert')
+ expect(screen.queryByText('OWN-LINE')).not.toBeInTheDocument()
+ expect(screen.queryByRole('region',{name:'Cited source values'})).not.toBeInTheDocument()
+ expect(screen.queryByText(/Document names could not be loaded/)).not.toBeInTheDocument()
+ expect(denied).toHaveBeenCalledTimes(status===401?1:0)
+})
+
+it('does not let optional filename fallback suppress citation revision drift',async()=>{
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>new Response(JSON.stringify(path.includes('/documents?')?{}:path.includes('/lines')?page([line]):page([citation()],{context:{...context,case_version:'3'}})),{status:path.includes('/documents?')?503:200})))
+ render(<CaseSources {...props} batchId={id}/>)
+ await screen.findByText('OWN-LINE')
+ await userEvent.click(screen.getByRole('button',{name:'View cited source values'}))
+ expect(await screen.findByRole('alert')).toHaveTextContent('This case changed')
+ expect(screen.queryByText('OWN-LINE')).not.toBeInTheDocument()
+})
+
+it('keeps keyboard focus on source read controls while busy and prevents repeat dispatch',async()=>{
+ let release!:(r:Response)=>void;let pending=''
+ const fetcher=vi.fn((path:string)=>{
+  if(pending&&(path.includes('/citations?limit=100')||path.includes('/values/')))return new Promise<Response>(r=>{release=r})
+  return Promise.resolve(new Response(JSON.stringify(path.includes('/lines')?page([line]):page([citation()]))))
+ });vi.stubGlobal('fetch',fetcher)
+ render(<CaseSources {...props}/>)
+ await screen.findByText('OWN-LINE')
+ const view=screen.getByRole('button',{name:'View cited source values'});view.focus();pending='citations'
+ await userEvent.keyboard('{Enter}')
+ expect(view).toHaveFocus();expect(view).toHaveAttribute('aria-disabled','true');expect(view).not.toBeDisabled()
+ const count=fetcher.mock.calls.length
+ await userEvent.keyboard('{Enter}')
+ expect(fetcher).toHaveBeenCalledTimes(count)
+ await act(async()=>release(new Response(JSON.stringify(page([citation()])))))
+ expect(view).toHaveFocus();expect(view).toHaveAttribute('aria-disabled','false')
+ const quote=screen.getByRole('button',{name:'Show quoted value'});quote.focus();pending='quote'
+ await userEvent.keyboard('{Enter}')
+ await waitFor(()=>expect(quote).toHaveAttribute('aria-disabled','true'))
+ expect(quote).toHaveFocus();expect(quote).not.toBeDisabled()
+ await act(async()=>release(new Response(JSON.stringify({text:'105',encoding:'text',offset:0,next_url:null,next_offset:null}))))
+ expect(await screen.findByText('105')).toBeVisible();expect(quote).toHaveFocus()
+})
+
+it('does not steal focus back if the reader tabs away during a citation load',async()=>{
+ let release!:(r:Response)=>void
+ vi.stubGlobal('fetch',vi.fn((path:string)=>path.includes('/lines')?Promise.resolve(new Response(JSON.stringify(page([line])))):new Promise<Response>(r=>{release=r})))
+ render(<><CaseSources {...props}/><button>Outside control</button></>)
+ await screen.findByText('OWN-LINE')
+ screen.getByRole('button',{name:'View cited source values'}).focus()
+ await userEvent.keyboard('{Enter}');await userEvent.tab()
+ expect(screen.getByRole('button',{name:'Outside control'})).toHaveFocus()
+ await act(async()=>release(new Response(JSON.stringify(page([citation()])))))
+ expect(await screen.findByText('CSV row 2 · Column: unit_price')).toBeVisible()
+ expect(screen.getByRole('button',{name:'Outside control'})).toHaveFocus()
+})
+
+it('labels an empty quoted cell explicitly instead of treating it as missing or zero',async()=>{
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>new Response(JSON.stringify(path.includes('/lines')?page([line]):path.includes('/values/')?{text:'',encoding:'text',offset:0,next_url:null,next_offset:null}:page([citation()])))))
+ render(<CaseSources {...props}/>)
+ await screen.findByText('OWN-LINE');await userEvent.click(screen.getByRole('button',{name:'View cited source values'}))
+ await userEvent.click(await screen.findByRole('button',{name:'Show quoted value'}))
+ expect(await screen.findByText('(Empty source value)')).toBeVisible()
+})
+
+it('walks forward twice and back twice through check pages without skipping a page',async()=>{
+ const urls=[base+'/explanation',base+'/explanation?cursor=one',base+'/explanation?cursor=two']
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>{const n=urls.indexOf(path);return new Response(JSON.stringify(explanation([finding({compared:{shortfall:String(n+1)}})],urls[n+1]??null)))}))
+ render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} unauthorized={()=>{}}/></MemoryRouter>)
+ await screen.findByRole('row',{name:'Quantity shortfall 1'})
+ for(const n of [2,3]){await userEvent.click(screen.getByRole('button',{name:'More checks'}));expect(await screen.findByRole('row',{name:'Quantity shortfall '+n})).toBeVisible()}
+ for(const n of [2,1]){await userEvent.click(screen.getByRole('button',{name:'Previous checks'}));expect(await screen.findByRole('row',{name:'Quantity shortfall '+n})).toBeVisible()}
+ expect(screen.queryByRole('button',{name:'Previous checks'})).not.toBeInTheDocument()
+})
+
+it('walks forward twice and back twice through grouped source pages',async()=>{
+ const refs=Array.from({length:21},(_,n)=>citation('aaaaaaaa-aaaa-4aaa-8aaa-'+String(n).padStart(12,'0'),id,{record_number:n+2}))
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>new Response(JSON.stringify(page(path.includes('/lines')?[line]:refs)))))
+ render(<CaseSources {...props}/>)
+ await screen.findByText('OWN-LINE');await userEvent.click(screen.getByRole('button',{name:'View cited source values'}))
+ await screen.findByText('Source page 1 of 3 in this block')
+ for(const n of [2,3]){await userEvent.click(screen.getByRole('button',{name:'Next source page'}));expect(screen.getByText(`Source page ${n} of 3 in this block`)).toBeVisible()}
+ for(const n of [2,1]){await userEvent.click(screen.getByRole('button',{name:'Previous source page'}));expect(screen.getByText(`Source page ${n} of 3 in this block`)).toBeVisible()}
+ expect(screen.getByRole('button',{name:'Previous source page'})).toBeDisabled()
+})
+
+it('keeps PO order-limit copy free of receipt shortfalls and technical headings below card titles',()=>{
+ render(<MemoryRouter><CheckCard finding={finding({check_type:'po_quantity_ceiling',compared:{confirmed_demand:'60',limit:'50',shortfall:'10'}})}/></MemoryRouter>)
+ const card=screen.getByRole('article',{name:'Ordered quantity check'})
+ expect(card).not.toHaveTextContent(/shortfall/i)
+ expect(within(card).getByRole('row',{name:'Quantity above the PO order limit 10'})).toBeVisible()
+ expect(screen.getByRole('heading',{name:'Ordered quantity check',level:4})).toBeVisible()
+ expect(screen.getByRole('heading',{name:'Technical details',level:5})).toBeVisible()
 })

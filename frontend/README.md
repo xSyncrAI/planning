@@ -297,3 +297,8 @@ review decisions, reruns/history and document highlighting remain later work.
 See the [task record](../tasks/xSyncrAI-058.md) and
 [design](../openspec/changes/improve-read-only-case-review/design.md). No Mac demo
 update or browser visual acceptance is implied by local frontend checks.
+
+Source-field search matches actual columns/terminal fields, not internal check names.
+Filename-only service failures retain the authorized view with document IDs and an
+explicit notice; access/version errors remain blocking. Busy source-read controls
+stay focusable and ignore repeat activation.

@@ -24,3 +24,16 @@ The reviewer independently reported strict validation passing for the original
 8f5391a using the Mac-installed CLI inside a network-denying sandbox with telemetry
 and update checks opted out. That does not establish validation of this revised spec.
 The executor did not retry the previously rejected network-contacting CLI command.
+
+## Follow-up after review of 4fbffbb
+- [x] Reproduce the search-prefix, filename-service and busy-control issues against the reviewed production files.
+- [x] Match actual source fields; keep document identity filtering separate.
+- [x] Degrade filename-only service/network/metadata failures to IDs, while retaining 401/403/409 and citation context fences.
+- [x] Keep asynchronous read controls focusable, suppress repeat dispatch, and preserve deliberate focus movement.
+- [x] Correct shared PO wording and h5 technical headings under h4 cards.
+- [x] Cover multi-step back navigation and the Empty source value label.
+- [ ] Independent closure, native keyboard check and actual-service verification of this follow-up.
+
+The reviewer independently reports strict validation passing for 4fbffbb using
+the established network-isolated method. This follow-up does not change proposal
+or spec requirements; local strict validation is still not claimed.

@@ -139,3 +139,67 @@ host and unknown transmitted metadata. That command was not retried. The reviewe
 network-isolated validation of the original head does not establish the revised head.
 No merge into main, archive, provider request, correction or business review decision
 is performed as part of this revision.
+
+## Follow-up after review of 4fbffbb
+
+Parent: **4fbffbb1d9d9ed4e8885ed9da7c06b4fbf114dcf**. Main remains
+6b2d0a0. The reviewer's live observations and fresh-install results apply to that
+parent, not automatically to this follow-up. They closed original findings 1, 2, 5
+and 6; source usability, PO wording and test strength needed the refinements below.
+Their correction about storage versus canonical check IDs is preserved.
+
+### Reproduction and changes
+
+The new tests were first run with the reviewed production source unchanged: **8
+failed and 23 passed** in the focused file. Eight of the 16 additions exposed the
+search-prefix, optional-name failure, busy-control or PO-copy issue; the remaining
+eight are valid-path/access/pagination/empty-value controls.
+
+- **A — Field search:** compare actual column/header names, or the terminal field
+  token when no column/header is supplied. Normalize whitespace, case and underscores.
+  Never search the enclosing check name. Invoice/PO selection remains a separate
+  document filter. One existing source-filter test was adapted to that deliberate
+  behavior change; its document-label queries also distinguish cards from the select.
+- **B — Optional names:** filename lookup 503, transport failure or malformed metadata
+  yields a notice and document-ID fallback. Authorized source cards, exact quotes and
+  invoice lines remain. A 401/403/409 from that lookup remains a hard failure. Citation
+  context drift also clears the view even when the parallel filename lookup fails.
+- **C — Keyboard:** asynchronous read buttons remain focusable with aria-disabled
+  while busy. Event handling plus the existing read lock block repeat dispatch.
+  Finishing a read does not steal focus if the reader already tabbed elsewhere.
+- **Original 4/5/7 refinements:** PO order-limit cards no longer use receipt-shortfall
+  copy in the shared note; technical headings are h5 beneath h4 card titles. Tests
+  explicitly cover two forward/two backward steps for checks and grouped sources,
+  and the literal Empty source value label.
+
+### Author verification
+
+| Check | Result |
+| --- | --- |
+| Full frontend check | **294 tests passed**, clean typecheck/lint; release 13.0.0 manifest and **3 Node contract tests passed** |
+| Production build | Passed; existing chunk warning remains |
+| New coverage | 16 additions; existing 278 tests retained, with the intentional source-filter test adaptation above |
+| Targeted mutation check | **9 caught**: check-prefix search, soft-name failure becoming fatal, access failure downgraded to optional names, native busy disable, incorrect shared PO shortfall copy, technical h3 regression, empty-value label removal, and two multi-step back-stack regressions; production files restored byte-for-byte |
+| Backlog and whitespace | Generated backlog still matches JSON; source diff has no whitespace errors |
+
+Keyboard assertions use the DOM test environment, including a held request, repeat
+activation, quote completion and deliberate Tab movement. They do not establish a
+native-browser/screen-reader result. Optional-name tests use 503, thrown transport
+failure and malformed metadata, with separate 401/403/409 and revision-drift controls.
+Dependencies were reused; a fresh locked install was not repeated by the author here.
+
+### Remaining gates
+
+Keep the PR draft for exact-head independent review and actual-service keyboard and
+field-search/filename-failure checks. The reviewer reports strict OpenSpec passing
+for **4fbffbb**, using their network-blocked method. Proposal/spec requirements are
+unchanged in this follow-up; local strict validation is not claimed, and the earlier
+network-contacting CLI was not retried.
+
+The reviewer updated only the walkthrough frontend to 4fbffbb; its backend remains
+a03e3dd. This author follow-up did not rebuild the demo or touch any Mac service,
+volume, data, or frozen worktree. It does not establish live v2 matching rendering,
+a failing PO-ceiling case, historical/changed-revision data, >500 real citations,
+other roles, real session expiry, native Finder, Safari or a real device. The inherited
+window-focus session reset remains deferred and open. No provider, business mutation,
+merge into main or archive.
