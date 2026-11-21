@@ -166,3 +166,21 @@ back navigation. The shared Low replacement-focus gap remains open. See the
 
 The PR stays draft for focused re-review of this delta; no provider, demo or disposable
 stack was started/changed by the author, and no merge or archive occurred.
+
+## PR #15 focused independent closure
+
+The independent re-review of **a0e29fce19beed221677ec93f5404a8270600a52**
+closes the Medium missing-value label defect with no regressions or blocking findings.
+Fresh install, **345 tests**, typecheck, contract checks, build and network-blocked
+strict change validation passed. Lint passed with no errors and **7 existing
+react(refs) warnings**; earlier references to clean lint meant no errors.
+
+The reviewer caught 13/15 targeted mutants. Remaining nits concern independent
+context-field reset coverage and null wording for relationship history. The Low
+replacement-focus gap and foreground-session reset remain open; real link history
+and native accessibility/browser checks remain unverified. See the
+[closure evidence](evidence/xSyncrAI-058/case-history-review.md#independent-closure-at-a0e29fc).
+
+The read-only slice is ready for maintainer review/merge consideration; this supersedes
+the focused re-review gate above. Production/tests are unchanged from the reviewed
+head. Full 058 remains In Progress, and no merge or archive is performed here.

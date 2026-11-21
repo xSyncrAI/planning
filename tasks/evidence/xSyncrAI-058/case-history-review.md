@@ -9,7 +9,7 @@ complete remote tree plus the explicit changed paths, not the partial local hist
 
 | Check | Author result |
 | --- | --- |
-| Frontend check | Typecheck/lint clean; **339 tests passed** (main's 300 unchanged plus 39 history tests); release 13.0.0 manifest and **3 Node contract tests passed** |
+| Frontend check | Typecheck passed; lint passed with no errors and 7 existing react(refs) warnings; **339 tests passed** (main's 300 unchanged plus 39 history tests); release 13.0.0 manifest and **3 Node contract tests passed** |
 | Production build | Passed; existing chunk warning remains |
 | Focused history suite | **39 passed**, including the real frontend App route with distinct case, batch, actor and accepted-result identities |
 | Targeted mutations | **6 caught**: remove post-read fence, ignore accepted-result identity, remove foreign-cursor guard, retain data after denial, round historical decimals, pass batch identity as case identity; source files restored byte-for-byte |
@@ -97,7 +97,7 @@ zero labels remain separate. No persisted value or business calculation changes.
 - Before the production fix, the six targeted additions gave **2 failures / 4 passes**
   (39 earlier tests skipped by the filter). Both failures reproduced the clearing
   and supplying PO directions using the exact before/after columns.
-- **345 tests passed** (339 existing plus six additions), clean typecheck/lint; current
+- **345 tests passed** (339 existing plus six additions), typecheck passed and lint had no errors (7 existing react(refs) warnings); current
   contract manifest and **3 Node contract tests passed**. Build passed with the
   existing large-chunk warning; backlog rendering matches JSON.
 - The existing null/empty/zero assertion was deliberately updated for the new label.
@@ -130,3 +130,37 @@ The disposable reviewer stack is stopped with data retained; its lifecycle and c
 were not operated here. xsyncrai-demo, the walkthrough and frozen worktrees were not
 touched. No provider call, mutation, demo rebuild, merge or archive. Keep the PR draft
 for focused independent closure of this wording/test delta.
+
+## Independent closure at a0e29fc
+
+Reviewed code/test head: **a0e29fce19beed221677ec93f5404a8270600a52**.
+The independent re-review summary supplied by Hao closes the Medium wording finding
+and reports no regressions. This record attributes the observations to that reviewer;
+the author did not read the Mac report directly or rerun the disposable environment.
+
+- Clearing PO reads PO-33837 → No value (missing); supplying PO reads
+  No value (missing) → PO-77001. Null means a missing stored value, while actor
+  uncertainty, empty strings and zero remain distinct.
+- A fresh locked install with an empty cache passed **345 tests**, typecheck,
+  contract manifest/3 checks, build and lint. Lint had **7 existing react(refs)
+  warnings and no errors**, unchanged from 518516e. The existing build chunk warning
+  remains. Strict OpenSpec change validation passed with network access blocked.
+- The reviewer caught **13 of 15** targeted mutants, covering actor identity,
+  revision-context reset and multi-step change-page navigation/rationale.
+- Two surviving scope-key mutants are a test-precision gap: the reset test changes
+  case_version and input_revision together, and does not independently vary only
+  accepted_result_id or analysis_current. Production uses the full context and the
+  reader rejects drift; no runtime defect was found.
+- Link-correction nulls also mean no relationship. The generic missing-value wording
+  is understandable but remains a copy nit; real link-history verification is absent.
+
+The reviewer did not restart the disposable stack for the one-string production
+delta. Actual-service evidence remains from 518516e; this focused re-review does not
+claim a new live-service run. The Low replacement-focus gap and deferred foreground
+session reset remain open. Native OS focus, Safari/devices and screen readers remain
+unverified.
+
+No blocking findings remain in this read-only slice. Production and tests are frozen
+at the reviewed head; this closure changes records only. Full 058 stays In Progress.
+No provider, retained-demo/data change, GitHub review submission, merge or archive was
+performed by this closure.
