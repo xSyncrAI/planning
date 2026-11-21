@@ -60,7 +60,7 @@ def run(cluster):
             )
 
     f = fs[0]
-    citation = uuid4()
+    refs = {}
     secret = secrets.token_urlsafe(32)
     with cluster.admin() as c:
         c.execute("UPDATE app.users SET verified_at=now() WHERE id=%s", (user,))
@@ -106,10 +106,45 @@ def run(cluster):
                 "INSERT INTO app.case_revision_evidence_links SELECT organization_id,case_id,%s,id FROM app.evidence_links WHERE organization_id=%s AND case_id=%s ON CONFLICT DO NOTHING",
                 (x["revision"], org, x["case"]),
             )
+        normalization, occurrence = c.execute(
+            "SELECT n.id,d.occurrence_id FROM app.document_normalizations n JOIN app.documents d ON d.id=n.document_id WHERE d.id=%s",
+            (doc,),
+        ).fetchone()
+        other_row = uuid4()
         c.execute(
-            "INSERT INTO app.field_provenance(id,organization_id,document_id,case_revision_id,field_path,location_kind,record_number,column_name,text_raw,method) VALUES(%s,%s,%s,%s,'po_number','csv',2,'po_number','PO-1045','synthetic')",
-            (citation, org, doc, f["revision"]),
+            "INSERT INTO app.source_rows(id,organization_id,source_record_id,record_number,payload_raw,fields_raw) VALUES(%s,%s,%s,7,'synthetic','{}')",
+            (other_row, org, f["source"]),
         )
+        for fixture, field, raw, record in (
+            (f, "po_number", "PO-1045", 2),
+            (f, "quantity", "40.1250", 2),
+            (f, "supplier_id", "SUP-1", 2),
+            (f, "unit", "EA", 2),
+            (f, "po_line_number", "1", 2),
+            ({**f, "sourcerow": other_row}, "quantity", "28", 7),
+            (fs[1], "po_number", "PO-OTHER", 2),
+        ):
+            ref = uuid4()
+            c.execute(
+                "INSERT INTO app.normalization_references(id,organization_id,normalization_id,occurrence_id,document_id,source_row_id,field_path,location,text_raw) VALUES(%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s)",
+                (
+                    ref,
+                    org,
+                    normalization,
+                    occurrence,
+                    doc,
+                    fixture["sourcerow"],
+                    field,
+                    json.dumps(dict(kind="csv", record=record, column=field)),
+                    raw,
+                ),
+            )
+            key = (fixture["case"], field) if record == 2 else "wrong-row"
+            refs[key] = c.execute(
+                "SELECT id FROM app.field_provenance WHERE normalization_reference_id=%s",
+                (ref,),
+            ).fetchone()[0]
+    citation = refs[f["case"], "po_number"]
 
     def states():
         with cluster.admin() as c:
@@ -207,6 +242,48 @@ def run(cluster):
                 )
 
             original = states()
+            read = client.get(
+                base + "/correction-sources", params={"field": "po_number"}
+            )
+            assert read.status_code == 200, read.text[:600]
+            assert read.headers["cache-control"] == "no-store"
+            assert read.json()["items"] == [
+                dict(
+                    id=str(citation),
+                    document_id=str(doc),
+                    record_number=2,
+                    value="PO-1045",
+                    truncated=False,
+                )
+            ]
+            read = client.get(
+                base + "/correction-sources",
+                params={"field": "quantity", "line_id": str(f["line"])},
+            )
+            assert [item["id"] for item in read.json()["items"]] == [
+                str(refs[f["case"], "quantity"])
+            ]
+            foreign_line = client.get(
+                base + "/correction-sources",
+                params={"field": "quantity", "line_id": str(fs[1]["line"])},
+            )
+            assert foreign_line.json()["items"] == []
+            for wrong in (
+                refs[fs[1]["case"], "po_number"],
+                refs[f["case"], "supplier_id"],
+            ):
+                invalid_source = command(key="wrong-source")
+                invalid_source["fields"][0]["citation_ids"] = [str(wrong)]
+                post(invalid_source, 422)
+            invalid_source = command(key="wrong-field")
+            invalid_source["fields"][0].update(
+                field="quantity", line_id=str(f["line"]), replacement_raw="28"
+            )
+            post(invalid_source, 422)
+            invalid_source["fields"][0]["citation_ids"] = [str(refs["wrong-row"])]
+            post(invalid_source, 422)
+            assert states() == original
+
             receipt = post(command())
             assert (
                 receipt["changed"]
@@ -250,7 +327,7 @@ def run(cluster):
                     line_id=str(f["line"]),
                     field="quantity",
                     replacement_raw="40.0001",
-                    citation_ids=[str(citation)],
+                    citation_ids=[str(refs[f["case"], "quantity"])],
                 )
             ]
             post(invalid, 422)
@@ -262,7 +339,7 @@ def run(cluster):
                     line_id=str(f["line"]),
                     field="quantity",
                     replacement_raw="40.1250",
-                    citation_ids=[str(citation)],
+                    citation_ids=[str(refs[f["case"], "quantity"])],
                 )
             ]
             assert not post(numeric)["changed"]
@@ -369,7 +446,7 @@ def run(cluster):
                 dict(
                     field="supplier_id",
                     replacement_raw="SUP-2",
-                    citation_ids=[str(citation)],
+                    citation_ids=[str(refs[f["case"], "supplier_id"])],
                 )
             ]
             assert post(demote)["case_version"] == "8"
@@ -460,13 +537,13 @@ def run(cluster):
                         line_id=str(f["line"]),
                         field="unit",
                         replacement_raw="EA",
-                        citation_ids=[str(citation)],
+                        citation_ids=[str(refs[f["case"], "unit"])],
                     ),
                     dict(
                         line_id=str(f["line"]),
                         field="po_line_number",
                         replacement_raw="1",
-                        citation_ids=[str(citation)],
+                        citation_ids=[str(refs[f["case"], "po_line_number"])],
                     ),
                 ],
                 links=[link("po", po), link("po_line", bad_line, True)],
@@ -791,6 +868,10 @@ def run(cluster):
                         (role, org, user),
                     )
                 post(command(), 403)
+                assert (
+                    client.get(base + "/correction-sources?field=po_number").status_code
+                    == 403
+                )
                 assert client.get(receipt["correction_url"]).status_code == 200
                 engine = create_engine(cluster.target.url("app"), hide_parameters=True)
                 try:
@@ -849,7 +930,7 @@ def run(cluster):
         )
     assert fingerprint() == before
     print(
-        "PASS 037: atomic corrections, exact values, no-op/replay, batch peer invalidation, rejected/pending peers, history, version conflicts, concurrent writers, rollback, CSRF, roles, validation fences and immutable source/results",
+        "PASS 037: correction source field and invoice/line binding, atomic corrections, exact values, no-op/replay, batch peer invalidation, rejected/pending peers, history, version conflicts, concurrent writers, rollback, CSRF, roles, validation fences and immutable source/results",
         flush=True,
     )
 

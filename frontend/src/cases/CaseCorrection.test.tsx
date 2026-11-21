@@ -13,15 +13,18 @@ const base=`/api/v1/organizations/${org}/cases/${id}`
 const detail=row({batch_id:c,accepted_analysis:null}) as CaseDetail
 const context={input_revision:'1',case_version:'1',accepted_result_id:null,analysis_current:false}
 const line={id:a,line_id:b,line_number:2,po_line_number:1,item_code:'Widget',quantity:'40.0000',unit:'EA',unit_price:'105.0000',line_amount:'4200.0000'}
-const source={id:a,document_id:c,field_path:'invoice.po_number',location_kind:'csv',record_number:2,column_name:'po_number',page:null,header_name:null,char_start:null,char_end:null,method:'csv',text_url:base+'/values/citations/'+a,document_provenance_url:`/api/v1/organizations/${org}/documents/${c}/provenance`}
+const source={id:a,document_id:c,record_number:2,value:'PO-1045',truncated:false}
+const priceSources=base+'/correction-sources?field=unit_price&line_id='+b
 const receipt={command_id:c,changed:true,input_revision:'2',case_version:'2',batch_context_generation:'2',correction_url:base+'/corrections/'+c,case_url:base}
 const json=(v:unknown,status=200)=>new Response(JSON.stringify(v),{status}),page=(items:unknown[],extra={})=>({items,next_cursor:null,next_url:null,context,...extra})
 const props={org,detail,actorId:b,unauthorized:vi.fn(),onRefresh:vi.fn(),onSaved:vi.fn()}
 function transport(path:string){
- if(path===base+'/lines')return json(page([line]))
- if(path===base+'/citations'||path===base+'/citations?limit=1')return json(page([source,{...source,id:b,document_id:null,location_kind:'derived',text_url:base+'/values/citations/'+b,document_provenance_url:null}]))
+ if(path===base+'/lines?limit=100'||path===base+'/lines')return json(page([line]))
+ if(path.startsWith(base+'/correction-sources?')){
+  const params=new URLSearchParams(path.split('?')[1]),field=params.get('field'),lineId=params.get('line_id')
+  return json({context,field,line_id:lineId,has_more:false,items:[field==='unit_price'?{...source,id:b,value:'105.0000'}:source]})
+ }
  if(path===base+'/history?limit=1')return json({context})
- if(path===base+'/values/citations/'+a)return json({text:'PO-1045',offset:0,encoding:'text',next_offset:null,next_url:null})
  if(path==='/api/v1/auth/csrf')return json({csrf_token:'x'.repeat(43)})
  if(path===base+'/corrections')return json(receipt)
  return json({},404)
@@ -52,25 +55,43 @@ it('sends explicit null when clearing a value, without turning it into empty tex
  await userEvent.click(screen.getByRole('button',{name:'Save correction'}));await vi.waitFor(()=>expect(writes()).toHaveLength(1));expect(JSON.parse(writes()[0][1]?.body as string).fields[0]).toEqual({field:'po_number',replacement_raw:null,citation_ids:[a]})
 })
 it('binds unit-price edits to the stable line ID and preserves exact raw decimals',async()=>{
- open();await prepare();await userEvent.click(screen.getByLabelText('Invoice or line'));await userEvent.click(screen.getByRole('option',{name:/Line 2/}));await userEvent.click(screen.getByLabelText('Field to correct'));await userEvent.click(screen.getByRole('option',{name:'Unit price'}))
- expect(screen.getByLabelText('Replacement value (raw text)')).toHaveValue('105.0000');await userEvent.clear(screen.getByLabelText('Replacement value (raw text)'));await userEvent.type(screen.getByLabelText('Replacement value (raw text)'),'100.5000');await userEvent.type(screen.getByLabelText('Reason for correction'),'Confirmed source value');await userEvent.click(screen.getByRole('radio'));await userEvent.click(screen.getByRole('button',{name:'Review correction'}));await userEvent.click(screen.getByRole('button',{name:'Save correction'}))
- await vi.waitFor(()=>expect(writes()).toHaveLength(1));expect(JSON.parse(writes()[0][1]?.body as string).fields[0]).toEqual({line_id:b,field:'unit_price',replacement_raw:'100.5000',citation_ids:[a]})
+ open();await prepare();await userEvent.click(screen.getByLabelText('Invoice or line'));await userEvent.click(screen.getByRole('option',{name:/^Line 2 ·/}));await userEvent.click(screen.getByLabelText('Field to correct'));await userEvent.click(screen.getByRole('option',{name:'Unit price'}));await screen.findByText('Source value: 105.0000')
+ expect(fetch).toHaveBeenCalledWith(priceSources,expect.anything());expect(screen.getByLabelText('Replacement value (raw text)')).toHaveValue('105.0000');await userEvent.clear(screen.getByLabelText('Replacement value (raw text)'));await userEvent.type(screen.getByLabelText('Replacement value (raw text)'),'100.5000');await userEvent.type(screen.getByLabelText('Reason for correction'),'Confirmed source value');await userEvent.click(screen.getByRole('radio'));await userEvent.click(screen.getByRole('button',{name:'Review correction'}));expect(screen.getByText('Before: 105.0000')).toBeVisible();expect(screen.getByText('Cited value: 105.0000')).toBeVisible();await userEvent.click(screen.getByRole('button',{name:'Save correction'}))
+ await vi.waitFor(()=>expect(writes()).toHaveLength(1));expect(JSON.parse(writes()[0][1]?.body as string).fields[0]).toEqual({line_id:b,field:'unit_price',replacement_raw:'100.5000',citation_ids:[b]})
 })
-it('does not write on quote reads and renders source text as plain text',async()=>{
- open();await prepare();await userEvent.click(screen.getByRole('radio'));vi.mocked(fetch).mockImplementation(async p=>p===base+'/values/citations/'+a?json({text:'<img src=x onerror=alert(1)>',offset:0,encoding:'text',next_offset:null,next_url:null}):transport(String(p)))
- await userEvent.click(screen.getByRole('button',{name:'Show selected source value'}));expect(await screen.findByText('<img src=x onerror=alert(1)>')).toBeVisible();expect(document.querySelector('img')).toBeNull();expect(writes()).toHaveLength(0)
+it('shows the selected source as plain text in edit and review',async()=>{
+ open()
+ const raw='<img src=x onerror=alert(1)>'
+ vi.mocked(fetch).mockImplementation(async p=>String(p).includes('correction-sources')?json({context,field:'po_number',line_id:null,has_more:false,items:[{...source,value:raw}]}):transport(String(p)))
+ await fill()
+ expect(screen.getByText('Cited value: '+raw)).toBeVisible()
+ expect(document.querySelector('img')).toBeNull()
+ expect(writes()).toHaveLength(0)
 })
-it.each([403,409])('clears drafts after a source %s rather than letting stale evidence be submitted',async status=>{
- open();await prepare();await userEvent.type(screen.getByLabelText('Reason for correction'),'PRIVATE DRAFT');await userEvent.click(screen.getByRole('radio'))
- vi.mocked(fetch).mockImplementation(async()=>json({},status));await userEvent.click(screen.getByRole('button',{name:'Show selected source value'}))
- expect(await screen.findByRole('heading',{name:'Refresh required'})).toHaveFocus();expect(screen.queryByDisplayValue('PRIVATE DRAFT')).not.toBeInTheDocument();expect(screen.queryByRole('button',{name:'Review correction'})).not.toBeInTheDocument();expect(writes()).toHaveLength(0)
+it.each([403,409])('clears drafts after a target-source %s',async status=>{
+ open();await prepare();await userEvent.type(screen.getByLabelText('Reason for correction'),'PRIVATE DRAFT')
+ vi.mocked(fetch).mockImplementation(async()=>json({},status))
+ await userEvent.click(screen.getByLabelText('Field to correct'));await userEvent.click(screen.getByRole('option',{name:'Invoice total'}))
+ expect(await screen.findByRole('heading',{name:'Refresh required'})).toBeVisible()
+ expect(screen.queryByDisplayValue('PRIVATE DRAFT')).not.toBeInTheDocument();expect(writes()).toHaveLength(0)
+})
+it('drops a previous field citation when switching to a field with no source',async()=>{
+ open();await prepare();await userEvent.click(screen.getByRole('radio'))
+ expect(screen.getByLabelText('Invoice or line')).toHaveTextContent('Invoice header')
+ vi.mocked(fetch).mockImplementation(async p=>String(p).includes('field=invoice_total')?json({context,field:'invoice_total',line_id:null,items:[],has_more:false}):transport(String(p)))
+ await userEvent.click(screen.getByLabelText('Field to correct'));await userEvent.click(screen.getByRole('option',{name:'Invoice total'}))
+ expect(await screen.findByText(/No source cell was found/)).toBeVisible()
+ expect(screen.queryByRole('radio')).not.toBeInTheDocument()
+ await userEvent.type(screen.getByLabelText('Reason for correction'),'Verified source')
+ await userEvent.click(screen.getByRole('button',{name:'Review correction'}))
+ expect(screen.queryByRole('button',{name:'Save correction'})).not.toBeInTheDocument()
 })
 it('locks an uncertain command, sends no automatic retry and retries the same body explicitly',async()=>{
  open();await fill();let attempts=0
  vi.mocked(fetch).mockImplementation(async p=>p===base+'/corrections'?++attempts===1?Promise.reject(Error('PRIVATE CANARY')):json(receipt):transport(String(p)))
  await userEvent.click(screen.getByRole('button',{name:'Save correction'}));expect(await screen.findByRole('heading',{name:'Correction outcome unconfirmed'})).toHaveFocus()
  expect(attempts).toBe(1);expect(screen.queryByLabelText('Replacement value (raw text)')).not.toBeInTheDocument();expect(document.body).not.toHaveTextContent('PRIVATE CANARY')
- await userEvent.click(screen.getByRole('button',{name:'Retry same correction'}));await vi.waitFor(()=>expect(props.onSaved).toHaveBeenCalledOnce());expect(writes()[0][1]?.body).toEqual(writes()[1][1]?.body)
+ await userEvent.click(screen.getByRole('button',{name:'Retry same correction'}));await vi.waitFor(()=>expect(props.onSaved).toHaveBeenCalledOnce());expect(writes()[0][1]?.body).toEqual(writes()[1][1]?.body);expect(vi.mocked(fetch).mock.calls.filter(([p])=>p===base+'/history?limit=1')).toHaveLength(1)
 })
 it('blocks repeated save clicks while a response is pending',async()=>{
  open();await fill();let release!:(r:Response)=>void
@@ -103,25 +124,42 @@ it.each(['id','current'])('discards a draft when only accepted-analysis %s chang
  view.rerender(<CaseCorrection {...props} detail={{...d,accepted_analysis:key==='id'?{id:b,current:false}:{id:a,current:true}}}/>)
  expect(screen.queryByDisplayValue('PRIVATE DRAFT')).not.toBeInTheDocument();expect(screen.getByRole('button',{name:'Prepare a correction'})).toBeVisible()
 })
-it('pages sources and lines forward/back without replacing a selected correction target',async()=>{
- open();vi.mocked(fetch).mockImplementation(async p=>p===base+'/lines'?json(page([line],{next_cursor:'L',next_url:base+'/lines?cursor=L'})):p===base+'/lines?cursor=L'?json(page([{...line,id:c,line_id:c,line_number:3}])):p===base+'/citations'?json(page([source],{next_cursor:'S',next_url:base+'/citations?cursor=S'})):p===base+'/citations?cursor=S'?json(page([{...source,id:c,column_name:'quantity',record_number:3,text_url:base+'/values/citations/'+c}])):transport(String(p)))
- await prepare();await userEvent.click(screen.getByLabelText('Invoice or line'));await userEvent.click(screen.getByRole('option',{name:/Line 2/}));await userEvent.type(screen.getByLabelText('Reason for correction'),'Retain rationale');await userEvent.click(screen.getByRole('radio'))
- await userEvent.click(screen.getByRole('button',{name:'More invoice lines'}));await screen.findByRole('button',{name:'Previous invoice lines'});expect(screen.getByLabelText('Invoice or line')).toHaveTextContent('Line 2');await userEvent.click(screen.getByRole('button',{name:'Previous invoice lines'}))
- await userEvent.click(screen.getByRole('button',{name:'More source citations'}));await screen.findByRole('button',{name:'Previous source citations'});expect(screen.getByText(/Selected source:/)).toHaveTextContent('CSV row 2');await userEvent.click(screen.getByRole('button',{name:'Previous source citations'}));expect(await screen.findByRole('radio')).toBeChecked();expect(screen.getByLabelText('Reason for correction')).toHaveValue('Retain rationale')
+it('sorts line options within a page and retains the selected target across pages',async()=>{
+ open()
+ vi.mocked(fetch).mockImplementation(async p=>p===base+'/lines?limit=100'?json(page([{...line,id:c,line_id:c,line_number:26},line],{next_cursor:'L',next_url:base+'/lines?cursor=L'})):p===base+'/lines?cursor=L'?json(page([{...line,id:c,line_id:c,line_number:27}])):transport(String(p)))
+ await prepare();await userEvent.click(screen.getByLabelText('Invoice or line'))
+ expect(screen.getAllByRole('option').map(option=>option.textContent?.split(' · ')[0])).toEqual(['Invoice header','Line 2','Line 26'])
+ await userEvent.click(screen.getByRole('option',{name:/^Line 2 ·/}));await screen.findByRole('radio')
+ await userEvent.type(screen.getByLabelText('Reason for correction'),'Retain rationale');await userEvent.click(screen.getByRole('radio'))
+ await userEvent.click(screen.getByRole('button',{name:'More invoice lines'}));await screen.findByRole('button',{name:'Previous invoice lines'})
+ expect(screen.getByLabelText('Invoice or line')).toHaveTextContent('Line 2')
+ await userEvent.click(screen.getByRole('button',{name:'Previous invoice lines'}));expect(await screen.findByRole('radio')).toBeChecked()
+ expect(screen.getByLabelText('Reason for correction')).toHaveValue('Retain rationale')
 })
-it.each(['owner','reviewer','viewer'])('wires role %s through the real case route, clears stale private panels on success, and refreshes explicitly',async role=>{
- const profile={user:{id:b,display_name:'Synthetic Owner',email:'owner@example.test'},expires_at:'2099-01-01T00:00:00Z',memberships:[{organization_id:org,organization_name:'Org',role}]};let accepted=false
+it.each(['owner','reviewer','viewer','rejected'])('wires role %s through the real case route, clears stale private panels on success, and refreshes explicitly',async role=>{
+ const profile={user:{id:b,display_name:'Synthetic Owner',email:'owner@example.test'},expires_at:'2099-01-01T00:00:00Z',memberships:[{organization_id:org,organization_name:'Org',role:role==='rejected'?'owner':role}]};let accepted=false
  vi.stubGlobal('matchMedia',vi.fn((q:string)=>({matches:q.includes('min-width'),media:q,addEventListener:vi.fn(),removeEventListener:vi.fn()})));vi.stubGlobal('scrollTo',vi.fn())
  vi.stubGlobal('fetch',vi.fn(async p=>{
   if(p==='/api/v1/auth/me')return json(profile)
-  if(p===base)return json({...detail,accepted_analysis:{id:a,current:!accepted},...(accepted?{version:'2',input_revision:'2',po_number:'PO-1045'}:{})})
+  if(p===base)return json({...detail,...(role==='rejected'?{status:'rejected'}:{}),accepted_analysis:{id:a,current:!accepted},...(accepted?{version:'2',input_revision:'2',po_number:'PO-1045'}:{})})
   if(p===base+'/corrections'){accepted=true;return json(receipt)}
   const r=transport(String(p)),v=await r.json()
   return json({...v,...('context'in v?{context:{input_revision:accepted?'2':'1',case_version:accepted?'2':'1',accepted_result_id:a,analysis_current:!accepted}}:{})},r.status)
  }))
  render(<MemoryRouter initialEntries={['/review/'+id]}><App runtime={createSessionRuntime()}/></MemoryRouter>);await screen.findByText('Purchase order: PO-1')
- if(role!=='owner'){expect(screen.queryByRole('region',{name:'Correct invoice fields'})).not.toBeInTheDocument();expect(screen.queryByRole('button',{name:'Prepare a correction'})).not.toBeInTheDocument();return}
+ if(role!=='owner'){expect(screen.queryByRole('region',{name:'Correct invoice fields'})).not.toBeInTheDocument();expect(screen.queryByRole('button',{name:'Prepare a correction'})).not.toBeInTheDocument();if(role==='rejected')expect(screen.getByText(/Rejected cases cannot be corrected/)).toBeVisible();return}
  expect(screen.getByRole('heading',{name:'Reconciliation checks'})).toBeVisible()
  await fill();await userEvent.click(screen.getByRole('button',{name:'Save correction'}));expect(await screen.findByRole('heading',{name:'Correction recorded'})).toHaveFocus();expect(screen.queryByText('Purchase order: PO-1')).not.toBeInTheDocument();expect(screen.queryByRole('heading',{name:'Case history'})).not.toBeInTheDocument();expect(screen.queryByRole('heading',{name:'Reconciliation checks'})).not.toBeInTheDocument()
- expect(screen.getByRole('alert')).toHaveTextContent('No checks were rerun');await userEvent.click(within(screen.getByRole('alert')).getByRole('button',{name:'Refresh case'}));expect(await screen.findByText('Purchase order: PO-1045')).toBeVisible()
+ expect(screen.getByRole('alert')).toHaveTextContent('No checks were rerun');await userEvent.click(within(screen.getByRole('alert')).getByRole('button',{name:'Refresh case'}));expect(await screen.findByText('Purchase order: PO-1045')).toBeVisible();expect(screen.getByRole('heading',{name:'Case inspection'})).toHaveFocus()
+})
+
+it('keeps the original command locked after a retry is rejected',async()=>{
+ open();await fill();let attempts=0
+ vi.mocked(fetch).mockImplementation(async p=>p===base+'/corrections'?++attempts===1?json({},503):json({},422):transport(String(p)))
+ await userEvent.click(screen.getByRole('button',{name:'Save correction'}))
+ await userEvent.click(await screen.findByRole('button',{name:'Retry same correction'}))
+ await vi.waitFor(()=>expect(attempts).toBe(2))
+ expect(screen.queryByLabelText('Replacement value (raw text)')).not.toBeInTheDocument()
+ expect(screen.getByRole('heading',{name:'Correction outcome unconfirmed'})).toBeVisible()
+ expect(writes()[0][1]?.body).toEqual(writes()[1][1]?.body)
 })

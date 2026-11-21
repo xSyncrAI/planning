@@ -67,3 +67,10 @@ it('ignores a late unauthorized response after the correction scope ends',async(
  const promise=writer(command(),c.signal,end).send();await vi.waitFor(()=>expect(release).toBeTypeOf('function'));c.abort();release(json({},401))
  await expect(promise).rejects.toMatchObject({name:'AbortError'});expect(end).not.toHaveBeenCalled()
 })
+
+it.each([base+'/history?limit=1','/api/v1/auth/csrf'])('keeps pre-dispatch network failure definite at %s',async target=>{
+ const f=vi.fn(async(path:string)=>{if(path===target)throw new TypeError('network');return transport(path)})
+ vi.stubGlobal('fetch',f)
+ await expect(writer().send()).rejects.toMatchObject({status:0,uncertain:false})
+ expect(f.mock.calls.some(([path])=>path===base+'/corrections')).toBe(false)
+})

@@ -203,3 +203,12 @@ Author checks and limitations: [field-correction evidence](evidence/xSyncrAI-058
 The follow-up stays draft for independent actual-service/browser review. Full 058
 remains In Progress; backlog scope/ownership/dependencies are unchanged. No providers
 or retained demos/data/frozen worktrees were used, and this candidate is not merged.
+
+### PR #16 citation review follow-up
+
+Independent review at d6f01e2 found a Medium citation relevance defect. The
+picker now loads original source cells for the selected invoice field and line,
+and the backend enforces that scope before accepting a fresh correction. The
+[follow-up evidence](evidence/xSyncrAI-058/field-correction-review.md#follow-up-after-independent-review-at-d6f01e2)
+records the regression tests, source lookup and contract candidate 14.0.0 rollout.
+Keep the PR draft pending re-review of the backend/frontend combination.

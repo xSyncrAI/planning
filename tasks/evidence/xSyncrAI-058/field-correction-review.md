@@ -77,3 +77,43 @@ readers to current history before another edit. No private draft is retained thr
 an access check. The earlier narrow replacement-focus follow-up remains open globally.
 This slice does not complete link editing, 040, 041, full 058 or 069. No provider,
 retained-demo/data change, merge of this candidate or archive occurred.
+
+## Follow-up after independent review at d6f01e2
+
+The reviewer reproduced an accepted unit-price edit citing a supplier ID on another
+invoice in the same CSV. The older API checked batch evidence readiness without
+binding each citation to its field and row. The original browser tests and the
+reviewer's real-service retry, staleness and access evidence refer to d6f01e2.
+
+The owner picker now queries original CSV cells for its field and stable invoice
+line. Review shows the selected value and original recorded value. The correction
+POST independently rejects a citation from another invoice, another field, or
+another row of the same invoice for a line edit. Existing recorded retries still
+replay before these checks. Candidate 14.0.0 documents the narrower acceptance
+policy and the new additive GET. The application schema export changed only by
+that GET and its two models. The workflow snapshot was copied byte-for-byte from
+13.0.0. No new migration is needed.
+
+Author verification on this follow-up:
+
+- Disposable native PostgreSQL 18.6 through app_0021, with the guarded FastAPI
+  routes exercised by TestClient. The 037 runtime harness passed. It checked
+  correct header and line lookup, a foreign line yielding no cells, and rejection
+  of same-CSV peer invoice, wrong field, and same-invoice wrong-row citations with
+  case states unchanged. Its existing save, replay, authorization, batch
+  invalidation, rollback and concurrency checks also passed.
+- The 399 frontend tests passed with five workers. The default parallel run had
+  one timeout in an unchanged account test. Typecheck, frontend contract checks
+  and build passed. Lint reports the same nine warnings as d6f01e2, with no errors.
+- Backend source lint/format and live application contract export checks passed.
+  The full separate workflow/Compose suite and strict OpenSpec CLI were not rerun.
+  Two integration fixtures now select the existing original PO field citation
+  deterministically in place of an arbitrary first citation.
+
+Header selection is visible even before a line is picked. The line selector loads
+up to 100 lines per page and sorts within each page. The source list no longer
+requires paging through unrelated checks. Refresh from the saved receipt focuses
+the existing case heading. A 422 still has a generic server reason, so the form
+shows the documented format for the chosen field. Multi-page line navigation,
+native keyboard/screen reader checks and the full 27-line walkthrough still need
+independent follow-up. The existing foreground recheck behavior remains open.

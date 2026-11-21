@@ -322,9 +322,10 @@ and offers Refresh case. Decisions and reruns remain later 058 work. See the
 An owner can choose Prepare a correction on a non-rejected case. Select the invoice
 header or a loaded invoice line, change one supported field, choose a direct source
 citation and explain the reason. Header fields are PO number and invoice total;
-line fields are PO line number, quantity, unit price and line amount. Browse bounded
-line/source pages, or inspect the selected quote. Filenames use a document-ID fallback
-when lookup is unavailable. Derived references cannot be selected.
+line fields are PO line number, quantity, unit price and line amount. The line list loads up to 100 options at a time and sorts each page by line number.
+The picker queries the selected field and stable invoice line directly. It shows only
+matching source cells and includes the quoted value on the review screen. Filenames
+fall back to the document ID when lookup is unavailable.
 
 Review correction shows the original stored value and proposed raw replacement before
 Save correction sends anything. Clear value sends explicit null. Backend 037 validates

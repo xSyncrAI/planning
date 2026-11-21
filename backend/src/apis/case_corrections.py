@@ -20,6 +20,7 @@ from src.apis.cases import response
 from src.apis.intake_provenance import contract
 from src.authorization import AccessDenied, OwnerRouter
 from src.case_inspection import cursor, encode, get_case, identifier, query
+from src.case_models import PageContext
 from src.correction_models import (
     BODY_LIMIT,
     CorrectionCommand,
@@ -149,6 +150,22 @@ class ValueFragment(BaseModel):
     next_offset: int | None
     next_url: str | None
     encoding: str
+
+
+class CorrectionSource(BaseModel):
+    id: UUID
+    document_id: UUID
+    record_number: int = Field(ge=2)
+    value: str = Field(max_length=1024)
+    truncated: bool
+
+
+class CorrectionSources(BaseModel):
+    context: PageContext
+    field: str
+    line_id: UUID | None
+    items: list[CorrectionSource] = Field(max_length=100)
+    has_more: bool
 
 
 ERRORS = {
@@ -348,6 +365,67 @@ def read_options(model, *resources, collection=True):
         response_model=model,
         responses=ERRORS,
         openapi_extra=extra,
+    )
+
+
+def source_options():
+    options = read_options(CorrectionSources, collection=False)
+    options["openapi_extra"]["parameters"].extend(
+        [
+            dict(
+                name="field",
+                **{"in": "query"},
+                required=True,
+                schema=dict(type="string"),
+            ),
+            dict(
+                name="line_id",
+                **{"in": "query"},
+                required=False,
+                schema=dict(type="string", format="uuid"),
+            ),
+        ]
+    )
+    return options
+
+
+@router.operation("/{case_id}/correction-sources", **source_options())
+def correction_sources(request, c, p):
+    service.owner(p)
+    case = identifier(request.path_params["case_id"])
+    params = dict(request.query_params)
+    if (
+        set(params) - {"field", "line_id"}
+        or "field" not in params
+        or len(request.query_params.multi_items()) != len(params)
+    ):
+        raise AccessDenied(422, "invalid_case_query")
+    line = identifier(params["line_id"]) if "line_id" in params else None
+    row = get_case(c, p, case)
+    if row["rejected_at"]:
+        raise AccessDenied(409, "case_not_editable")
+    items = service.field_sources(
+        c, p.organization_id, case, row["revision_id"], params["field"], line
+    )
+    if items:
+        service.citations(
+            c, p.organization_id, row["batch_id"], [item["id"] for item in items]
+        )
+    return response(
+        CorrectionSources,
+        dict(
+            context=dict(
+                input_revision=str(row["input_revision"]),
+                case_version=str(row["version"]),
+                accepted_result_id=row["accepted_result_id"],
+                analysis_current=bool(row["accepted_result_id"])
+                and not row["accepted_is_stale"],
+            ),
+            field=params["field"],
+            line_id=line,
+            items=items[:100],
+            has_more=len(items) > 100,
+        ),
     )
 
 

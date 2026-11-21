@@ -24,6 +24,23 @@ Replace IDs with authorized persisted case/evidence identities. Header allowlist
 
 Link operations carry action (candidate/confirm/reject/remove), relation (supplier/po/po_line/receipt/email), target_id and citation_ids. PO-line/receipt require an existing line_id; supplier/PO/email are case-scoped. Reject/remove also require the current link_id. Targets and citations must be organization- and batch-scoped, included in finalized evidence, with current successful security and normalization authority. Confirmations require consistent supplier/PO/line/item references and unambiguous logical targets. Source reference edits alone never confirm a target. Superseded links and candidates remain inspectable; incompatible carried confirmations become candidates. Content access independently verifies current authority and original byte integrity under 025.
 
+## Finding eligible field citations (14.0.0)
+
+Use owner-only GET `/{case_id}/correction-sources?field=po_number` under the
+organization's cases prefix. For line fields, also supply the stable `line_id`. The
+response binds to the current revision and contains up to 100 original CSV cells,
+in row order, with the source value (up to 1024 characters), document and citation
+IDs. If more cells exist, `has_more` is true. An empty list means this route cannot
+offer evidence for the target. Other records and unrelated columns are excluded.
+
+A fresh field correction rechecks every citation against the case's original invoice
+record, field/column, and source row for a line edit. A mismatched or unprovable
+citation returns `422 validation_error`. This scope applies even when the same CSV
+contains multiple invoices. Corrections require source lineage; the application
+retains original inputs and matches the receipt for already-recorded retries before
+checking the current version or citation policy. Pure link changes retain their
+existing checks. See the [14.0.0 migration plan](contracts/releases/14.0.0/migration-plan.md).
+
 ## Atomic state and retries
 
 The transaction locks the batch, then cases in stable UUID order. An identical organization/case/key command replays its original receipt before version comparison. Changed payload under that key returns `409 idempotency_conflict`; a new stale command returns `409 version_conflict`. New edits to rejected cases return `409 case_not_editable`. Replay requires current owner authority.
