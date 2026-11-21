@@ -1,5 +1,6 @@
 import {Analysis} from './Analysis'
 import {CaseSources} from './CaseSources'
+import {CaseHistory} from './CaseHistory'
 import {MatchingAssistance} from './MatchingAssistance'
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import {Alert,Box,Button,Chip,LinearProgress,MenuItem,Paper,Stack,TextField,Typography} from '@mui/material'
@@ -21,9 +22,9 @@ export function CaseWorkspace(){
  const runtime=useSessionRuntime();const location=useLocation()
  // Route checks increment request generation; the privacy epoch changes only when authority context is discarded.
  const scope=`${profile.user.id}:${profile.expires_at}:${org}:${epoch}`
- return <Scoped key={`${org}:${generation}:${location.pathname}:${location.search}`} org={org} scope={scope} writable={profile.memberships.find(m=>m.organization_id===org)?.role!=='viewer'} unauthorized={()=>runtime.endSession()}/>
+ return <Scoped key={`${org}:${generation}:${location.pathname}:${location.search}`} org={org} scope={scope} actorId={profile.user.id} writable={profile.memberships.find(m=>m.organization_id===org)?.role!=='viewer'} unauthorized={()=>runtime.endSession()}/>
 }
-function Scoped({org,scope,writable,unauthorized}:{org:string;scope:string;writable:boolean;unauthorized:()=>void}){
+function Scoped({org,scope,actorId,writable,unauthorized}:{org:string;scope:string;actorId:string;writable:boolean;unauthorized:()=>void}){
  const location=useLocation();const navigate=useNavigate();const {caseId}=useParams()
  const parsed=useMemo(()=>parseQuery(location.search||defaultQuery),[location.search]);const query=parsed.query
  const currentUrl='/review?'+query.toString()
@@ -100,6 +101,7 @@ function Scoped({org,scope,writable,unauthorized}:{org:string;scope:string;writa
  {caseId&&detail?.accepted_analysis?.graph_version==='business-pipeline-v2'&&<MatchingAssistance key={'matching'+org+caseId+detail.accepted_analysis.id} org={org} caseId={caseId} analysisId={detail.accepted_analysis.id} unauthorized={end}/>}
  {caseId&&detail?.accepted_analysis&&<Analysis key={org+caseId+detail.accepted_analysis.id} org={org} caseId={caseId} analysisId={detail.accepted_analysis.id} batchId={detail.batch_id} currency={detail.currency} unauthorized={end}/>}
  {caseId&&detail&&<CaseSources key={org+caseId+detail.version} org={org} caseId={caseId} batchId={detail.batch_id} context={{input_revision:detail.input_revision,case_version:detail.version,accepted_result_id:detail.accepted_analysis?.id??null,analysis_current:detail.accepted_analysis?.current??false}} currency={detail.currency} unauthorized={end}/>}
+ {caseId&&detail&&<CaseHistory org={org} caseId={caseId} actorId={actorId} context={{input_revision:detail.input_revision,case_version:detail.version,accepted_result_id:detail.accepted_analysis?.id??null,analysis_current:detail.accepted_analysis?.current??false}} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)}/>}
  {!caseId&&parsed.valid&&<Paper variant="outlined" sx={{overflow:'hidden',minWidth:0}}><Box sx={{p:2.5}}><Typography variant="h2">Invoice review queue</Typography><Typography variant="body2" color="text.secondary" sx={{mt:1}}>Evidence ready. Your judgment where it matters.</Typography>
  <Stack direction={{xs:'column',sm:'row'}} spacing={2} sx={{mt:3,mb:2}}><TextField fullWidth label="Search invoice, supplier or PO" value={search} helperText={[...search].length>200?'Use at most 200 characters for search.':undefined} error={[...search].length>200} onChange={e=>{setValidation('');setSearch(e.target.value)}}/><TextField fullWidth select label="Case status" value={query.get('status')??''} onChange={e=>change('status',e.target.value)}><MenuItem value="">All cases</MenuItem>{statuses.map(s=><MenuItem key={s} value={s}>{labels[s]}</MenuItem>)}</TextField><TextField fullWidth select label="Exception type" value={query.get('type')??''} onChange={e=>change('type',e.target.value)}><MenuItem value="">All exception types</MenuItem>{types.map(t=><MenuItem key={t} value={t}>{human(t)}</MenuItem>)}</TextField></Stack>
  <Box component="form" onSubmit={e=>{e.preventDefault();if(batch&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(batch)){setValidation('Use a valid batch UUID.');return}if([...supplier].length>2048){setValidation('Supplier identifier is too long.');return}const q=new URLSearchParams(query);q.delete('cursor');for(const [k,v] of [['supplier_id',supplier],['batch_id',batch]]){if(v)q.set(k,v);else q.delete(k)}navigate('/review?'+q,{state:null})}}><Stack direction={{xs:'column',sm:'row'}} spacing={2}><TextField fullWidth label="Supplier identifier" value={supplier} onChange={e=>setSupplier(e.target.value)}/><TextField fullWidth label="Batch identifier" value={batch} onChange={e=>setBatch(e.target.value)}/><Button type="submit" sx={{flexShrink:0}}>Apply identifiers</Button></Stack></Box>{validation&&<Alert severity="warning" sx={{mt:2}}>{validation}</Alert>}

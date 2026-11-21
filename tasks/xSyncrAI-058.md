@@ -4,11 +4,11 @@
 | --- | --- |
 | Status | In Progress |
 | Owner | Hao Huynh |
-| Scope delivered for review | Read-only presentation, current invoice lines and case-level citations |
+| Scope delivered for review | Read-only checks/sources plus activity and correction-history follow-up |
 | Full-story dependencies | 025, 037, 040, 041, 049, 057; existing statuses are unchanged |
 | OpenSpec change | [improve-read-only-case-review](../openspec/changes/improve-read-only-case-review/proposal.md) |
 
-## Current review status
+## Previous read-only slice — merged in PR #14
 
 Independent review of `89651931a81c4f9d4ad1d0ef6c020cd5013f226c` closes the
 pagination fix with no regression or blocking defect. The read-only slice is ready
@@ -129,3 +129,23 @@ fixed. The inherited foreground session reset remains separately deferred and op
 No business decisions, provider calls, demo changes, merge or archive are performed by
 this documentation update. The author recommendation is to stop iterative code changes
 and hand the reviewed slice to the maintainer; marking ready is not merging.
+
+## Current follow-up — activity and recorded corrections
+
+Main `10da8b5` includes merged PR #14. Hao's instruction to keep working continues
+058 with the existing read-only activity and correction-history APIs. 040/041 remain
+To Do; no decision, rerun or correction-submission controls are added. Status stays
+**In Progress**, owner Hao.
+
+Current change: [inspect-case-activity-and-corrections](../openspec/changes/inspect-case-activity-and-corrections/proposal.md).
+The [design](../openspec/changes/inspect-case-activity-and-corrections/design.md) records
+the mock's Case history/Harbor Packaging references, current API shapes and scope.
+Readers explicitly inspect activity, correction/no-op receipts, historical before/after
+values, actor identifiers and rationale, with bounded pages and retained lineage IDs.
+Names, current currency, sources, business outcomes and automatic reruns are not inferred.
+
+Author checks and limitations: [history evidence](evidence/xSyncrAI-058/case-history-review.md).
+Independent code, actual-service historical data and desktop/390px review remain
+pending; the follow-up PR stays draft. Existing foreground-session reset and both
+nonblocking focus follow-ups remain open. No provider call, business mutation,
+retained-demo update, merge or archive is performed for this follow-up.
