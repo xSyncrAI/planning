@@ -4,7 +4,7 @@
 | --- | --- |
 | Status | In Progress |
 | Owner | Hao Huynh |
-| Scope delivered for review | Checks/sources/history merged; owner field-correction follow-up in draft |
+| Scope delivered for review | Checks, sources, history, and field corrections merged; owner case rerun in review |
 | Full-story dependencies | 025, 037, 040, 041, 049, 057; existing statuses are unchanged |
 | OpenSpec change | [improve-read-only-case-review](../openspec/changes/improve-read-only-case-review/proposal.md) |
 
@@ -212,3 +212,22 @@ and the backend enforces that scope before accepting a fresh correction. The
 [follow-up evidence](evidence/xSyncrAI-058/field-correction-review.md#follow-up-after-independent-review-at-d6f01e2)
 records the regression tests, source lookup and contract candidate 14.0.0 rollout.
 Keep the PR draft pending re-review of the backend/frontend combination.
+
+### Owner case rerun follow-up
+
+PR #16 merged as [b0db730](https://github.com/xSyncrAI/planning/commit/b0db730eb2204fe78213a6396816d219c1aca022)
+following exact-head independent Chrome and API review. The
+[rerun change](../openspec/changes/rerun-case-in-workspace/proposal.md) exposes
+explicit single-case reruns over the existing owner analysis API. A fresh case
+read and readiness check precede confirmation. A matching receipt indicates
+queueing, and current outcomes come from the case API. Retry preserves the
+original version-bound command and idempotency key.
+
+The author ran 421 frontend tests, typecheck, lint, build, and frontend contract
+checks. The existing 038 runtime harness passed against disposable PostgreSQL
+18.6. A supplemental synthetic two-invoice run exercised correction, refusal
+of the old command, fresh readiness, one-case enqueue, and exact retry. The
+new request pinned the corrected PO and input revision, and the peer case
+remained stale with the same detail. Browser acceptance of the rerun UI and
+worker execution of that queued case remain for independent review. Full 058
+remains In Progress.
