@@ -4,11 +4,11 @@
 - [x] Add bounded current line and case citation inspection with context and access checks.
 - [x] Add frontend coverage for decimal precision, missing values, pagination, shared/duplicate findings and source read failures.
 - [x] Record final frontend checks/build and backlog/link/whitespace validation.
-- [ ] Strict OpenSpec validation (automatic approval review blocked the CLI's external-host contact; not retried).
+- [x] Independent strict change validation reported passing at 8965193 with network blocked; the author's previously rejected network-contacting command was not retried.
 
 ## Review gates
-- [ ] Independent review of this exact head.
-- [ ] Mac desktop and 390px browser verification against actual services, with keyboard and session recheck coverage.
+- [x] Independent review of code head 8965193; no blocking defects remain, two Low follow-ups retained.
+- [x] Independent Chrome/CDP actual-service review at desktop/390px; browser focus emulation and simulated keys used (native macOS focus and screen readers remain unverified).
 - [ ] Merge decision. Full 058 corrections/decisions/reruns/history remain outside this slice.
 
 ## Revision after independent review of 8f5391a
@@ -18,7 +18,7 @@
 - [x] Remove nested summary headings, bound text sizes and keep line headers intact inside their scroll container.
 - [x] Add real case-route source binding, queue-state, quote-encoding, quantity-currency and late-scope tests; replace the vacuous unmount-only test.
 - [x] Exercise 15 targeted mutants; restore all production bytes afterwards.
-- [ ] Independent closure and actual-service desktop/390px verification of the revised head.
+- [x] Independent closure and actual-service desktop/390px verification reported through code head 8965193; method limits retained.
 
 The reviewer independently reported strict validation passing for the original
 8f5391a using the Mac-installed CLI inside a network-denying sandbox with telemetry
@@ -32,7 +32,7 @@ The executor did not retry the previously rejected network-contacting CLI comman
 - [x] Keep asynchronous read controls focusable, suppress repeat dispatch, and preserve deliberate focus movement.
 - [x] Correct shared PO wording and h5 technical headings under h4 cards.
 - [x] Cover multi-step back navigation and the Empty source value label.
-- [ ] Independent closure, native keyboard check and actual-service verification of this follow-up.
+- [x] Independent closure and Chrome/CDP keyboard/actual-service verification through 8965193; no native OS-focus claim.
 
 The reviewer independently reports strict validation passing for 4fbffbb using
 the established network-isolated method. This follow-up does not change proposal
@@ -43,8 +43,17 @@ or spec requirements; local strict validation is still not claimed.
 - [x] Focus the newly loaded section heading only after an explicit successful page change.
 - [x] Preserve deliberate Tab movement during asynchronous pagination and avoid focus changes on initial reads.
 - [x] Run the frontend regression checks and build; retain earlier source, semantics and access tests.
-- [ ] Exact-head independent/native keyboard verification before merge.
+- [x] Exact-head independent Chrome/CDP keyboard verification of 8965193; native OS focus remains a recorded limit.
 
 The reviewer reports strict change validation passing for cabd065; proposal/spec
 requirements remain unchanged by this focus follow-up. The inherited foreground
 session reset remains deferred and open.
+
+## Readiness after independent review of 8965193
+- [x] Record reported closure without changing production code or claiming native OS-focus verification.
+- [x] Retain two nonblocking Low follow-ups in 058: focus into replaced content, and focus destination on pagination errors.
+- [x] Preserve the separately deferred foreground-session reset and full 058 In Progress scope.
+- [ ] Maintainer merge decision; no merge or archive performed here.
+
+Production code is frozen at 8965193. Ready-for-review status accepts the two Low
+issues as follow-ups for this slice; it does not close them or complete full story 058.

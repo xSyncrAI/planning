@@ -8,6 +8,14 @@
 | Full-story dependencies | 025, 037, 040, 041, 049, 057; existing statuses are unchanged |
 | OpenSpec change | [improve-read-only-case-review](../openspec/changes/improve-read-only-case-review/proposal.md) |
 
+## Current review status
+
+Independent review of `89651931a81c4f9d4ad1d0ef6c020cd5013f226c` closes the
+pagination fix with no regression or blocking defect. The read-only slice is ready
+for maintainer review. The two Low focus gaps below are recorded as nonblocking
+follow-ups; full story 058 remains In Progress. Production code is frozen at that
+reviewed commit. Subsequent records-only changes do not constitute another code fix.
+
 ## Authorized preparatory slice
 
 Full acceptance: [058 backlog](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-058--build-the-case-review-workspace).
@@ -91,3 +99,33 @@ real cases at desktop/390px, and the earlier source/access fixes. Those observat
 apply to cabd065. Author checks and the remaining exact-head/native verification gate
 are in the [evidence note](evidence/xSyncrAI-058/read-only-review.md). PR stays draft.
 No merge, archive, provider request or retained-demo update is performed here.
+
+## Independent closure of 8965193
+
+The reviewer reports fresh locked installation, **300 tests**, typecheck/lint, three
+contract tests, build and network-isolated strict change validation all passing.
+Installed Chrome 157 was driven over CDP in headless 1440px/390px and a visible
+1440px window. Successful source-page/block and check pagination now focuses the
+on-screen section heading with a visible ring; ordinary reads do not move focus,
+and Tab movement during pending loads is preserved. Six cases showed no regression.
+
+This is Chrome/CDP evidence with browser focus emulation and simulated keys; the
+visible window did not have macOS focus. It is not native OS-focus or screen-reader
+verification. The walkthrough frontend is now 8965193; backend/workflow/workers remain
+a03e3dd. The reviewer reports other services/data and frozen worktrees unchanged.
+
+### Nonblocking follow-ups retained in 058
+
+1. **Low — replacement of the newly focused content:** Shift+Tab into a Reference
+   details control while a previous block is loading; the replacement removes it and
+   focus falls to the body. Future handling should preserve the user's reading intent
+   without unconditionally stealing focus from surviving controls.
+2. **Low — failed pagination:** source/check pagination errors show the safe warning
+   but remove the focused control without focusing that warning. Future handling
+   should provide a safe error destination and test error-path focus cancellation.
+
+These two narrow UX gaps are accepted as follow-ups for this read-only PR, not marked
+fixed. The inherited foreground session reset remains separately deferred and open.
+No business decisions, provider calls, demo changes, merge or archive are performed by
+this documentation update. The author recommendation is to stop iterative code changes
+and hand the reviewed slice to the maintainer; marking ready is not merging.

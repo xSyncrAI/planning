@@ -245,3 +245,50 @@ backend/workflow/workers at a03e3dd; the author did not update it. No Mac servic
 data, volumes or frozen worktrees were touched. Proposal/spec requirements are
 unchanged; the reviewer validated cabd065 strictly, and local strict validation of
 this follow-up is not claimed. Keep the PR draft; no merge into main or archive.
+
+## Independent closure record — exact code head 8965193
+
+Reviewed code commit: **89651931a81c4f9d4ad1d0ef6c020cd5013f226c**. Recorded from
+the independent report supplied by Hao; the author did not rerun or claim ownership
+of these observations. Production code is frozen. The records-only follow-up preserves
+the complete frontend tree and all other code trees byte-for-byte.
+
+| Independent check | Reported result |
+| --- | --- |
+| Fresh install and checks | 300/300 tests, typecheck/lint, 3 contract tests and build pass |
+| Strict change validation | Passed with the network blocked |
+| Source pages | 1→5→1, including disabled first/last controls, focuses Cited source values; heading visible with a focus ring |
+| Reference blocks | Four real blocks via browser-only 20-reference paging; forward/back including disappearing controls focuses the source heading |
+| Check pages | Four real pages at five checks per page; forward/back by keyboard and mouse focuses Reconciliation checks |
+| Focus intent | Tab away during pending check/block loads survives completion; initial loads and ordinary reads do not take section focus |
+| Regression | Six cases at 1440px/390px retain correct layout, labels, reasons and hierarchy |
+| Targeted mutants | 8/12 caught; two Tab guards are redundant alone, while removing both is caught; error-path cancellation lacks test coverage |
+
+The report location supplied by the reviewer is
+`~/xsyncrai-walkthrough-report-2026-11-20/pr14-8965193/REVIEW.md`.
+It was not directly read or copied by this executor. Screenshots were reported to
+contain no credentials. A test Enter activated Sign out; the reviewer signed back
+in and reports that no demo data changed.
+
+### Method limits and retained issues
+
+Chrome 157 was controlled over the debugging protocol: headless at both widths and
+a visible 1440px window. All runs used browser focus emulation; the visible window
+had no macOS focus. Tab/Shift+Tab were simulated. No Safari, device, screen-reader
+or real invoice-line paging result is established (each demo case has one line).
+The earlier limits for live v2 matching, historical/revised inputs and other roles
+remain; this report does not imply those were exercised.
+
+Two **Low, nonblocking** issues remain open: (1) focus moved into content that will
+be replaced can be lost when replacement removes that element; (2) pagination errors
+show a warning but leave focus on the body. These are retained in story 058 for a
+future scoped focus/error-handling change. They are not blockers for the reviewed
+read-only slice and are not claimed fixed. The separate foreground-session reset
+remains deferred/open.
+
+The reviewer rebuilt only the walkthrough frontend to **8965193**, retaining rollback
+tags; backend/workflow/workers remain **a03e3dd**. Other services/data, xsyncrai-demo
+and the 046/048 worktrees are reported unchanged. The author did not update the demo.
+No new test run is necessary for this records-only follow-up; remote tree comparison
+must establish that only these review records/checklists changed. No merge, archive,
+provider call or business mutation is authorized by recording readiness.
