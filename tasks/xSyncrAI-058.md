@@ -1,0 +1,131 @@
+# xSyncrAI-058 — Build the case review workspace
+
+| Field | Value |
+| --- | --- |
+| Status | In Progress |
+| Owner | Hao Huynh |
+| Scope delivered for review | Read-only presentation, current invoice lines and case-level citations |
+| Full-story dependencies | 025, 037, 040, 041, 049, 057; existing statuses are unchanged |
+| OpenSpec change | [improve-read-only-case-review](../openspec/changes/improve-read-only-case-review/proposal.md) |
+
+## Current review status
+
+Independent review of `89651931a81c4f9d4ad1d0ef6c020cd5013f226c` closes the
+pagination fix with no regression or blocking defect. The read-only slice is ready
+for maintainer review. The two Low focus gaps below are recorded as nonblocking
+follow-ups; full story 058 remains In Progress. Production code is frozen at that
+reviewed commit. Subsequent records-only changes do not constitute another code fix.
+
+## Authorized preparatory slice
+
+Full acceptance: [058 backlog](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-058--build-the-case-review-workspace).
+
+On November 20, 2026 Hao requested clearer case inspection after walking through
+the five-scenario synthetic owner demo: readable and capitalized English labels,
+attention checks before collapsed passes, human-readable comparisons, invoice lines
+and source references. This slice follows the [case workspace mock](../mocks/index.html)
+and its [walkthrough](../mocks/README.md), with the data limitations recorded in the
+[design](../openspec/changes/improve-read-only-case-review/design.md).
+
+Known technical check/comparison codes have business labels. Original sentences stay
+under Technical details. Exact decimal strings, missing values, accepted-result status,
+shared findings and candidate-only duplicate semantics are preserved. Existing GETs
+provide bounded current lines and case-level source row/column/value inspection.
+No calculation, policy, contract, backend, dependency, provider or business mutation
+is changed. Mike's completed Overview 053 and new matching-assistance panel are preserved from main. No retained Mac demo was rebuilt here.
+
+## Verification and remaining work
+
+Final verification is recorded in the [evidence note](evidence/xSyncrAI-058/read-only-review.md).
+Independent review and real browser verification of the original `8f5391a` found
+the seven findings recorded below. Focused re-review of this revised head is pending. Frontend mocks
+do not establish actual database authority, scanner operation or native browser UX.
+
+The entire story remains **In Progress**. Corrections, scoped resolve/reject/request-
+more decisions, reruns and full audit/history interaction still require the remaining
+040/041 APIs and later 058 implementation. This slice neither completes 069 nor
+authorizes payment. Nothing is merged or archived by creating this draft.
+
+## PR #14 review revision
+
+The independent reviewer requested keeping `8f5391a` draft: read-only/access behavior
+was sound, but aggregate labels, missing-PO summaries, sources, headings, narrow line
+headers and several test gaps needed correction. The author revised those seven
+areas and added check-page back navigation. This is an author fix claim, not an
+independent closure decision. See the [revision evidence](evidence/xSyncrAI-058/read-only-review.md#review-revision-after-8f5391a).
+
+Main `6b2d0a0` is integrated with both histories preserved. Main's Overview and
+MatchingAssistance code, intake creation intent, dependencies and contract 13.0.0
+remain intact. Only 058's backlog status/owner change is carried forward.
+
+The existing focus-triggered session check still resets private-page UI state and
+scroll; it is not fixed by this revision. Keep the PR draft for the actual-service
+six-case, desktop/390px re-review. No provider, demo service, database, policy,
+correction or review decision was exercised here; no merge into main or archive.
+
+## Follow-up after independent review of 4fbffbb
+
+The reviewer independently closed findings 1, 2, 5 and 6, partially closed source
+usability and PO wording, and mostly closed test strength. They corrected their
+earlier same-ID suggestion for `/checks`, and validated strict OpenSpec plus fresh
+frontend checks on 4fbffbb. They found field search matching check-name prefixes,
+filename lookup failures clearing the entire source view, and busy read buttons
+losing keyboard focus.
+
+The follow-up narrows field search to actual fields, makes filename-only service
+failures nonblocking with document-ID fallback, preserves hard access/revision
+failures, and keeps busy read controls focusable without duplicate dispatch. It also
+corrects the shared PO note and technical heading hierarchy, with regression tests
+for multi-step back navigation and empty source values. These remain author fix
+claims pending exact-head independent verification.
+
+The reviewer rebuilt only the walkthrough frontend to 4fbffbb. Their demo is mixed
+version (frontend includes main 6b2d0a0; backend remains a03e3dd). This follow-up does
+not update that demo or establish live v2 matching-panel or failing PO-ceiling coverage.
+The inherited session-reset issue remains open. PR #14 stays draft; no merge/archive.
+
+## Pagination focus follow-up after review of cabd065
+
+The independent reviewer reported no blocking defects at cabd065 and closed all
+remaining presentation/source findings. They found one low-severity pagination focus
+issue: edge controls disable/disappear and check reloads leave focus on the body.
+This follow-up addresses that issue rather than treating it as accepted. Successful
+page changes focus their section heading, unless the reader has already moved focus.
+The same behavior is covered for mocked invoice-line pages, which the real demo
+could not exercise because every case has a single line.
+
+The reviewer independently reproduced 294 tests, strict change validation, all six
+real cases at desktop/390px, and the earlier source/access fixes. Those observations
+apply to cabd065. Author checks and the remaining exact-head/native verification gate
+are in the [evidence note](evidence/xSyncrAI-058/read-only-review.md). PR stays draft.
+No merge, archive, provider request or retained-demo update is performed here.
+
+## Independent closure of 8965193
+
+The reviewer reports fresh locked installation, **300 tests**, typecheck/lint, three
+contract tests, build and network-isolated strict change validation all passing.
+Installed Chrome 157 was driven over CDP in headless 1440px/390px and a visible
+1440px window. Successful source-page/block and check pagination now focuses the
+on-screen section heading with a visible ring; ordinary reads do not move focus,
+and Tab movement during pending loads is preserved. Six cases showed no regression.
+
+This is Chrome/CDP evidence with browser focus emulation and simulated keys; the
+visible window did not have macOS focus. It is not native OS-focus or screen-reader
+verification. The walkthrough frontend is now 8965193; backend/workflow/workers remain
+a03e3dd. The reviewer reports other services/data and frozen worktrees unchanged.
+
+### Nonblocking follow-ups retained in 058
+
+1. **Low — replacement of the newly focused content:** Shift+Tab into a Reference
+   details control while a previous block is loading; the replacement removes it and
+   focus falls to the body. Future handling should preserve the user's reading intent
+   without unconditionally stealing focus from surviving controls.
+2. **Low — failed pagination:** source/check pagination errors show the safe warning
+   but remove the focused control without focusing that warning. Future handling
+   should provide a safe error destination and test error-path focus cancellation.
+
+These two narrow UX gaps are accepted as follow-ups for this read-only PR, not marked
+fixed. The inherited foreground session reset remains separately deferred and open.
+No business decisions, provider calls, demo changes, merge or archive are performed by
+this documentation update. The author recommendation is to stop iterative code changes
+and hand the reviewed slice to the maintainer; marking ready is not merging.

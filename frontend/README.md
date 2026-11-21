@@ -268,3 +268,37 @@ and opt-in workflow setup are documented in [SYNC](../backend/SYNC.md#advisory-l
 `acceptance/matching-pipeline.mjs` is run only through the isolated
 [071 harness](../scripts/verify_matching_workspace.py). Default harness evidence is
 offline SDK mock evidence, distinct from separately authorized live acceptance.
+
+## Readable case review — 058 preparatory slice
+
+Case inspection groups attention checks before collapsed passes and uses readable
+English check/comparison labels. Original accepted sentences remain under Technical
+details; page counts apply only to loaded checks. Exact decimals and unknown values
+are preserved. Duplicate links identify possible candidates; shared PO-line quantity
+shortfalls must not be counted once per participating case.
+
+Current invoice lines and explicitly requested case-level source citations use the
+existing guarded APIs. Citation cards show source row/column/page locations and can
+read an exact quoted value. Long values are labeled excerpts, with the guarded original
+content link available. These are case-level references, not invented per-check joins.
+Sources now show guarded filenames/document IDs, group repeated source locations and
+retain all original field paths/reference IDs in details. Filters and previous/next
+controls apply to the loaded block (at most 500 references); derived lineage is behind
+an explicit toggle and is not presented as a direct quote. PO-line totals are labeled
+as shared totals; PO ceiling excess and missing PO identifiers are visible separately.
+Invoice-line headers stay intact inside a horizontally scrollable table.
+Revision drift or denied reads discard loaded source material; session gating is unchanged.
+Returning from another app still resets private-page UI state during the existing
+session recheck; this inherited behavior remains a separate follow-up.
+Historical comparisons do not borrow the current invoice's currency.
+
+This is a read-only portion of 058, not the full decision workspace. Corrections,
+review decisions, reruns/history and document highlighting remain later work.
+See the [task record](../tasks/xSyncrAI-058.md) and
+[design](../openspec/changes/improve-read-only-case-review/design.md). No Mac demo
+update or browser visual acceptance is implied by local frontend checks.
+
+Source-field search matches actual columns/terminal fields, not internal check names.
+Filename-only service failures retain the authorized view with document IDs and an
+explicit notice; access/version errors remain blocking. Busy source-read controls
+stay focusable and ignore repeat activation.
