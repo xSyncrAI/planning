@@ -100,6 +100,54 @@ def citations(c, org, batch, identities):
     return docs
 
 
+def field_sources(c, org, case, revision, field, line, *, identities=None, limit=101):
+    """Original CSV cells for this invoice field and, when set, this stable line."""
+    allowed = HEADER_FIELDS if line is None else LINE_FIELDS
+    if field not in allowed:
+        invalid()
+    return rows(
+        c,
+        """SELECT p.id,p.document_id,p.record_number,
+                  left(p.text_raw,1024) AS value,
+                  length(p.text_raw)>1024 AS truncated
+           FROM app.cases x
+           JOIN app.source_records d ON d.organization_id=x.organization_id
+                AND d.id=x.source_record_id AND d.record_kind='invoice'
+           JOIN app.source_rows s ON s.organization_id=d.organization_id
+                AND s.source_record_id=d.id
+           JOIN app.field_provenance p ON p.organization_id=s.organization_id
+                AND p.source_row_id=s.id AND p.document_id=d.document_id
+                AND p.record_number=s.record_number
+           WHERE x.organization_id=:org AND x.id=:case
+             AND p.location_kind='csv'
+             AND (
+                p.normalization_reference_id IS NOT NULL
+                OR (CAST(:ids AS uuid[]) IS NOT NULL AND EXISTS (
+                    SELECT 1 FROM app.case_revisions r
+                    WHERE r.organization_id=x.organization_id AND r.case_id=x.id
+                      AND r.id=p.case_revision_id
+                ))
+             )
+             AND p.field_path=:field AND p.column_name=:field AND p.text_raw IS NOT NULL
+             AND (CAST(:ids AS uuid[]) IS NULL OR p.id=ANY(CAST(:ids AS uuid[])))
+             AND (CAST(:line AS uuid) IS NULL OR EXISTS (
+                SELECT 1 FROM app.case_lines l
+                JOIN app.case_line_revisions v ON v.organization_id=l.organization_id
+                     AND v.case_id=l.case_id AND v.line_id=l.id
+                WHERE l.organization_id=x.organization_id AND l.case_id=x.id
+                  AND l.id=:line AND l.source_row_id=s.id AND v.case_revision_id=:revision
+             ))
+           ORDER BY s.record_number,p.id LIMIT :limit""",
+        org=org,
+        case=case,
+        revision=revision,
+        field=field,
+        line=line,
+        ids=identities,
+        limit=limit,
+    )
+
+
 def target(c, org, relation, identity):
     table, _ = RELATIONS[relation]
     result = rows(
@@ -275,6 +323,17 @@ def apply(c, p, case, command):
     for op in command.fields:
         row = header if op.line_id is None else lines.get(op.line_id)
         if row is None:
+            invalid()
+        matched = field_sources(
+            c,
+            org,
+            case,
+            revision["id"],
+            op.field,
+            op.line_id,
+            identities=op.citation_ids,
+        )
+        if len(matched) != len(op.citation_ids):
             invalid()
         value, classification = op.effective()
         # Existing adapters have used both present and valid; don't fabricate edits.

@@ -704,7 +704,7 @@ def promotion_races(
         with cluster.admin() as c:
             citation = str(
                 c.execute(
-                    "SELECT id FROM app.field_provenance WHERE case_revision_id=(SELECT case_revision_id FROM app.analysis_requests WHERE id=%s) LIMIT 1",
+                    "SELECT id FROM app.field_provenance WHERE case_revision_id=(SELECT case_revision_id FROM app.analysis_requests WHERE id=%s) AND field_path='po_number' ORDER BY id LIMIT 1",
                     (job["request_id"],),
                 ).fetchone()[0]
             )

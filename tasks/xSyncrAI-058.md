@@ -4,7 +4,7 @@
 | --- | --- |
 | Status | In Progress |
 | Owner | Hao Huynh |
-| Scope delivered for review | Read-only checks/sources plus activity and correction-history follow-up |
+| Scope delivered for review | Checks/sources/history merged; owner field-correction follow-up in draft |
 | Full-story dependencies | 025, 037, 040, 041, 049, 057; existing statuses are unchanged |
 | OpenSpec change | [improve-read-only-case-review](../openspec/changes/improve-read-only-case-review/proposal.md) |
 
@@ -184,3 +184,31 @@ and native accessibility/browser checks remain unverified. See the
 The read-only slice is ready for maintainer review/merge consideration; this supersedes
 the focused re-review gate above. Production/tests are unchanged from the reviewed
 head. Full 058 remains In Progress, and no merge or archive is performed here.
+
+## PR #15 merged; current field-correction follow-up
+
+After Hao requested continuation, PR #15 was marked ready and merged as
+**358f9d5636d2ba234603b9c7b701c3a9c964e0d1**. Its merged tree equals the reviewed
+branch plus its two records-only files. No archive or full-story completion occurred.
+
+The next bounded 058 slice connects existing owner-only 037 field corrections to the
+case UI: PO number/invoice total and line PO number/quantity/unit price/line amount,
+one operation with a selected direct citation and rationale, review then explicit
+save, unchanged-body idempotent retry after an uncertain outcome, and fresh case
+inspection after a receipt. No automatic recalculation, rerun, link confirmation or
+review decision. Main's Overview/matching work is preserved.
+
+Plan: [correct-case-fields-in-workspace](../openspec/changes/correct-case-fields-in-workspace/proposal.md).
+Author checks and limitations: [field-correction evidence](evidence/xSyncrAI-058/field-correction-review.md).
+The follow-up stays draft for independent actual-service/browser review. Full 058
+remains In Progress; backlog scope/ownership/dependencies are unchanged. No providers
+or retained demos/data/frozen worktrees were used, and this candidate is not merged.
+
+### PR #16 citation review follow-up
+
+Independent review at d6f01e2 found a Medium citation relevance defect. The
+picker now loads original source cells for the selected invoice field and line,
+and the backend enforces that scope before accepting a fresh correction. The
+[follow-up evidence](evidence/xSyncrAI-058/field-correction-review.md#follow-up-after-independent-review-at-d6f01e2)
+records the regression tests, source lookup and contract candidate 14.0.0 rollout.
+Keep the PR draft pending re-review of the backend/frontend combination.

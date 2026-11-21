@@ -746,7 +746,7 @@ def run(cluster, *, sync_check=None):
 
                 with cluster.admin() as db:
                     citation = db.execute(
-                        "SELECT id FROM app.field_provenance WHERE case_revision_id=(SELECT id FROM app.case_revisions WHERE case_id=%s AND revision=1) LIMIT 1",
+                        "SELECT id FROM app.field_provenance WHERE case_revision_id=(SELECT id FROM app.case_revisions WHERE case_id=%s AND revision=1) AND field_path='po_number' ORDER BY id LIMIT 1",
                         (case,),
                     ).fetchone()[0]
                 correction = CorrectionCommand.model_validate_json(

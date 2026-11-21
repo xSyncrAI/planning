@@ -313,6 +313,36 @@ invoice currency is not assigned to past values. Other actors are identified by 
 ID when the API supplies no display name. Record references retain original identities
 without implying current quote access.
 
-This uses authorized GETs only. Revision drift or denial clears the history panel and
-offers Refresh case. Full decision, rerun and correction-submission UI remain later
-058 work. See the [follow-up design](../openspec/changes/inspect-case-activity-and-corrections/design.md).
+This panel uses authorized GETs only. Revision drift or denial clears the history panel
+and offers Refresh case. Decisions and reruns remain later 058 work. See the
+[history design](../openspec/changes/inspect-case-activity-and-corrections/design.md).
+
+## Owner field corrections — 058 review candidate
+
+An owner can choose Prepare a correction on a non-rejected case. Select the invoice
+header or a loaded invoice line, change one supported field, choose a direct source
+citation and explain the reason. Header fields are PO number and invoice total;
+line fields are PO line number, quantity, unit price and line amount. The line list loads up to 100 options at a time and sorts each page by line number.
+The picker queries the selected field and stable invoice line directly. It shows only
+matching source cells and includes the quoted value on the review screen. Filenames
+fall back to the document ID when lookup is unavailable.
+
+Review correction shows the original stored value and proposed raw replacement before
+Save correction sends anything. Clear value sends explicit null. Backend 037 validates
+formats/authority and owns immutable history, expected-version checks and batch-wide
+invalidation. The browser does not round decimals or recalculate related amounts.
+
+A validated receipt removes the old case/check/evidence/history views immediately.
+Refresh case explicitly loads the new snapshot before another edit. Saving does not
+rerun checks, confirm links, resolve an exception or authorize payment. A no-op is
+reported separately and does not create a revision.
+
+If the response is uncertain, do not start another correction blindly: Retry same
+correction keeps the original body and key, with fresh CSRF proof. No automatic retry
+is made. Refreshing, navigating away or a foreground session check discards this local
+retry command; inspect the current case/history before another edit. Drafts are not
+persisted. Reviewers/viewers have no write controls; the server still enforces authority.
+
+This is an offline-tested review candidate. Actual-service/browser validation remains
+pending. See the [correction design](../openspec/changes/correct-case-fields-in-workspace/design.md)
+and [evidence](../tasks/evidence/xSyncrAI-058/field-correction-review.md).
