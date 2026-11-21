@@ -1,0 +1,39 @@
+{
+  "acceptance_passed": false,
+  "citation_fix_passed": true,
+  "application_import_passed": true,
+  "requests": 14,
+  "usage": {
+    "input_tokens": 18433,
+    "output_tokens": 1328
+  },
+  "estimated_standard_token_cost_usd": "0.0025073",
+  "reserved_usd": "0.129024",
+  "execution_seconds": [
+    31.994617,
+    3.334223,
+    2.99502
+  ],
+  "cases": [
+    {
+      "case_id": "78c08236-e4bb-40dd-8012-8b4087366cc5",
+      "state": "suggested",
+      "failure_code": null,
+      "calls": 7
+    },
+    {
+      "case_id": "a8385194-938a-4f07-996f-7b6832de0b5b",
+      "state": "not_needed",
+      "failure_code": null,
+      "calls": 0
+    },
+    {
+      "case_id": "f1325147-fe03-4709-85ef-73a7356afab8",
+      "state": "abstained",
+      "failure_code": null,
+      "calls": 7
+    }
+  ],
+  "remaining_browser_failure": "Frontend call_count validator still capped at four although the API supports eight; fixed and targeted UI regression added.",
+  "cleanup": "Owned environment removed; all prior evidence retained."
+}

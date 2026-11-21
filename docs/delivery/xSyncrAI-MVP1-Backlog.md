@@ -2,7 +2,7 @@
 
 Story data is maintained in [the JSON source](xSyncrAI-MVP1-Backlog.json). The story index, details, progress, and totals below are generated; edit JSON and run `python3 scripts/render_backlog.py` from the repository root. Milestone guidance outside generated sections remains editable here. The PowerPoint is a presentation snapshot. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
 
-Current progress: **33 of 70 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
+Current progress: **34 of 72 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
 
 ## Tracking conventions
 
@@ -32,11 +32,11 @@ Mock data, fixed sample outcomes, browser-only authentication, refresh resets an
 | Delivery group | Items | Done |
 | --- | --- | --- |
 | Phase 1 | 42 | 24 |
-| Phase 2 | 23 | 9 |
+| Phase 2 | 25 | 10 |
 | Phase 3 | 2 | 0 |
 | After core | 3 | 0 |
-| Total core | 66 | 33 |
-| Total including stretch | 70 | 33 |
+| Total core | 68 | 34 |
+| Total including stretch | 72 | 34 |
 
 ## Phase 1 — Foundations and Secure Intake
 
@@ -74,6 +74,10 @@ Use the [accounts and secure-intake design](../architecture/xSyncrAI-Accounts-an
 5. Verify abuse cases and the validated-evidence handoff using synthetic records.
 
 Local development uses Mailpit to capture real server-generated verification and recovery messages. Tests use an injected clock to exercise expiry without sleeping. Codes are not hardcoded or returned by runtime debug endpoints. A hosted client flow requires actual controlled delivery and server security; displaying a demo code in the HTML mock does not satisfy the Phase 1 verification requirement.
+
+### Live matching addition (November 20, 2026)
+
+[071 engineer handoff](../../tasks/xSyncrAI-071.md) adds P0 live agentic matching to the owner CSV/EML demo: bounded model-chosen read-only evidence tools, cited unconfirmed suggestions/abstention, durable persistence and existing case inspection. It is scheduled before 069; present 071's real live acceptance evidence alongside the baseline 069 results. CSV extraction and reconciliation remain deterministic. No PDF/070/full review workspace dependency is added. Model and paid-test budget must be resolved before live testing; no live calls are authorized or claimed by this planning entry. Core totals include the new story; presentations remain older snapshots.
 
 ### Next demo deadline focus (November 19, 2026)
 
@@ -166,7 +170,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-050 | Integrate workflow output and auto-clear policy | Agentic workflow | Phase 2 | Story | P0 | Top #18 | Core | Done |
 | xSyncrAI-051 | Build the authenticated Material UI shell | React UI pages | Phase 1 | Story | P0 | — | Core | Done |
 | xSyncrAI-052 | Build account and organization onboarding pages | React UI pages | Phase 1 | Story | P0 | — | Core | Done |
-| xSyncrAI-053 | Build the overview page | React UI pages | Phase 2 | Story | P0 | Top #20 | Core | To Do |
+| xSyncrAI-053 | Build the overview page | React UI pages | Phase 2 | Story | P0 | Top #20 | Core | Done |
 | xSyncrAI-054 | Build batches and evidence-library pages | React UI pages | Phase 1 | Story | P0 | Top #4 | Core | Done |
 | xSyncrAI-055 | Build client-request management and inbox pages | React UI pages | Phase 1 | Story | P1 | — | Core | To Do |
 | xSyncrAI-056 | Build the restricted client upload pages | React UI pages | Phase 1 | Story | P1 | — | Core | To Do |
@@ -183,8 +187,10 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-067 | Suggest equivalent exception groups | Stretch scope | After core | Story | P2 | — | Stretch | To Do |
 | xSyncrAI-068 | Apply scoped batch review decisions | Stretch scope | After core | Story | P2 | — | Stretch | To Do |
 | xSyncrAI-014 | Implement local password recovery | Accounts and authorization | Phase 1 | Story | P1 | — | Core | Done |
-| xSyncrAI-069 | Automate first-prototype acceptance verification | Integration and release verification | Phase 2 | Story | P1 | Gate #21 | Core | To Do |
+| xSyncrAI-069 | Automate first-prototype acceptance verification | Integration and release verification | Phase 2 | Story | P1 | Gate #22 | Core | To Do |
 | xSyncrAI-070 | Add an optional Anthropic extraction provider | Agentic workflow | Phase 2 | Story | P2 | — | Stretch | In Review |
+| xSyncrAI-071 | Integrate live agentic matching into the owner workflow | Agentic workflow | Phase 2 | Story | P0 | Top #21 | Core | In Review |
+| xSyncrAI-072 | Integrate live OpenAI invoice-field extraction into the owner workflow | Agentic workflow | Phase 2 | Story | P1 | — | Core | To Do |
 
 ## Story acceptance and dependencies
 
@@ -732,7 +738,7 @@ Story · Phase 1 · Core · P0 · Done
 
 ### xSyncrAI-053 — Build the overview page
 
-Story · Phase 2 · Core · P0 · To Do
+Story · Phase 2 · Core · P0 · Done
 
 **Acceptance:** Show counts and amounts from the API with clear denominators and links to matching case filters; avoid fabricated performance claims.
 
@@ -918,7 +924,7 @@ Story · Phase 2 · Core · P1 · To Do
 
 **Owner:** Unassigned. **Estimate:** Unestimated.
 
-**Demo focus:** Gate · suggested order #21.
+**Demo focus:** Gate · suggested order #22.
 
 ### xSyncrAI-070 — Add an optional Anthropic extraction provider
 
@@ -929,6 +935,28 @@ Story · Phase 2 · Stretch · P2 · In Review
 **Depends on:** xSyncrAI-046, xSyncrAI-047, xSyncrAI-048, xSyncrAI-049
 
 **Owner:** Hao Huynh. **Estimate:** Unestimated.
+
+### xSyncrAI-071 — Integrate live agentic matching into the owner workflow
+
+Story · Phase 2 · Core · P0 · In Review
+
+**Acceptance:** Explicit opt-in OpenAI matching investigation runs in the durable owner CSV/EML pipeline after exact matching, chooses bounded read-only snapshot evidence tools, and returns independently validated cited suggestions or abstention. Preserve confirmed links, full candidate sets, deterministic checks and application clearance authority. Persist versioned recommendation/model/tool/usage metadata and show uncertainty plus honest live/failure/fallback state in existing case inspection. Enforce shared call/time/spend/lease limits and replay recorded outputs without repeated model calls. Offline adversarial/recovery tests and an authorized bounded real browser-to-provider-to-persisted-result smoke test with ambiguity, abstention, exact-match control and outage evidence pass. PDF extraction, 070, full review UI and automatic approval are excluded. See tasks/xSyncrAI-071.md for engineer handoff, decisions and acceptance detail.
+
+**Depends on:** xSyncrAI-047, xSyncrAI-045, xSyncrAI-039, xSyncrAI-050, xSyncrAI-057
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+**Demo focus:** Top · suggested order #21.
+
+### xSyncrAI-072 — Integrate live OpenAI invoice-field extraction into the owner workflow
+
+Story · Phase 2 · Core · P1 · To Do
+
+**Acceptance:** Reuse 046 to extract invoice header and line fields from supported text-layer PDF evidence through explicit live OpenAI mode in the authorized durable owner workflow. Define PDF readiness and case publication before enabling Start analysis; retain scanned, immutable authorized evidence, independently validated exact citations, corrections and uncertain/missing-field blockers. Persist versioned extraction/model/usage metadata and show extracted values, provenance and honest live/failure state in existing case inspection. Preserve deterministic CSV extraction, matching, reconciliation and application outcome authority. Enforce bounded calls/time/spend, credential/parser isolation, lease fencing, idempotent import and recorded-output replay without repeated provider calls. Pass offline boundary/recovery tests and a separately authorized bounded real browser-to-provider-to-persisted-result smoke with supported, missing-field and outage cases. OCR, scanned PDFs, Anthropic/070, general email interpretation and matching assistance/071 are excluded. See tasks/xSyncrAI-072.md for scope and planning questions.
+
+**Depends on:** xSyncrAI-046, xSyncrAI-023, xSyncrAI-025, xSyncrAI-027, xSyncrAI-037, xSyncrAI-038, xSyncrAI-039, xSyncrAI-045, xSyncrAI-050, xSyncrAI-057
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
 
 ## Common definition of done
 

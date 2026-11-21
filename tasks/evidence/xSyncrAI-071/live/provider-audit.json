@@ -1,0 +1,590 @@
+{
+  "mode": "live",
+  "acceptance_complete": false,
+  "configuration": {
+    "mode": "openai",
+    "model": "gpt-6-luna",
+    "prompt_version": "matching-prompt-v1",
+    "tool_version": "matching-tools-v1",
+    "schema_version": "matching-investigation-v1",
+    "limits": {
+      "case_requests": 4,
+      "batch_requests": 6,
+      "tool_calls": 6,
+      "tool_bytes": 16384,
+      "input_tokens": 8192,
+      "output_tokens": 1024,
+      "payload_bytes": 65536,
+      "case_seconds": 60,
+      "registry_cases": 3
+    },
+    "authorized_run_id": "680b3a9a-9428-4ef5-a079-3530d9dc1dd2",
+    "run_requests": 12,
+    "run_spend_usd": "0.10",
+    "batch_spend_usd": "0.05",
+    "input_usd_per_million": "0.25",
+    "output_usd_per_million": "1.00"
+  },
+  "model": "gpt-6-luna",
+  "calls": [
+    {
+      "ordinal": 1,
+      "outcome": "completed",
+      "input_tokens": 851,
+      "reserved_usd": "0.003072",
+      "output_tokens": 43,
+      "response_json": "{\"input_tokens\":851,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_v4qrRSxiMiSgFjtHhj0bJlHD\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":43}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 2,
+      "outcome": "completed",
+      "input_tokens": 935,
+      "reserved_usd": "0.003072",
+      "output_tokens": 49,
+      "response_json": "{\"input_tokens\":935,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.e99f7674-0a6c-445d-b641-6898eccd4e4e\\\"}\",\"call_id\":\"call_2603f0cb4b5f4606bdd2b8d7e87be8c2\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":49}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 1,
+      "outcome": "completed",
+      "input_tokens": 990,
+      "reserved_usd": "0.003072",
+      "output_tokens": 24,
+      "response_json": "{\"input_tokens\":990,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_9ad7ea7ae8004923820a9f3b15f0f545\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":24}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 2,
+      "outcome": "completed",
+      "input_tokens": 1054,
+      "reserved_usd": "0.003072",
+      "output_tokens": 51,
+      "response_json": "{\"input_tokens\":1054,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"149f6142-767f-44b4-ab4b-607c068a23f7\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_f33bf27e4b1c418ba2284f32f5d336a0\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":51}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 3,
+      "outcome": "completed",
+      "input_tokens": 1418,
+      "reserved_usd": "0.003072",
+      "output_tokens": 83,
+      "response_json": "{\"input_tokens\":1418,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_98454003d4c247d68046ab1ab54a92b4\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":83}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    }
+  ],
+  "investigations": [
+    [
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 990,
+            "reserved_usd": "0.003072",
+            "output_tokens": 24,
+            "response_json": "{\"input_tokens\":990,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_9ad7ea7ae8004923820a9f3b15f0f545\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":24}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 1054,
+            "reserved_usd": "0.003072",
+            "output_tokens": 51,
+            "response_json": "{\"input_tokens\":1054,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"149f6142-767f-44b4-ab4b-607c068a23f7\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_f33bf27e4b1c418ba2284f32f5d336a0\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":51}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 3,
+            "outcome": "completed",
+            "input_tokens": 1418,
+            "reserved_usd": "0.003072",
+            "output_tokens": 83,
+            "response_json": "{\"input_tokens\":1418,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_98454003d4c247d68046ab1ab54a92b4\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":83}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          }
+        ],
+        "state": "failed",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_9ad7ea7ae8004923820a9f3b15f0f545",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"149f6142-767f-44b4-ab4b-607c068a23f7\"]}",
+            "result_fingerprint": "3306f87b8a2f2c08121fae18b96cc16e71887040bdb81049bed6cec986fc1f88"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_f33bf27e4b1c418ba2284f32f5d336a0",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": "149f6142-767f-44b4-ab4b-607c068a23f7"
+            },
+            "result_json": "{\"candidate_id\":\"149f6142-767f-44b4-ab4b-607c068a23f7\",\"evidence\":{\"5a46b972ef2465f952876c42b09eb796ff4c69927e4c5c7fd3d044df74a93504\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"81f72a6b-ded0-4ebe-9aa1-5adbf6c89ade\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"b4d8019e-240e-445c-a290-4de8d3080e4a\",\"source_record_id\":\"9d25f753-6d2f-4926-9e45-1141e49831cc\",\"text_raw\":\"SUP-1\"},\"616a791478e37270fde133fffdbe5b63af095c4f684fca59f84e6068e5f9ef39\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"81f72a6b-ded0-4ebe-9aa1-5adbf6c89ade\",\"location\":{\"column\":\"remit_to_address\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"b4d8019e-240e-445c-a290-4de8d3080e4a\",\"source_record_id\":\"9d25f753-6d2f-4926-9e45-1141e49831cc\",\"text_raw\":\"12 Test Way\"},\"aae67d5f4716091ee14119d7eb1d2212fc6bf660488e8c6912884844350d6543\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"81f72a6b-ded0-4ebe-9aa1-5adbf6c89ade\",\"location\":{\"column\":\"supplier_name\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"b4d8019e-240e-445c-a290-4de8d3080e4a\",\"source_record_id\":\"9d25f753-6d2f-4926-9e45-1141e49831cc\",\"text_raw\":\"Synthetic Supply\"},\"ebecf63399c1e70b70a4d0500d735cefa8ce2d146c7cf8a1c293b05729f96d03\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"81f72a6b-ded0-4ebe-9aa1-5adbf6c89ade\",\"location\":{\"column\":\"email_domain\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"b4d8019e-240e-445c-a290-4de8d3080e4a\",\"source_record_id\":\"9d25f753-6d2f-4926-9e45-1141e49831cc\",\"text_raw\":\"\"}},\"values\":{\"email_domain\":null,\"remit_to_address\":\"12 Test Way\",\"supplier_id\":\"SUP-1\",\"supplier_name\":\"Synthetic Supply\"}}",
+            "result_fingerprint": "561b06f583fae538d7d75648f4ea74476f474c0c5f6d33bf4d1d20aa05a35921"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_98454003d4c247d68046ab1ab54a92b4",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"9c629d8e-fe2f-4cfb-a8b8-5958140fd643\"]}",
+            "result_fingerprint": "51736724a2ff02872115ca45ffa8733b956a99e094c137592003b3fe3d770154"
+          }
+        ],
+        "case_id": "763eb747-ece2-4987-9930-dbad0b6b11d7",
+        "batch_id": "3cf9dd58-3a4d-4b13-ab6e-11ec74faf7d2",
+        "provider": "openai",
+        "decisions": [],
+        "snapshot_id": "03e2878c-354e-4773-ba89-d28c24af0e1b",
+        "failure_code": "matching_provider_input_capacity_exceeded",
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "65d5c0ff-d3f9-4591-b331-ce60a93201bc",
+        "investigation_id": "d72ee73c-a9bd-4c46-92c7-6052046953cd",
+        "view_fingerprint": "ab0dc68771c3f3c3b477d1dbd1ccb05c142ddf7c49abdd95c90fdea59e879e47",
+        "context_fingerprint": "8ad5b2d9bad72502cd02a52821534bd7fd7c93286d5480c5ad0300a2b44a5bb6",
+        "configuration_fingerprint": "784f3cd5c4baf9d6502984a5636053fa09c468271e96f15c4359ecc3e95c35aa"
+      },
+      {
+        "calls": [],
+        "state": "not_needed",
+        "tools": [],
+        "case_id": "bb7788c5-de7b-4789-be85-4993b465f77e",
+        "batch_id": "3cf9dd58-3a4d-4b13-ab6e-11ec74faf7d2",
+        "provider": null,
+        "decisions": [],
+        "snapshot_id": "03e2878c-354e-4773-ba89-d28c24af0e1b",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "65d5c0ff-d3f9-4591-b331-ce60a93201bc",
+        "investigation_id": "ccc82806-341a-5e4b-b6bf-e9827bcd99bd",
+        "view_fingerprint": "b41832053f0924efd9cf2f9ec3d4446f15b68149ed386183df3c02b8a7a27400",
+        "context_fingerprint": "8ad5b2d9bad72502cd02a52821534bd7fd7c93286d5480c5ad0300a2b44a5bb6",
+        "configuration_fingerprint": "784f3cd5c4baf9d6502984a5636053fa09c468271e96f15c4359ecc3e95c35aa"
+      },
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 851,
+            "reserved_usd": "0.003072",
+            "output_tokens": 43,
+            "response_json": "{\"input_tokens\":851,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_v4qrRSxiMiSgFjtHhj0bJlHD\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":43}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 935,
+            "reserved_usd": "0.003072",
+            "output_tokens": 49,
+            "response_json": "{\"input_tokens\":935,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.e99f7674-0a6c-445d-b641-6898eccd4e4e\\\"}\",\"call_id\":\"call_2603f0cb4b5f4606bdd2b8d7e87be8c2\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":49}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          }
+        ],
+        "state": "failed",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_v4qrRSxiMiSgFjtHhj0bJlHD",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"9c629d8e-fe2f-4cfb-a8b8-5958140fd643\"]}",
+            "result_fingerprint": "51736724a2ff02872115ca45ffa8733b956a99e094c137592003b3fe3d770154"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_2603f0cb4b5f4606bdd2b8d7e87be8c2",
+            "arguments": {
+              "relation": "po_line",
+              "source_id": "records.e99f7674-0a6c-445d-b641-6898eccd4e4e",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"9c629d8e-fe2f-4cfb-a8b8-5958140fd643\"]}",
+            "result_fingerprint": "51736724a2ff02872115ca45ffa8733b956a99e094c137592003b3fe3d770154"
+          }
+        ],
+        "case_id": "beabc888-7611-47a6-86b1-804a44e37bc8",
+        "batch_id": "3cf9dd58-3a4d-4b13-ab6e-11ec74faf7d2",
+        "provider": "openai",
+        "decisions": [],
+        "snapshot_id": "03e2878c-354e-4773-ba89-d28c24af0e1b",
+        "failure_code": "provider_budget_exhausted",
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "65d5c0ff-d3f9-4591-b331-ce60a93201bc",
+        "investigation_id": "bb9d3c7e-c7aa-499c-b07f-230fada77b60",
+        "view_fingerprint": "fa0b20cfc154fad9647e9325873309212aa1500dc7d01b6c07d5a5729a4265e4",
+        "context_fingerprint": "8ad5b2d9bad72502cd02a52821534bd7fd7c93286d5480c5ad0300a2b44a5bb6",
+        "configuration_fingerprint": "784f3cd5c4baf9d6502984a5636053fa09c468271e96f15c4359ecc3e95c35aa"
+      }
+    ],
+    [
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 990,
+            "reserved_usd": "0.003072",
+            "output_tokens": 24,
+            "response_json": "{\"input_tokens\":990,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_9ad7ea7ae8004923820a9f3b15f0f545\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":24}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 1054,
+            "reserved_usd": "0.003072",
+            "output_tokens": 51,
+            "response_json": "{\"input_tokens\":1054,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"149f6142-767f-44b4-ab4b-607c068a23f7\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_f33bf27e4b1c418ba2284f32f5d336a0\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":51}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 3,
+            "outcome": "completed",
+            "input_tokens": 1418,
+            "reserved_usd": "0.003072",
+            "output_tokens": 83,
+            "response_json": "{\"input_tokens\":1418,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_98454003d4c247d68046ab1ab54a92b4\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":83}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          }
+        ],
+        "state": "failed",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_9ad7ea7ae8004923820a9f3b15f0f545",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"149f6142-767f-44b4-ab4b-607c068a23f7\"]}",
+            "result_fingerprint": "3306f87b8a2f2c08121fae18b96cc16e71887040bdb81049bed6cec986fc1f88"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_f33bf27e4b1c418ba2284f32f5d336a0",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": "149f6142-767f-44b4-ab4b-607c068a23f7"
+            },
+            "result_json": "{\"candidate_id\":\"149f6142-767f-44b4-ab4b-607c068a23f7\",\"evidence\":{\"5a46b972ef2465f952876c42b09eb796ff4c69927e4c5c7fd3d044df74a93504\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"81f72a6b-ded0-4ebe-9aa1-5adbf6c89ade\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"b4d8019e-240e-445c-a290-4de8d3080e4a\",\"source_record_id\":\"9d25f753-6d2f-4926-9e45-1141e49831cc\",\"text_raw\":\"SUP-1\"},\"616a791478e37270fde133fffdbe5b63af095c4f684fca59f84e6068e5f9ef39\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"81f72a6b-ded0-4ebe-9aa1-5adbf6c89ade\",\"location\":{\"column\":\"remit_to_address\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"b4d8019e-240e-445c-a290-4de8d3080e4a\",\"source_record_id\":\"9d25f753-6d2f-4926-9e45-1141e49831cc\",\"text_raw\":\"12 Test Way\"},\"aae67d5f4716091ee14119d7eb1d2212fc6bf660488e8c6912884844350d6543\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"81f72a6b-ded0-4ebe-9aa1-5adbf6c89ade\",\"location\":{\"column\":\"supplier_name\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"b4d8019e-240e-445c-a290-4de8d3080e4a\",\"source_record_id\":\"9d25f753-6d2f-4926-9e45-1141e49831cc\",\"text_raw\":\"Synthetic Supply\"},\"ebecf63399c1e70b70a4d0500d735cefa8ce2d146c7cf8a1c293b05729f96d03\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"81f72a6b-ded0-4ebe-9aa1-5adbf6c89ade\",\"location\":{\"column\":\"email_domain\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"b4d8019e-240e-445c-a290-4de8d3080e4a\",\"source_record_id\":\"9d25f753-6d2f-4926-9e45-1141e49831cc\",\"text_raw\":\"\"}},\"values\":{\"email_domain\":null,\"remit_to_address\":\"12 Test Way\",\"supplier_id\":\"SUP-1\",\"supplier_name\":\"Synthetic Supply\"}}",
+            "result_fingerprint": "561b06f583fae538d7d75648f4ea74476f474c0c5f6d33bf4d1d20aa05a35921"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_98454003d4c247d68046ab1ab54a92b4",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"9c629d8e-fe2f-4cfb-a8b8-5958140fd643\"]}",
+            "result_fingerprint": "51736724a2ff02872115ca45ffa8733b956a99e094c137592003b3fe3d770154"
+          }
+        ],
+        "case_id": "763eb747-ece2-4987-9930-dbad0b6b11d7",
+        "batch_id": "3cf9dd58-3a4d-4b13-ab6e-11ec74faf7d2",
+        "provider": "openai",
+        "decisions": [],
+        "snapshot_id": "03e2878c-354e-4773-ba89-d28c24af0e1b",
+        "failure_code": "matching_provider_input_capacity_exceeded",
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "65d5c0ff-d3f9-4591-b331-ce60a93201bc",
+        "investigation_id": "d72ee73c-a9bd-4c46-92c7-6052046953cd",
+        "view_fingerprint": "ab0dc68771c3f3c3b477d1dbd1ccb05c142ddf7c49abdd95c90fdea59e879e47",
+        "context_fingerprint": "8ad5b2d9bad72502cd02a52821534bd7fd7c93286d5480c5ad0300a2b44a5bb6",
+        "configuration_fingerprint": "784f3cd5c4baf9d6502984a5636053fa09c468271e96f15c4359ecc3e95c35aa"
+      },
+      {
+        "calls": [],
+        "state": "not_needed",
+        "tools": [],
+        "case_id": "bb7788c5-de7b-4789-be85-4993b465f77e",
+        "batch_id": "3cf9dd58-3a4d-4b13-ab6e-11ec74faf7d2",
+        "provider": null,
+        "decisions": [],
+        "snapshot_id": "03e2878c-354e-4773-ba89-d28c24af0e1b",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "65d5c0ff-d3f9-4591-b331-ce60a93201bc",
+        "investigation_id": "ccc82806-341a-5e4b-b6bf-e9827bcd99bd",
+        "view_fingerprint": "b41832053f0924efd9cf2f9ec3d4446f15b68149ed386183df3c02b8a7a27400",
+        "context_fingerprint": "8ad5b2d9bad72502cd02a52821534bd7fd7c93286d5480c5ad0300a2b44a5bb6",
+        "configuration_fingerprint": "784f3cd5c4baf9d6502984a5636053fa09c468271e96f15c4359ecc3e95c35aa"
+      },
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 851,
+            "reserved_usd": "0.003072",
+            "output_tokens": 43,
+            "response_json": "{\"input_tokens\":851,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_v4qrRSxiMiSgFjtHhj0bJlHD\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":43}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 935,
+            "reserved_usd": "0.003072",
+            "output_tokens": 49,
+            "response_json": "{\"input_tokens\":935,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.e99f7674-0a6c-445d-b641-6898eccd4e4e\\\"}\",\"call_id\":\"call_2603f0cb4b5f4606bdd2b8d7e87be8c2\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":49}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          }
+        ],
+        "state": "failed",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_v4qrRSxiMiSgFjtHhj0bJlHD",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"9c629d8e-fe2f-4cfb-a8b8-5958140fd643\"]}",
+            "result_fingerprint": "51736724a2ff02872115ca45ffa8733b956a99e094c137592003b3fe3d770154"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_2603f0cb4b5f4606bdd2b8d7e87be8c2",
+            "arguments": {
+              "relation": "po_line",
+              "source_id": "records.e99f7674-0a6c-445d-b641-6898eccd4e4e",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"9c629d8e-fe2f-4cfb-a8b8-5958140fd643\"]}",
+            "result_fingerprint": "51736724a2ff02872115ca45ffa8733b956a99e094c137592003b3fe3d770154"
+          }
+        ],
+        "case_id": "beabc888-7611-47a6-86b1-804a44e37bc8",
+        "batch_id": "3cf9dd58-3a4d-4b13-ab6e-11ec74faf7d2",
+        "provider": "openai",
+        "decisions": [],
+        "snapshot_id": "03e2878c-354e-4773-ba89-d28c24af0e1b",
+        "failure_code": "provider_budget_exhausted",
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "65d5c0ff-d3f9-4591-b331-ce60a93201bc",
+        "investigation_id": "bb9d3c7e-c7aa-499c-b07f-230fada77b60",
+        "view_fingerprint": "fa0b20cfc154fad9647e9325873309212aa1500dc7d01b6c07d5a5729a4265e4",
+        "context_fingerprint": "8ad5b2d9bad72502cd02a52821534bd7fd7c93286d5480c5ad0300a2b44a5bb6",
+        "configuration_fingerprint": "784f3cd5c4baf9d6502984a5636053fa09c468271e96f15c4359ecc3e95c35aa"
+      }
+    ],
+    [
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 990,
+            "reserved_usd": "0.003072",
+            "output_tokens": 24,
+            "response_json": "{\"input_tokens\":990,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_9ad7ea7ae8004923820a9f3b15f0f545\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":24}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 1054,
+            "reserved_usd": "0.003072",
+            "output_tokens": 51,
+            "response_json": "{\"input_tokens\":1054,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"149f6142-767f-44b4-ab4b-607c068a23f7\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_f33bf27e4b1c418ba2284f32f5d336a0\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":51}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 3,
+            "outcome": "completed",
+            "input_tokens": 1418,
+            "reserved_usd": "0.003072",
+            "output_tokens": 83,
+            "response_json": "{\"input_tokens\":1418,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_98454003d4c247d68046ab1ab54a92b4\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":83}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          }
+        ],
+        "state": "failed",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_9ad7ea7ae8004923820a9f3b15f0f545",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"149f6142-767f-44b4-ab4b-607c068a23f7\"]}",
+            "result_fingerprint": "3306f87b8a2f2c08121fae18b96cc16e71887040bdb81049bed6cec986fc1f88"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_f33bf27e4b1c418ba2284f32f5d336a0",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": "149f6142-767f-44b4-ab4b-607c068a23f7"
+            },
+            "result_json": "{\"candidate_id\":\"149f6142-767f-44b4-ab4b-607c068a23f7\",\"evidence\":{\"5a46b972ef2465f952876c42b09eb796ff4c69927e4c5c7fd3d044df74a93504\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"81f72a6b-ded0-4ebe-9aa1-5adbf6c89ade\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"b4d8019e-240e-445c-a290-4de8d3080e4a\",\"source_record_id\":\"9d25f753-6d2f-4926-9e45-1141e49831cc\",\"text_raw\":\"SUP-1\"},\"616a791478e37270fde133fffdbe5b63af095c4f684fca59f84e6068e5f9ef39\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"81f72a6b-ded0-4ebe-9aa1-5adbf6c89ade\",\"location\":{\"column\":\"remit_to_address\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"b4d8019e-240e-445c-a290-4de8d3080e4a\",\"source_record_id\":\"9d25f753-6d2f-4926-9e45-1141e49831cc\",\"text_raw\":\"12 Test Way\"},\"aae67d5f4716091ee14119d7eb1d2212fc6bf660488e8c6912884844350d6543\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"81f72a6b-ded0-4ebe-9aa1-5adbf6c89ade\",\"location\":{\"column\":\"supplier_name\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"b4d8019e-240e-445c-a290-4de8d3080e4a\",\"source_record_id\":\"9d25f753-6d2f-4926-9e45-1141e49831cc\",\"text_raw\":\"Synthetic Supply\"},\"ebecf63399c1e70b70a4d0500d735cefa8ce2d146c7cf8a1c293b05729f96d03\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"81f72a6b-ded0-4ebe-9aa1-5adbf6c89ade\",\"location\":{\"column\":\"email_domain\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"b4d8019e-240e-445c-a290-4de8d3080e4a\",\"source_record_id\":\"9d25f753-6d2f-4926-9e45-1141e49831cc\",\"text_raw\":\"\"}},\"values\":{\"email_domain\":null,\"remit_to_address\":\"12 Test Way\",\"supplier_id\":\"SUP-1\",\"supplier_name\":\"Synthetic Supply\"}}",
+            "result_fingerprint": "561b06f583fae538d7d75648f4ea74476f474c0c5f6d33bf4d1d20aa05a35921"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_98454003d4c247d68046ab1ab54a92b4",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"9c629d8e-fe2f-4cfb-a8b8-5958140fd643\"]}",
+            "result_fingerprint": "51736724a2ff02872115ca45ffa8733b956a99e094c137592003b3fe3d770154"
+          }
+        ],
+        "case_id": "763eb747-ece2-4987-9930-dbad0b6b11d7",
+        "batch_id": "3cf9dd58-3a4d-4b13-ab6e-11ec74faf7d2",
+        "provider": "openai",
+        "decisions": [],
+        "snapshot_id": "03e2878c-354e-4773-ba89-d28c24af0e1b",
+        "failure_code": "matching_provider_input_capacity_exceeded",
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "65d5c0ff-d3f9-4591-b331-ce60a93201bc",
+        "investigation_id": "d72ee73c-a9bd-4c46-92c7-6052046953cd",
+        "view_fingerprint": "ab0dc68771c3f3c3b477d1dbd1ccb05c142ddf7c49abdd95c90fdea59e879e47",
+        "context_fingerprint": "8ad5b2d9bad72502cd02a52821534bd7fd7c93286d5480c5ad0300a2b44a5bb6",
+        "configuration_fingerprint": "784f3cd5c4baf9d6502984a5636053fa09c468271e96f15c4359ecc3e95c35aa"
+      },
+      {
+        "calls": [],
+        "state": "not_needed",
+        "tools": [],
+        "case_id": "bb7788c5-de7b-4789-be85-4993b465f77e",
+        "batch_id": "3cf9dd58-3a4d-4b13-ab6e-11ec74faf7d2",
+        "provider": null,
+        "decisions": [],
+        "snapshot_id": "03e2878c-354e-4773-ba89-d28c24af0e1b",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "65d5c0ff-d3f9-4591-b331-ce60a93201bc",
+        "investigation_id": "ccc82806-341a-5e4b-b6bf-e9827bcd99bd",
+        "view_fingerprint": "b41832053f0924efd9cf2f9ec3d4446f15b68149ed386183df3c02b8a7a27400",
+        "context_fingerprint": "8ad5b2d9bad72502cd02a52821534bd7fd7c93286d5480c5ad0300a2b44a5bb6",
+        "configuration_fingerprint": "784f3cd5c4baf9d6502984a5636053fa09c468271e96f15c4359ecc3e95c35aa"
+      },
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 851,
+            "reserved_usd": "0.003072",
+            "output_tokens": 43,
+            "response_json": "{\"input_tokens\":851,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_v4qrRSxiMiSgFjtHhj0bJlHD\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":43}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 935,
+            "reserved_usd": "0.003072",
+            "output_tokens": 49,
+            "response_json": "{\"input_tokens\":935,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.e99f7674-0a6c-445d-b641-6898eccd4e4e\\\"}\",\"call_id\":\"call_2603f0cb4b5f4606bdd2b8d7e87be8c2\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":49}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          }
+        ],
+        "state": "failed",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_v4qrRSxiMiSgFjtHhj0bJlHD",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"9c629d8e-fe2f-4cfb-a8b8-5958140fd643\"]}",
+            "result_fingerprint": "51736724a2ff02872115ca45ffa8733b956a99e094c137592003b3fe3d770154"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_2603f0cb4b5f4606bdd2b8d7e87be8c2",
+            "arguments": {
+              "relation": "po_line",
+              "source_id": "records.e99f7674-0a6c-445d-b641-6898eccd4e4e",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"9c629d8e-fe2f-4cfb-a8b8-5958140fd643\"]}",
+            "result_fingerprint": "51736724a2ff02872115ca45ffa8733b956a99e094c137592003b3fe3d770154"
+          }
+        ],
+        "case_id": "beabc888-7611-47a6-86b1-804a44e37bc8",
+        "batch_id": "3cf9dd58-3a4d-4b13-ab6e-11ec74faf7d2",
+        "provider": "openai",
+        "decisions": [],
+        "snapshot_id": "03e2878c-354e-4773-ba89-d28c24af0e1b",
+        "failure_code": "provider_budget_exhausted",
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "65d5c0ff-d3f9-4591-b331-ce60a93201bc",
+        "investigation_id": "bb9d3c7e-c7aa-499c-b07f-230fada77b60",
+        "view_fingerprint": "fa0b20cfc154fad9647e9325873309212aa1500dc7d01b6c07d5a5729a4265e4",
+        "context_fingerprint": "8ad5b2d9bad72502cd02a52821534bd7fd7c93286d5480c5ad0300a2b44a5bb6",
+        "configuration_fingerprint": "784f3cd5c4baf9d6502984a5636053fa09c468271e96f15c4359ecc3e95c35aa"
+      }
+    ]
+  ],
+  "reservations": [
+    [
+      5,
+      "0.015360",
+      "0.10"
+    ]
+  ],
+  "execution_seconds": [
+    13.328644,
+    5.509413,
+    3.461941
+  ]
+}

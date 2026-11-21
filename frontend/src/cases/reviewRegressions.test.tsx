@@ -1,0 +1,179 @@
+import {afterEach,expect,it,vi} from 'vitest'
+import {act,render,screen,waitFor,within} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import {MemoryRouter,useLocation} from 'react-router'
+import {Analysis} from './Analysis'
+import {CaseSources} from './CaseSources'
+import {CheckCard} from './CheckCard'
+import {TechnicalExplanation} from './TechnicalExplanation'
+import {checkSummary,checkTitle,comparisonRows,type Finding} from './checkPresentation'
+import {sourceReader,type ReadContext,type SourceCitation} from './sourceReads'
+import {citationGroups} from './sourcePresentation'
+import {org,id} from './fixtures.test-support'
+
+const a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+const base=`/api/v1/organizations/${org}/cases/${id}`
+const context:ReadContext={input_revision:'1',case_version:'2',accepted_result_id:a,analysis_current:true}
+const page=(items:unknown[],extra={})=>({context,items,next_url:null,next_cursor:null,...extra})
+const finding=(extra:Partial<Finding>={}):Finding=>({id:a,sentence:'Technical text.',incomplete:false,sentence_url:base+'/values/explanations/'+a,check_type:'receipt_coverage',result:'fail',scope:'po_line',compared:{confirmed_demand:'60',potential_demand:'0',limit:'30',shortfall:'30'},...extra})
+const line={id:a,line_id:a,line_number:1,po_line_number:1,item_code:'OWN-LINE',quantity:'30',unit:'EA',unit_price:'50',line_amount:'1500'}
+const citation=(key=a,document=id,extra={}):SourceCitation=>({id:key,document_id:document,field_path:'invoice.unit_price',location_kind:'csv',record_number:2,column_name:'unit_price',page:null,header_name:null,char_start:null,char_end:null,method:'normalized',text_url:base+'/values/citations/'+key,document_provenance_url:`/api/v1/organizations/${org}/documents/${document}/provenance`,...extra})
+const document=(key:string,filename:string)=>({id:key,filename,organization_id:org,batch_id:id,batch_name:'Synthetic batch',created_at:'2026-11-20T00:00:00Z',disposition:'included',byte_count:100,ordinal:0,state:'validated',failure_code:null,validation:{state:'succeeded'},normalization:{state:'succeeded'}})
+const explanation=(items:Finding[],next_url:string|null=null)=>({organization_id:org,case_id:id,analysis_id:a,current:true,items,next_url})
+const props={org,caseId:id,context,currency:'USD',unauthorized:()=>{}}
+afterEach(()=>vi.unstubAllGlobals())
+
+it('distinguishes PO-line totals from this invoice and keeps currency off quantities',async()=>{
+ vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(page([line])))))
+ render(<MemoryRouter><CheckCard finding={finding()} currency="USD"/><CheckCard finding={finding({id:b,check_type:'po_quantity_ceiling',compared:{confirmed_demand:'60',limit:'50',shortfall:'10'}})} currency="USD"/><CaseSources {...props}/></MemoryRouter>)
+ const table=screen.getByRole('table',{name:'Goods received check comparison'})
+ expect(within(table).getByRole('row',{name:'Confirmed quantity across this PO line 60'})).toBeVisible()
+ expect(within(table).getByRole('row',{name:'Potential additional quantity across this PO line 0'})).toBeVisible()
+ expect(within(table).queryByText(/USD/)).not.toBeInTheDocument()
+ expect(screen.getByRole('row',{name:'Quantity above the PO order limit 10'})).toBeVisible()
+ const own=await screen.findByRole('table',{name:'Current invoice lines'})
+ expect(within(own).getByRole('cell',{name:'30'})).toBeVisible()
+ expect(within(own).getByRole('cell',{name:'50 USD'})).toBeVisible()
+ expect(comparisonRows(finding({scope:'line'}))[0].label).toBe('Confirmed invoice quantity')
+})
+
+it.each(['po_number','po_line_number'])('shows %s as a visible validation reason without opening technical details',async field=>{
+ const f=finding({check_type:'input_validation',scope:'field',compared:{},sentence:`Input validation failed for ${id}${field==='po_number'?'':':records.'+b}.${field}. Findings: required_field_blocked.`})
+ vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(explanation([f])))))
+ render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} unauthorized={()=>{}}/></MemoryRouter>)
+ expect(await screen.findByRole('heading',{name:field==='po_number'?'PO number validation':'PO line number validation'})).toBeVisible()
+ expect(screen.getByText(field==='po_number'?'The PO number is missing or could not be validated.':'The PO line number is missing or could not be validated.')).toBeVisible()
+ expect(screen.getByText('Reason: Required value missing or not validated')).toBeVisible()
+ expect(screen.queryByText(f.sentence)).not.toBeInTheDocument()
+ expect(checkSummary({...f,result:'unable_to_evaluate'})).toContain('missing or could not be validated')
+ expect(checkTitle({...f,sentence:'Unrecognized prose.'})).toBe('Input validation')
+})
+
+it('has one heading per accordion and no heading element inside its summary button',async()=>{
+ vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(explanation([finding(),finding({id:b,sentence_url:base+'/values/explanations/'+b,result:'pass',check_type:'supplier_identity',compared:{}})])))))
+ render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} unauthorized={()=>{}}/></MemoryRouter>)
+ const attention=await screen.findByRole('heading',{name:'Needs attention'})
+ expect(attention).toHaveStyle({fontSize:'18px'})
+ expect(screen.getAllByRole('heading',{name:'Passed checks (1 on this page)'})).toHaveLength(1)
+ for(const button of screen.getAllByRole('button'))expect(button.querySelector('h1,h2,h3,h4,h5,h6')).toBeNull()
+ expect(screen.getByRole('button',{name:'Passed checks (1 on this page)'})).toHaveTextContent('Passed checks')
+})
+
+it('can revisit check pages and warns that passing later pages do not clear earlier exceptions',async()=>{
+ const next=base+'/explanation?cursor=second&limit=25'
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>new Response(JSON.stringify(path===next?explanation([finding({check_type:'supplier_identity',result:'pass',compared:{}})]):explanation([finding()],next)))))
+ render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} unauthorized={()=>{}}/></MemoryRouter>)
+ await userEvent.click(await screen.findByRole('button',{name:'More checks'}))
+ expect(await screen.findByText(/Earlier pages may contain items needing attention/)).toBeVisible()
+ expect(screen.queryByRole('article',{name:'Goods received check'})).not.toBeInTheDocument()
+ await userEvent.click(screen.getByRole('button',{name:'Previous checks'}))
+ expect(await screen.findByRole('article',{name:'Goods received check'})).toBeVisible()
+ expect(screen.queryByRole('button',{name:'Previous checks'})).not.toBeInTheDocument()
+})
+
+function RouteState(){const location=useLocation();return <output data-testid="route-state">{JSON.stringify(location.state)}</output>}
+it('carries the original filtered queue and scroll context through duplicate navigation',async()=>{
+ const state={scope:'user:organization:epoch',url:'/review?type=quantity&cursor=page2&limit=25',row:id,starts:[''],top:456,left:0,windowTop:222}
+ render(<MemoryRouter initialEntries={[{pathname:'/review/'+id,state}]}><CheckCard finding={finding({check_type:'duplicate_detection',compared:{candidate_case_ids:b}})}/><RouteState/></MemoryRouter>)
+ await userEvent.click(screen.getByRole('link',{name:'View possible duplicate 1'}))
+ expect(JSON.parse(screen.getByTestId('route-state').textContent!)).toEqual(state)
+})
+
+it('groups duplicate source locations without combining invoice and PO documents or losing field paths',()=>{
+ const refs=[citation(),citation(b,id,{field_path:'checks.price.invoice_price'}),citation(id,b)]
+ const groups=citationGroups(refs,false,'','')
+ expect(groups).toHaveLength(2)
+ expect(groups.find(g=>g.document===id)?.references.map(r=>r.field_path)).toEqual(['invoice.unit_price','checks.price.invoice_price'])
+ expect(citationGroups(refs,false,b,'unit price')).toHaveLength(1)
+ expect(citationGroups([citation(a,id,{location_kind:'derived'})],false,'','')).toEqual([])
+})
+
+it('names source documents, hides derived lineage by default, retains exact references and filters source fields',async()=>{
+ const refs=[citation(),citation(b,b,{field_path:'po.unit_price'}),citation(id,id,{location_kind:'derived',field_path:'calculation.total'})]
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>new Response(JSON.stringify(path.includes('/documents?')?{items:[document(id,'invoice.csv'),document(b,'purchase-order.csv')],next_cursor:null}:path.includes('/lines')?page([line]):page(refs)))))
+ render(<CaseSources {...props} batchId={id}/>)
+ await userEvent.click(await screen.findByRole('button',{name:'View cited source values'}))
+ expect(await screen.findByText('invoice.csv · '+id.slice(0,8))).toBeVisible()
+ expect(screen.getByText('purchase-order.csv · '+b.slice(0,8))).toBeVisible()
+ expect(screen.queryByText('Derived reference — not a direct document quote.')).not.toBeInTheDocument()
+ const details=screen.getAllByText('Reference details (1)')[0]
+ await userEvent.click(details)
+ expect(screen.getByText('Field path: invoice.unit_price')).toBeVisible()
+ expect(screen.getByText('Document ID: '+id)).toBeVisible()
+ await userEvent.type(screen.getByLabelText('Find a source field'),'po.unit price')
+ expect(screen.queryByText('invoice.csv · '+id.slice(0,8))).not.toBeInTheDocument()
+ expect(screen.getByText('purchase-order.csv · '+b.slice(0,8))).toBeVisible()
+ await userEvent.clear(screen.getByLabelText('Find a source field'))
+ await userEvent.click(screen.getByRole('button',{name:'Show derived references (1 loaded)'}))
+ expect(screen.getByText('Derived reference — not a direct document quote.')).toBeVisible()
+ expect(screen.queryByText('CSV row 2 · Column: unit_price')).not.toBeInTheDocument()
+})
+
+it('offers back navigation between source pages and keeps single-page line navigation out of the UI',async()=>{
+ const refs=Array.from({length:11},(_,n)=>citation('aaaaaaaa-aaaa-4aaa-8aaa-'+String(n).padStart(12,'0'),id,{record_number:n+2}))
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>new Response(JSON.stringify(page(path.includes('/lines')?[line]:refs)))))
+ render(<CaseSources {...props}/>)
+ await screen.findByText('OWN-LINE')
+ expect(screen.queryByRole('button',{name:'First line page'})).not.toBeInTheDocument()
+ expect(screen.queryByRole('button',{name:'Previous invoice lines'})).not.toBeInTheDocument()
+ expect(screen.getByRole('columnheader',{name:'Quantity'})).toHaveStyle({whiteSpace:'nowrap',overflowWrap:'normal',wordBreak:'normal'})
+ await userEvent.click(screen.getByRole('button',{name:'View cited source values'}))
+ expect(await screen.findByText('CSV row 2 · Column: unit_price')).toBeVisible()
+ await userEvent.click(screen.getByRole('button',{name:'Next source page'}))
+ expect(screen.getByText('CSV row 12 · Column: unit_price')).toBeVisible()
+ expect(screen.queryByText('CSV row 2 · Column: unit_price')).not.toBeInTheDocument()
+ await userEvent.click(screen.getByRole('button',{name:'Previous source page'}))
+ expect(screen.getByText('CSV row 2 · Column: unit_price')).toBeVisible()
+})
+
+it('loads at most five citation pages per explicit block, without dropping or duplicating references',async()=>{
+ const fetcher=vi.fn(async(path:string)=>{
+  const n=Number(new URL(path,'http://local').searchParams.get('cursor')??0)
+  return new Response(JSON.stringify(page([citation('aaaaaaaa-aaaa-4aaa-8aaa-'+String(n).padStart(12,'0'))],{next_cursor:String(n+1),next_url:base+'/citations?limit=100&cursor='+(n+1)})))
+ });vi.stubGlobal('fetch',fetcher)
+ const reader=sourceReader(org,id,context,new AbortController().signal,()=>{})
+ const result=await reader.citationBlock()
+ expect(result.items).toHaveLength(5);expect(fetcher).toHaveBeenCalledTimes(5)
+ expect(result.next_url).toBe(base+'/citations?limit=100&cursor=5')
+ expect(fetcher.mock.calls[0][0]).toBe(base+'/citations?limit=100')
+ fetcher.mockImplementation(async()=>new Response(JSON.stringify(page([citation()],{next_cursor:'repeat',next_url:base+'/citations?cursor=repeat'}))))
+ await expect(reader.citationBlock()).rejects.toThrow()
+})
+
+it('refuses a non-text quote encoding rather than presenting serialized structure as source text',async()=>{
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>new Response(JSON.stringify(path.includes('/values/')?{text:'do not display',encoding:'json',offset:0,next_url:null,next_offset:null}:page([])))))
+ await expect(sourceReader(org,id,context,new AbortController().signal,()=>{}).quotedText(citation())).rejects.toThrow()
+})
+
+it('aborts the old source scope and cannot replace new case data with a late prior response',async()=>{
+ let release!:(r:Response)=>void;let priorSignal:AbortSignal|undefined
+ const fetcher=vi.fn((path:string,init?:RequestInit)=>{
+  if(path.includes('/cases/'+id+'/')){priorSignal=init?.signal as AbortSignal;return new Promise<Response>(r=>{release=r})}
+  return Promise.resolve(new Response(JSON.stringify(page([{...line,item_code:'NEW-CASE'}]))))
+ });vi.stubGlobal('fetch',fetcher)
+ const view=render(<CaseSources {...props}/>)
+ await waitFor(()=>expect(release).toBeDefined())
+ view.rerender(<CaseSources {...props} caseId={b}/>)
+ expect(await screen.findByText('NEW-CASE')).toBeVisible()
+ expect(priorSignal?.aborted).toBe(true)
+ await act(async()=>release(new Response(JSON.stringify(page([{...line,item_code:'STALE-CASE'}])))))
+ expect(screen.getByText('NEW-CASE')).toBeVisible()
+ expect(screen.queryByText('STALE-CASE')).not.toBeInTheDocument()
+})
+
+it.each(['source','analysis','technical'])('ignores a late unauthorized %s response after its request scope ends',async kind=>{
+ let release!:(r:Response)=>void
+ const denied=vi.fn();const controller=new AbortController()
+ vi.stubGlobal('fetch',vi.fn(()=>new Promise<Response>(r=>{release=r})))
+ if(kind==='source'){
+  const pending=sourceReader(org,id,context,controller.signal,denied).lines()
+  controller.abort();release(new Response('{}',{status:401}))
+  await expect(pending).rejects.toMatchObject({name:'AbortError'})
+ }else{
+  const view=render(<MemoryRouter>{kind==='analysis'?<Analysis org={org} caseId={id} analysisId={a} batchId={id} unauthorized={denied}/>:<TechnicalExplanation finding={finding({incomplete:true})} onDenied={denied}/>}</MemoryRouter>)
+  if(kind==='technical')await userEvent.click(screen.getByRole('button',{name:'Read full explanation'}))
+  await waitFor(()=>expect(release).toBeDefined())
+  view.unmount();await act(async()=>release(new Response('{}',{status:401})))
+ }
+ expect(denied).not.toHaveBeenCalled()
+})

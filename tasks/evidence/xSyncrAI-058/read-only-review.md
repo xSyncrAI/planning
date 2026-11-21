@@ -59,3 +59,83 @@ other services/data, and inspect all six existing cases at desktop and 390px:
 
 Do not use this checklist as evidence that these browser checks already passed.
 Full 058 mutation/history features, 053 Overview and 069 acceptance remain separate.
+
+## Review revision after 8f5391a
+
+Integrated main: **6b2d0a0ec1d8ffe10bf6fc9b3994d8177adb6e77**. The original
+reviewed PR head is preserved as a parent; the other parent is current main. The
+complete remote main tree is used for publication, with an explicit changed-path
+list, rather than the partial executor history. Main's Overview, matching-assistance
+panel, intake creation intent and release 13.0.0 stay intact. No production changes
+outside the case-review frontend are added by this slice.
+
+### Independent review received
+
+The reviewer reproduced the original 216 tests, a fresh npm install, build, contracts
+and strict change validation on the Mac. They inspected six real cases at desktop
+and 390px and found seven introduced presentation/test issues. Their strict validation
+used the installed CLI with both opt-outs inside a sandbox denying network traffic;
+aggregate validation had a workspace-navigation failure also present on base. These
+are attributed reviewer observations about **8f5391a**, not author reproduction or
+evidence that this revision already passes real-service review.
+
+### Author corrections
+
+| Review concern | Revision and verification |
+| --- | --- |
+| Aggregate 60 confused with invoice 30 | `scope=po_line` labels explicitly say across this PO line; the own invoice table stays 30. Quantities do not get USD. |
+| Missing PO identifiers hidden | Visible PO number / PO line number validation titles and summaries use the closed canonical input-validation subject. Known Findings codes have readable labels; full prose stays under Technical details. |
+| Source ambiguity and volume | Guarded batch filenames plus document IDs, document/location grouping with every original reference retained, document/field filters, ten groups per local page, previous/next controls, and at most five 100-reference pages per explicit server block. Derived lineage is an explicit separate toggle with its calculation field. |
+| PO excess called shortfall | PO ceiling label is Quantity above the PO order limit. Receipt shortfall remains separate. |
+| Nested headings and large summaries | Summary children are spans; one outer heading remains. Attention/pass labels have explicit 18/16px styles. |
+| Broken line headers / redundant paging | No-wrap headers inside a locally scrollable table; no navigation for a single line page. |
+| Test weaknesses | Full App case-route accepted-ID/revision/batch wiring; duplicate queue state; non-text quote rejection; no currency on quantities; replacement late-scope test checks request abort and new-case content after releasing old data. |
+| Check-page navigation | Previous checks and a later-page warning preserve awareness of earlier exceptions. |
+
+The review suggested joining `/checks` reason codes by explanation ID. Source inspection
+shows these identifiers are not interchangeable: `/checks` returns `app.check_results.id`,
+while the explanation returns `canonical_check_id`; app_0018 derives the former from
+the request and canonical ID. This revision therefore does **not** guess that join.
+It reads only the field token and known Findings codes in the same accepted
+`check-sentences-v1` grammar; it never derives a business outcome or source/line join
+from prose. Unknown grammar retains a generic title and the original technical text.
+
+### Verification on the combined tree
+
+| Check | Author result |
+| --- | --- |
+| Exact current-main frontend baseline | 237 tests passed; all inventoried frontend blobs matched main before running; required historical contract fixtures also copied |
+| Final frontend check | Typecheck/lint clean; **278 tests passed**; release 13.0.0 manifest and **3 Node contract tests passed** |
+| Test accounting | Main's 237 tests, including the two earlier intentional Analysis assertion adaptations, plus 41 tests. One vacuous late-unmount test removed and replaced by the new scope-switch test. |
+| Production build | Passed; existing large-chunk warning remains |
+| Targeted mutations | All **15** failed a targeted assertion: shared quantity label, missing-field title, document grouping, duplicate state, quote encoding, quantity currency, accepted-result binding, old-scope abort, nested heading, table header wrap, PO ceiling excess source back navigation and three late-401 callback fences. Every source file restored byte-for-byte afterwards. |
+| Backlog/docs/whitespace | Generated Markdown matches JSON; main statuses preserved except authorized 058 In Progress/owner; 124 relative documentation paths resolve against the full main path inventory plus this patch; source diff has no whitespace errors |
+
+The first wrong-ID mutation reached the test timeout rather than a query assertion.
+The test's query timeout was made shorter and the mutation rerun: it now fails on the
+missing bound invoice line. The header-wrap mutation fails its computed-style assertion.
+No syntax-breaking mutant is counted. Late 401 responses are fenced immediately
+after fetch in the source, analysis and technical-fragment readers so an ended
+request scope cannot end the replacement session; three additional mutants cover
+these callbacks. Dependencies were reused from the locked
+workspace installation; a fresh install was not repeated in this executor.
+
+### Remaining gates and limitations
+
+Keep PR #14 **draft**. This revision still needs exact-head independent closure and
+actual-service six-case desktop/390px review. No new Mac/browser, native Finder,
+screen-reader, historical-data, role-matrix, real expiry, PostgreSQL or Docker result
+is claimed here. The retained walkthrough remains on the previously reviewed build;
+this executor did not rebuild it or change its data. No provider was called.
+
+The inherited foreground session recheck still unmounts private content, resets
+opened citations/details and returns scroll to the top. It is explicitly deferred;
+this revision does not weaken privacy gating or retain private results across checks.
+Check pagination reset is likewise expected after such a remount.
+
+Strict OpenSpec validation of the **revised** spec was not run here: automatic approval
+review previously rejected the network-contacting CLI for an additional untrusted
+host and unknown transmitted metadata. That command was not retried. The reviewer's
+network-isolated validation of the original head does not establish the revised head.
+No merge into main, archive, provider request, correction or business review decision
+is performed as part of this revision.

@@ -252,3 +252,31 @@ executor; schema publication is not evidence of business reconciliation. See
 ## Summary and evaluation availability candidate 9.2.1 (042)
 
 Adds organization/batch aggregate reads and a separate authorized batch evaluation-availability response. Counts preserve current case-state semantics, explicit denominators, overlapping case-per-type attention counts and exact invoice values by currency with missingness coverage. Evaluation values and dataset/run metadata remain unavailable/null; no label grants or measured-result publication are included. See the [API guide and Overview handoff](../../backend/SUMMARY.md). Both consumers independently check executable summary examples. Candidate 9.2.0 is preserved; 9.2.1 corrects the empty-batch example's queue-filter scope without changing schemas. Publication does not approve this candidate or inherited releases.
+
+## Matching assistance candidate 10.0.0 (071)
+
+Adds explicit v3 integrated transport/configuration and closed investigation
+records, retaining all historical v1/v2 decoders and release bytes. The owner
+case API adds a bounded matching-assistance read with current/historical identity,
+model participation and guarded citation links. Public commands reject provider
+configuration. Raw prompts, tool transcripts and private reasoning are excluded.
+See [migration and compatibility](../../openspec/changes/integrate-live-agentic-matching/contract-migration.md)
+and [sync/import authority](../../backend/SYNC.md). Publication and offline tests
+do not establish paid live acceptance or approval of inherited contracts.
+
+### Expanded matching candidates 11.0.0 / 12.0.0
+
+The explicitly selected larger profile permits eight case requests, 24 batch/
+execution attempts and a 32,768 input ceiling while preserving original defaults.
+12.0.0 completes the matching-assistance reader's eight-call metadata capacity;
+intermediate 11.0.0 and historical releases remain immutable. Install wf_0005 and
+compatible readers before expanded publication. Frozen historical limits remain
+authoritative; schema maximums do not increase existing jobs' budgets.
+
+### Citation selection candidate 13.0.0 (071)
+
+Adds matching-prompt-v2 beside historical/default v1. The new provider profile
+uses constrained case-local citation labels and retains a replay-verifiable
+binding to immutable hashes. Browser source/citation authority is unchanged;
+raw provider/tool audit is not exposed. app_0021 and compatible readers must be
+installed before selecting v2. Published earlier releases remain unchanged.

@@ -1,0 +1,8 @@
+{
+  "mode": "offline-zero-provider-calls",
+  "historical_dispatches": 14,
+  "app_0019_accepts": false,
+  "app_0020_accepts": true,
+  "twenty_fifth_dispatch_rejected": true,
+  "empty_disposable_rollback_reupgrade": true
+}

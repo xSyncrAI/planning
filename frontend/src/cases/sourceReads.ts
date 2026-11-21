@@ -1,4 +1,5 @@
 import {object,uuid} from './api'
+import {createIntakeClient} from '../intake/api'
 
 export interface ReadContext {input_revision:string;case_version:string;accepted_result_id:string|null;analysis_current:boolean}
 export interface InvoiceLine {id:string;line_id:string;line_number:number|null;po_line_number:number|null;item_code:string|null;quantity:string|null;unit:string|null;unit_price:string|null;line_amount:string|null}
@@ -20,6 +21,7 @@ export function sourceReader(org:string,caseId:string,context:ReadContext,signal
  if(!uuid.test(org)||!uuid.test(caseId))throw new SourceReadError()
  async function get(url:string) {
   const r=await fetch(url,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])})
+  signal.throwIfAborted()
   if(r.status===401)unauthorized()
   if(!r.ok)throw new SourceReadError(r.status)
   const v:unknown=await r.json();signal.throwIfAborted();return v
@@ -27,16 +29,40 @@ export function sourceReader(org:string,caseId:string,context:ReadContext,signal
  function sameContext(value:unknown) {
   return object(value)&&value.input_revision===context.input_revision&&value.case_version===context.case_version&&value.accepted_result_id===context.accepted_result_id&&value.analysis_current===context.analysis_current
  }
- async function page<T>(kind:'lines'|'citations',valid:(v:unknown)=>boolean,next?:string):Promise<SourcePage<T>> {
+ async function page<T>(kind:'lines'|'citations',valid:(v:unknown)=>boolean,next?:string,limit?:number):Promise<SourcePage<T>> {
   if(next&&!collectionUrl(next,base,kind))throw new SourceReadError()
-  const v=await get(next??`${base}/${kind}`)
+  const v=await get(next??`${base}/${kind}${limit?'?limit='+limit:''}`)
   if(!object(v)||!sameContext(v.context))throw new SourceReadError(409)
   if(!Array.isArray(v.items)||v.items.length>100||!v.items.every(valid)||new Set(v.items.map(x=>(x as {id:string}).id)).size!==v.items.length||!(v.next_url===null||collectionUrl(v.next_url,base,kind))||!(v.next_cursor===null||typeof v.next_cursor==='string')||(v.next_url===null)!==(v.next_cursor===null)||typeof v.next_url==='string'&&new URL(v.next_url,'http://case.local').searchParams.get('cursor')!==v.next_cursor)throw new SourceReadError()
   return {items:v.items as T[],next_url:v.next_url as string|null}
  }
- return {
+ const reader={
   lines:(next?:string)=>page<InvoiceLine>('lines',v=>object(v)&&typeof v.id==='string'&&uuid.test(v.id)&&typeof v.line_id==='string'&&uuid.test(v.line_id)&&nullableInteger(v.line_number)&&nullableInteger(v.po_line_number)&&[v.item_code,v.quantity,v.unit,v.unit_price,v.line_amount].every(nullableText),next),
-  citations:(next?:string)=>page<SourceCitation>('citations',v=>object(v)&&typeof v.id==='string'&&uuid.test(v.id)&&(v.document_id===null||typeof v.document_id==='string'&&uuid.test(v.document_id))&&typeof v.field_path==='string'&&v.field_path.length<=4096&&['csv','pdf','eml_header','eml_body','derived'].includes(v.location_kind as string)&&[v.record_number,v.page,v.char_start,v.char_end].every(nullableInteger)&&[v.column_name,v.header_name].every(nullableText)&&typeof v.method==='string'&&v.method.length<=4096&&v.text_url===`${base}/values/citations/${v.id}`&&(v.document_provenance_url===null||v.document_id!==null&&v.document_provenance_url===`/api/v1/organizations/${org}/documents/${v.document_id}/provenance`),next),
+  citations:(next?:string,limit?:number)=>page<SourceCitation>('citations',v=>object(v)&&typeof v.id==='string'&&uuid.test(v.id)&&(v.document_id===null||typeof v.document_id==='string'&&uuid.test(v.document_id))&&typeof v.field_path==='string'&&v.field_path.length<=4096&&['csv','pdf','eml_header','eml_body','derived'].includes(v.location_kind as string)&&[v.record_number,v.page,v.char_start,v.char_end].every(nullableInteger)&&[v.column_name,v.header_name].every(nullableText)&&typeof v.method==='string'&&v.method.length<=4096&&v.text_url===`${base}/values/citations/${v.id}`&&(v.document_provenance_url===null||v.document_id!==null&&v.document_provenance_url===`/api/v1/organizations/${org}/documents/${v.document_id}/provenance`),next,limit),
+  async citationBlock(next?:string):Promise<SourcePage<SourceCitation>> {
+   let url=next;const items:SourceCitation[]=[];const visited=new Set<string>();const ids=new Set<string>()
+   for(let i=0;i<5;i++){
+    if(url&&visited.has(url))throw new SourceReadError()
+    if(url)visited.add(url)
+    // Existing collection reads remain bounded. Fetch at most 500 references per explicit block.
+    const p=await reader.citations(url,100)
+    for(const item of p.items){if(ids.has(item.id))throw new SourceReadError();ids.add(item.id)}
+    items.push(...p.items);url=p.next_url??undefined
+    if(!url)return {items,next_url:null}
+   }
+   return {items,next_url:url??null}
+  },
+  async documentNames(batchId:string) {
+   if(!uuid.test(batchId))throw new SourceReadError()
+   const client=createIntakeClient(org,signal,unauthorized);const names:Record<string,string>={};let cursor:string|undefined
+   for(let i=0;i<5;i++){
+    const p=await client.documents(batchId,cursor)
+    for(const d of p.items)names[d.id]=d.filename
+    if(!p.next_cursor)return names
+    cursor=p.next_cursor
+   }
+   return names
+  },
   async quotedText(citation:SourceCitation) {
    const url=`${base}/values/citations/${citation.id}`
    if(!uuid.test(citation.id)||citation.text_url!==url)throw new SourceReadError()
@@ -50,4 +76,5 @@ export function sourceReader(org:string,caseId:string,context:ReadContext,signal
    return {text:fragment.text,truncated:fragment.next_url!==null}
   },
  }
+ return reader
 }

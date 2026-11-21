@@ -24,15 +24,33 @@ under Technical details. Exact decimal strings, missing values, accepted-result 
 shared findings and candidate-only duplicate semantics are preserved. Existing GETs
 provide bounded current lines and case-level source row/column/value inspection.
 No calculation, policy, contract, backend, dependency, provider or business mutation
-is changed. Mike's Overview 053 is separate. No retained Mac demo was rebuilt here.
+is changed. Mike's completed Overview 053 and new matching-assistance panel are preserved from main. No retained Mac demo was rebuilt here.
 
 ## Verification and remaining work
 
 Final verification is recorded in the [evidence note](evidence/xSyncrAI-058/read-only-review.md).
-Independent review and real browser verification are still pending. Frontend mocks
+Independent review and real browser verification of the original `8f5391a` found
+the seven findings recorded below. Focused re-review of this revised head is pending. Frontend mocks
 do not establish actual database authority, scanner operation or native browser UX.
 
 The entire story remains **In Progress**. Corrections, scoped resolve/reject/request-
 more decisions, reruns and full audit/history interaction still require the remaining
 040/041 APIs and later 058 implementation. This slice neither completes 069 nor
 authorizes payment. Nothing is merged or archived by creating this draft.
+
+## PR #14 review revision
+
+The independent reviewer requested keeping `8f5391a` draft: read-only/access behavior
+was sound, but aggregate labels, missing-PO summaries, sources, headings, narrow line
+headers and several test gaps needed correction. The author revised those seven
+areas and added check-page back navigation. This is an author fix claim, not an
+independent closure decision. See the [revision evidence](evidence/xSyncrAI-058/read-only-review.md#review-revision-after-8f5391a).
+
+Main `6b2d0a0` is integrated with both histories preserved. Main's Overview and
+MatchingAssistance code, intake creation intent, dependencies and contract 13.0.0
+remain intact. Only 058's backlog status/owner change is carried forward.
+
+The existing focus-triggered session check still resets private-page UI state and
+scroll; it is not fixed by this revision. Keep the PR draft for the actual-service
+six-case, desktop/390px re-review. No provider, demo service, database, policy,
+correction or review decision was exercised here; no merge into main or archive.

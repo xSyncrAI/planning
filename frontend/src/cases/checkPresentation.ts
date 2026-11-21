@@ -32,7 +32,7 @@ const keys: Record<string, string> = {
   price_variance: 'Total price variance', stated_total: 'Invoice total',
   expected_total: 'Calculated total', stated_line_amount: 'Invoice line amount',
   expected_line_amount: 'Calculated line amount',
-  confirmed_demand: 'Confirmed invoice quantity', potential_demand: 'Potential invoice quantity',
+  confirmed_demand: 'Confirmed invoice quantity', potential_demand: 'Potential additional invoice quantity',
   shortfall: 'Quantity shortfall', candidate_case_ids: 'Related cases',
   eligible_receipts: 'Eligible quantity received',
 }
@@ -42,10 +42,14 @@ export function humanLabel(value: string) {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 export function checkTitle(finding: Finding) {
+  if (finding.check_type === 'input_validation' && checkField(finding)) return humanLabel(checkField(finding)!) + ' validation'
   if (finding.check_type === 'required_fields' && finding.scope === 'line') return 'Required line information'
   return checks[finding.check_type] ?? humanLabel(finding.check_type)
 }
-export function comparisonLabel(check: string, key: string) {
+export function comparisonLabel(check: string, key: string, scope?: string) {
+  if (scope === 'po_line' && key === 'confirmed_demand') return 'Confirmed quantity across this PO line'
+  if (scope === 'po_line' && key === 'potential_demand') return 'Potential additional quantity across this PO line'
+  if (key === 'shortfall' && check === 'po_quantity_ceiling') return 'Quantity above the PO order limit'
   if (key === 'limit') return check === 'receipt_coverage' ? 'Eligible quantity received' : check === 'po_quantity_ceiling' ? 'PO quantity ordered' : 'Check limit'
   return keys[key] ?? humanLabel(key)
 }
@@ -57,9 +61,10 @@ export function comparisonRows(finding: Finding) {
   return Object.entries(finding.compared)
     .filter(([key, value]) => key !== 'candidate_case_ids' && !(key === 'shortfall' && value === null && finding.result === 'pass'))
     .sort(([a], [b]) => (preferred.includes(a) ? preferred.indexOf(a) : 100) - (preferred.includes(b) ? preferred.indexOf(b) : 100) || a.localeCompare(b))
-    .map(([key, value]) => ({key, label: comparisonLabel(finding.check_type, key), value: value ?? 'Not available'}))
+    .map(([key, value]) => ({key, label: comparisonLabel(finding.check_type, key, finding.scope), value: value ?? 'Not available'}))
 }
 export function checkSummary(finding: Finding) {
+  if (finding.check_type === 'input_validation' && finding.result !== 'pass') return checkField(finding) ? `The ${humanLabel(checkField(finding)!).toLowerCase().replace(/\bpo\b/g, 'PO')} is missing or could not be validated.` : 'A required input field is missing or could not be validated.'
   if (finding.result === 'unable_to_evaluate') return finding.issue_category === 'unsupported'
     ? 'This check cannot be evaluated under the supported rules. Review the available evidence.'
     : 'There is not enough validated information to complete this check. Review the available evidence.'
@@ -83,4 +88,25 @@ export function candidateIds(finding: Finding) {
   if (!raw) return []
   const values = raw.split(',').map(x => x.trim())
   return values.length <= 100 && values.every(x => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x)) ? [...new Set(values)] : []
+}
+
+// The accepted check-sentences-v1 renderer emits this closed subject grammar.
+// Only the field identifier is read here; no business result is inferred from prose.
+export function checkField(finding: Finding) {
+  if (finding.check_type !== 'input_validation') return null
+  const id='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+  const match=new RegExp('^Input validation (?:failed|passed|could not be evaluated) for '+id+'(?::records\\.'+id+')?\\.([a-z_]{1,64})\\.').exec(finding.sentence)
+  return match?.[1] ?? null
+}
+export function reasonLabel(value: string) {
+  const known:Record<string,string>={required_field_blocked:'Required value missing or not validated',missing_required_field:'Required value missing',missing_po:'Purchase order missing',po_line_unresolved:'Purchase order line not confirmed'}
+  return known[value] ?? humanLabel(value)
+}
+
+// Codes come from the same accepted canonical sentence as its field subject.
+// /checks IDs are storage IDs, not the canonical explanation IDs; never join them by guess.
+export function validationReason(finding: Finding) {
+  if (!checkField(finding)) return null
+  const codes=/\. Findings: ([a-z_]+(?:, [a-z_]+)*)\./.exec(finding.sentence)?.[1].split(', ') ?? []
+  return codes.find(code=>['required_field_blocked','missing_required_field','missing_po','po_line_unresolved'].includes(code)) ?? null
 }

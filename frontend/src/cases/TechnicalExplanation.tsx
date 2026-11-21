@@ -14,6 +14,7 @@ export function TechnicalExplanation({finding,onDenied}:{finding:Finding;onDenie
    let next:string|null=finding.sentence_url;let full='';let expected=0
    for(let page=0;next!==null&&page<26;page++){
     const r=await fetch(next,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])})
+    controller.signal.throwIfAborted()
     if(r.status===401||r.status===403){onDenied?.(r.status);throw new Error('Access unavailable')}
     const v:unknown=await r.json()
     if(!r.ok||!object(v)||typeof v.text!=='string'||[...v.text].length>4096||v.offset!==expected||!(v.next_url===null||typeof v.next_url==='string'&&v.next_url===finding.sentence_url+'?offset='+v.next_offset)||v.next_url!==null&&v.next_offset!==expected+[...v.text].length)throw new Error('Invalid explanation fragment')

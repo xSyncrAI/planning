@@ -41,3 +41,26 @@ no invented per-check source relationship or authority bypass.
 #### Scenario: Revision or access changes
 - **WHEN** source pagination or a quote read encounters version drift, denial or an expired session
 - **THEN** old source material cannot be restored by a late response and the page displays safe failure or established session handoff
+
+### Requirement: Preserve scope and usable source identity
+The presentation SHALL distinguish PO-line aggregate quantities from one invoice's
+line quantities, and PO order excess from receipt shortfall. Input validation SHALL
+identify recognized required fields in the visible reading path without inventing
+missing values. Source inspection SHALL retain document identity and original
+reference paths while grouping repeated locations and supporting backward navigation.
+
+#### Scenario: Shared demand across duplicate invoices
+- **WHEN** the accepted PO-line demand is 60 and the current invoice quantity is 30
+- **THEN** the check labels 60 as a total across the PO line and the invoice line remains 30
+
+#### Scenario: Missing purchase order identifiers
+- **WHEN** canonical accepted input validation identifies po_number or po_line_number
+- **THEN** the visible title and summary distinguish the fields without opening Technical details
+
+#### Scenario: Invoice and purchase order quote the same column
+- **WHEN** two source documents cite unit_price on CSV row 2
+- **THEN** the reader can distinguish their documents, inspect each original field path and quote, and return to an earlier source page
+
+#### Scenario: Quantity display and narrow layout
+- **WHEN** the case is inspected at a narrow width
+- **THEN** quantity values do not inherit currency suffixes, line headers do not break within words, and table overflow stays within its container

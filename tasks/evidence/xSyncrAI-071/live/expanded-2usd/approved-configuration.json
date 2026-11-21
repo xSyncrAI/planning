@@ -1,0 +1,24 @@
+{
+  "mode": "openai",
+  "model": "gpt-6-luna",
+  "prompt_version": "matching-prompt-v1",
+  "tool_version": "matching-tools-v1",
+  "schema_version": "matching-investigation-v1",
+  "limits": {
+    "case_requests": 8,
+    "batch_requests": 24,
+    "tool_calls": 6,
+    "tool_bytes": 16384,
+    "input_tokens": 32768,
+    "output_tokens": 1024,
+    "payload_bytes": 65536,
+    "case_seconds": 60,
+    "registry_cases": 3
+  },
+  "authorized_run_id": "e8ab99b2-4eb4-4c05-a88f-c36edff123fa",
+  "run_requests": 48,
+  "run_spend_usd": "2.00",
+  "batch_spend_usd": "1.00",
+  "input_usd_per_million": "0.25",
+  "output_usd_per_million": "1.00"
+}

@@ -7,7 +7,7 @@ Give teammates a locally runnable xSyncrAI workspace shell with consistent navig
 ## Requirements
 
 ### Requirement: Workspace destinations
-The shell SHALL identify the product as xSyncrAI and provide Overview (`/overview`), Review queue (`/review`), Batches (`/batches`), Client requests (`/clients`), Evidence library (`/evidence`), and Evaluation (`/evaluation`). After session and active-membership validation, each destination SHALL have a distinct heading. Batches and Evidence library SHALL provide the delivered intake workspace, including /batches/{batch_id}; Review queue SHALL provide scoped case discovery and /review/{case_id} read-only inspection; remaining destinations SHALL identify unfinished business functionality until delivered by their owning stories.
+The shell SHALL identify the product as xSyncrAI and provide Overview (`/overview`), Review queue (`/review`), Batches (`/batches`), Client requests (`/clients`), Evidence library (`/evidence`), and Evaluation (`/evaluation`). After session and active-membership validation, each destination SHALL have a distinct heading. Batches and Evidence library SHALL provide the delivered intake workspace, including /batches/{batch_id}; Review queue SHALL provide scoped case discovery and /review/{case_id} read-only inspection; Overview SHALL provide authorized operational summaries and queue drill-downs; remaining destinations SHALL identify unfinished business functionality until delivered by their owning stories.
 
 #### Scenario: Open the application root
 - **WHEN** a user opens `/`
@@ -24,6 +24,10 @@ The shell SHALL identify the product as xSyncrAI and provide Overview (`/overvie
 #### Scenario: Delivered review destinations
 - **WHEN** a validated reader opens /review or /review/{case_id}
 - **THEN** the persisted scoped queue or read-only case header replaces the placeholder, the Review queue navigation remains current and direct links, refresh and history retain session gating
+
+#### Scenario: Delivered Overview
+- **WHEN** a validated reader opens or refreshes /overview
+- **THEN** the real organization summary replaces its placeholder, Overview navigation remains current and session checks still gate private content
 
 ### Requirement: Predictable URL navigation
 Supported URLs SHALL work when opened directly or refreshed on the documented local development and preview servers. Browser back and forward SHALL restore the corresponding destination. Session checks SHALL gate private navigation. Unknown paths SHALL show an understandable not-found view with a guarded link back to Overview.
@@ -56,15 +60,15 @@ All workspace destinations SHALL remain reachable on desktop and narrow screens.
 - **THEN** they can open and dismiss the temporary menu, select destinations, and identify focus without a pointer
 
 ### Requirement: Honest scaffold presentation
-The shell SHALL distinguish delivered account/intake capabilities from unfinished business functionality. Business placeholders SHALL NOT invent metrics, outcomes, identity, or successful business actions, nor imply uploads, approvals, or reconciliation work. Overview MAY provide a labeled Development connectivity panel; only a validated response for the current submission SHALL support a diagnostic success indication, never business completion or general service readiness.
+The shell SHALL distinguish delivered account/intake capabilities from unfinished business functionality. Business placeholders SHALL NOT invent metrics, outcomes, identity, or successful business actions, nor imply uploads, approvals, or reconciliation work. Development connectivity SHALL remain available at public /diagnostics and SHALL NOT appear as business Overview content; only a validated response for the current submission SHALL support diagnostic success, never business completion or general service readiness.
 
 #### Scenario: Inspect placeholder pages
 - **WHEN** a user visits any destination before business features are implemented
-- **THEN** the page describes its planned purpose and unavailable functionality without fabricated results; real account context is separately session-validated, and Overview's diagnostic panel claims only the outcome of its current verified round trip
+- **THEN** the page describes its planned purpose and unavailable functionality without fabricated results; real account context is separately session-validated, and delivered Overview values come only from authorized operational reads
 
 #### Scenario: Diagnostic does not complete the product
-- **WHEN** the Development connectivity panel on authenticated Overview displays a successful result
-- **THEN** the business placeholder and unfinished-scaffold indication remain visible and no reconciliation or dependency-readiness claim is made, and diagnostic success alone never establishes authentication
+- **WHEN** the Development connectivity panel at /diagnostics displays a successful result
+- **THEN** it claims only the verified diagnostic round trip and establishes neither authentication, business completion nor general dependency readiness; /overview remains a separately authorized operational page
 
 #### Scenario: Finalized intake is not reconciliation
 - **WHEN** a batch finalization receipt is displayed

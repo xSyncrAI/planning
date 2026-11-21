@@ -7,6 +7,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { useAppSelector } from '../session/store'
 import { useSessionRuntime } from '../session/context'
 import { uploadSelection } from './selection'
+import { consumeBatchIntent } from './creationIntent'
 import { AnalysisStart } from './AnalysisStart'
 import { createIntakeClient, IntakeError, selectable, uuid, type Batch, type Document, type Inspection, type IntakeClient, type Page } from './api'
 
@@ -110,8 +111,11 @@ interface Common { client:IntakeClient; signal:AbortSignal; writable:boolean; er
 function Collection({client,signal,writable,error,fail,recheck,evidence,batchFilter}:Common & {evidence:boolean;batchFilter?:string}) {
   const [page,setPage]=useState<Page<Batch>|Page<Document>|null>(null);const [loading,setLoading]=useState(false)
   const [filterDraft,setFilterDraft]=useState(batchFilter ?? '')
-  const [createOpen,setCreateOpen]=useState(false); const [name,setName]=useState(''); const [creating,setCreating]=useState(false);const [uncertain,setUncertain]=useState(false)
+  const location=useLocation(); const profile=useAppSelector(s=>s.session.profile)!; const org=useAppSelector(s=>s.workspace.selectedOrganization)!
+  const [createOpen,setCreateOpen]=useState(()=>!evidence&&consumeBatchIntent(location.state,org,profile.user.id,profile.memberships.find(m=>m.organization_id===org)?.role==='owner'));
+  const [name,setName]=useState(''); const [creating,setCreating]=useState(false);const [uncertain,setUncertain]=useState(false)
   const navigate=useNavigate(); const serial=useRef(0); const lock=useRef(false)
+  useEffect(()=>{if(location.state?.intakeAction==='new-batch')navigate(location.pathname+location.search,{replace:true,state:null})},[location.state,location.pathname,location.search,navigate])
   const load=useCallback(async(cursor?:string)=>{ const id=++serial.current;setLoading(true);fail(null)
     try { const result=evidence?await client.documents(batchFilter,cursor):await client.batches(cursor);if(!signal.aborted && id===serial.current) {setPage(result);setUncertain(false)} } catch(e) {if(!signal.aborted && id===serial.current)fail(e)} finally {if(!signal.aborted && id===serial.current)setLoading(false)}
   },[client,evidence,batchFilter,signal,fail])

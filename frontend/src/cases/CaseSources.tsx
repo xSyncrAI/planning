@@ -1,23 +1,32 @@
 import {useEffect,useRef,useState} from 'react'
-import {Alert,Box,Button,Paper,Stack,Table,TableBody,TableCell,TableContainer,TableHead,TableRow,Typography} from '@mui/material'
+import {Alert,Box,Button,MenuItem,Paper,Stack,Table,TableBody,TableCell,TableContainer,TableHead,TableRow,TextField,Typography} from '@mui/material'
 import {humanLabel} from './checkPresentation'
+import {citationGroups,sourceLocation} from './sourcePresentation'
 import {sourceReader,SourceReadError,type InvoiceLine,type ReadContext,type SourceCitation,type SourcePage} from './sourceReads'
 
-export function CaseSources({org,caseId,context,currency,unauthorized}:{org:string;caseId:string;context:ReadContext;currency:string|null;unauthorized:()=>void}) {
+type Props={org:string;caseId:string;batchId?:string;context:ReadContext;currency:string|null;unauthorized:()=>void}
+export function CaseSources(props:Props) {
+ // A changed authority/revision starts with an empty private view, even before effects run.
+ const {org,caseId,context}=props
+ return <ScopedSources key={JSON.stringify([org,caseId,context])} {...props}/>
+}
+function ScopedSources({org,caseId,batchId,context,currency,unauthorized}:Props) {
  const [lines,setLines]=useState<SourcePage<InvoiceLine>|null>(null)
  const [citations,setCitations]=useState<SourcePage<SourceCitation>|null>(null)
+ const [names,setNames]=useState<Record<string,string>>({})
  const [quote,setQuote]=useState<{id:string;text:string;truncated:boolean}|null>(null)
  const [error,setError]=useState<string|null>(null);const [busy,setBusy]=useState(true)
- const lock=useRef(false)
- const active=useRef<AbortController|null>(null)
+ const [lineUrl,setLineUrl]=useState('');const [lineTrail,setLineTrail]=useState<string[]>([])
+ const [blockUrl,setBlockUrl]=useState('');const [blockTrail,setBlockTrail]=useState<string[]>([])
+ const [sourcePage,setSourcePage]=useState(0);const [document,setDocument]=useState('');const [query,setQuery]=useState('');const [derived,setDerived]=useState(false)
+ const lock=useRef(false);const active=useRef<AbortController|null>(null)
  async function read(action:(reader:ReturnType<typeof sourceReader>,signal:AbortSignal)=>Promise<void>) {
   const controller=active.current
   if(lock.current||!controller||controller.signal.aborted)return
   lock.current=true;setBusy(true);setError(null)
-  try{await action(sourceReader(org,caseId,context,controller.signal,unauthorized),controller.signal)}catch(e){if(!controller.signal.aborted){setLines(null);setCitations(null);setQuote(null);setError(e instanceof SourceReadError?e.message:'Case evidence could not be loaded.')}}finally{lock.current=false;if(!controller.signal.aborted)setBusy(false)}
+  try{await action(sourceReader(org,caseId,context,controller.signal,unauthorized),controller.signal)}catch(e){if(!controller.signal.aborted){setLines(null);setCitations(null);setNames({});setQuote(null);setError(e instanceof SourceReadError?e.message:'Case evidence could not be loaded.')}}finally{if(active.current===controller)lock.current=false;if(!controller.signal.aborted)setBusy(false)}
  }
  useEffect(()=>{
-  // The request scope is recreated on StrictMode effect attachment, not retained after cleanup.
   const request=new AbortController();active.current=request;lock.current=true
   // eslint-disable-next-line react-hooks/set-state-in-effect -- A new revision starts a fresh scoped read.
   setBusy(true)
@@ -25,35 +34,51 @@ export function CaseSources({org,caseId,context,currency,unauthorized}:{org:stri
   void initial.lines().then(page=>{if(!request.signal.aborted)setLines(page)}).catch(e=>{if(!request.signal.aborted)setError(e instanceof SourceReadError?e.message:'Case evidence could not be loaded.')}).finally(()=>{if(!request.signal.aborted){lock.current=false;setBusy(false)}})
   return()=>request.abort()
  },[org,caseId,context,unauthorized])
- const showLines=(next?:string)=>void read(async(reader,signal)=>{const p=await reader.lines(next);if(!signal.aborted)setLines(p)})
- const showCitations=(next?:string)=>void read(async(reader,signal)=>{const p=await reader.citations(next);if(!signal.aborted){setCitations(p);setQuote(null)}})
+ const showLines=(next='',previous=false)=>void read(async(reader,signal)=>{
+  const p=await reader.lines(next||undefined);if(signal.aborted)return
+  setLines(p);setLineUrl(next);setLineTrail(previous?lineTrail.slice(0,-1):next?[...lineTrail,lineUrl]:[])
+ })
+ const showCitations=(next='',previous=false)=>void read(async(reader,signal)=>{
+  const [p,documents]=await Promise.all([reader.citationBlock(next||undefined),batchId?reader.documentNames(batchId):Promise.resolve({})]);if(signal.aborted)return
+  setCitations(p);setNames(documents);setQuote(null);setSourcePage(0);setBlockUrl(next);setBlockTrail(previous?blockTrail.slice(0,-1):next?[...blockTrail,blockUrl]:[])
+ })
  const showQuote=(item:SourceCitation)=>void read(async(reader,signal)=>{const q=await reader.quotedText(item);if(!signal.aborted)setQuote({...q,id:item.id})})
- return <Paper variant="outlined" sx={{p:{xs:2,sm:3},my:2,overflowWrap:'anywhere'}}><Stack spacing={2}>
+ const groups=citationGroups(citations?.items??[],derived,document,query)
+ const visible=groups.slice(sourcePage*10,(sourcePage+1)*10)
+ const documents=[...new Set(citations?.items.flatMap(c=>c.document_id&&c.location_kind!=='derived'?[c.document_id]:[])??[])]
+ const derivedCount=citations?.items.filter(c=>c.location_kind==='derived').length??0
+ return <Paper variant="outlined" sx={{p:{xs:2,sm:3},my:2,overflowWrap:'anywhere',minWidth:0}}><Stack spacing={2}>
   <Typography variant="h2">Invoice lines and source evidence</Typography>
-  <Typography variant="body2" color="text.secondary">Current invoice values and authorized citations for this case. Source locations are case-level references, not a claim that every source supports every check.</Typography>
+  <Typography variant="body2" color="text.secondary">Current invoice values and authorized case-level citations. A source reference does not imply that it supports every check.</Typography>
   {error&&<Alert severity="warning">{error}</Alert>}
   {busy&&<Typography role="status">Loading case evidence…</Typography>}
-  {lines&&<><Typography variant="h3">Current invoice lines</Typography><TableContainer><Table size="small" aria-label="Current invoice lines" sx={{minWidth:540}}><TableHead><TableRow>{['Line','PO line','Item','Quantity','Unit','Invoice unit price','Line amount'].map(x=><TableCell key={x}>{x}</TableCell>)}</TableRow></TableHead><TableBody>{lines.items.map(line=><TableRow key={line.id}>{[line.line_number,line.po_line_number,line.item_code,line.quantity,line.unit,line.unit_price===null?null:line.unit_price+(currency?' '+currency:''),line.line_amount===null?null:line.line_amount+(currency?' '+currency:'')].map((value,i)=><TableCell key={i} sx={{overflowWrap:'anywhere'}}>{value??'Not available'}</TableCell>)}</TableRow>)}</TableBody></Table></TableContainer>{!lines.items.length&&<Typography>No current invoice lines are available.</Typography>}<Stack direction="row" sx={{gap:1,flexWrap:'wrap'}}>{lines.next_url&&<Button disabled={busy} onClick={()=>showLines(lines.next_url!)}>More invoice lines</Button>}<Button disabled={busy} onClick={()=>showLines()}>First line page</Button></Stack></>}
+  {lines&&<><Typography component="h3" variant="subtitle1" sx={{fontWeight:600}}>Current invoice lines</Typography><TableContainer sx={{maxWidth:'100%',minWidth:0}}><Table size="small" aria-label="Current invoice lines" sx={{minWidth:720}}><TableHead sx={{'& th':{whiteSpace:'nowrap',overflowWrap:'normal',wordBreak:'normal'}}}><TableRow>{['Line','PO line','Item','Quantity','Unit','Invoice unit price','Line amount'].map(x=><TableCell key={x}>{x}</TableCell>)}</TableRow></TableHead><TableBody>{lines.items.map(line=><TableRow key={line.id}>{[line.line_number,line.po_line_number,line.item_code,line.quantity,line.unit,line.unit_price===null?null:line.unit_price+(currency?' '+currency:''),line.line_amount===null?null:line.line_amount+(currency?' '+currency:'')].map((value,i)=><TableCell key={i} sx={{overflowWrap:'normal',wordBreak:'normal'}}>{value??'Not available'}</TableCell>)}</TableRow>)}</TableBody></Table></TableContainer>{!lines.items.length&&<Typography>No current invoice lines are available.</Typography>}
+   {(lineTrail.length>0||lines.next_url)&&<Stack direction="row" sx={{gap:1,flexWrap:'wrap',alignItems:'center'}}>{lineTrail.length>0&&<Button disabled={busy} onClick={()=>showLines(lineTrail.at(-1)!,true)}>Previous invoice lines</Button>}<Typography variant="body2">Line page {lineTrail.length+1}</Typography>{lines.next_url&&<Button disabled={busy} onClick={()=>showLines(lines.next_url!)}>More invoice lines</Button>}</Stack>}
+  </>}
   {!lines&&!busy&&<Button onClick={()=>showLines()}>Load invoice lines</Button>}
   <Button disabled={busy} onClick={()=>showCitations()}>View cited source values</Button>
   {citations&&<Box component="section" aria-label="Cited source values"><Stack spacing={2}>
-   <Typography variant="h3">Cited source values</Typography>
-   {!citations.items.length&&<Typography>No citations are available on this page.</Typography>}
-   {citations.items.map(item=><Box key={item.id} sx={{border:1,borderColor:'divider',borderRadius:1,p:2}}>
-    <Typography sx={{fontWeight:600}}>{item.column_name?humanLabel(item.column_name):humanLabel(item.location_kind)}</Typography>
-    <Typography variant="body2">{locationLabel(item)}</Typography>
-    <Button disabled={busy} onClick={()=>showQuote(item)}>Show quoted value</Button>
-    {item.document_id&&<Button component="a" href={`/api/v1/organizations/${org}/documents/${item.document_id}/content`}>Open source document</Button>}
-    {quote?.id===item.id&&<Box><Typography component="blockquote" sx={{m:0,p:1,whiteSpace:'pre-wrap',overflowWrap:'anywhere',bgcolor:'action.hover'}}>{quote.text||'(Empty source value)'}</Typography>{quote.truncated&&<Typography variant="caption">Source excerpt only; the value continues in the original document.</Typography>}</Box>}
-   </Box>)}
-   {citations.next_url&&<Button disabled={busy} onClick={()=>showCitations(citations.next_url!)}>More source citations</Button>}
+   <Typography component="h3" variant="subtitle1" sx={{fontWeight:600}}>Cited source values</Typography>
+   <Typography variant="body2">{citations.items.length} references loaded in this block. References to the same source location are grouped; every original reference remains available in its details.{citations.next_url?' Additional server references are available below.':''}</Typography>
+   <Stack direction={{xs:'column',sm:'row'}} spacing={1}><TextField select label="Source document" value={document} onChange={e=>{setDocument(e.target.value);setSourcePage(0)}} fullWidth><MenuItem value="">All loaded documents</MenuItem>{documents.map(id=><MenuItem key={id} value={id}>{names[id]??'Document'} · {id.slice(0,8)}</MenuItem>)}</TextField><TextField label="Find a source field" value={query} onChange={e=>{setQuery(e.target.value);setSourcePage(0)}} fullWidth/></Stack>
+   {derivedCount>0&&<Button onClick={()=>{setDerived(!derived);setDocument('');setSourcePage(0)}}>{derived?'Show document citations':`Show derived references (${derivedCount} loaded)`}</Button>}
+   {derived&&<Alert severity="info">Derived references are calculation or lineage records, not direct document quotes.</Alert>}
+   {!groups.length&&<Typography>No source locations match these filters in the loaded block.</Typography>}
+   {visible.map(group=>{const first=group.references[0];return <Box key={group.key} sx={{border:1,borderColor:'divider',borderRadius:1,p:2}}>
+    <Typography sx={{fontWeight:600}}>{group.document?(names[group.document]??'Source document')+' · '+group.document.slice(0,8):first.location_kind==='derived'?'Derived reference':'Source document not available'}</Typography>
+    <Typography>{first.column_name?humanLabel(first.column_name):humanLabel(first.field_path.split('.').at(-1)??first.location_kind)}</Typography>
+    {first.location_kind==='derived'&&<Typography variant="body2">Calculation field: {first.field_path}</Typography>}
+    <Typography variant="body2">{sourceLocation(first)}</Typography>
+    <Button disabled={busy} onClick={()=>showQuote(first)}>Show quoted value</Button>
+    {first.document_id&&<Button component="a" href={`/api/v1/organizations/${org}/documents/${first.document_id}/content`}>Open source document</Button>}
+    <Box component="details" sx={{mt:1}}><Typography component="summary" variant="body2">Reference details ({group.references.length})</Typography>
+     {group.document&&<Typography variant="caption" component="p">Document ID: {group.document}</Typography>}
+     {group.references.map(item=><Box key={item.id} sx={{mt:1}}><Typography variant="body2">Field path: {item.field_path}</Typography><Typography variant="caption">Reference ID: {item.id}</Typography>{group.references.length>1&&<Button disabled={busy} onClick={()=>showQuote(item)}>Show this reference value</Button>}</Box>)}
+    </Box>
+    {quote&&group.references.some(r=>r.id===quote.id)&&<Box><Typography component="blockquote" sx={{m:0,p:1,whiteSpace:'pre-wrap',overflowWrap:'anywhere',bgcolor:'action.hover'}}>{quote.text||'(Empty source value)'}</Typography>{quote.truncated&&<Typography variant="caption">Source excerpt only; the value continues in the original document.</Typography>}</Box>}
+   </Box>})}
+   {groups.length>10&&<Stack direction="row" sx={{gap:1,flexWrap:'wrap',alignItems:'center'}}><Button disabled={busy||sourcePage===0} onClick={()=>setSourcePage(sourcePage-1)}>Previous source page</Button><Typography variant="body2">Source page {sourcePage+1} of {Math.ceil(groups.length/10)} in this block</Typography><Button disabled={busy||(sourcePage+1)*10>=groups.length} onClick={()=>setSourcePage(sourcePage+1)}>Next source page</Button></Stack>}
+   {(citations.next_url||blockTrail.length>0)&&<Stack direction="row" sx={{gap:1,flexWrap:'wrap'}}>{blockTrail.length>0&&<Button disabled={busy} onClick={()=>showCitations(blockTrail.at(-1)!,true)}>Previous reference block</Button>}{citations.next_url&&<Button disabled={busy} onClick={()=>showCitations(citations.next_url!)}>More source references</Button>}</Stack>}
   </Stack></Box>}
  </Stack></Paper>
-}
-function locationLabel(item:SourceCitation) {
- if(item.location_kind==='csv')return `CSV row ${item.record_number??'not available'} · Column: ${item.column_name??'not available'}`
- if(item.location_kind==='pdf')return `PDF page ${item.page??'not available'}`
- if(item.location_kind==='eml_header')return `Email header: ${item.header_name??'not available'}`
- if(item.location_kind==='eml_body')return `Email body · Characters ${item.char_start??'not available'}–${item.char_end??'not available'}`
- return 'Derived value; no direct document location is asserted.'
 }

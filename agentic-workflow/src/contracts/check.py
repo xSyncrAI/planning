@@ -31,6 +31,8 @@ def main():
         required.add("examples/case-corrections.json")
     if tuple(map(int, version.split("."))) >= (9, 2, 0):
         required.add("examples/summary.json")
+    if tuple(map(int, version.split("."))) >= (10, 0, 0):
+        required.add("examples/matching.json")
     if set(manifest["artifacts"]) != required or manifest["version"] != version:
         raise ValueError("Incomplete workflow release manifest")
     if manifest.get("migration_plan_sha256") and (
@@ -61,6 +63,34 @@ def main():
         )
         if valid != example["schema_valid"]:
             raise ValueError("Consumer schema example mismatch: " + example["name"])
+    if "examples/matching.json" in required:
+        from src.contracts.business_v3 import BusinessResultV3, BusinessSubmissionV3
+
+        models = {
+            "BusinessSubmissionV3": BusinessSubmissionV3,
+            "BusinessResultV3": BusinessResultV3,
+        }
+        for example in json.loads((path / "examples/matching.json").read_text()):
+            document = json.loads((path / example["document"]).read_text())
+            validator = Draft202012Validator(
+                {
+                    "$ref": "#/components/schemas/" + example["component"],
+                    "components": document["components"],
+                },
+                format_checker=FormatChecker(),
+            )
+            if validator.is_valid(example["value"]) != example["schema_valid"]:
+                raise ValueError("Matching consumer wire example mismatch")
+            if example["component"] in models:
+                try:
+                    models[example["component"]].model_validate_json(
+                        json.dumps(example["value"])
+                    )
+                    valid = True
+                except ValueError:
+                    valid = False
+                if valid != example["valid"]:
+                    raise ValueError("Matching consumer semantic example mismatch")
     # Compare independent diagnostic models with the released consumer shape.
     application = json.loads((path / "application.openapi.json").read_text())
     if "examples/case-corrections.json" in required:

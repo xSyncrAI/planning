@@ -140,3 +140,53 @@ activation; retain populated history and use forward repair. Do not downgrade a
 populated target. `backend/.venv/bin/python -m database.verify_business_pipeline`
 uses disposable PostgreSQL and real loopback API/worker processes; the scoped
 Compose/browser harness separately verifies actual upload/security/normalization.
+
+## Advisory live matching (071)
+
+New live requests freeze server-owned `SYNCRAI_MATCHING_CONFIGURATION` into the
+application request before dispatch. Public commands cannot select providers,
+models or credentials. The default remains deterministic v2; saved envelopes are
+reused byte-for-byte, including when server configuration changes. Live batches
+are capped at three registry members before case/request publication.
+
+Negotiated `durable-business-v3` / `application-source-v3` results carry
+`business-pipeline-v2` and separate `matching-investigation-v1` advisory records.
+Independent application validation checks frozen case/source/candidate scope,
+exact citation support and tool observations. Import and promotion retain their
+existing tenant, security, revision, context, policy and idempotency fences.
+Recommendations are immutable in `app.matching_recommendations`, separate from
+confirmed links and check results. They cannot satisfy identity or clearance gates.
+
+Case GET `/matching-assistance` returns safe status/model metadata and bounded
+recommendations with guarded source links, never prompts, private reasoning or
+tool transcripts. The page limit is 25; cursor identity is bound to the case and
+accepted result/version. Quotes are explicit excerpts with complete original
+source access. Historical suggestions remain historical after corrections.
+
+Install app_0019 and wf_0004 explicitly before selecting v3. Keep historical
+v1/v2 readers and releases. Disabling new live publication is the rollback;
+retained requests, advice, audits and cost reservations must not be erased.
+See the [071 design](../openspec/changes/integrate-live-agentic-matching/design.md)
+and [workflow setup](../agentic-workflow/PIPELINE.md#live-matching-integration-071-in-progress).
+
+Expanded 071 profiles require wf_0005 and compatible 12.0.0 consumers. Limits
+are frozen per request: four/six/8,192 defaults remain; explicitly selected
+profiles can use eight calls/case, 24/batch/execution and 32,768 input. Independent
+acceptance rejects records beyond their own frozen limits, even when the new
+schema permits a larger profile. Public matching reads support up to eight calls.
+
+Expanded matching also requires **app_0020**: its result-admission function
+honors the frozen batch/execution ceiling (at most 24) instead of the old six.
+Real 14-request output is verified by zero-provider-call replay using
+`PYTHONPATH=.:backend backend/.venv/bin/python -m database.verify_matching_expanded`.
+The expanded live run remains failed acceptance due to a model citation typo;
+no evidence/authority validation is weakened. See the 071 task/evidence status.
+
+`matching-prompt-v2` fixes citation selection using short, case-local S/C labels
+and a per-turn closed enum of already-visible evidence. Exact hashes and source
+support remain authoritative. The audit retains the closed provider label output,
+label mapping and normalized output; replay and application acceptance rebuild
+that mapping independently. Prompt-v1 keeps its existing renderer and decoder.
+Install app_0021 and compatible contract candidate 13.0.0 before selecting v2.
+Private reasoning is still excluded from audit and browser responses. Unknown or
+duplicate labels fail permanently, with no fuzzy substitution or model repair.

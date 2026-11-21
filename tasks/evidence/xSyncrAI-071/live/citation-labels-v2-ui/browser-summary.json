@@ -1,0 +1,29 @@
+{
+  "mode": "live",
+  "model": "gpt-6-luna",
+  "checks": [
+    {
+      "number": "INV-7101",
+      "state": "suggested",
+      "case_id": "4d335682-5d9b-4e8f-9dd4-c4c1c52518be",
+      "outcome": "awaiting_review",
+      "call_count": 7
+    },
+    {
+      "number": "INV-7102",
+      "state": "abstained",
+      "case_id": "aaca1ae2-2108-46b6-baa6-31737de5f394",
+      "outcome": "awaiting_review",
+      "call_count": 7
+    },
+    {
+      "number": "INV-7103",
+      "state": "not_needed",
+      "case_id": "48535198-4071-4c36-ae71-e2be2c608644",
+      "outcome": "awaiting_review",
+      "call_count": 0
+    }
+  ],
+  "outage": "provider connection failure displayed",
+  "payment_authority": false
+}

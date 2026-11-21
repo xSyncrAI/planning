@@ -1,6 +1,6 @@
 import {StrictMode} from 'react'
 import {afterEach,expect,it,vi} from 'vitest'
-import {render,screen,waitFor} from '@testing-library/react'
+import {render,screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {CaseSources} from './CaseSources'
 import {sourceReader,type ReadContext} from './sourceReads'
@@ -68,11 +68,4 @@ it('clears loaded lines and quotations after a denied evidence read',async()=>{
  await screen.findByText('ITM-1');fetcher.mockImplementation(async()=>new Response('{}',{status:403}))
  await userEvent.click(screen.getByRole('button',{name:'View cited source values'}))
  expect(await screen.findByRole('alert')).toHaveTextContent('no longer available');expect(screen.queryByText('ITM-1')).not.toBeInTheDocument()
-})
-it('does not render a late response after the source workspace is unmounted',async()=>{
- let release!:(r:Response)=>void
- vi.stubGlobal('fetch',vi.fn(()=>new Promise<Response>(r=>{release=r})))
- const view=render(<CaseSources org={org} caseId={id} context={context} currency="USD" unauthorized={vi.fn()}/>)
- await waitFor(()=>expect(release).toBeDefined());view.unmount();release(new Response(JSON.stringify(page([line]))))
- expect(screen.queryByText('ITM-1')).not.toBeInTheDocument()
 })

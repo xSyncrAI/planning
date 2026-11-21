@@ -86,9 +86,12 @@ class SyncWorker:
             if code in (200, 202):
                 parsed = json.loads(bytes(body), object_pairs_hook=unique_object)
                 from src.contracts.business_v2 import BusinessStatusV2
+                from src.contracts.business_v3 import BusinessStatusV3
 
                 model = (
-                    BusinessStatusV2
+                    BusinessStatusV3
+                    if envelope.transport_version == "durable-business-v3"
+                    else BusinessStatusV2
                     if envelope.transport_version == "durable-business-v2"
                     else Status
                 )
@@ -261,10 +264,14 @@ class SyncWorker:
             try:
                 from src.business_policy import validate
                 from src.contracts.business_v2 import BusinessSubmissionV2
+                from src.contracts.business_v3 import BusinessSubmissionV3
 
-                envelope = BusinessSubmissionV2.model_validate_json(
-                    canonical(job["envelope"])
+                model = (
+                    BusinessSubmissionV3
+                    if job["envelope"].get("transport_version") == "durable-business-v3"
+                    else BusinessSubmissionV2
                 )
+                envelope = model.model_validate_json(canonical(job["envelope"]))
                 await asyncio.to_thread(validate, job["payload"], envelope)
                 await self.db(
                     self.store.owned,

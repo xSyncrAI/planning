@@ -7,6 +7,8 @@ from urllib.parse import urlsplit
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from src.contracts.business_v3 import MatchingConfiguration
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -21,6 +23,21 @@ class Settings(BaseSettings):
         "local"
     )
     debug: bool = False
+
+    matching_configuration: MatchingConfiguration = MatchingConfiguration()
+
+    @field_validator("matching_configuration", mode="before")
+    @classmethod
+    def matching_json(cls, value):
+        # Settings JSON is decoded to a dict before nested validation. Preserve
+        # the wire model's strict scalar checks while admitting JSON UUIDs.
+        if isinstance(value, dict):
+            import json
+
+            return MatchingConfiguration.model_validate_json(
+                json.dumps(value, allow_nan=False)
+            )
+        return value
 
     analysis_max_cases: int = Field(default=1000, ge=1, le=1000)
     analysis_max_lines: int = Field(default=10000, ge=1, le=10000)

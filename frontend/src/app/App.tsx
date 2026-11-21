@@ -9,6 +9,7 @@ import { theme } from '../theme/theme'
 import { workspaceRoutes } from './routes'
 import { RuntimeContext } from '../session/context'
 import { createSessionRuntime, type SessionRuntime } from '../session/runtime'
+import { OverviewWorkspace } from '../overview/Workspace'
 import { CaseWorkspace } from '../cases/Workspace'
 import { IntakeWorkspace } from '../intake/Workspace'
 import { AccountPage } from '../account/AccountPage'
@@ -29,7 +30,7 @@ export function App({ runtime: supplied }: { runtime?: SessionRuntime }) {
       <Route path="/diagnostics" element={<PublicPage title="Development diagnostics"><Typography>Credential-free service connectivity. This does not run business reconciliation.</Typography><ConnectivityPanel /></PublicPage>} />
       <Route index element={<Navigate to="/overview" replace />} />
       <Route element={<SessionBoundary />}><Route element={<WorkspaceLayout />}>
-        {workspaceRoutes.map(route => <Route key={route.path} path={route.path} element={route.path === '/review' ? <CaseWorkspace /> : route.path === '/batches' ? <IntakeWorkspace kind="batches" /> : route.path === '/evidence' ? <IntakeWorkspace kind="evidence" /> : <><PlaceholderPage route={route} />{route.path === '/overview' && <ConnectivityPanel />}</>} />)}
+        {workspaceRoutes.map(route => <Route key={route.path} path={route.path} element={route.path === '/overview' ? <OverviewWorkspace /> : route.path === '/review' ? <CaseWorkspace /> : route.path === '/batches' ? <IntakeWorkspace kind="batches" /> : route.path === '/evidence' ? <IntakeWorkspace kind="evidence" /> : <PlaceholderPage route={route} />} />)}
       <Route path="/review/:caseId" element={<CaseWorkspace />} />
       <Route path="/batches/:batchId" element={<IntakeWorkspace kind="detail" />} />
       </Route></Route>

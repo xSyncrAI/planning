@@ -231,3 +231,41 @@ class CaseError(Public):
 
 class CaseErrorEnvelope(Public):
     error: CaseError
+
+
+class MatchingSource(Public):
+    document_id: UUID
+    source_record_id: UUID
+    location: dict[str, str | int | None]
+    excerpt: Annotated[str, Field(max_length=512)]
+    incomplete: bool
+    content_url: Token
+
+
+class MatchingAdvice(Public):
+    relation: Literal["supplier", "po", "po_line"]
+    source: Text
+    target_id: UUID | None
+    disposition: Literal["suggestion", "abstention"]
+    hypothesis: Text
+    uncertainty: Literal["unconfirmed", "insufficient_evidence"]
+    references: list[MatchingSource] = Field(max_length=32)
+
+
+class MatchingAssistancePage(Public):
+    organization_id: UUID
+    case_id: UUID
+    analysis_id: UUID | None
+    current: bool
+    state: Literal[
+        "disabled", "not_needed", "suggested", "abstained", "unavailable", "failed"
+    ]
+    failure_code: Text | None
+    requested_model: Text | None
+    returned_model: Text | None
+    prompt_version: Text | None
+    tool_version: Text | None
+    call_count: Annotated[int, Field(ge=0, le=8)]
+    items: list[MatchingAdvice] = Field(max_length=25)
+    next_cursor: Token | None
+    next_url: Token | None

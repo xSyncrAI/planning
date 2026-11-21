@@ -56,6 +56,14 @@ export function checkRelease(release) {
     }
   }
 
+  if (major >= 10) {
+    if (!Object.hasOwn(manifest.artifacts, 'examples/matching.json')) throw new Error('Missing matching examples')
+    const application = read('application.openapi.json')
+    for (const example of read('examples/matching.json').filter(e => e.document === 'application.openapi.json')) {
+      const schema = { $ref: `#/components/schemas/${example.component}`, components: application.components }
+      if (ajv.compile(schema)(example.value) !== example.schema_valid) throw new Error(`Matching inspection example mismatch: ${example.name}`)
+    }
+  }
 }
 
 if (path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

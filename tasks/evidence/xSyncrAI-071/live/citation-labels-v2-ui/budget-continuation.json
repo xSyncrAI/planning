@@ -1,0 +1,9 @@
+{
+  "authorization_total_requests": 48,
+  "authorization_total_usd": "2.00",
+  "prior_requests": 28,
+  "prior_reserved_usd": "0.258048",
+  "remaining_requests": 20,
+  "remaining_usd": "1.741952",
+  "reason": "Citation run produced valid persisted model results; UI had a stale four-call validator. Retest fixes that application defect, not a retry for a preferred model outcome."
+}

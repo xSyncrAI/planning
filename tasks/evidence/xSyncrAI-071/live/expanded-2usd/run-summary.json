@@ -1,0 +1,64 @@
+{
+  "acceptance_passed": false,
+  "model": "gpt-6-luna",
+  "total_requests": 14,
+  "usage": {
+    "input_tokens": 25415,
+    "output_tokens": 2091
+  },
+  "estimated_standard_token_cost_usd": "0.003587",
+  "reserved_usd": "0.129024",
+  "approved_spend_limit_usd": "2.00",
+  "approved_request_limit": 48,
+  "execution_seconds": [
+    36.194477,
+    3.155935,
+    3.395377
+  ],
+  "cases": [
+    {
+      "case_id": "23c49647-b180-4957-bcb8-b3dcbe436020",
+      "state": "failed",
+      "failure_code": "matching_invalid_response",
+      "call_count": 7,
+      "decisions": []
+    },
+    {
+      "case_id": "2659a7cd-6b40-47e1-9a18-41c4dd3c55af",
+      "state": "not_needed",
+      "failure_code": null,
+      "call_count": 0,
+      "decisions": []
+    },
+    {
+      "case_id": "a6f26073-b28d-4e47-bd96-6cfdb21dec3e",
+      "state": "suggested",
+      "failure_code": null,
+      "call_count": 7,
+      "decisions": [
+        {
+          "relation": "po",
+          "disposition": "suggestion"
+        },
+        {
+          "relation": "po_line",
+          "disposition": "suggestion"
+        },
+        {
+          "relation": "supplier",
+          "disposition": "abstention"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    "Larger frozen call and input limits allowed both seven-turn investigations to finish without capacity exhaustion.",
+    "The first recommendation was rejected because the model mistyped a candidate citation hash; exact citation validation remains enforced.",
+    "The other case produced PO/line hypotheses and a supplier abstention; independent application Python validation accepts its recorded advice.",
+    "The application database retained a six-dispatch limit and rejected the first 14-dispatch result; app_0020 fixes the frozen-profile ceiling. Zero-call replay proves acceptance at 14, rejection above 24 and rollback/re-upgrade safety.",
+    "The browser did not reach all acceptance checks; this is not a passed live acceptance."
+  ],
+  "outage_control": "Not repeated in expanded run; prior separate real worker connectivity-outage control remains retained.",
+  "cleanup": "Owned services and volumes removed; temporary mounted key deleted; prior evidence preserved.",
+  "application_boundary_fix_verified_offline": true
+}

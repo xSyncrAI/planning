@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App'
+import { summaryFixture } from '../overview/fixtures.test-support'
 import { workspaceRoutes } from './routes'
 
 function setDesktop(desktop: boolean) {
@@ -17,21 +18,25 @@ function open(path: string) {
 }
 beforeEach(() => {
   setDesktop(true)
-  vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify({
+  vi.stubGlobal('fetch', vi.fn().mockImplementation((path: string) => {
+  if(path.endsWith('/summary'))return Promise.resolve(new Response(JSON.stringify(summaryFixture())))
+  if(path.includes('/cases?'))return Promise.resolve(new Response(JSON.stringify({items:[],next_cursor:null,next_url:null})))
+  return Promise.resolve(new Response(JSON.stringify({
     user: { id: '10000000-0000-4000-8000-000000000001', display_name: 'Synthetic Reviewer', email: 'reviewer@example.test' },
     expires_at: new Date(Date.now() + 3600000).toISOString(),
     memberships: [{ organization_id: '20000000-0000-4000-8000-000000000001', organization_name: 'Synthetic Workspace', role: 'owner' }],
-  }), { status: 200 }))))
+  }), { status: 200 }))
+  }))
 })
 afterEach(() => vi.unstubAllGlobals())
 
 describe('workspace routing', () => {
-  it('redirects the root to the Overview placeholder', async () => {
+  it('redirects the root to the Overview', async () => {
     open('/')
     expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
   })
-  it.each(workspaceRoutes.filter(r => !['/batches','/evidence','/review'].includes(r.path)))('renders the $label destination honestly', async (route) => {
+  it.each(workspaceRoutes.filter(r => !['/overview','/batches','/evidence','/review'].includes(r.path)))('renders the $label destination honestly', async (route) => {
     open(route.path)
     expect(await screen.findByRole('heading', { level: 1, name: route.label })).toBeVisible()
     expect(screen.getByText('Not implemented')).toBeVisible()

@@ -390,3 +390,16 @@ and scoped owner progress. Its `stored_unpromoted` results do not update accepte
 analysis or business outcomes. The separate business endpoint reports unavailable
 until 050 installs 046–049 execution and application outcome policy. Existing
 skeleton execution remains a diagnostic demonstration.
+
+### Integrated matching assistance (071)
+
+The opt-in v3 business path keeps OpenAI credentials and network dispatch in a
+workflow supervisor broker. A Linux-isolated graph child selects bounded tools
+over frozen evidence; durable fenced ledgers reserve shared requests/cost before
+dispatch. Recorded investigations replay without provider calls. The application
+independently validates advisory records and stores them separately from checks
+and confirmed links. Case inspection shows cited hypotheses or explicit failure,
+without changing deterministic outcomes or payment authority. See
+[workflow setup and limits](../../agentic-workflow/PIPELINE.md#live-matching-integration-071-in-progress),
+[application import](../../backend/SYNC.md) and [071 acceptance status](../../tasks/xSyncrAI-071.md).
+Field extraction integration is separately tracked in 072.

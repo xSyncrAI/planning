@@ -225,3 +225,33 @@ forward repair. Disabling activation does not erase snapshots or accepted output
 PostgreSQL and real local workflow subprocesses, verifies actual 038/039 hydration,
 046–049 execution, atomic promotion, restart recovery, lease/currentness fences and
 scoped inspection. It never uses a retained target or a business-result peer.
+
+## Matching advice and reservations (071)
+
+`app_0019` adds immutable, membership-guarded advisory storage and explicit v3
+publication/import/promotion support. `wf_0004` adds fenced shared investigation,
+call, batch and authorized-run ledgers plus the opt-in matching worker capability.
+Runtime roles use narrow functions; they cannot directly mutate ledgers/advice.
+Apply migrations explicitly before enabling live publication. Disable publication
+for rollback and preserve existing audit/reservations. See
+[workflow recovery](../agentic-workflow/PIPELINE.md#live-matching-integration-071-in-progress).
+Disposable checks: `PYTHONPATH=.:backend backend/.venv/bin/python -m database.verify_matching`
+and `PYTHONPATH=.:backend backend/.venv/bin/python -m database.verify_matching_publication`.
+
+`wf_0005` expands matching ledger ceilings additively to eight ordinal slots and
+24 batch requests. Its replacement reservation function enforces the request's
+frozen execution ceiling (capped at 24). Old frozen six-call profiles retain six.
+History-preserving downgrade safeguards remain; disposable rollback/re-upgrade
+and expanded reservation boundaries are checked by `database.verify_matching`.
+
+Expanded matching also requires **app_0020**: its result-admission function
+honors the frozen batch/execution ceiling (at most 24) instead of the old six.
+Real 14-request output is verified by zero-provider-call replay using
+`PYTHONPATH=.:backend backend/.venv/bin/python -m database.verify_matching_expanded`.
+The expanded live run remains failed acceptance due to a model citation typo;
+no evidence/authority validation is weakened. See the 071 task/evidence status.
+
+`app_0021` admits the explicitly frozen matching prompt version rather than a
+hard-coded v1 literal. New v2 jobs require compatible 13.0.0 consumers; old v1
+jobs keep their original decoding and limits. Prompt identity is still selected
+by the server and bound into the immutable configuration fingerprint.
