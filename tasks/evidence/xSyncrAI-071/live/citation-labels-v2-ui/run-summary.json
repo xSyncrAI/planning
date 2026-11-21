@@ -1,0 +1,61 @@
+{
+  "acceptance_passed": true,
+  "model": "gpt-6-luna",
+  "prompt_version": "matching-prompt-v2",
+  "tool_version": "matching-tools-v1",
+  "schema_version": "matching-investigation-v1",
+  "requests": 16,
+  "usage": {
+    "input_tokens": 18222,
+    "output_tokens": 1522
+  },
+  "estimated_standard_token_cost_usd": "0.0025832",
+  "reserved_usd": "0.147456",
+  "execution_seconds": [
+    30.142126,
+    3.356459,
+    2.79029,
+    4.593815
+  ],
+  "browser_checks": {
+    "mode": "live",
+    "model": "gpt-6-luna",
+    "checks": [
+      {
+        "number": "INV-7101",
+        "state": "suggested",
+        "case_id": "4d335682-5d9b-4e8f-9dd4-c4c1c52518be",
+        "outcome": "awaiting_review",
+        "call_count": 7
+      },
+      {
+        "number": "INV-7102",
+        "state": "abstained",
+        "case_id": "aaca1ae2-2108-46b6-baa6-31737de5f394",
+        "outcome": "awaiting_review",
+        "call_count": 7
+      },
+      {
+        "number": "INV-7103",
+        "state": "not_needed",
+        "case_id": "48535198-4071-4c36-ae71-e2be2c608644",
+        "outcome": "awaiting_review",
+        "call_count": 0
+      }
+    ],
+    "outage": "provider connection failure displayed",
+    "payment_authority": false
+  },
+  "cumulative_authorized_scope": {
+    "requests": 44,
+    "limit_requests": 48,
+    "reserved_usd": "0.405504",
+    "limit_usd": "2.00"
+  },
+  "limitations": [
+    "Synthetic bounded acceptance only; no claim of general accuracy or production reliability.",
+    "Standard input/output-token estimate, not an invoice; unknown outage usage retains full reservation.",
+    "Suggestions are unconfirmed and do not change deterministic clearance or payment authority."
+  ],
+  "cleanup": "Owned services and volumes removed; temporary key file deleted; existing environments untouched; prior evidence preserved."
+}

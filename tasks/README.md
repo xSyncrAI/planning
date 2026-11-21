@@ -2,6 +2,8 @@
 
 ## Next demo deadline focus
 
+**November 20 addition:** [071](xSyncrAI-071.md) is the P0 live agentic matching handoff, before the final demo gate. Deterministic CSV extraction and reconciliation stay intact; the model investigates ambiguous matches using restricted evidence tools. 071 must supply its live acceptance evidence alongside 069; the existing 069 baseline alone does not establish live-mode success. The user approved an expanded $2/48-request GPT-6 Luna rerun after the first $0.10 test. Larger limits worked; the 14-request rerun exposed a model citation typo and an application SQL ceiling, fixed with zero-call replay. The citation fix and final live browser acceptance passed; 071 is ready for review.
+
 Updated November 19, 2026: the owner-only connected demo adds **038 → 039 → 050 → 042 → 053** after the original 15-task slice. **069** is now the final connected-demo verification gate. Tags supplement existing priorities; counts are not effort estimates. Existing delivered work and review statuses are preserved.
 
 | Order | Task | Demo focus | Work |
@@ -26,8 +28,9 @@ Updated November 19, 2026: the owner-only connected demo adds **038 → 039 → 
 | 17 | [xSyncrAI-039](xSyncrAI-039.md) | Top | Implement sync dispatch and result import |
 | 18 | [xSyncrAI-050](xSyncrAI-050.md) | Top | Integrate workflow output and auto-clear policy |
 | 19 | [xSyncrAI-042](xSyncrAI-042.md) | Top | Implement summary and evaluation read APIs |
-| 20 | [xSyncrAI-053](../docs/delivery/xSyncrAI-MVP1-Backlog.md#story-index) | Top | Build the overview page |
-| 21 | [xSyncrAI-069](xSyncrAI-069.md) | Gate | Automate first-prototype acceptance verification |
+| 20 | [xSyncrAI-053](xSyncrAI-053.md) | Top | Build the overview page |
+| 21 | [xSyncrAI-071](xSyncrAI-071.md) | Top | Integrate live agentic matching into the owner workflow |
+| 22 | [xSyncrAI-069](xSyncrAI-069.md) | Gate | Automate first-prototype acceptance verification |
 
 036 technical prerequisite verification passed November 19; final acceptance remains In Review and does not alone block 038. 038 no longer requires 033 for owner uploads, but still requires actual 027/036/008 interface compatibility. Its active plan includes protected owner-origin proof and the browser Start analysis control. Client-origin, mixed and unclassified inputs fail closed; 028–033 remain required later MVP work, not demo prerequisites.
 
@@ -83,11 +86,14 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-050](xSyncrAI-050.md) | Integrate workflow output and auto-clear policy | Done | Unassigned |
 | [xSyncrAI-051](xSyncrAI-051.md) | Build the authenticated Material UI shell | Done | Unassigned |
 | [xSyncrAI-052](xSyncrAI-052.md) | [Build account and organization onboarding pages](../openspec/changes/archive/2026-11-05-build-owner-account-pages/proposal.md) | Done | Unassigned |
+| [xSyncrAI-053](xSyncrAI-053.md) | Build the overview page | Done | Unassigned |
 | [xSyncrAI-054](xSyncrAI-054.md) | Build batches and evidence-library pages | Done | Unassigned |
 | [xSyncrAI-057](xSyncrAI-057.md) | Build the exception queue page | In Review | Unassigned |
 | [xSyncrAI-060](xSyncrAI-060.md) | Automate the three-service connectivity smoke test | Done | Unassigned |
 | [xSyncrAI-069](xSyncrAI-069.md) | Automate first-prototype acceptance verification | To Do | Unassigned |
 | [xSyncrAI-070](xSyncrAI-070.md) | Add an optional Anthropic extraction provider | In Review | Hao Huynh |
+| [xSyncrAI-071](xSyncrAI-071.md) | [Integrate live agentic matching into the owner workflow](../openspec/changes/integrate-live-agentic-matching/proposal.md) | In Review | Unassigned |
+| [xSyncrAI-072](xSyncrAI-072.md) | Integrate live OpenAI invoice-field extraction into the owner workflow | To Do | Unassigned |
 
 For work planned through OpenSpec, link the corresponding change from the task file. OpenSpec proposals, specifications, designs, and implementation checklists remain under `openspec/`; link to those artifacts rather than duplicating their checklists here.
 

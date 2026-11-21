@@ -18,6 +18,11 @@ from src.contracts.business_v2 import (
     BusinessStatusV2,
     BusinessSubmissionV2,
 )
+from src.contracts.business_v3 import (
+    BusinessCapabilityV3,
+    BusinessStatusV3,
+    BusinessSubmissionV3,
+)
 from src.contracts.durable import DurableFailure
 from src.durable_store import Conflict
 
@@ -26,7 +31,7 @@ router = APIRouter(tags=["durable business workflow"])
 
 @router.get(
     "/internal/v1/business-capability",
-    response_model=Capability | BusinessCapabilityV2,
+    response_model=Capability | BusinessCapabilityV2 | BusinessCapabilityV3,
     responses={401: {"model": DurableFailure}, 503: {"model": DurableFailure}},
 )
 async def capability(request: Request):
@@ -34,6 +39,10 @@ async def capability(request: Request):
     if denied is not None:
         return denied
     available = await business_ready(request)
+    if available and await run_in_threadpool(
+        request.app.state.durable_store.matching_ready
+    ):
+        return BusinessCapabilityV3(available=True, reason=None)
     return BusinessCapabilityV2(
         available=available,
         reason=None if available else "business_pipeline_unavailable",
@@ -51,7 +60,7 @@ async def business_ready(request):
 
 @router.post(
     "/internal/v1/business-runs",
-    response_model=Status | BusinessStatusV2,
+    response_model=Status | BusinessStatusV2 | BusinessStatusV3,
     status_code=202,
     responses={401: {"model": DurableFailure}, 503: {"model": DurableFailure}},
     openapi_extra={
@@ -80,7 +89,19 @@ async def submit(request: Request):
         body.extend(chunk)
     try:
         # Pydantic JSON parsing rejects unsupported v1/foreign mapping versions.
-        payload = BusinessSubmissionV2.model_validate_json(body)
+        import json
+
+        kind = json.loads(body).get("transport_version")
+        model = (
+            BusinessSubmissionV3
+            if kind == "durable-business-v3"
+            else BusinessSubmissionV2
+        )
+        payload = model.model_validate_json(body)
+        if kind == "durable-business-v3" and not await run_in_threadpool(
+            request.app.state.durable_store.matching_ready
+        ):
+            return failure(request, "business_pipeline_unavailable", 503)
         if len(canonical(payload).encode()) > MAX_INPUT:
             return failure(request, "request_too_large", 413)
     except (ValueError, TypeError):
@@ -97,7 +118,7 @@ async def submit(request: Request):
 
 @router.get(
     "/internal/v1/business-runs/{request_id}",
-    response_model=Status | BusinessStatusV2,
+    response_model=Status | BusinessStatusV2 | BusinessStatusV3,
     responses={401: {"model": DurableFailure}, 503: {"model": DurableFailure}},
 )
 async def status(request_id: str, request: Request):

@@ -45,9 +45,17 @@ class Worker:
         heartbeat_seconds=20,
         deadline_seconds=180,
         business_enabled=False,
+        matching_enabled=False,
+        matching_api_key=None,
+        matching_allowed_models=(),
+        matching_client=None,
     ):
         self.store = store
         self.business_enabled = business_enabled
+        self.matching_enabled = matching_enabled
+        self.matching_api_key = matching_api_key
+        self.matching_allowed_models = matching_allowed_models
+        self.matching_client = matching_client
         self.id = uuid4()
         self.stopping = asyncio.Event()
         self.command = command or [sys.executable, "-I", "-m", "src.durable_child"]
@@ -76,8 +84,15 @@ class Worker:
 
         budget = Budget()
         budget.deadline = started + self.deadline_seconds
+        investigator = None
+        if request.transport_version == "durable-business-v3":
+            from src.matching_session import RecordedInvestigator
+
+            investigator = RecordedInvestigator(
+                result.investigations, result.provider_attempts
+            )
         verification = asyncio.create_task(
-            BusinessPipeline().run(request, budget=budget)
+            BusinessPipeline(investigator=investigator).run(request, budget=budget)
         )
         try:
             while not verification.done():
@@ -110,16 +125,28 @@ class Worker:
 
     async def execute(self, job):
         started = time.monotonic()
+        assisted = (
+            job["input_payload"].get("transport_version") == "durable-business-v3"
+        )
         business = (
-            job["input_payload"].get("transport_version") == "durable-business-v2"
+            assisted
+            or job["input_payload"].get("transport_version") == "durable-business-v2"
         )
         input_limit = BUSINESS_MAX_INPUT if business else MAX_INPUT
         output_limit = BUSINESS_MAX_OUTPUT if business else MAX_OUTPUT
         try:
             if business and not self.business_enabled:
                 raise ValueError("business_executor_disabled")
+            from src.contracts.business_v3 import BusinessSubmissionV3
+
+            if assisted and not self.matching_enabled:
+                raise ValueError("matching_executor_disabled")
             request = (
-                BusinessSubmissionV2 if business else RunSubmission
+                BusinessSubmissionV3
+                if assisted
+                else BusinessSubmissionV2
+                if business
+                else RunSubmission
             ).model_validate_json(json.dumps(job["input_payload"]))
         except (ValueError, TypeError):
             await self.db(
@@ -153,6 +180,7 @@ class Worker:
             stderr=asyncio.subprocess.PIPE,
             env=env,
             start_new_session=True,
+            limit=output_limit + 1024,
         )
 
         async def bounded(stream, limit):
@@ -164,16 +192,79 @@ class Worker:
             return bytes(data)
 
         async def exchange():
-            child.stdin.write(raw)
+            child.stdin.write(raw + (b"\n" if assisted else b""))
             await child.stdin.drain()
-            child.stdin.close()
-            stdout, stderr = await asyncio.gather(
-                bounded(child.stdout, output_limit + 1024), bounded(child.stderr, 16384)
-            )
+            if not assisted:
+                child.stdin.close()
+                stdout, stderr = await asyncio.gather(
+                    bounded(child.stdout, output_limit + 1024),
+                    bounded(child.stderr, 16384),
+                )
+            else:
+                from src.matching_broker import MAX_FRAME, MatchingBroker
+
+                broker = MatchingBroker(
+                    request,
+                    self.store,
+                    job,
+                    deadline=started + self.deadline_seconds,
+                    api_key=self.matching_api_key,
+                    allowed_models=self.matching_allowed_models,
+                    client=self.matching_client,
+                )
+                errors = asyncio.create_task(bounded(child.stderr, 16384))
+                try:
+                    while True:
+                        line = await child.stdout.readline()
+                        if not line or len(line) > output_limit:
+                            raise ValueError("matching_child_output_capacity")
+                        message = json.loads(line)
+                        if message.get("kind") in {"completed", "failed"}:
+                            if message["kind"] == "completed":
+                                result = message["result"]
+                                if result.get(
+                                    "provider_attempts"
+                                ) != broker.dispatches or {
+                                    str(r.case_id): r.model_dump(mode="json")
+                                    for r in broker.finished.values()
+                                } != {
+                                    r["case_id"]: r
+                                    for r in result.get("investigations", [])
+                                }:
+                                    raise ValueError("matching_broker_result_mismatch")
+                            stdout = line
+                            child.stdin.close()
+                            if await child.stdout.read(1):
+                                raise ValueError("matching_extra_child_output")
+                            break
+                        if len(line) > MAX_FRAME:
+                            raise ValueError("matching_protocol_capacity")
+                        response = await broker.handle(message)
+                        encoded = canonical(response).encode()
+                        if len(encoded) > MAX_FRAME:
+                            raise ValueError("matching_protocol_response_capacity")
+                        child.stdin.write(encoded + b"\n")
+                        await child.stdin.drain()
+                    stderr = await errors
+                finally:
+                    errors.cancel()
+                    await asyncio.gather(errors, return_exceptions=True)
             await child.wait()
             if stderr or child.returncode:
                 raise ValueError("child_execution_failed")
             return stdout
+
+        async def signal_group(sig):
+            try:
+                os.killpg(child.pid, sig)
+            except ProcessLookupError:
+                pass
+            except PermissionError:
+                # On macOS an exiting/reaped group can report EPERM before
+                # asyncio processes its exit notification. Only tolerate it
+                # after proving our child exited; a live inaccessible child
+                # remains an error, never a successful cleanup claim.
+                await asyncio.wait_for(asyncio.shield(child.wait()), 0.1)
 
         task = asyncio.create_task(exchange())
         stop = asyncio.create_task(self.stopping.wait())
@@ -215,12 +306,19 @@ class Worker:
                     data = json.loads(output)
                     if data.get("kind") == "completed":
                         if business:
-                            response = BusinessChildSuccessV2.model_validate_json(
-                                output
-                            )
-                            result = validate_business_identity(
-                                response.result, request
-                            )
+                            if assisted:
+                                from src.contracts.business_v3 import (
+                                    validate_business_identity as validate_assisted,
+                                )
+
+                                result = validate_assisted(data["result"], request)
+                            else:
+                                response = BusinessChildSuccessV2.model_validate_json(
+                                    output
+                                )
+                                result = validate_business_identity(
+                                    response.result, request
+                                )
                             if not await self.verify_business(
                                 request, result, job, started, stop
                             ):
@@ -273,15 +371,15 @@ class Worker:
         finally:
             stop.cancel()
             if child.returncode is None:
-                os.killpg(child.pid, signal.SIGTERM)
+                await signal_group(signal.SIGTERM)
                 try:
                     await asyncio.wait_for(child.wait(), 2)
                 except TimeoutError:
-                    os.killpg(child.pid, signal.SIGKILL)
+                    await signal_group(signal.SIGKILL)
                     await child.wait()
             # Descendants must not outlive the owned execution even if leader exited.
             try:
-                os.killpg(child.pid, signal.SIGKILL)
+                await signal_group(signal.SIGKILL)
             except ProcessLookupError:
                 pass
             task.cancel()
@@ -292,7 +390,9 @@ class Worker:
             try:
                 await self.heartbeat()
                 job = await self.db(
-                    self.store.business_claim
+                    self.store.matching_claim_job
+                    if self.matching_enabled
+                    else self.store.business_claim
                     if self.business_enabled
                     else self.store.claim
                 )
@@ -308,7 +408,9 @@ class Worker:
 
     async def heartbeat(self):
         await self.db(
-            self.store.business_heartbeat
+            self.store.matching_heartbeat
+            if self.matching_enabled
+            else self.store.business_heartbeat
             if self.business_enabled
             else self.store.heartbeat,
             self.id,
@@ -322,7 +424,18 @@ def main():
         if not settings.durable_enabled:
             raise ValueError
         store = DurableStore(database_file(settings.database_file))
-        worker = Worker(store, business_enabled=settings.business_enabled)
+        key = None
+        if settings.matching_enabled and settings.matching_key_file:
+            from pathlib import Path
+
+            key = Path(settings.matching_key_file).read_text().strip()
+        worker = Worker(
+            store,
+            business_enabled=settings.business_enabled,
+            matching_enabled=settings.matching_enabled,
+            matching_api_key=key,
+            matching_allowed_models=settings.matching_allowed_models,
+        )
 
         async def run():
             loop = asyncio.get_running_loop()

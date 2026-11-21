@@ -13,7 +13,7 @@ export interface CaseRow {
  invoice_number:string|null;supplier_id:string|null;supplier_name:string|null;po_number:string|null;invoice_total:string|null;currency:string|null;discrepancy:string|null;
  state:{processing:string;analysis_freshness:string|null;current_outcome:string|null;last_accepted_outcome:string|null;can_close:boolean}
 }
-export interface CaseDetail extends CaseRow { accepted_analysis:{id:string;current:boolean}|null }
+export interface CaseDetail extends CaseRow { accepted_analysis:{id:string;current:boolean;graph_version?:string|null}|null }
 export interface CasePage {items:CaseRow[];next_cursor:string|null;next_url:string|null}
 export class CaseError extends Error {
  status:number;correlation:string
@@ -61,9 +61,9 @@ export function createCaseClient(org:string,signal:AbortSignal,unauthorized:()=>
   async detail(caseId:string):Promise<CaseDetail>{
    if(!uuid.test(caseId))throw new CaseError(404)
    const {body,correlation}=await request(`${base}/${caseId}`)
-   if(!row(body,org)||body.id!==caseId||!object(body)||!(body.accepted_analysis===null||object(body.accepted_analysis)&&id(body.accepted_analysis.id)&&typeof body.accepted_analysis.current==='boolean'))throw new CaseError(0,correlation)
+   if(!row(body,org)||body.id!==caseId||!object(body)||!(body.accepted_analysis===null||object(body.accepted_analysis)&&id(body.accepted_analysis.id)&&typeof body.accepted_analysis.current==='boolean'&&(body.accepted_analysis.graph_version===undefined||body.accepted_analysis.graph_version===null||typeof body.accepted_analysis.graph_version==='string')))throw new CaseError(0,correlation)
    const a=body.accepted_analysis as CaseDetail['accepted_analysis']
-   return {...project(body),accepted_analysis:a===null?null:{id:a.id,current:a.current}}
+   return {...project(body),accepted_analysis:a===null?null:{id:a.id,current:a.current,graph_version:a.graph_version}}
   }
  }
 }

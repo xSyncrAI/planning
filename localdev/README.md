@@ -44,7 +44,7 @@ The launcher uses `SYNCRAI_CONFIG_DIR` from the shell environment, defaulting to
 | Mailpit inbox | http://127.0.0.1:8025 |
 | SMTP / scanner | Compose-only `mailpit:1025` / `scanner:3310` |
 
-In Overview, use **Development connectivity → Run demo**. Expect `Hello xSyncrAI`, the request UUID, `demo-v1`, and ordered graph steps. The browser uses the frontend's same-origin `/api` proxy; the application calls the workflow API over the Compose network. There is no model or job queue involved.
+Open `/diagnostics` and use **Development connectivity → Run demo**. Expect `Hello xSyncrAI`, the request UUID, `demo-v1`, and ordered graph steps. The browser uses the frontend's same-origin `/api` proxy; the application calls the workflow API over the Compose network. There is no model or job queue involved.
 
 `admin check` separately verifies the real diagnostic, restricted database connectivity, a synthetic SMTP message visible in Mailpit, clean/EICAR scanner results, and the live validator/scanner/parser readiness probe. The administrative check does not submit product evidence; the automatic validator handles admitted uploads. It returns nonzero on an unavailable dependency. API `/health/live` remains process liveness only, even if PostgreSQL, Mailpit, or scanning is unavailable. File permissions and restart persistence are covered by the disposable harness below.
 
@@ -257,3 +257,86 @@ activation and use forward repair. The disposable
 `scripts.verify_business_workspace` harness exercises real owner CSV/EML intake,
 clear/review/shared/duplicate outcomes and worker restoration while preserving a
 neighboring database sentinel. It does not establish the separate 069 gate.
+
+### Opt-in live matching (071)
+
+Ordinary Compose remains deterministic. After explicit app_0019/wf_0004 migration
+and compatible reader/worker installation, `compose.matching.yaml` can be added as
+an override. It requires approved `SYNCRAI_MATCHING_CONFIGURATION` JSON, an explicit
+`SYNCRAI_WORKFLOW_MATCHING_ALLOWED_MODELS` JSON array, and a private
+`SYNCRAI_MATCHING_KEY_FILE`. Only the workflow worker mounts that key. The API
+receives selection/budget configuration, and the frontend/parser/graph child
+receive no provider secret. Do not start this mode without a selected supported
+model and explicit paid-test caps. See [071 workflow setup](../agentic-workflow/PIPELINE.md#live-matching-integration-071-in-progress).
+
+`PYTHONPATH=.:backend backend/.venv/bin/python scripts/verify_matching_workspace.py`
+creates and cleans up its own synthetic browser/service project. Its default is
+an **offline SDK mock**, including an injected outage; it is not live acceptance.
+A separately authorized live run requires the two explicit live arguments
+specified in the workflow guide. The live outage check isolates provider DNS
+connectivity in that disposable worker while retaining database access; it does
+not claim an OpenAI service-wide outage. Present real 071 evidence alongside 069;
+existing deterministic connectivity/050 commands retain their scope.
+
+## Manual OpenAI UI demo
+
+Use this separate demo launcher when you want to present a real browser upload
+and actual OpenAI matching. Ordinary `./scripts/compose.sh` remains deterministic.
+Docker Desktop and the existing backend virtual environment must be available;
+put the existing `OPENAI_API_KEY` in the repository `.env` (never in a CSV).
+
+From the repository root:
+
+```sh
+./scripts/openai-demo.sh up --spend-usd 2 --requests 48
+```
+
+Executing this command explicitly selects a **new manual demo run**, capped at
+$2 and 48 requests including retries for the Alder demo organization. It does not
+reset the ordinary application or an existing demo database. On first use it
+creates the standard verified demo owners, applies supported migrations and
+selects the fixture analysis policy for Alder. It builds the current UI/API/
+workflow, starts both durable and sync workers with the matching override, mounts
+the key only into the workflow worker, and waits for scanner/parser readiness.
+Setup uploads nothing and submits no analysis. On a fresh target, the first
+provider call follows Start analysis; retained queued live jobs can resume when
+workers start. First startup
+can take several minutes.
+
+1. Open **http://127.0.0.1:5183/login** (the launcher prints the URL if ports differ).
+2. Sign in as **owner@alder-demo.test**. Read the `alder` password from the private
+   `.env.compose-demo/demo-owners.json`; the launcher never prints credentials.
+3. Go to **Batches → New batch**, name it, and select **all four CSV files** from
+   `output/openai-demo/`: `invoice.csv`, `supplier.csv`, `po.csv`, `receipt.csv`.
+4. Click **Upload files**, wait for security validation, **Finalize intake →
+   Confirm finalization**, wait for normalization, then **Start analysis**.
+5. When results are accepted, click **View cases** and open **INV-7101**. Show its
+   **Matching assistance** panel: live suggestion, requested/returned model
+   `gpt-6-luna`, recorded call count, quoted evidence and working source links.
+   Suggestions stay unconfirmed and review may remain required.
+
+The same batch includes **INV-7102**, with genuinely missing matching identifiers
+for abstention, and **INV-7103**, an exact-match zero-call control. Model behavior
+is not scripted; failure, abstention or budget exhaustion is shown honestly.
+Use these prepared three-case inputs: live mode deliberately rejects larger
+registries. Do not upload the large general synthetic dataset for this smoke.
+
+For the presentation, say: **“The durable workflow calls OpenAI, which chooses
+read-only evidence tools and returns a validated, cited matching hypothesis.
+The application persists it and shows its sources.”** CSV parsing remains
+deterministic; this does not demonstrate integrated PDF extraction or payment
+authority. The prior real browser acceptance evidence is linked from task 071.
+
+```sh
+./scripts/openai-demo.sh status
+./scripts/openai-demo.sh down
+```
+
+`down` retains data, files and budget history. Repeating `up` with the same limits
+preserves the authorized run UUID and already-consumed requests/reservations;
+it never silently renews the budget. Private matching configuration and the
+worker key copy live in ignored `.env.openai-demo/`; standard account/database
+credentials remain in `.env.compose-demo/`. Limits printed by `status` are
+configured totals, not remaining usage. This launcher enables Alder's demo policy;
+use the Alder account for this run. Existing demo-account integrity checks still
+apply: setup refuses modified/foreign targets instead of overwriting them.

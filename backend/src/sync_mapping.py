@@ -24,6 +24,12 @@ class MappingFailure(ValueError):
 
 def hydrate(source, root, *, integrated=False):
     if "envelope" in source:
+        if source["envelope"].get("transport_version") == "durable-business-v3":
+            from src.contracts.business_v3 import BusinessSubmissionV3
+
+            return BusinessSubmissionV3.model_validate_json(
+                canonical(source["envelope"])
+            )
         if source["envelope"].get("transport_version") == "durable-business-v2":
             from src.contracts.business_v2 import BusinessSubmissionV2
 
@@ -56,23 +62,37 @@ def hydrate(source, root, *, integrated=False):
 
 
 def map_snapshot(source, *, integrated=False):
+    live = (
+        source["request"]["configuration"].get("matching", {}).get("mode") == "openai"
+    )
+    if live and not integrated:
+        raise MappingFailure("unsupported_workflow_mapping")
     data = {
-        "transport_version": "durable-business-v2"
+        "transport_version": "durable-business-v3"
+        if live
+        else "durable-business-v2"
         if integrated
         else "durable-business-v1",
-        "mapping_version": "application-source-v2"
+        "mapping_version": "application-source-v3"
+        if live
+        else "application-source-v2"
         if integrated
         else "application-source-v1",
-        "graph_version": "business-pipeline-v1",
+        "graph_version": "business-pipeline-v2" if live else "business-pipeline-v1",
         **source,
     }
     if len(canonical(data).encode()) > MAX_INPUT:
         raise MappingFailure("workflow_capacity_exceeded")
     from src.contracts.business_v2 import BusinessSubmissionV2
+    from src.contracts.business_v3 import BusinessSubmissionV3
 
-    envelope = (BusinessSubmissionV2 if integrated else Submission).model_validate_json(
-        canonical(data)
-    )
+    envelope = (
+        BusinessSubmissionV3
+        if live
+        else BusinessSubmissionV2
+        if integrated
+        else Submission
+    ).model_validate_json(canonical(data))
     req = envelope.request
     rows = {r["id"]: r for d in envelope.documents for r in d.source_rows}
     records = {r["id"]: (r, d) for d in envelope.documents for r in d.source_records}
@@ -114,7 +134,7 @@ def map_snapshot(source, *, integrated=False):
 
 
 def validate_result(value, envelope):
-    if envelope.transport_version == "durable-business-v2":
+    if envelope.transport_version in {"durable-business-v2", "durable-business-v3"}:
         from src.business_policy import validate
 
         return validate(value, envelope)

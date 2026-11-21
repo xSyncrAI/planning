@@ -72,6 +72,7 @@ def install_http_contracts(app):
         ]["schema"] = {"$ref": "#/components/schemas/RunSubmission"}
         from src.contracts.business_transport import Submission
         from src.contracts.business_v2 import BusinessSubmissionV2
+        from src.contracts.business_v3 import BusinessSubmissionV3
 
         business_schema = Submission.model_json_schema(
             ref_template="#/components/schemas/{model}"
@@ -83,12 +84,18 @@ def install_http_contracts(app):
         )
         schema["components"]["schemas"].update(v2.pop("$defs", {}))
         schema["components"]["schemas"]["BusinessSubmissionV2"] = v2
+        v3 = BusinessSubmissionV3.model_json_schema(
+            ref_template="#/components/schemas/{model}"
+        )
+        schema["components"]["schemas"].update(v3.pop("$defs", {}))
+        schema["components"]["schemas"]["BusinessSubmissionV3"] = v3
         schema["paths"]["/internal/v1/business-runs"]["post"]["requestBody"]["content"][
             "application/json"
         ]["schema"] = {
             "anyOf": [
                 {"$ref": "#/components/schemas/BusinessSubmission"},
                 {"$ref": "#/components/schemas/BusinessSubmissionV2"},
+                {"$ref": "#/components/schemas/BusinessSubmissionV3"},
             ]
         }
         schema["components"].setdefault("securitySchemes", {})[

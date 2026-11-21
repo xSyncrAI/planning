@@ -1,0 +1,50 @@
+{
+  "acceptance_passed": false,
+  "model": "gpt-6-luna",
+  "requests": 5,
+  "usage": {
+    "input_tokens": 5248,
+    "output_tokens": 250
+  },
+  "estimated_standard_token_cost_usd": "0.0006498",
+  "reserved_usd": "0.015360",
+  "execution_seconds": [
+    13.328644,
+    5.509413,
+    3.461941
+  ],
+  "cases": [
+    {
+      "case_id": "763eb747-ece2-4987-9930-dbad0b6b11d7",
+      "state": "failed",
+      "failure_code": "matching_provider_input_capacity_exceeded",
+      "calls": 3
+    },
+    {
+      "case_id": "bb7788c5-de7b-4789-be85-4993b465f77e",
+      "state": "not_needed",
+      "failure_code": null,
+      "calls": 0
+    },
+    {
+      "case_id": "beabc888-7611-47a6-86b1-804a44e37bc8",
+      "state": "failed",
+      "failure_code": "provider_budget_exhausted",
+      "calls": 2
+    }
+  ],
+  "budget_authority": "12 requests including retries/$0.10 total; one transient retry per turn within stricter case/batch limits",
+  "limitations": [
+    "No supported suggestion or genuine abstention was produced; do not mark live acceptance passed.",
+    "Exact-match control is not_needed with zero calls.",
+    "Separate browser connectivity-outage control passed within the unused allowance; no matching case was repeated."
+  ],
+  "total_attempts_including_outage": 7,
+  "total_reserved_usd": "0.021504",
+  "outage_control_passed": true,
+  "outage_attempts": 2,
+  "outage_execution_seconds": [
+    4.925848
+  ],
+  "cleanup": "Both owned environments and volumes removed; existing environments untouched."
+}

@@ -17,6 +17,7 @@ from src.case_models import (
     ExplanationPage,
     Fragment,
     Line,
+    MatchingAssistancePage,
     Page,
     Participation,
 )
@@ -173,4 +174,20 @@ def case_value(request, c, p):
             request.path_params["kind"],
             service.identifier(request.path_params["value_id"]),
         ),
+    )
+
+
+matching_options = options(MatchingAssistancePage)
+for parameter in matching_options["openapi_extra"]["parameters"]:
+    if parameter["name"] == "limit":
+        parameter["schema"]["maximum"] = 25
+
+
+@router.operation("/{case_id}/matching-assistance", **matching_options)
+def matching_assistance(request, c, p):
+    from src.matching_inspection import assistance
+
+    return response(
+        MatchingAssistancePage,
+        assistance(request, c, p, service.identifier(request.path_params["case_id"])),
     )

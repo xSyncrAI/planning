@@ -76,3 +76,9 @@ def test_mutation_contract_publishes_security_and_accepted_receipt():
         required = {p["name"] for p in op["parameters"] if p.get("required")}
         assert {"Origin", "X-CSRF-Token", "Idempotency-Key"} <= required
         assert "202" in op["responses"]
+
+
+@pytest.mark.parametrize("field", ["matching", "model", "OPENAI_API_KEY"])
+def test_browser_cannot_select_matching_provider_or_credentials(field):
+    with pytest.raises(ValidationError):
+        Command.model_validate_json(json.dumps(dict(command(), **{field: "forbidden"})))

@@ -65,6 +65,9 @@ class RequestMetadata(Closed):
     context_generation: Revision
     configuration: Configuration
 
+    matching_mode: Literal["deterministic", "openai"] | None = None
+    matching_model: Annotated[str, Field(max_length=128)] | None = None
+
 
 class RequestPage(Closed):
     items: list[RequestMetadata] = Field(max_length=100)

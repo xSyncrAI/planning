@@ -1,0 +1,104 @@
+{
+  "mode": "live",
+  "acceptance_complete": true,
+  "configuration": {
+    "mode": "openai",
+    "model": "gpt-6-luna",
+    "prompt_version": "matching-prompt-v1",
+    "tool_version": "matching-tools-v1",
+    "schema_version": "matching-investigation-v1",
+    "limits": {
+      "case_requests": 4,
+      "batch_requests": 6,
+      "tool_calls": 6,
+      "tool_bytes": 16384,
+      "input_tokens": 8192,
+      "output_tokens": 1024,
+      "payload_bytes": 65536,
+      "case_seconds": 60,
+      "registry_cases": 3
+    },
+    "authorized_run_id": "680b3a9a-9428-4ef5-a079-3530d9dc1dd2",
+    "run_requests": 7,
+    "run_spend_usd": "0.084640",
+    "batch_spend_usd": "0.05",
+    "input_usd_per_million": "0.25",
+    "output_usd_per_million": "1.00"
+  },
+  "model": "gpt-6-luna",
+  "calls": [
+    {
+      "ordinal": 1,
+      "outcome": "connection",
+      "input_tokens": null,
+      "reserved_usd": "0.003072",
+      "output_tokens": null,
+      "response_json": null,
+      "returned_model": null,
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 2,
+      "outcome": "connection",
+      "input_tokens": null,
+      "reserved_usd": "0.003072",
+      "output_tokens": null,
+      "response_json": null,
+      "returned_model": null,
+      "requested_model": "gpt-6-luna"
+    }
+  ],
+  "investigations": [
+    [
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "connection",
+            "input_tokens": null,
+            "reserved_usd": "0.003072",
+            "output_tokens": null,
+            "response_json": null,
+            "returned_model": null,
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "connection",
+            "input_tokens": null,
+            "reserved_usd": "0.003072",
+            "output_tokens": null,
+            "response_json": null,
+            "returned_model": null,
+            "requested_model": "gpt-6-luna"
+          }
+        ],
+        "state": "failed",
+        "tools": [],
+        "case_id": "574a83a6-2b78-4d25-9e44-59ae85b46e8f",
+        "batch_id": "9f1e8f66-80f3-4b6f-be78-687b530aa6ef",
+        "provider": "openai",
+        "decisions": [],
+        "snapshot_id": "0693e95b-9483-47b8-b2e8-db89f6e346a9",
+        "failure_code": "matching_provider_unavailable",
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "155a037f-115a-4ad1-bdbd-ae307d378011",
+        "investigation_id": "b9a94423-b3e0-4a1d-a035-e43fec7afe64",
+        "view_fingerprint": "c72fc07100bc061ba87f33b67e3802794937b8828392cd81587b20bfbfa50dc9",
+        "context_fingerprint": "fa6c1d089c043c64dd1c7276725bdf1a20aaccbaabd59e34e55b8e16b298af41",
+        "configuration_fingerprint": "fe4c7a7b5e32a59aba645625726ee181b48fb667a29b830fa1f96a2c6b6ff5f7"
+      }
+    ]
+  ],
+  "reservations": [
+    [
+      2,
+      "0.006144",
+      "0.084640"
+    ]
+  ],
+  "execution_seconds": [
+    4.925848
+  ]
+}

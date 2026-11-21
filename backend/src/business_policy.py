@@ -24,7 +24,15 @@ QUANTITY = frozenset({"receipt_coverage", "po_quantity_ceiling"})
 
 
 def validate(value, envelope):
-    result = validate_business_identity(value, envelope)
+    if envelope.transport_version == "durable-business-v3":
+        from src.contracts.business_v3 import (
+            validate_business_identity as validate_assisted,
+        )
+        from src.matching_acceptance import validate_investigations
+
+        result = validate_investigations(validate_assisted(value, envelope), envelope)
+    else:
+        result = validate_business_identity(value, envelope)
     if (
         envelope.request.rule_definition != DEFINITION
         or fingerprint(DEFINITION)

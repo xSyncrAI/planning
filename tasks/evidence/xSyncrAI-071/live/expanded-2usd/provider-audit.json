@@ -1,0 +1,1598 @@
+{
+  "mode": "live",
+  "acceptance_complete": false,
+  "configuration": {
+    "mode": "openai",
+    "model": "gpt-6-luna",
+    "prompt_version": "matching-prompt-v1",
+    "tool_version": "matching-tools-v1",
+    "schema_version": "matching-investigation-v1",
+    "limits": {
+      "case_requests": 8,
+      "batch_requests": 24,
+      "tool_calls": 6,
+      "tool_bytes": 16384,
+      "input_tokens": 32768,
+      "output_tokens": 1024,
+      "payload_bytes": 65536,
+      "case_seconds": 60,
+      "registry_cases": 3
+    },
+    "authorized_run_id": "e8ab99b2-4eb4-4c05-a88f-c36edff123fa",
+    "run_requests": 48,
+    "run_spend_usd": "2.00",
+    "batch_spend_usd": "1.00",
+    "input_usd_per_million": "0.25",
+    "output_usd_per_million": "1.00"
+  },
+  "model": "gpt-6-luna",
+  "calls": [
+    {
+      "ordinal": 1,
+      "outcome": "completed",
+      "input_tokens": 978,
+      "reserved_usd": "0.009216",
+      "output_tokens": 24,
+      "response_json": "{\"input_tokens\":978,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_lJXAAvRCLe5gnUWjJXNJrnpq\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":24}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 2,
+      "outcome": "completed",
+      "input_tokens": 1041,
+      "reserved_usd": "0.009216",
+      "output_tokens": 50,
+      "response_json": "{\"input_tokens\":1041,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"85185c11-33eb-41ec-9bfd-3c1b77520125\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_a4d6a00d0c0a4f91911620f5f2ace4c2\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":50}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 3,
+      "outcome": "completed",
+      "input_tokens": 1402,
+      "reserved_usd": "0.009216",
+      "output_tokens": 24,
+      "response_json": "{\"input_tokens\":1402,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_d9a5cb9f8e4945bf94cda87aacff8f45\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":24}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 4,
+      "outcome": "completed",
+      "input_tokens": 1464,
+      "reserved_usd": "0.009216",
+      "output_tokens": 49,
+      "response_json": "{\"input_tokens\":1464,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_c9c3f96622df403a873664eda502cbfe\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":49}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 5,
+      "outcome": "completed",
+      "input_tokens": 2239,
+      "reserved_usd": "0.009216",
+      "output_tokens": 49,
+      "response_json": "{\"input_tokens\":2239,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.5f4cffb6-3fa2-4f02-8181-92223142547d\\\"}\",\"call_id\":\"call_7e73447b8f2f49a6b060482d5aaa32d5\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":49}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 6,
+      "outcome": "completed",
+      "input_tokens": 2326,
+      "reserved_usd": "0.009216",
+      "output_tokens": 74,
+      "response_json": "{\"input_tokens\":2326,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.5f4cffb6-3fa2-4f02-8181-92223142547d\\\"}\",\"call_id\":\"call_8de4e3c7e0d0498e9d33475831469470\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":74}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 7,
+      "outcome": "completed",
+      "input_tokens": 3126,
+      "reserved_usd": "0.009216",
+      "output_tokens": 736,
+      "response_json": "{\"input_tokens\":3126,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"content\":[{\"text\":\"{\\\"decisions\\\":[{\\\"citation_ids\\\":[\\\"3c1fe90259f8c44f0d68a541543a78649cc5c6e5846eac3ad2e1cce459a9c3a7\\\",\\\"872f9172888086d402950304187e2d79564c79a50bc3b8da95afde2e109d736b\\\",\\\"97cf4b4d11344a07ab92f228b4feda06d18ed5445043a063ff81278cb3ec8915\\\",\\\"4bdcb995a1f3feb9e02075e57aee5784ca1a5f5a7dc4d71030f26fe5195fdfed\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_supplier_alias\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":\\\"85185c11-33eb-41ec-9bfd-3c1b77520125\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"},{\\\"citation_ids\\\":[\\\"5d9d1c6e3210222024af9ea14f9676bc7c6a7dbc89ac1bab14f70e38ef3dc79a\\\",\\\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_po_reference\\\",\\\"relation\\\":\\\"po\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"},{\\\"citation_ids\\\":[\\\"55d03cd36568f24cd0aa6ae65b9649a4e1aab2297118e9f77e72084e80e55bfa\\\",\\\"c955cfe2ada71a6aff52e4f9094fda0eb039471ea84ed331e7b3faee12105187\\\",\\\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\\\",\\\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_line_description\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source\\\":\\\"records.5f4cffb6-3fa2-4f02-8181-92223142547d\\\",\\\"target_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"}]}\",\"type\":\"output_text\"}],\"role\":\"assistant\",\"type\":\"message\"}],\"output_tokens\":736}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 1,
+      "outcome": "completed",
+      "input_tokens": 859,
+      "reserved_usd": "0.009216",
+      "output_tokens": 41,
+      "response_json": "{\"input_tokens\":859,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_59c0406ed0c8457a881515b2cff3c114\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":41}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 2,
+      "outcome": "completed",
+      "input_tokens": 938,
+      "reserved_usd": "0.009216",
+      "output_tokens": 49,
+      "response_json": "{\"input_tokens\":938,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_e7tq77b8sYpB4Kj6g6LnaoIq\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":49}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 3,
+      "outcome": "completed",
+      "input_tokens": 1713,
+      "reserved_usd": "0.009216",
+      "output_tokens": 52,
+      "response_json": "{\"input_tokens\":1713,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_f378251b4032476bb00324d908a67374\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":52}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 4,
+      "outcome": "completed",
+      "input_tokens": 1804,
+      "reserved_usd": "0.009216",
+      "output_tokens": 50,
+      "response_json": "{\"input_tokens\":1804,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"85185c11-33eb-41ec-9bfd-3c1b77520125\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_cde516b78e4e4ef7a0d565dea1d9fff2\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":50}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 5,
+      "outcome": "completed",
+      "input_tokens": 2165,
+      "reserved_usd": "0.009216",
+      "output_tokens": 76,
+      "response_json": "{\"input_tokens\":2165,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795\\\"}\",\"call_id\":\"call_14ec0984c3544abbb746d3cab1026f30\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":76}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 6,
+      "outcome": "completed",
+      "input_tokens": 2279,
+      "reserved_usd": "0.009216",
+      "output_tokens": 76,
+      "response_json": "{\"input_tokens\":2279,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795\\\"}\",\"call_id\":\"call_da10d067131f4d8fbfb2aff37a3ea2af\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":76}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    },
+    {
+      "ordinal": 7,
+      "outcome": "completed",
+      "input_tokens": 3081,
+      "reserved_usd": "0.009216",
+      "output_tokens": 741,
+      "response_json": "{\"input_tokens\":3081,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"content\":[{\"text\":\"{\\\"decisions\\\":[{\\\"citation_ids\\\":[\\\"ca124629e38c6247f685b39033adf88eb8e7dfd18841734be5d32fe011c74707\\\",\\\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_po_reference\\\",\\\"relation\\\":\\\"po\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"},{\\\"citation_ids\\\":[\\\"79a3483a51319adf8dd8bd20399966402a7d7cb60172f0352f318173b1731fdf\\\",\\\"90f41c76393fccb03db098f0422cf5c5fae26326a2494b2bb4c4a9eb7891abab\\\",\\\"ca124629e38c6247f685b39033adf88eb8e7dfd18841734be5d32fe011c74707\\\",\\\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\\\",\\\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\\\",\\\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_line_description\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source\\\":\\\"records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795\\\",\\\"target_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"},{\\\"citation_ids\\\":[\\\"d2355fb34e0519936194fc6738c5ee4d72e6ed9f3e306a403e28488d129a9a6f\\\"],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"}]}\",\"type\":\"output_text\"}],\"role\":\"assistant\",\"type\":\"message\"}],\"output_tokens\":741}",
+      "returned_model": "gpt-6-luna",
+      "requested_model": "gpt-6-luna"
+    }
+  ],
+  "investigations": [
+    [
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 978,
+            "reserved_usd": "0.009216",
+            "output_tokens": 24,
+            "response_json": "{\"input_tokens\":978,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_lJXAAvRCLe5gnUWjJXNJrnpq\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":24}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 1041,
+            "reserved_usd": "0.009216",
+            "output_tokens": 50,
+            "response_json": "{\"input_tokens\":1041,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"85185c11-33eb-41ec-9bfd-3c1b77520125\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_a4d6a00d0c0a4f91911620f5f2ace4c2\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":50}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 3,
+            "outcome": "completed",
+            "input_tokens": 1402,
+            "reserved_usd": "0.009216",
+            "output_tokens": 24,
+            "response_json": "{\"input_tokens\":1402,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_d9a5cb9f8e4945bf94cda87aacff8f45\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":24}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 4,
+            "outcome": "completed",
+            "input_tokens": 1464,
+            "reserved_usd": "0.009216",
+            "output_tokens": 49,
+            "response_json": "{\"input_tokens\":1464,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_c9c3f96622df403a873664eda502cbfe\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":49}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 5,
+            "outcome": "completed",
+            "input_tokens": 2239,
+            "reserved_usd": "0.009216",
+            "output_tokens": 49,
+            "response_json": "{\"input_tokens\":2239,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.5f4cffb6-3fa2-4f02-8181-92223142547d\\\"}\",\"call_id\":\"call_7e73447b8f2f49a6b060482d5aaa32d5\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":49}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 6,
+            "outcome": "completed",
+            "input_tokens": 2326,
+            "reserved_usd": "0.009216",
+            "output_tokens": 74,
+            "response_json": "{\"input_tokens\":2326,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.5f4cffb6-3fa2-4f02-8181-92223142547d\\\"}\",\"call_id\":\"call_8de4e3c7e0d0498e9d33475831469470\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":74}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 7,
+            "outcome": "completed",
+            "input_tokens": 3126,
+            "reserved_usd": "0.009216",
+            "output_tokens": 736,
+            "response_json": "{\"input_tokens\":3126,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"content\":[{\"text\":\"{\\\"decisions\\\":[{\\\"citation_ids\\\":[\\\"3c1fe90259f8c44f0d68a541543a78649cc5c6e5846eac3ad2e1cce459a9c3a7\\\",\\\"872f9172888086d402950304187e2d79564c79a50bc3b8da95afde2e109d736b\\\",\\\"97cf4b4d11344a07ab92f228b4feda06d18ed5445043a063ff81278cb3ec8915\\\",\\\"4bdcb995a1f3feb9e02075e57aee5784ca1a5f5a7dc4d71030f26fe5195fdfed\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_supplier_alias\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":\\\"85185c11-33eb-41ec-9bfd-3c1b77520125\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"},{\\\"citation_ids\\\":[\\\"5d9d1c6e3210222024af9ea14f9676bc7c6a7dbc89ac1bab14f70e38ef3dc79a\\\",\\\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_po_reference\\\",\\\"relation\\\":\\\"po\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"},{\\\"citation_ids\\\":[\\\"55d03cd36568f24cd0aa6ae65b9649a4e1aab2297118e9f77e72084e80e55bfa\\\",\\\"c955cfe2ada71a6aff52e4f9094fda0eb039471ea84ed331e7b3faee12105187\\\",\\\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\\\",\\\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_line_description\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source\\\":\\\"records.5f4cffb6-3fa2-4f02-8181-92223142547d\\\",\\\"target_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"}]}\",\"type\":\"output_text\"}],\"role\":\"assistant\",\"type\":\"message\"}],\"output_tokens\":736}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          }
+        ],
+        "state": "failed",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_lJXAAvRCLe5gnUWjJXNJrnpq",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"85185c11-33eb-41ec-9bfd-3c1b77520125\"]}",
+            "result_fingerprint": "e630e69d88df9b0e2841c26574e76ac45ae80ede3b3d82c5b4ff4d03e74dacc7"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_a4d6a00d0c0a4f91911620f5f2ace4c2",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": "85185c11-33eb-41ec-9bfd-3c1b77520125"
+            },
+            "result_json": "{\"candidate_id\":\"85185c11-33eb-41ec-9bfd-3c1b77520125\",\"evidence\":{\"28e19b128c9361903a1212c8dff58721cbc0d6c59cb219aa7295fa0f93a90600\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"email_domain\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"\"},\"4bdcb995a1f3feb9e02075e57aee5784ca1a5f5a7dc4d71030f26fe5195fdfed\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"remit_to_address\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"12 Test Way\"},\"9764f2f7dec85c643008ec17feec82a06b2c33f78337fa53b84ddafed3073d83\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"SUP-1\"},\"97cfed4b11344a07ab92f228b4feda06d18ed5445043a063ff81278cb3ec8915\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"supplier_name\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"Synthetic Supply\"}},\"values\":{\"email_domain\":null,\"remit_to_address\":\"12 Test Way\",\"supplier_id\":\"SUP-1\",\"supplier_name\":\"Synthetic Supply\"}}",
+            "result_fingerprint": "ec4fd287bcf0ae60a6d98b33d4aa2680bbc4bfa818094b90e8ca550b0a51076e"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_d9a5cb9f8e4945bf94cda87aacff8f45",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"df584ca7-7d51-4efa-83af-ecd98894926f\"]}",
+            "result_fingerprint": "22823c782af6568ac215cb01a527d3bedb8ccff36d2e7d3dff602885e2b6a939"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_c9c3f96622df403a873664eda502cbfe",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": "df584ca7-7d51-4efa-83af-ecd98894926f"
+            },
+            "result_json": "{\"candidate_id\":\"df584ca7-7d51-4efa-83af-ecd98894926f\",\"evidence\":{\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_line_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"1\"},\"488aa1bcb8b0069b8d5a49b8ae1102b629a4d2a9d03ae9bc67653711985c7391\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_date\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"2026-11-01\"},\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"PO-1\"},\"66c41ea8bc2da3ec740ae22d0e3d45b1f1c3a81225283155fc5b8f6aa5f638f0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"EA\"},\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"item_code\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"ITEM-1\"},\"7e9519e47c32e5e76f9a6ebb9a0c3083992ee9edf392cd61f28bf85796e5f563\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"description\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"Synthetic component\"},\"9c2e15539b75f6f785b360ba48887a23d39353aeb0cf151d8f788df9d6b0b060\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"SUP-1\"},\"b120e47b2feaae56ddc96845f4ba6ab917d1feea2368c1b7b2d085a5d46bf614\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"ordered_quantity\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"100\"},\"b48da3d999bd0a5af8abbd35c918a51e2806b3a44373f4a0fe3b51479b701d5a\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"currency\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"USD\"},\"e72f6d8e1f2f9a36e1243be9f29a90ea399aa346786c0807d5d4a26ba76e7870\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit_price\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"20\"}},\"values\":{\"currency\":\"USD\",\"description\":\"Synthetic component\",\"item_code\":\"ITEM-1\",\"ordered_quantity\":\"100\",\"po_date\":\"2026-11-01\",\"po_line_number\":1,\"po_number\":\"PO-1\",\"supplier_id\":\"SUP-1\",\"unit\":\"EA\",\"unit_price\":\"20\"}}",
+            "result_fingerprint": "57be80be1e1054a63c5ef44200edd92449f9ef0dab8cc2f2f8b5a6c55279dc07"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_7e73447b8f2f49a6b060482d5aaa32d5",
+            "arguments": {
+              "relation": "po_line",
+              "source_id": "records.5f4cffb6-3fa2-4f02-8181-92223142547d",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"df584ca7-7d51-4efa-83af-ecd98894926f\"]}",
+            "result_fingerprint": "22823c782af6568ac215cb01a527d3bedb8ccff36d2e7d3dff602885e2b6a939"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_8de4e3c7e0d0498e9d33475831469470",
+            "arguments": {
+              "relation": "po_line",
+              "source_id": "records.5f4cffb6-3fa2-4f02-8181-92223142547d",
+              "candidate_id": "df584ca7-7d51-4efa-83af-ecd98894926f"
+            },
+            "result_json": "{\"candidate_id\":\"df584ca7-7d51-4efa-83af-ecd98894926f\",\"evidence\":{\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_line_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"1\"},\"488aa1bcb8b0069b8d5a49b8ae1102b629a4d2a9d03ae9bc67653711985c7391\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_date\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"2026-11-01\"},\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"PO-1\"},\"66c41ea8bc2da3ec740ae22d0e3d45b1f1c3a81225283155fc5b8f6aa5f638f0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"EA\"},\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"item_code\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"ITEM-1\"},\"7e9519e47c32e5e76f9a6ebb9a0c3083992ee9edf392cd61f28bf85796e5f563\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"description\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"Synthetic component\"},\"9c2e15539b75f6f785b360ba48887a23d39353aeb0cf151d8f788df9d6b0b060\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"SUP-1\"},\"b120e47b2feaae56ddc96845f4ba6ab917d1feea2368c1b7b2d085a5d46bf614\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"ordered_quantity\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"100\"},\"b48da3d999bd0a5af8abbd35c918a51e2806b3a44373f4a0fe3b51479b701d5a\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"currency\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"USD\"},\"e72f6d8e1f2f9a36e1243be9f29a90ea399aa346786c0807d5d4a26ba76e7870\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit_price\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"20\"}},\"values\":{\"currency\":\"USD\",\"description\":\"Synthetic component\",\"item_code\":\"ITEM-1\",\"ordered_quantity\":\"100\",\"po_date\":\"2026-11-01\",\"po_line_number\":1,\"po_number\":\"PO-1\",\"supplier_id\":\"SUP-1\",\"unit\":\"EA\",\"unit_price\":\"20\"}}",
+            "result_fingerprint": "57be80be1e1054a63c5ef44200edd92449f9ef0dab8cc2f2f8b5a6c55279dc07"
+          }
+        ],
+        "case_id": "23c49647-b180-4957-bcb8-b3dcbe436020",
+        "batch_id": "a8a2ee19-a1f6-4fc5-87fa-ea89539cc14e",
+        "provider": "openai",
+        "decisions": [],
+        "snapshot_id": "bd3db458-83cf-4217-b2c8-37d679bf61f2",
+        "failure_code": "matching_invalid_response",
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "a1ace4cd-28bf-486e-88f2-e0c544ab8d8c",
+        "investigation_id": "01eb0ba4-963c-4fab-8972-5b7d1c902a6d",
+        "view_fingerprint": "74ead52ad938e767d6ed3c962b220cbff4db5090d7867735beca73c1f3976cc2",
+        "context_fingerprint": "cfa365735486d53b9600ec910ef55b4b64fce2c221e5899501fd57daf735934b",
+        "configuration_fingerprint": "048fc6c496e39e7316b4f681f288be4613664d38bbb021db908560dc502a644d"
+      },
+      {
+        "calls": [],
+        "state": "not_needed",
+        "tools": [],
+        "case_id": "2659a7cd-6b40-47e1-9a18-41c4dd3c55af",
+        "batch_id": "a8a2ee19-a1f6-4fc5-87fa-ea89539cc14e",
+        "provider": null,
+        "decisions": [],
+        "snapshot_id": "bd3db458-83cf-4217-b2c8-37d679bf61f2",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "a1ace4cd-28bf-486e-88f2-e0c544ab8d8c",
+        "investigation_id": "f0dbf148-9a57-5262-94ec-8957e786db5d",
+        "view_fingerprint": "fcb05d87e505040af46946adb784db5e827648fa581846fc290a32dd32a12f17",
+        "context_fingerprint": "cfa365735486d53b9600ec910ef55b4b64fce2c221e5899501fd57daf735934b",
+        "configuration_fingerprint": "048fc6c496e39e7316b4f681f288be4613664d38bbb021db908560dc502a644d"
+      },
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 859,
+            "reserved_usd": "0.009216",
+            "output_tokens": 41,
+            "response_json": "{\"input_tokens\":859,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_59c0406ed0c8457a881515b2cff3c114\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":41}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 938,
+            "reserved_usd": "0.009216",
+            "output_tokens": 49,
+            "response_json": "{\"input_tokens\":938,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_e7tq77b8sYpB4Kj6g6LnaoIq\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":49}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 3,
+            "outcome": "completed",
+            "input_tokens": 1713,
+            "reserved_usd": "0.009216",
+            "output_tokens": 52,
+            "response_json": "{\"input_tokens\":1713,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_f378251b4032476bb00324d908a67374\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":52}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 4,
+            "outcome": "completed",
+            "input_tokens": 1804,
+            "reserved_usd": "0.009216",
+            "output_tokens": 50,
+            "response_json": "{\"input_tokens\":1804,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"85185c11-33eb-41ec-9bfd-3c1b77520125\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_cde516b78e4e4ef7a0d565dea1d9fff2\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":50}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 5,
+            "outcome": "completed",
+            "input_tokens": 2165,
+            "reserved_usd": "0.009216",
+            "output_tokens": 76,
+            "response_json": "{\"input_tokens\":2165,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795\\\"}\",\"call_id\":\"call_14ec0984c3544abbb746d3cab1026f30\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":76}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 6,
+            "outcome": "completed",
+            "input_tokens": 2279,
+            "reserved_usd": "0.009216",
+            "output_tokens": 76,
+            "response_json": "{\"input_tokens\":2279,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795\\\"}\",\"call_id\":\"call_da10d067131f4d8fbfb2aff37a3ea2af\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":76}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 7,
+            "outcome": "completed",
+            "input_tokens": 3081,
+            "reserved_usd": "0.009216",
+            "output_tokens": 741,
+            "response_json": "{\"input_tokens\":3081,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"content\":[{\"text\":\"{\\\"decisions\\\":[{\\\"citation_ids\\\":[\\\"ca124629e38c6247f685b39033adf88eb8e7dfd18841734be5d32fe011c74707\\\",\\\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_po_reference\\\",\\\"relation\\\":\\\"po\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"},{\\\"citation_ids\\\":[\\\"79a3483a51319adf8dd8bd20399966402a7d7cb60172f0352f318173b1731fdf\\\",\\\"90f41c76393fccb03db098f0422cf5c5fae26326a2494b2bb4c4a9eb7891abab\\\",\\\"ca124629e38c6247f685b39033adf88eb8e7dfd18841734be5d32fe011c74707\\\",\\\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\\\",\\\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\\\",\\\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_line_description\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source\\\":\\\"records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795\\\",\\\"target_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"},{\\\"citation_ids\\\":[\\\"d2355fb34e0519936194fc6738c5ee4d72e6ed9f3e306a403e28488d129a9a6f\\\"],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"}]}\",\"type\":\"output_text\"}],\"role\":\"assistant\",\"type\":\"message\"}],\"output_tokens\":741}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          }
+        ],
+        "state": "suggested",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_59c0406ed0c8457a881515b2cff3c114",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"df584ca7-7d51-4efa-83af-ecd98894926f\"]}",
+            "result_fingerprint": "22823c782af6568ac215cb01a527d3bedb8ccff36d2e7d3dff602885e2b6a939"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_e7tq77b8sYpB4Kj6g6LnaoIq",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": "df584ca7-7d51-4efa-83af-ecd98894926f"
+            },
+            "result_json": "{\"candidate_id\":\"df584ca7-7d51-4efa-83af-ecd98894926f\",\"evidence\":{\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_line_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"1\"},\"488aa1bcb8b0069b8d5a49b8ae1102b629a4d2a9d03ae9bc67653711985c7391\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_date\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"2026-11-01\"},\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"PO-1\"},\"66c41ea8bc2da3ec740ae22d0e3d45b1f1c3a81225283155fc5b8f6aa5f638f0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"EA\"},\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"item_code\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"ITEM-1\"},\"7e9519e47c32e5e76f9a6ebb9a0c3083992ee9edf392cd61f28bf85796e5f563\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"description\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"Synthetic component\"},\"9c2e15539b75f6f785b360ba48887a23d39353aeb0cf151d8f788df9d6b0b060\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"SUP-1\"},\"b120e47b2feaae56ddc96845f4ba6ab917d1feea2368c1b7b2d085a5d46bf614\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"ordered_quantity\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"100\"},\"b48da3d999bd0a5af8abbd35c918a51e2806b3a44373f4a0fe3b51479b701d5a\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"currency\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"USD\"},\"e72f6d8e1f2f9a36e1243be9f29a90ea399aa346786c0807d5d4a26ba76e7870\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit_price\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"20\"}},\"values\":{\"currency\":\"USD\",\"description\":\"Synthetic component\",\"item_code\":\"ITEM-1\",\"ordered_quantity\":\"100\",\"po_date\":\"2026-11-01\",\"po_line_number\":1,\"po_number\":\"PO-1\",\"supplier_id\":\"SUP-1\",\"unit\":\"EA\",\"unit_price\":\"20\"}}",
+            "result_fingerprint": "57be80be1e1054a63c5ef44200edd92449f9ef0dab8cc2f2f8b5a6c55279dc07"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_f378251b4032476bb00324d908a67374",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"85185c11-33eb-41ec-9bfd-3c1b77520125\"]}",
+            "result_fingerprint": "e630e69d88df9b0e2841c26574e76ac45ae80ede3b3d82c5b4ff4d03e74dacc7"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_cde516b78e4e4ef7a0d565dea1d9fff2",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": "85185c11-33eb-41ec-9bfd-3c1b77520125"
+            },
+            "result_json": "{\"candidate_id\":\"85185c11-33eb-41ec-9bfd-3c1b77520125\",\"evidence\":{\"28e19b128c9361903a1212c8dff58721cbc0d6c59cb219aa7295fa0f93a90600\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"email_domain\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"\"},\"4bdcb995a1f3feb9e02075e57aee5784ca1a5f5a7dc4d71030f26fe5195fdfed\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"remit_to_address\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"12 Test Way\"},\"9764f2f7dec85c643008ec17feec82a06b2c33f78337fa53b84ddafed3073d83\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"SUP-1\"},\"97cfed4b11344a07ab92f228b4feda06d18ed5445043a063ff81278cb3ec8915\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"supplier_name\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"Synthetic Supply\"}},\"values\":{\"email_domain\":null,\"remit_to_address\":\"12 Test Way\",\"supplier_id\":\"SUP-1\",\"supplier_name\":\"Synthetic Supply\"}}",
+            "result_fingerprint": "ec4fd287bcf0ae60a6d98b33d4aa2680bbc4bfa818094b90e8ca550b0a51076e"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_14ec0984c3544abbb746d3cab1026f30",
+            "arguments": {
+              "relation": "po_line",
+              "source_id": "records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"df584ca7-7d51-4efa-83af-ecd98894926f\"]}",
+            "result_fingerprint": "22823c782af6568ac215cb01a527d3bedb8ccff36d2e7d3dff602885e2b6a939"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_da10d067131f4d8fbfb2aff37a3ea2af",
+            "arguments": {
+              "relation": "po_line",
+              "source_id": "records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795",
+              "candidate_id": "df584ca7-7d51-4efa-83af-ecd98894926f"
+            },
+            "result_json": "{\"candidate_id\":\"df584ca7-7d51-4efa-83af-ecd98894926f\",\"evidence\":{\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_line_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"1\"},\"488aa1bcb8b0069b8d5a49b8ae1102b629a4d2a9d03ae9bc67653711985c7391\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_date\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"2026-11-01\"},\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"PO-1\"},\"66c41ea8bc2da3ec740ae22d0e3d45b1f1c3a81225283155fc5b8f6aa5f638f0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"EA\"},\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"item_code\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"ITEM-1\"},\"7e9519e47c32e5e76f9a6ebb9a0c3083992ee9edf392cd61f28bf85796e5f563\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"description\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"Synthetic component\"},\"9c2e15539b75f6f785b360ba48887a23d39353aeb0cf151d8f788df9d6b0b060\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"SUP-1\"},\"b120e47b2feaae56ddc96845f4ba6ab917d1feea2368c1b7b2d085a5d46bf614\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"ordered_quantity\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"100\"},\"b48da3d999bd0a5af8abbd35c918a51e2806b3a44373f4a0fe3b51479b701d5a\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"currency\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"USD\"},\"e72f6d8e1f2f9a36e1243be9f29a90ea399aa346786c0807d5d4a26ba76e7870\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit_price\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"20\"}},\"values\":{\"currency\":\"USD\",\"description\":\"Synthetic component\",\"item_code\":\"ITEM-1\",\"ordered_quantity\":\"100\",\"po_date\":\"2026-11-01\",\"po_line_number\":1,\"po_number\":\"PO-1\",\"supplier_id\":\"SUP-1\",\"unit\":\"EA\",\"unit_price\":\"20\"}}",
+            "result_fingerprint": "57be80be1e1054a63c5ef44200edd92449f9ef0dab8cc2f2f8b5a6c55279dc07"
+          }
+        ],
+        "case_id": "a6f26073-b28d-4e47-bd96-6cfdb21dec3e",
+        "batch_id": "a8a2ee19-a1f6-4fc5-87fa-ea89539cc14e",
+        "provider": "openai",
+        "decisions": [
+          {
+            "source": "invoice",
+            "evidence": [
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_number",
+                  "record": 3
+                },
+                "text_raw": "PO-1",
+                "document_id": "59534dfe-135e-4575-98d4-be218f7409d1",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "ea5f2e35-568c-464c-b4b9-9ffb8cd0c795"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_number",
+                  "record": 2
+                },
+                "text_raw": "PO-1",
+                "document_id": "88853113-d85b-4ded-a185-b2f6d13bf295",
+                "content_hash": "26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "7936d514-5581-4d3b-908d-1a91a72e78a9"
+              }
+            ],
+            "relation": "po",
+            "target_id": "df584ca7-7d51-4efa-83af-ecd98894926f",
+            "hypothesis": "possible_po_reference",
+            "disposition": "suggestion",
+            "uncertainty": "unconfirmed"
+          },
+          {
+            "source": "records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795",
+            "evidence": [
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "item_code",
+                  "record": 3
+                },
+                "text_raw": "ITEM-1",
+                "document_id": "59534dfe-135e-4575-98d4-be218f7409d1",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "ea5f2e35-568c-464c-b4b9-9ffb8cd0c795"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_line_number",
+                  "record": 3
+                },
+                "text_raw": "1",
+                "document_id": "59534dfe-135e-4575-98d4-be218f7409d1",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "ea5f2e35-568c-464c-b4b9-9ffb8cd0c795"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_number",
+                  "record": 3
+                },
+                "text_raw": "PO-1",
+                "document_id": "59534dfe-135e-4575-98d4-be218f7409d1",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "ea5f2e35-568c-464c-b4b9-9ffb8cd0c795"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "item_code",
+                  "record": 2
+                },
+                "text_raw": "ITEM-1",
+                "document_id": "88853113-d85b-4ded-a185-b2f6d13bf295",
+                "content_hash": "26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "7936d514-5581-4d3b-908d-1a91a72e78a9"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_line_number",
+                  "record": 2
+                },
+                "text_raw": "1",
+                "document_id": "88853113-d85b-4ded-a185-b2f6d13bf295",
+                "content_hash": "26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "7936d514-5581-4d3b-908d-1a91a72e78a9"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_number",
+                  "record": 2
+                },
+                "text_raw": "PO-1",
+                "document_id": "88853113-d85b-4ded-a185-b2f6d13bf295",
+                "content_hash": "26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "7936d514-5581-4d3b-908d-1a91a72e78a9"
+              }
+            ],
+            "relation": "po_line",
+            "target_id": "df584ca7-7d51-4efa-83af-ecd98894926f",
+            "hypothesis": "possible_line_description",
+            "disposition": "suggestion",
+            "uncertainty": "unconfirmed"
+          },
+          {
+            "source": "invoice",
+            "evidence": [
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "supplier_id",
+                  "record": 3
+                },
+                "text_raw": "VEND-018",
+                "document_id": "59534dfe-135e-4575-98d4-be218f7409d1",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "ea5f2e35-568c-464c-b4b9-9ffb8cd0c795"
+              }
+            ],
+            "relation": "supplier",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          }
+        ],
+        "snapshot_id": "bd3db458-83cf-4217-b2c8-37d679bf61f2",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "a1ace4cd-28bf-486e-88f2-e0c544ab8d8c",
+        "investigation_id": "2213a582-3830-40e7-a0ef-f29a41aecb7f",
+        "view_fingerprint": "13abbc856847a8558077976b7c296476ba2c49b452ceff5b4a498a6a95fc5769",
+        "context_fingerprint": "cfa365735486d53b9600ec910ef55b4b64fce2c221e5899501fd57daf735934b",
+        "configuration_fingerprint": "048fc6c496e39e7316b4f681f288be4613664d38bbb021db908560dc502a644d"
+      }
+    ],
+    [
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 978,
+            "reserved_usd": "0.009216",
+            "output_tokens": 24,
+            "response_json": "{\"input_tokens\":978,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_lJXAAvRCLe5gnUWjJXNJrnpq\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":24}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 1041,
+            "reserved_usd": "0.009216",
+            "output_tokens": 50,
+            "response_json": "{\"input_tokens\":1041,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"85185c11-33eb-41ec-9bfd-3c1b77520125\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_a4d6a00d0c0a4f91911620f5f2ace4c2\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":50}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 3,
+            "outcome": "completed",
+            "input_tokens": 1402,
+            "reserved_usd": "0.009216",
+            "output_tokens": 24,
+            "response_json": "{\"input_tokens\":1402,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_d9a5cb9f8e4945bf94cda87aacff8f45\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":24}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 4,
+            "outcome": "completed",
+            "input_tokens": 1464,
+            "reserved_usd": "0.009216",
+            "output_tokens": 49,
+            "response_json": "{\"input_tokens\":1464,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_c9c3f96622df403a873664eda502cbfe\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":49}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 5,
+            "outcome": "completed",
+            "input_tokens": 2239,
+            "reserved_usd": "0.009216",
+            "output_tokens": 49,
+            "response_json": "{\"input_tokens\":2239,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.5f4cffb6-3fa2-4f02-8181-92223142547d\\\"}\",\"call_id\":\"call_7e73447b8f2f49a6b060482d5aaa32d5\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":49}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 6,
+            "outcome": "completed",
+            "input_tokens": 2326,
+            "reserved_usd": "0.009216",
+            "output_tokens": 74,
+            "response_json": "{\"input_tokens\":2326,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.5f4cffb6-3fa2-4f02-8181-92223142547d\\\"}\",\"call_id\":\"call_8de4e3c7e0d0498e9d33475831469470\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":74}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 7,
+            "outcome": "completed",
+            "input_tokens": 3126,
+            "reserved_usd": "0.009216",
+            "output_tokens": 736,
+            "response_json": "{\"input_tokens\":3126,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"content\":[{\"text\":\"{\\\"decisions\\\":[{\\\"citation_ids\\\":[\\\"3c1fe90259f8c44f0d68a541543a78649cc5c6e5846eac3ad2e1cce459a9c3a7\\\",\\\"872f9172888086d402950304187e2d79564c79a50bc3b8da95afde2e109d736b\\\",\\\"97cf4b4d11344a07ab92f228b4feda06d18ed5445043a063ff81278cb3ec8915\\\",\\\"4bdcb995a1f3feb9e02075e57aee5784ca1a5f5a7dc4d71030f26fe5195fdfed\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_supplier_alias\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":\\\"85185c11-33eb-41ec-9bfd-3c1b77520125\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"},{\\\"citation_ids\\\":[\\\"5d9d1c6e3210222024af9ea14f9676bc7c6a7dbc89ac1bab14f70e38ef3dc79a\\\",\\\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_po_reference\\\",\\\"relation\\\":\\\"po\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"},{\\\"citation_ids\\\":[\\\"55d03cd36568f24cd0aa6ae65b9649a4e1aab2297118e9f77e72084e80e55bfa\\\",\\\"c955cfe2ada71a6aff52e4f9094fda0eb039471ea84ed331e7b3faee12105187\\\",\\\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\\\",\\\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_line_description\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source\\\":\\\"records.5f4cffb6-3fa2-4f02-8181-92223142547d\\\",\\\"target_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"}]}\",\"type\":\"output_text\"}],\"role\":\"assistant\",\"type\":\"message\"}],\"output_tokens\":736}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          }
+        ],
+        "state": "failed",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_lJXAAvRCLe5gnUWjJXNJrnpq",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"85185c11-33eb-41ec-9bfd-3c1b77520125\"]}",
+            "result_fingerprint": "e630e69d88df9b0e2841c26574e76ac45ae80ede3b3d82c5b4ff4d03e74dacc7"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_a4d6a00d0c0a4f91911620f5f2ace4c2",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": "85185c11-33eb-41ec-9bfd-3c1b77520125"
+            },
+            "result_json": "{\"candidate_id\":\"85185c11-33eb-41ec-9bfd-3c1b77520125\",\"evidence\":{\"28e19b128c9361903a1212c8dff58721cbc0d6c59cb219aa7295fa0f93a90600\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"email_domain\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"\"},\"4bdcb995a1f3feb9e02075e57aee5784ca1a5f5a7dc4d71030f26fe5195fdfed\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"remit_to_address\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"12 Test Way\"},\"9764f2f7dec85c643008ec17feec82a06b2c33f78337fa53b84ddafed3073d83\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"SUP-1\"},\"97cfed4b11344a07ab92f228b4feda06d18ed5445043a063ff81278cb3ec8915\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"supplier_name\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"Synthetic Supply\"}},\"values\":{\"email_domain\":null,\"remit_to_address\":\"12 Test Way\",\"supplier_id\":\"SUP-1\",\"supplier_name\":\"Synthetic Supply\"}}",
+            "result_fingerprint": "ec4fd287bcf0ae60a6d98b33d4aa2680bbc4bfa818094b90e8ca550b0a51076e"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_d9a5cb9f8e4945bf94cda87aacff8f45",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"df584ca7-7d51-4efa-83af-ecd98894926f\"]}",
+            "result_fingerprint": "22823c782af6568ac215cb01a527d3bedb8ccff36d2e7d3dff602885e2b6a939"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_c9c3f96622df403a873664eda502cbfe",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": "df584ca7-7d51-4efa-83af-ecd98894926f"
+            },
+            "result_json": "{\"candidate_id\":\"df584ca7-7d51-4efa-83af-ecd98894926f\",\"evidence\":{\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_line_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"1\"},\"488aa1bcb8b0069b8d5a49b8ae1102b629a4d2a9d03ae9bc67653711985c7391\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_date\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"2026-11-01\"},\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"PO-1\"},\"66c41ea8bc2da3ec740ae22d0e3d45b1f1c3a81225283155fc5b8f6aa5f638f0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"EA\"},\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"item_code\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"ITEM-1\"},\"7e9519e47c32e5e76f9a6ebb9a0c3083992ee9edf392cd61f28bf85796e5f563\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"description\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"Synthetic component\"},\"9c2e15539b75f6f785b360ba48887a23d39353aeb0cf151d8f788df9d6b0b060\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"SUP-1\"},\"b120e47b2feaae56ddc96845f4ba6ab917d1feea2368c1b7b2d085a5d46bf614\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"ordered_quantity\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"100\"},\"b48da3d999bd0a5af8abbd35c918a51e2806b3a44373f4a0fe3b51479b701d5a\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"currency\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"USD\"},\"e72f6d8e1f2f9a36e1243be9f29a90ea399aa346786c0807d5d4a26ba76e7870\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit_price\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"20\"}},\"values\":{\"currency\":\"USD\",\"description\":\"Synthetic component\",\"item_code\":\"ITEM-1\",\"ordered_quantity\":\"100\",\"po_date\":\"2026-11-01\",\"po_line_number\":1,\"po_number\":\"PO-1\",\"supplier_id\":\"SUP-1\",\"unit\":\"EA\",\"unit_price\":\"20\"}}",
+            "result_fingerprint": "57be80be1e1054a63c5ef44200edd92449f9ef0dab8cc2f2f8b5a6c55279dc07"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_7e73447b8f2f49a6b060482d5aaa32d5",
+            "arguments": {
+              "relation": "po_line",
+              "source_id": "records.5f4cffb6-3fa2-4f02-8181-92223142547d",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"df584ca7-7d51-4efa-83af-ecd98894926f\"]}",
+            "result_fingerprint": "22823c782af6568ac215cb01a527d3bedb8ccff36d2e7d3dff602885e2b6a939"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_8de4e3c7e0d0498e9d33475831469470",
+            "arguments": {
+              "relation": "po_line",
+              "source_id": "records.5f4cffb6-3fa2-4f02-8181-92223142547d",
+              "candidate_id": "df584ca7-7d51-4efa-83af-ecd98894926f"
+            },
+            "result_json": "{\"candidate_id\":\"df584ca7-7d51-4efa-83af-ecd98894926f\",\"evidence\":{\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_line_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"1\"},\"488aa1bcb8b0069b8d5a49b8ae1102b629a4d2a9d03ae9bc67653711985c7391\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_date\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"2026-11-01\"},\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"PO-1\"},\"66c41ea8bc2da3ec740ae22d0e3d45b1f1c3a81225283155fc5b8f6aa5f638f0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"EA\"},\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"item_code\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"ITEM-1\"},\"7e9519e47c32e5e76f9a6ebb9a0c3083992ee9edf392cd61f28bf85796e5f563\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"description\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"Synthetic component\"},\"9c2e15539b75f6f785b360ba48887a23d39353aeb0cf151d8f788df9d6b0b060\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"SUP-1\"},\"b120e47b2feaae56ddc96845f4ba6ab917d1feea2368c1b7b2d085a5d46bf614\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"ordered_quantity\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"100\"},\"b48da3d999bd0a5af8abbd35c918a51e2806b3a44373f4a0fe3b51479b701d5a\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"currency\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"USD\"},\"e72f6d8e1f2f9a36e1243be9f29a90ea399aa346786c0807d5d4a26ba76e7870\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit_price\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"20\"}},\"values\":{\"currency\":\"USD\",\"description\":\"Synthetic component\",\"item_code\":\"ITEM-1\",\"ordered_quantity\":\"100\",\"po_date\":\"2026-11-01\",\"po_line_number\":1,\"po_number\":\"PO-1\",\"supplier_id\":\"SUP-1\",\"unit\":\"EA\",\"unit_price\":\"20\"}}",
+            "result_fingerprint": "57be80be1e1054a63c5ef44200edd92449f9ef0dab8cc2f2f8b5a6c55279dc07"
+          }
+        ],
+        "case_id": "23c49647-b180-4957-bcb8-b3dcbe436020",
+        "batch_id": "a8a2ee19-a1f6-4fc5-87fa-ea89539cc14e",
+        "provider": "openai",
+        "decisions": [],
+        "snapshot_id": "bd3db458-83cf-4217-b2c8-37d679bf61f2",
+        "failure_code": "matching_invalid_response",
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "a1ace4cd-28bf-486e-88f2-e0c544ab8d8c",
+        "investigation_id": "01eb0ba4-963c-4fab-8972-5b7d1c902a6d",
+        "view_fingerprint": "74ead52ad938e767d6ed3c962b220cbff4db5090d7867735beca73c1f3976cc2",
+        "context_fingerprint": "cfa365735486d53b9600ec910ef55b4b64fce2c221e5899501fd57daf735934b",
+        "configuration_fingerprint": "048fc6c496e39e7316b4f681f288be4613664d38bbb021db908560dc502a644d"
+      },
+      {
+        "calls": [],
+        "state": "not_needed",
+        "tools": [],
+        "case_id": "2659a7cd-6b40-47e1-9a18-41c4dd3c55af",
+        "batch_id": "a8a2ee19-a1f6-4fc5-87fa-ea89539cc14e",
+        "provider": null,
+        "decisions": [],
+        "snapshot_id": "bd3db458-83cf-4217-b2c8-37d679bf61f2",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "a1ace4cd-28bf-486e-88f2-e0c544ab8d8c",
+        "investigation_id": "f0dbf148-9a57-5262-94ec-8957e786db5d",
+        "view_fingerprint": "fcb05d87e505040af46946adb784db5e827648fa581846fc290a32dd32a12f17",
+        "context_fingerprint": "cfa365735486d53b9600ec910ef55b4b64fce2c221e5899501fd57daf735934b",
+        "configuration_fingerprint": "048fc6c496e39e7316b4f681f288be4613664d38bbb021db908560dc502a644d"
+      },
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 859,
+            "reserved_usd": "0.009216",
+            "output_tokens": 41,
+            "response_json": "{\"input_tokens\":859,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_59c0406ed0c8457a881515b2cff3c114\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":41}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 938,
+            "reserved_usd": "0.009216",
+            "output_tokens": 49,
+            "response_json": "{\"input_tokens\":938,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_e7tq77b8sYpB4Kj6g6LnaoIq\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":49}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 3,
+            "outcome": "completed",
+            "input_tokens": 1713,
+            "reserved_usd": "0.009216",
+            "output_tokens": 52,
+            "response_json": "{\"input_tokens\":1713,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_f378251b4032476bb00324d908a67374\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":52}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 4,
+            "outcome": "completed",
+            "input_tokens": 1804,
+            "reserved_usd": "0.009216",
+            "output_tokens": 50,
+            "response_json": "{\"input_tokens\":1804,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"85185c11-33eb-41ec-9bfd-3c1b77520125\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_cde516b78e4e4ef7a0d565dea1d9fff2\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":50}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 5,
+            "outcome": "completed",
+            "input_tokens": 2165,
+            "reserved_usd": "0.009216",
+            "output_tokens": 76,
+            "response_json": "{\"input_tokens\":2165,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795\\\"}\",\"call_id\":\"call_14ec0984c3544abbb746d3cab1026f30\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":76}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 6,
+            "outcome": "completed",
+            "input_tokens": 2279,
+            "reserved_usd": "0.009216",
+            "output_tokens": 76,
+            "response_json": "{\"input_tokens\":2279,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795\\\"}\",\"call_id\":\"call_da10d067131f4d8fbfb2aff37a3ea2af\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":76}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 7,
+            "outcome": "completed",
+            "input_tokens": 3081,
+            "reserved_usd": "0.009216",
+            "output_tokens": 741,
+            "response_json": "{\"input_tokens\":3081,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"content\":[{\"text\":\"{\\\"decisions\\\":[{\\\"citation_ids\\\":[\\\"ca124629e38c6247f685b39033adf88eb8e7dfd18841734be5d32fe011c74707\\\",\\\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_po_reference\\\",\\\"relation\\\":\\\"po\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"},{\\\"citation_ids\\\":[\\\"79a3483a51319adf8dd8bd20399966402a7d7cb60172f0352f318173b1731fdf\\\",\\\"90f41c76393fccb03db098f0422cf5c5fae26326a2494b2bb4c4a9eb7891abab\\\",\\\"ca124629e38c6247f685b39033adf88eb8e7dfd18841734be5d32fe011c74707\\\",\\\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\\\",\\\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\\\",\\\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_line_description\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source\\\":\\\"records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795\\\",\\\"target_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"},{\\\"citation_ids\\\":[\\\"d2355fb34e0519936194fc6738c5ee4d72e6ed9f3e306a403e28488d129a9a6f\\\"],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"}]}\",\"type\":\"output_text\"}],\"role\":\"assistant\",\"type\":\"message\"}],\"output_tokens\":741}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          }
+        ],
+        "state": "suggested",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_59c0406ed0c8457a881515b2cff3c114",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"df584ca7-7d51-4efa-83af-ecd98894926f\"]}",
+            "result_fingerprint": "22823c782af6568ac215cb01a527d3bedb8ccff36d2e7d3dff602885e2b6a939"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_e7tq77b8sYpB4Kj6g6LnaoIq",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": "df584ca7-7d51-4efa-83af-ecd98894926f"
+            },
+            "result_json": "{\"candidate_id\":\"df584ca7-7d51-4efa-83af-ecd98894926f\",\"evidence\":{\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_line_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"1\"},\"488aa1bcb8b0069b8d5a49b8ae1102b629a4d2a9d03ae9bc67653711985c7391\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_date\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"2026-11-01\"},\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"PO-1\"},\"66c41ea8bc2da3ec740ae22d0e3d45b1f1c3a81225283155fc5b8f6aa5f638f0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"EA\"},\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"item_code\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"ITEM-1\"},\"7e9519e47c32e5e76f9a6ebb9a0c3083992ee9edf392cd61f28bf85796e5f563\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"description\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"Synthetic component\"},\"9c2e15539b75f6f785b360ba48887a23d39353aeb0cf151d8f788df9d6b0b060\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"SUP-1\"},\"b120e47b2feaae56ddc96845f4ba6ab917d1feea2368c1b7b2d085a5d46bf614\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"ordered_quantity\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"100\"},\"b48da3d999bd0a5af8abbd35c918a51e2806b3a44373f4a0fe3b51479b701d5a\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"currency\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"USD\"},\"e72f6d8e1f2f9a36e1243be9f29a90ea399aa346786c0807d5d4a26ba76e7870\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit_price\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"20\"}},\"values\":{\"currency\":\"USD\",\"description\":\"Synthetic component\",\"item_code\":\"ITEM-1\",\"ordered_quantity\":\"100\",\"po_date\":\"2026-11-01\",\"po_line_number\":1,\"po_number\":\"PO-1\",\"supplier_id\":\"SUP-1\",\"unit\":\"EA\",\"unit_price\":\"20\"}}",
+            "result_fingerprint": "57be80be1e1054a63c5ef44200edd92449f9ef0dab8cc2f2f8b5a6c55279dc07"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_f378251b4032476bb00324d908a67374",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"85185c11-33eb-41ec-9bfd-3c1b77520125\"]}",
+            "result_fingerprint": "e630e69d88df9b0e2841c26574e76ac45ae80ede3b3d82c5b4ff4d03e74dacc7"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_cde516b78e4e4ef7a0d565dea1d9fff2",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": "85185c11-33eb-41ec-9bfd-3c1b77520125"
+            },
+            "result_json": "{\"candidate_id\":\"85185c11-33eb-41ec-9bfd-3c1b77520125\",\"evidence\":{\"28e19b128c9361903a1212c8dff58721cbc0d6c59cb219aa7295fa0f93a90600\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"email_domain\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"\"},\"4bdcb995a1f3feb9e02075e57aee5784ca1a5f5a7dc4d71030f26fe5195fdfed\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"remit_to_address\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"12 Test Way\"},\"9764f2f7dec85c643008ec17feec82a06b2c33f78337fa53b84ddafed3073d83\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"SUP-1\"},\"97cfed4b11344a07ab92f228b4feda06d18ed5445043a063ff81278cb3ec8915\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"supplier_name\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"Synthetic Supply\"}},\"values\":{\"email_domain\":null,\"remit_to_address\":\"12 Test Way\",\"supplier_id\":\"SUP-1\",\"supplier_name\":\"Synthetic Supply\"}}",
+            "result_fingerprint": "ec4fd287bcf0ae60a6d98b33d4aa2680bbc4bfa818094b90e8ca550b0a51076e"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_14ec0984c3544abbb746d3cab1026f30",
+            "arguments": {
+              "relation": "po_line",
+              "source_id": "records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"df584ca7-7d51-4efa-83af-ecd98894926f\"]}",
+            "result_fingerprint": "22823c782af6568ac215cb01a527d3bedb8ccff36d2e7d3dff602885e2b6a939"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_da10d067131f4d8fbfb2aff37a3ea2af",
+            "arguments": {
+              "relation": "po_line",
+              "source_id": "records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795",
+              "candidate_id": "df584ca7-7d51-4efa-83af-ecd98894926f"
+            },
+            "result_json": "{\"candidate_id\":\"df584ca7-7d51-4efa-83af-ecd98894926f\",\"evidence\":{\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_line_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"1\"},\"488aa1bcb8b0069b8d5a49b8ae1102b629a4d2a9d03ae9bc67653711985c7391\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_date\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"2026-11-01\"},\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"PO-1\"},\"66c41ea8bc2da3ec740ae22d0e3d45b1f1c3a81225283155fc5b8f6aa5f638f0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"EA\"},\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"item_code\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"ITEM-1\"},\"7e9519e47c32e5e76f9a6ebb9a0c3083992ee9edf392cd61f28bf85796e5f563\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"description\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"Synthetic component\"},\"9c2e15539b75f6f785b360ba48887a23d39353aeb0cf151d8f788df9d6b0b060\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"SUP-1\"},\"b120e47b2feaae56ddc96845f4ba6ab917d1feea2368c1b7b2d085a5d46bf614\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"ordered_quantity\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"100\"},\"b48da3d999bd0a5af8abbd35c918a51e2806b3a44373f4a0fe3b51479b701d5a\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"currency\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"USD\"},\"e72f6d8e1f2f9a36e1243be9f29a90ea399aa346786c0807d5d4a26ba76e7870\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit_price\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"20\"}},\"values\":{\"currency\":\"USD\",\"description\":\"Synthetic component\",\"item_code\":\"ITEM-1\",\"ordered_quantity\":\"100\",\"po_date\":\"2026-11-01\",\"po_line_number\":1,\"po_number\":\"PO-1\",\"supplier_id\":\"SUP-1\",\"unit\":\"EA\",\"unit_price\":\"20\"}}",
+            "result_fingerprint": "57be80be1e1054a63c5ef44200edd92449f9ef0dab8cc2f2f8b5a6c55279dc07"
+          }
+        ],
+        "case_id": "a6f26073-b28d-4e47-bd96-6cfdb21dec3e",
+        "batch_id": "a8a2ee19-a1f6-4fc5-87fa-ea89539cc14e",
+        "provider": "openai",
+        "decisions": [
+          {
+            "source": "invoice",
+            "evidence": [
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_number",
+                  "record": 3
+                },
+                "text_raw": "PO-1",
+                "document_id": "59534dfe-135e-4575-98d4-be218f7409d1",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "ea5f2e35-568c-464c-b4b9-9ffb8cd0c795"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_number",
+                  "record": 2
+                },
+                "text_raw": "PO-1",
+                "document_id": "88853113-d85b-4ded-a185-b2f6d13bf295",
+                "content_hash": "26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "7936d514-5581-4d3b-908d-1a91a72e78a9"
+              }
+            ],
+            "relation": "po",
+            "target_id": "df584ca7-7d51-4efa-83af-ecd98894926f",
+            "hypothesis": "possible_po_reference",
+            "disposition": "suggestion",
+            "uncertainty": "unconfirmed"
+          },
+          {
+            "source": "records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795",
+            "evidence": [
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "item_code",
+                  "record": 3
+                },
+                "text_raw": "ITEM-1",
+                "document_id": "59534dfe-135e-4575-98d4-be218f7409d1",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "ea5f2e35-568c-464c-b4b9-9ffb8cd0c795"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_line_number",
+                  "record": 3
+                },
+                "text_raw": "1",
+                "document_id": "59534dfe-135e-4575-98d4-be218f7409d1",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "ea5f2e35-568c-464c-b4b9-9ffb8cd0c795"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_number",
+                  "record": 3
+                },
+                "text_raw": "PO-1",
+                "document_id": "59534dfe-135e-4575-98d4-be218f7409d1",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "ea5f2e35-568c-464c-b4b9-9ffb8cd0c795"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "item_code",
+                  "record": 2
+                },
+                "text_raw": "ITEM-1",
+                "document_id": "88853113-d85b-4ded-a185-b2f6d13bf295",
+                "content_hash": "26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "7936d514-5581-4d3b-908d-1a91a72e78a9"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_line_number",
+                  "record": 2
+                },
+                "text_raw": "1",
+                "document_id": "88853113-d85b-4ded-a185-b2f6d13bf295",
+                "content_hash": "26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "7936d514-5581-4d3b-908d-1a91a72e78a9"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_number",
+                  "record": 2
+                },
+                "text_raw": "PO-1",
+                "document_id": "88853113-d85b-4ded-a185-b2f6d13bf295",
+                "content_hash": "26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "7936d514-5581-4d3b-908d-1a91a72e78a9"
+              }
+            ],
+            "relation": "po_line",
+            "target_id": "df584ca7-7d51-4efa-83af-ecd98894926f",
+            "hypothesis": "possible_line_description",
+            "disposition": "suggestion",
+            "uncertainty": "unconfirmed"
+          },
+          {
+            "source": "invoice",
+            "evidence": [
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "supplier_id",
+                  "record": 3
+                },
+                "text_raw": "VEND-018",
+                "document_id": "59534dfe-135e-4575-98d4-be218f7409d1",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "ea5f2e35-568c-464c-b4b9-9ffb8cd0c795"
+              }
+            ],
+            "relation": "supplier",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          }
+        ],
+        "snapshot_id": "bd3db458-83cf-4217-b2c8-37d679bf61f2",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "a1ace4cd-28bf-486e-88f2-e0c544ab8d8c",
+        "investigation_id": "2213a582-3830-40e7-a0ef-f29a41aecb7f",
+        "view_fingerprint": "13abbc856847a8558077976b7c296476ba2c49b452ceff5b4a498a6a95fc5769",
+        "context_fingerprint": "cfa365735486d53b9600ec910ef55b4b64fce2c221e5899501fd57daf735934b",
+        "configuration_fingerprint": "048fc6c496e39e7316b4f681f288be4613664d38bbb021db908560dc502a644d"
+      }
+    ],
+    [
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 978,
+            "reserved_usd": "0.009216",
+            "output_tokens": 24,
+            "response_json": "{\"input_tokens\":978,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_lJXAAvRCLe5gnUWjJXNJrnpq\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":24}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 1041,
+            "reserved_usd": "0.009216",
+            "output_tokens": 50,
+            "response_json": "{\"input_tokens\":1041,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"85185c11-33eb-41ec-9bfd-3c1b77520125\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_a4d6a00d0c0a4f91911620f5f2ace4c2\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":50}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 3,
+            "outcome": "completed",
+            "input_tokens": 1402,
+            "reserved_usd": "0.009216",
+            "output_tokens": 24,
+            "response_json": "{\"input_tokens\":1402,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_d9a5cb9f8e4945bf94cda87aacff8f45\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":24}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 4,
+            "outcome": "completed",
+            "input_tokens": 1464,
+            "reserved_usd": "0.009216",
+            "output_tokens": 49,
+            "response_json": "{\"input_tokens\":1464,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_c9c3f96622df403a873664eda502cbfe\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":49}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 5,
+            "outcome": "completed",
+            "input_tokens": 2239,
+            "reserved_usd": "0.009216",
+            "output_tokens": 49,
+            "response_json": "{\"input_tokens\":2239,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.5f4cffb6-3fa2-4f02-8181-92223142547d\\\"}\",\"call_id\":\"call_7e73447b8f2f49a6b060482d5aaa32d5\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":49}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 6,
+            "outcome": "completed",
+            "input_tokens": 2326,
+            "reserved_usd": "0.009216",
+            "output_tokens": 74,
+            "response_json": "{\"input_tokens\":2326,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.5f4cffb6-3fa2-4f02-8181-92223142547d\\\"}\",\"call_id\":\"call_8de4e3c7e0d0498e9d33475831469470\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":74}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 7,
+            "outcome": "completed",
+            "input_tokens": 3126,
+            "reserved_usd": "0.009216",
+            "output_tokens": 736,
+            "response_json": "{\"input_tokens\":3126,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"content\":[{\"text\":\"{\\\"decisions\\\":[{\\\"citation_ids\\\":[\\\"3c1fe90259f8c44f0d68a541543a78649cc5c6e5846eac3ad2e1cce459a9c3a7\\\",\\\"872f9172888086d402950304187e2d79564c79a50bc3b8da95afde2e109d736b\\\",\\\"97cf4b4d11344a07ab92f228b4feda06d18ed5445043a063ff81278cb3ec8915\\\",\\\"4bdcb995a1f3feb9e02075e57aee5784ca1a5f5a7dc4d71030f26fe5195fdfed\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_supplier_alias\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":\\\"85185c11-33eb-41ec-9bfd-3c1b77520125\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"},{\\\"citation_ids\\\":[\\\"5d9d1c6e3210222024af9ea14f9676bc7c6a7dbc89ac1bab14f70e38ef3dc79a\\\",\\\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_po_reference\\\",\\\"relation\\\":\\\"po\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"},{\\\"citation_ids\\\":[\\\"55d03cd36568f24cd0aa6ae65b9649a4e1aab2297118e9f77e72084e80e55bfa\\\",\\\"c955cfe2ada71a6aff52e4f9094fda0eb039471ea84ed331e7b3faee12105187\\\",\\\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\\\",\\\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_line_description\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source\\\":\\\"records.5f4cffb6-3fa2-4f02-8181-92223142547d\\\",\\\"target_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"}]}\",\"type\":\"output_text\"}],\"role\":\"assistant\",\"type\":\"message\"}],\"output_tokens\":736}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          }
+        ],
+        "state": "failed",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_lJXAAvRCLe5gnUWjJXNJrnpq",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"85185c11-33eb-41ec-9bfd-3c1b77520125\"]}",
+            "result_fingerprint": "e630e69d88df9b0e2841c26574e76ac45ae80ede3b3d82c5b4ff4d03e74dacc7"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_a4d6a00d0c0a4f91911620f5f2ace4c2",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": "85185c11-33eb-41ec-9bfd-3c1b77520125"
+            },
+            "result_json": "{\"candidate_id\":\"85185c11-33eb-41ec-9bfd-3c1b77520125\",\"evidence\":{\"28e19b128c9361903a1212c8dff58721cbc0d6c59cb219aa7295fa0f93a90600\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"email_domain\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"\"},\"4bdcb995a1f3feb9e02075e57aee5784ca1a5f5a7dc4d71030f26fe5195fdfed\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"remit_to_address\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"12 Test Way\"},\"9764f2f7dec85c643008ec17feec82a06b2c33f78337fa53b84ddafed3073d83\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"SUP-1\"},\"97cfed4b11344a07ab92f228b4feda06d18ed5445043a063ff81278cb3ec8915\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"supplier_name\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"Synthetic Supply\"}},\"values\":{\"email_domain\":null,\"remit_to_address\":\"12 Test Way\",\"supplier_id\":\"SUP-1\",\"supplier_name\":\"Synthetic Supply\"}}",
+            "result_fingerprint": "ec4fd287bcf0ae60a6d98b33d4aa2680bbc4bfa818094b90e8ca550b0a51076e"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_d9a5cb9f8e4945bf94cda87aacff8f45",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"df584ca7-7d51-4efa-83af-ecd98894926f\"]}",
+            "result_fingerprint": "22823c782af6568ac215cb01a527d3bedb8ccff36d2e7d3dff602885e2b6a939"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_c9c3f96622df403a873664eda502cbfe",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": "df584ca7-7d51-4efa-83af-ecd98894926f"
+            },
+            "result_json": "{\"candidate_id\":\"df584ca7-7d51-4efa-83af-ecd98894926f\",\"evidence\":{\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_line_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"1\"},\"488aa1bcb8b0069b8d5a49b8ae1102b629a4d2a9d03ae9bc67653711985c7391\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_date\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"2026-11-01\"},\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"PO-1\"},\"66c41ea8bc2da3ec740ae22d0e3d45b1f1c3a81225283155fc5b8f6aa5f638f0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"EA\"},\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"item_code\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"ITEM-1\"},\"7e9519e47c32e5e76f9a6ebb9a0c3083992ee9edf392cd61f28bf85796e5f563\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"description\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"Synthetic component\"},\"9c2e15539b75f6f785b360ba48887a23d39353aeb0cf151d8f788df9d6b0b060\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"SUP-1\"},\"b120e47b2feaae56ddc96845f4ba6ab917d1feea2368c1b7b2d085a5d46bf614\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"ordered_quantity\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"100\"},\"b48da3d999bd0a5af8abbd35c918a51e2806b3a44373f4a0fe3b51479b701d5a\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"currency\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"USD\"},\"e72f6d8e1f2f9a36e1243be9f29a90ea399aa346786c0807d5d4a26ba76e7870\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit_price\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"20\"}},\"values\":{\"currency\":\"USD\",\"description\":\"Synthetic component\",\"item_code\":\"ITEM-1\",\"ordered_quantity\":\"100\",\"po_date\":\"2026-11-01\",\"po_line_number\":1,\"po_number\":\"PO-1\",\"supplier_id\":\"SUP-1\",\"unit\":\"EA\",\"unit_price\":\"20\"}}",
+            "result_fingerprint": "57be80be1e1054a63c5ef44200edd92449f9ef0dab8cc2f2f8b5a6c55279dc07"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_7e73447b8f2f49a6b060482d5aaa32d5",
+            "arguments": {
+              "relation": "po_line",
+              "source_id": "records.5f4cffb6-3fa2-4f02-8181-92223142547d",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"df584ca7-7d51-4efa-83af-ecd98894926f\"]}",
+            "result_fingerprint": "22823c782af6568ac215cb01a527d3bedb8ccff36d2e7d3dff602885e2b6a939"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_8de4e3c7e0d0498e9d33475831469470",
+            "arguments": {
+              "relation": "po_line",
+              "source_id": "records.5f4cffb6-3fa2-4f02-8181-92223142547d",
+              "candidate_id": "df584ca7-7d51-4efa-83af-ecd98894926f"
+            },
+            "result_json": "{\"candidate_id\":\"df584ca7-7d51-4efa-83af-ecd98894926f\",\"evidence\":{\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_line_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"1\"},\"488aa1bcb8b0069b8d5a49b8ae1102b629a4d2a9d03ae9bc67653711985c7391\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_date\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"2026-11-01\"},\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"PO-1\"},\"66c41ea8bc2da3ec740ae22d0e3d45b1f1c3a81225283155fc5b8f6aa5f638f0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"EA\"},\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"item_code\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"ITEM-1\"},\"7e9519e47c32e5e76f9a6ebb9a0c3083992ee9edf392cd61f28bf85796e5f563\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"description\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"Synthetic component\"},\"9c2e15539b75f6f785b360ba48887a23d39353aeb0cf151d8f788df9d6b0b060\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"SUP-1\"},\"b120e47b2feaae56ddc96845f4ba6ab917d1feea2368c1b7b2d085a5d46bf614\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"ordered_quantity\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"100\"},\"b48da3d999bd0a5af8abbd35c918a51e2806b3a44373f4a0fe3b51479b701d5a\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"currency\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"USD\"},\"e72f6d8e1f2f9a36e1243be9f29a90ea399aa346786c0807d5d4a26ba76e7870\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit_price\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"20\"}},\"values\":{\"currency\":\"USD\",\"description\":\"Synthetic component\",\"item_code\":\"ITEM-1\",\"ordered_quantity\":\"100\",\"po_date\":\"2026-11-01\",\"po_line_number\":1,\"po_number\":\"PO-1\",\"supplier_id\":\"SUP-1\",\"unit\":\"EA\",\"unit_price\":\"20\"}}",
+            "result_fingerprint": "57be80be1e1054a63c5ef44200edd92449f9ef0dab8cc2f2f8b5a6c55279dc07"
+          }
+        ],
+        "case_id": "23c49647-b180-4957-bcb8-b3dcbe436020",
+        "batch_id": "a8a2ee19-a1f6-4fc5-87fa-ea89539cc14e",
+        "provider": "openai",
+        "decisions": [],
+        "snapshot_id": "bd3db458-83cf-4217-b2c8-37d679bf61f2",
+        "failure_code": "matching_invalid_response",
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "a1ace4cd-28bf-486e-88f2-e0c544ab8d8c",
+        "investigation_id": "01eb0ba4-963c-4fab-8972-5b7d1c902a6d",
+        "view_fingerprint": "74ead52ad938e767d6ed3c962b220cbff4db5090d7867735beca73c1f3976cc2",
+        "context_fingerprint": "cfa365735486d53b9600ec910ef55b4b64fce2c221e5899501fd57daf735934b",
+        "configuration_fingerprint": "048fc6c496e39e7316b4f681f288be4613664d38bbb021db908560dc502a644d"
+      },
+      {
+        "calls": [],
+        "state": "not_needed",
+        "tools": [],
+        "case_id": "2659a7cd-6b40-47e1-9a18-41c4dd3c55af",
+        "batch_id": "a8a2ee19-a1f6-4fc5-87fa-ea89539cc14e",
+        "provider": null,
+        "decisions": [],
+        "snapshot_id": "bd3db458-83cf-4217-b2c8-37d679bf61f2",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "a1ace4cd-28bf-486e-88f2-e0c544ab8d8c",
+        "investigation_id": "f0dbf148-9a57-5262-94ec-8957e786db5d",
+        "view_fingerprint": "fcb05d87e505040af46946adb784db5e827648fa581846fc290a32dd32a12f17",
+        "context_fingerprint": "cfa365735486d53b9600ec910ef55b4b64fce2c221e5899501fd57daf735934b",
+        "configuration_fingerprint": "048fc6c496e39e7316b4f681f288be4613664d38bbb021db908560dc502a644d"
+      },
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 859,
+            "reserved_usd": "0.009216",
+            "output_tokens": 41,
+            "response_json": "{\"input_tokens\":859,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_59c0406ed0c8457a881515b2cff3c114\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":41}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 938,
+            "reserved_usd": "0.009216",
+            "output_tokens": 49,
+            "response_json": "{\"input_tokens\":938,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"relation\\\":\\\"po\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_e7tq77b8sYpB4Kj6g6LnaoIq\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":49}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 3,
+            "outcome": "completed",
+            "input_tokens": 1713,
+            "reserved_usd": "0.009216",
+            "output_tokens": 52,
+            "response_json": "{\"input_tokens\":1713,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_f378251b4032476bb00324d908a67374\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":52}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 4,
+            "outcome": "completed",
+            "input_tokens": 1804,
+            "reserved_usd": "0.009216",
+            "output_tokens": 50,
+            "response_json": "{\"input_tokens\":1804,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"85185c11-33eb-41ec-9bfd-3c1b77520125\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"call_cde516b78e4e4ef7a0d565dea1d9fff2\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":50}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 5,
+            "outcome": "completed",
+            "input_tokens": 2165,
+            "reserved_usd": "0.009216",
+            "output_tokens": 76,
+            "response_json": "{\"input_tokens\":2165,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795\\\"}\",\"call_id\":\"call_14ec0984c3544abbb746d3cab1026f30\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":76}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 6,
+            "outcome": "completed",
+            "input_tokens": 2279,
+            "reserved_usd": "0.009216",
+            "output_tokens": 76,
+            "response_json": "{\"input_tokens\":2279,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source_id\\\":\\\"records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795\\\"}\",\"call_id\":\"call_da10d067131f4d8fbfb2aff37a3ea2af\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":76}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          },
+          {
+            "ordinal": 7,
+            "outcome": "completed",
+            "input_tokens": 3081,
+            "reserved_usd": "0.009216",
+            "output_tokens": 741,
+            "response_json": "{\"input_tokens\":3081,\"kind\":\"completed\",\"model\":\"gpt-6-luna\",\"output\":[{\"content\":[{\"text\":\"{\\\"decisions\\\":[{\\\"citation_ids\\\":[\\\"ca124629e38c6247f685b39033adf88eb8e7dfd18841734be5d32fe011c74707\\\",\\\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_po_reference\\\",\\\"relation\\\":\\\"po\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"},{\\\"citation_ids\\\":[\\\"79a3483a51319adf8dd8bd20399966402a7d7cb60172f0352f318173b1731fdf\\\",\\\"90f41c76393fccb03db098f0422cf5c5fae26326a2494b2bb4c4a9eb7891abab\\\",\\\"ca124629e38c6247f685b39033adf88eb8e7dfd18841734be5d32fe011c74707\\\",\\\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\\\",\\\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\\\",\\\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_line_description\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source\\\":\\\"records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795\\\",\\\"target_id\\\":\\\"df584ca7-7d51-4efa-83af-ecd98894926f\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"},{\\\"citation_ids\\\":[\\\"d2355fb34e0519936194fc6738c5ee4d72e6ed9f3e306a403e28488d129a9a6f\\\"],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"}]}\",\"type\":\"output_text\"}],\"role\":\"assistant\",\"type\":\"message\"}],\"output_tokens\":741}",
+            "returned_model": "gpt-6-luna",
+            "requested_model": "gpt-6-luna"
+          }
+        ],
+        "state": "suggested",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_59c0406ed0c8457a881515b2cff3c114",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"df584ca7-7d51-4efa-83af-ecd98894926f\"]}",
+            "result_fingerprint": "22823c782af6568ac215cb01a527d3bedb8ccff36d2e7d3dff602885e2b6a939"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_e7tq77b8sYpB4Kj6g6LnaoIq",
+            "arguments": {
+              "relation": "po",
+              "source_id": "invoice",
+              "candidate_id": "df584ca7-7d51-4efa-83af-ecd98894926f"
+            },
+            "result_json": "{\"candidate_id\":\"df584ca7-7d51-4efa-83af-ecd98894926f\",\"evidence\":{\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_line_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"1\"},\"488aa1bcb8b0069b8d5a49b8ae1102b629a4d2a9d03ae9bc67653711985c7391\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_date\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"2026-11-01\"},\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"PO-1\"},\"66c41ea8bc2da3ec740ae22d0e3d45b1f1c3a81225283155fc5b8f6aa5f638f0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"EA\"},\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"item_code\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"ITEM-1\"},\"7e9519e47c32e5e76f9a6ebb9a0c3083992ee9edf392cd61f28bf85796e5f563\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"description\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"Synthetic component\"},\"9c2e15539b75f6f785b360ba48887a23d39353aeb0cf151d8f788df9d6b0b060\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"SUP-1\"},\"b120e47b2feaae56ddc96845f4ba6ab917d1feea2368c1b7b2d085a5d46bf614\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"ordered_quantity\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"100\"},\"b48da3d999bd0a5af8abbd35c918a51e2806b3a44373f4a0fe3b51479b701d5a\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"currency\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"USD\"},\"e72f6d8e1f2f9a36e1243be9f29a90ea399aa346786c0807d5d4a26ba76e7870\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit_price\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"20\"}},\"values\":{\"currency\":\"USD\",\"description\":\"Synthetic component\",\"item_code\":\"ITEM-1\",\"ordered_quantity\":\"100\",\"po_date\":\"2026-11-01\",\"po_line_number\":1,\"po_number\":\"PO-1\",\"supplier_id\":\"SUP-1\",\"unit\":\"EA\",\"unit_price\":\"20\"}}",
+            "result_fingerprint": "57be80be1e1054a63c5ef44200edd92449f9ef0dab8cc2f2f8b5a6c55279dc07"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_f378251b4032476bb00324d908a67374",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"85185c11-33eb-41ec-9bfd-3c1b77520125\"]}",
+            "result_fingerprint": "e630e69d88df9b0e2841c26574e76ac45ae80ede3b3d82c5b4ff4d03e74dacc7"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_cde516b78e4e4ef7a0d565dea1d9fff2",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": "85185c11-33eb-41ec-9bfd-3c1b77520125"
+            },
+            "result_json": "{\"candidate_id\":\"85185c11-33eb-41ec-9bfd-3c1b77520125\",\"evidence\":{\"28e19b128c9361903a1212c8dff58721cbc0d6c59cb219aa7295fa0f93a90600\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"email_domain\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"\"},\"4bdcb995a1f3feb9e02075e57aee5784ca1a5f5a7dc4d71030f26fe5195fdfed\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"remit_to_address\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"12 Test Way\"},\"9764f2f7dec85c643008ec17feec82a06b2c33f78337fa53b84ddafed3073d83\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"SUP-1\"},\"97cfed4b11344a07ab92f228b4feda06d18ed5445043a063ff81278cb3ec8915\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"a6d18ce2-74fe-4153-8da3-6e66d58d0e86\",\"location\":{\"column\":\"supplier_name\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"f5965049-6ea8-4d3c-91ee-2d8f52fcadcc\",\"text_raw\":\"Synthetic Supply\"}},\"values\":{\"email_domain\":null,\"remit_to_address\":\"12 Test Way\",\"supplier_id\":\"SUP-1\",\"supplier_name\":\"Synthetic Supply\"}}",
+            "result_fingerprint": "ec4fd287bcf0ae60a6d98b33d4aa2680bbc4bfa818094b90e8ca550b0a51076e"
+          },
+          {
+            "name": "list_match_candidates",
+            "call_id": "call_14ec0984c3544abbb746d3cab1026f30",
+            "arguments": {
+              "relation": "po_line",
+              "source_id": "records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"df584ca7-7d51-4efa-83af-ecd98894926f\"]}",
+            "result_fingerprint": "22823c782af6568ac215cb01a527d3bedb8ccff36d2e7d3dff602885e2b6a939"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "call_da10d067131f4d8fbfb2aff37a3ea2af",
+            "arguments": {
+              "relation": "po_line",
+              "source_id": "records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795",
+              "candidate_id": "df584ca7-7d51-4efa-83af-ecd98894926f"
+            },
+            "result_json": "{\"candidate_id\":\"df584ca7-7d51-4efa-83af-ecd98894926f\",\"evidence\":{\"0063cea25ee8f18efab729f3ad7e56928b8f9e95541ed191d5651581fd7ea555\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_line_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"1\"},\"488aa1bcb8b0069b8d5a49b8ae1102b629a4d2a9d03ae9bc67653711985c7391\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_date\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"2026-11-01\"},\"5b44e76db36f44d65b966ec45a825563e2c3e3191c3c620ee5fd251327261dc0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"po_number\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"PO-1\"},\"66c41ea8bc2da3ec740ae22d0e3d45b1f1c3a81225283155fc5b8f6aa5f638f0\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"EA\"},\"6dd987ee1d7d9c99ffaad0fe6e8df06a775e1878e51af159c5c40175e5eba6ec\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"item_code\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"ITEM-1\"},\"7e9519e47c32e5e76f9a6ebb9a0c3083992ee9edf392cd61f28bf85796e5f563\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"description\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"Synthetic component\"},\"9c2e15539b75f6f785b360ba48887a23d39353aeb0cf151d8f788df9d6b0b060\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"SUP-1\"},\"b120e47b2feaae56ddc96845f4ba6ab917d1feea2368c1b7b2d085a5d46bf614\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"ordered_quantity\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"100\"},\"b48da3d999bd0a5af8abbd35c918a51e2806b3a44373f4a0fe3b51479b701d5a\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"currency\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"USD\"},\"e72f6d8e1f2f9a36e1243be9f29a90ea399aa346786c0807d5d4a26ba76e7870\":{\"content_hash\":\"26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2\",\"document_id\":\"88853113-d85b-4ded-a185-b2f6d13bf295\",\"location\":{\"column\":\"unit_price\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"857649ea-7a30-430b-9446-a2a564917b6e\",\"source_record_id\":\"7936d514-5581-4d3b-908d-1a91a72e78a9\",\"text_raw\":\"20\"}},\"values\":{\"currency\":\"USD\",\"description\":\"Synthetic component\",\"item_code\":\"ITEM-1\",\"ordered_quantity\":\"100\",\"po_date\":\"2026-11-01\",\"po_line_number\":1,\"po_number\":\"PO-1\",\"supplier_id\":\"SUP-1\",\"unit\":\"EA\",\"unit_price\":\"20\"}}",
+            "result_fingerprint": "57be80be1e1054a63c5ef44200edd92449f9ef0dab8cc2f2f8b5a6c55279dc07"
+          }
+        ],
+        "case_id": "a6f26073-b28d-4e47-bd96-6cfdb21dec3e",
+        "batch_id": "a8a2ee19-a1f6-4fc5-87fa-ea89539cc14e",
+        "provider": "openai",
+        "decisions": [
+          {
+            "source": "invoice",
+            "evidence": [
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_number",
+                  "record": 3
+                },
+                "text_raw": "PO-1",
+                "document_id": "59534dfe-135e-4575-98d4-be218f7409d1",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "ea5f2e35-568c-464c-b4b9-9ffb8cd0c795"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_number",
+                  "record": 2
+                },
+                "text_raw": "PO-1",
+                "document_id": "88853113-d85b-4ded-a185-b2f6d13bf295",
+                "content_hash": "26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "7936d514-5581-4d3b-908d-1a91a72e78a9"
+              }
+            ],
+            "relation": "po",
+            "target_id": "df584ca7-7d51-4efa-83af-ecd98894926f",
+            "hypothesis": "possible_po_reference",
+            "disposition": "suggestion",
+            "uncertainty": "unconfirmed"
+          },
+          {
+            "source": "records.ea5f2e35-568c-464c-b4b9-9ffb8cd0c795",
+            "evidence": [
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "item_code",
+                  "record": 3
+                },
+                "text_raw": "ITEM-1",
+                "document_id": "59534dfe-135e-4575-98d4-be218f7409d1",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "ea5f2e35-568c-464c-b4b9-9ffb8cd0c795"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_line_number",
+                  "record": 3
+                },
+                "text_raw": "1",
+                "document_id": "59534dfe-135e-4575-98d4-be218f7409d1",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "ea5f2e35-568c-464c-b4b9-9ffb8cd0c795"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_number",
+                  "record": 3
+                },
+                "text_raw": "PO-1",
+                "document_id": "59534dfe-135e-4575-98d4-be218f7409d1",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "ea5f2e35-568c-464c-b4b9-9ffb8cd0c795"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "item_code",
+                  "record": 2
+                },
+                "text_raw": "ITEM-1",
+                "document_id": "88853113-d85b-4ded-a185-b2f6d13bf295",
+                "content_hash": "26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "7936d514-5581-4d3b-908d-1a91a72e78a9"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_line_number",
+                  "record": 2
+                },
+                "text_raw": "1",
+                "document_id": "88853113-d85b-4ded-a185-b2f6d13bf295",
+                "content_hash": "26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "7936d514-5581-4d3b-908d-1a91a72e78a9"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "po_number",
+                  "record": 2
+                },
+                "text_raw": "PO-1",
+                "document_id": "88853113-d85b-4ded-a185-b2f6d13bf295",
+                "content_hash": "26f7f78ffd96cdc296fd718e0a8a1a44396e08b1e2575ae0b22dafa544739bf2",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "7936d514-5581-4d3b-908d-1a91a72e78a9"
+              }
+            ],
+            "relation": "po_line",
+            "target_id": "df584ca7-7d51-4efa-83af-ecd98894926f",
+            "hypothesis": "possible_line_description",
+            "disposition": "suggestion",
+            "uncertainty": "unconfirmed"
+          },
+          {
+            "source": "invoice",
+            "evidence": [
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "supplier_id",
+                  "record": 3
+                },
+                "text_raw": "VEND-018",
+                "document_id": "59534dfe-135e-4575-98d4-be218f7409d1",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "857649ea-7a30-430b-9446-a2a564917b6e",
+                "source_record_id": "ea5f2e35-568c-464c-b4b9-9ffb8cd0c795"
+              }
+            ],
+            "relation": "supplier",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          }
+        ],
+        "snapshot_id": "bd3db458-83cf-4217-b2c8-37d679bf61f2",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "a1ace4cd-28bf-486e-88f2-e0c544ab8d8c",
+        "investigation_id": "2213a582-3830-40e7-a0ef-f29a41aecb7f",
+        "view_fingerprint": "13abbc856847a8558077976b7c296476ba2c49b452ceff5b4a498a6a95fc5769",
+        "context_fingerprint": "cfa365735486d53b9600ec910ef55b4b64fce2c221e5899501fd57daf735934b",
+        "configuration_fingerprint": "048fc6c496e39e7316b4f681f288be4613664d38bbb021db908560dc502a644d"
+      }
+    ]
+  ],
+  "reservations": [
+    [
+      14,
+      "0.129024",
+      "2.00"
+    ]
+  ],
+  "execution_seconds": [
+    36.194477,
+    3.155935,
+    3.395377
+  ]
+}

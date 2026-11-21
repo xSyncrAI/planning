@@ -7,7 +7,7 @@ readiness/configuration, exact-command retry recovery and navigation to persiste
 cases. CSV invoice/reference inputs are supported; deferred PDFs remain blocked.
 See [analysis setup and verification](../backend/ANALYSIS.md). Queued submission
 does not claim workflow completion, clearance or payment.
-The authenticated shell uses live cookie sessions and active organization memberships. Batches, Evidence library and read-only case browsing use application APIs; other business destinations remain placeholders. Overview provides a local diagnostic connection through the application API to the workflow demo.
+The authenticated shell uses live cookie sessions and active organization memberships. Overview, Batches, Evidence library and read-only case browsing use application APIs; other business destinations remain placeholders. Public /diagnostics provides the development connection through the application API to the workflow demo.
 
 ## Setup
 
@@ -93,7 +93,7 @@ simulated business interactions that this scaffold does not implement.
 
 **Quick start:** after installing all three services’ dependencies, run `./scripts/dev.sh` from the repository root (or `bash scripts/dev.sh`). Open the printed URL and press Ctrl+C in that terminal to stop everything. See [launcher instructions](../README.md#run-all-three-services-for-manual-testing). The separate-terminal instructions below remain useful when testing individual dependency failures.
 
-Overview retains its business placeholder and adds a **Development connectivity** panel. Click **Run demo** to send a message through the application API to the real LangGraph demo and back. The panel displays only validated diagnostic results; all business features remain unfinished. No diagnostic request runs on page load; public diagnostics works without an account database. Private navigation requires confirmed account access.
+Open public `/diagnostics` for the **Development connectivity** panel. Click **Run demo** to send a message through the application API to the real LangGraph demo and back. The panel displays only validated diagnostic results; operational Overview remains a separate authenticated page. No diagnostic request runs on page load; public diagnostics works without an account database. Private navigation requires confirmed account access.
 
 Start each application in a separate terminal. From this repository root, use the Python environments described in the [backend](../backend/README.md) and [workflow](../agentic-workflow/README.md) READMEs (Python 3.13, Poetry 2.x, and locked installs):
 
@@ -212,3 +212,59 @@ Run `backend/.venv/bin/python -m scripts.verify_business_workspace` from the roo
 under Node 24 for harness-owned real scanner/normalizer/Linux worker/sync/browser
 acceptance. It accepts no retained target, uses no result peer and removes only
 its own resources. Screenshots are in `tasks/evidence/xSyncrAI-050/`.
+
+## Operational Overview (053)
+
+Delivery evidence: [xSyncrAI-053](../tasks/xSyncrAI-053.md); [archived plan](../openspec/changes/archive/2026-11-20-build-overview-page/proposal.md).
+
+`/overview` reads the active organization's summary from
+`GET /api/v1/organizations/{organization_id}/summary` (HTTP 9.2.1). Scope is all
+batches; observation time and invoice-case denominators are explicit. Invoices
+processed means current processing completed, separate from accepted clearance.
+Processing, freshness, outcomes and batch states remain inspectable. Counts and
+signed decimal amounts retain exact strings, including values beyond JavaScript
+Number precision. Invoice value under review is shown per currency with eligible,
+included, excluded and missing-value coverage; it is neither discrepancy nor loss.
+Missing amount/currency counts can overlap. No cross-currency sum or evaluation
+quality claim is inferred.
+
+Each attention category counts distinct review cases; categories overlap. The
+Awaiting review and Awaiting information links open separate existing single-status
+queue filters. Their combined count does not promise either link alone contains
+all those cases. Queue reads are live and can differ from the summary observation.
+The sidebar inspects the first server-ordered awaiting-review case, falling back
+to awaiting-information only after an empty successful query. It reads at most two
+25-row pages and never traverses continuations or claims priority/evidence facts
+that were not retrieved. Its failure is separate from summary failure.
+
+Refresh cancels and clears old observations; retries perform reads only. Session,
+identity and organization changes discard private content and fence late reads.
+An owner can use New batch to open the existing Batches creation dialog through a
+one-use, user/organization-bound navigation intent. Navigation/cancel creates
+nothing; explicit submission retains the existing intake safeguards. Viewers and
+reviewers have no Overview creation action. Back/reload does not replay the intent.
+Development connectivity stays at public `/diagnostics`.
+
+Run `npm run check` and `npm run build` under Node 24. Run
+`backend/.venv/bin/python -m scripts.verify_overview_workspace` from the repository
+root for disposable real-service Chromium acceptance. It requires Docker/Compose,
+the existing backend environment and installed Playwright Chromium; it accepts no
+retained database target and removes only its own project. Synthetic persisted
+fixtures verify summary/filter parity, real case navigation, owner creation/cancel,
+read-only roles, desktop/390-pixel layouts and safe errors. Browser fault injections
+are labeled separately from real-service assertions. Screenshots are stored under
+`tasks/evidence/xSyncrAI-053/`. The broader connected-flow harness remains 069.
+
+### Matching assistance (071)
+
+Accepted `business-pipeline-v2` cases add a read-only matching-assistance section
+beside the existing evidence-backed explanation. It shows unconfirmed suggestions
+or abstention, uncertainty, source excerpts/links, actual model attribution and
+truthful unavailable/failure state. Historical advice is labeled after edits.
+There is no confirmation, resolution or payment action. Queue and Overview counts
+continue to use application-owned business outcomes. The bounded matching endpoint
+and opt-in workflow setup are documented in [SYNC](../backend/SYNC.md#advisory-live-matching-071).
+
+`acceptance/matching-pipeline.mjs` is run only through the isolated
+[071 harness](../scripts/verify_matching_workspace.py). Default harness evidence is
+offline SDK mock evidence, distinct from separately authorized live acceptance.

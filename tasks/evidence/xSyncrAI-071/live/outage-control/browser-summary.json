@@ -1,0 +1,7 @@
+{
+  "mode": "live",
+  "model": "gpt-6-luna",
+  "checks": [],
+  "outage": "provider connection failure displayed",
+  "payment_authority": false
+}

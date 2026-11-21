@@ -1,0 +1,29 @@
+{
+  "mode": "offline-sdk-mock",
+  "model": "offline-test-model",
+  "checks": [
+    {
+      "number": "INV-7101",
+      "state": "suggested",
+      "case_id": "edf178c5-07c5-4176-aa6b-2ca3dc88146d",
+      "outcome": "awaiting_review",
+      "call_count": 3
+    },
+    {
+      "number": "INV-7102",
+      "state": "abstained",
+      "case_id": "b1851f5b-45c5-4001-a7b1-22bf39bc61d4",
+      "outcome": "awaiting_review",
+      "call_count": 3
+    },
+    {
+      "number": "INV-7103",
+      "state": "not_needed",
+      "case_id": "8c63c454-2c6a-4949-883e-94269a8c6bfd",
+      "outcome": "awaiting_review",
+      "call_count": 0
+    }
+  ],
+  "outage": "provider connection failure displayed",
+  "payment_authority": false
+}

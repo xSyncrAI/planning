@@ -1,0 +1,9 @@
+{
+  "authorization_total_requests": 48,
+  "authorization_total_usd": "2.00",
+  "prior_requests": 14,
+  "prior_reserved_usd": "0.129024",
+  "remaining_requests": 34,
+  "remaining_usd": "1.870976",
+  "reason": "User approved citation-selection fix; this new prompt identity uses the unused prior authorization without resetting totals."
+}

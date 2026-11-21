@@ -37,6 +37,9 @@ def relabel(tmp_path, version):
     if tuple(map(int, version.split("."))) < (9, 2, 0):
         manifest["artifacts"].pop("examples/summary.json", None)
         (target / "examples/summary.json").unlink(missing_ok=True)
+    if tuple(map(int, version.split("."))) < (10, 0, 0):
+        manifest["artifacts"].pop("examples/matching.json", None)
+        (target / "examples/matching.json").unlink(missing_ok=True)
     return target, manifest
 
 
@@ -111,4 +114,23 @@ def test_summary_examples_required_and_checked(tmp_path, monkeypatch):
     add_artifact(target, manifest, name, json.dumps(examples))
     save(target, manifest)
     with pytest.raises(ValueError, match="Summary wire example mismatch"):
+        check.main()
+
+
+def test_matching_examples_required_and_checked(tmp_path, monkeypatch):
+    monkeypatch.setattr(check, "SERVICE", tmp_path)
+    target, manifest = relabel(tmp_path, "10.0.0")
+    name = "examples/matching.json"
+    record = manifest["artifacts"].pop(name)
+    save(target, manifest)
+    with pytest.raises(ValueError, match="Incomplete workflow release manifest"):
+        check.main()
+    manifest["artifacts"][name] = record
+    examples = json.loads((target / name).read_text())
+    next(e for e in examples if e["component"] == "BusinessResultV3")["value"][
+        "provider_attempts"
+    ] = 25
+    add_artifact(target, manifest, name, json.dumps(examples))
+    save(target, manifest)
+    with pytest.raises(ValueError, match="Matching consumer wire example mismatch"):
         check.main()

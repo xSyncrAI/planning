@@ -163,6 +163,39 @@ def check_summary_examples(path):
             raise ValueError("Summary example mismatch: " + example["name"])
 
 
+def check_matching_examples(path):
+    from src.case_models import MatchingAssistancePage
+    from src.contracts.business_v3 import BusinessResultV3, BusinessSubmissionV3
+
+    models = {
+        "BusinessSubmissionV3": BusinessSubmissionV3,
+        "BusinessResultV3": BusinessResultV3,
+        "MatchingAssistancePage": MatchingAssistancePage,
+    }
+    for example in json.loads((path / "examples/matching.json").read_text()):
+        document = path / example["document"]
+        if document.exists():
+            schemas = json.loads(document.read_text())["components"]
+            validator = Draft202012Validator(
+                {
+                    "$ref": "#/components/schemas/" + example["component"],
+                    "components": schemas,
+                },
+                format_checker=FormatChecker(),
+            )
+            if validator.is_valid(example["value"]) != example["schema_valid"]:
+                raise ValueError("Matching wire example mismatch: " + example["name"])
+        try:
+            models[example["component"]].model_validate_json(
+                json.dumps(example["value"])
+            )
+            valid = True
+        except ValueError:
+            valid = False
+        if valid != example["valid"]:
+            raise ValueError("Matching semantic example mismatch: " + example["name"])
+
+
 def check_release(path, *, semantic=True, require_workflow=True):
     manifest = json.loads((path / "manifest.json").read_text())
     required = {
@@ -179,6 +212,8 @@ def check_release(path, *, semantic=True, require_workflow=True):
         required.update(SEMANTIC_EXAMPLES)
     if version_tuple(manifest["version"]) >= (9, 2, 0):
         required.add("examples/summary.json")
+    if version_tuple(manifest["version"]) >= (10, 0, 0):
+        required.add("examples/matching.json")
     if not required.issubset(manifest["artifacts"]):
         raise ValueError("Incomplete contract manifest")
     if manifest["version"] != path.name:
@@ -240,6 +275,8 @@ def check_release(path, *, semantic=True, require_workflow=True):
         check_correction_examples(path, semantic=semantic)
     if "examples/summary.json" in manifest["artifacts"]:
         check_summary_examples(path)
+    if "examples/matching.json" in manifest["artifacts"]:
+        check_matching_examples(path)
     return manifest
 
 

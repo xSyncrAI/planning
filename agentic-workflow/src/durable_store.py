@@ -183,10 +183,9 @@ class DurableStore:
 
     def business_ready(self):
         with self.tx() as c:
-            if (
-                c.scalar(text("SELECT version_num FROM workflow.alembic_version"))
-                != "wf_0003"
-            ):
+            if c.scalar(
+                text("SELECT version_num FROM workflow.alembic_version")
+            ) not in {"wf_0003", "wf_0004", "wf_0005"}:
                 return False
             return bool(
                 c.scalar(
@@ -218,7 +217,7 @@ class DurableStore:
                         case=req.case_id,
                         payload=canonical(request),
                         hash=fingerprint(request),
-                        schema="durable-business-v2",
+                        schema=request.transport_version,
                         pack=req.configuration.business_pack_id,
                         version=req.configuration.pack_version,
                     ),
@@ -232,6 +231,7 @@ class DurableStore:
     def business_status(self, request_id):
         from src.contracts.business_transport import fingerprint
         from src.contracts.business_v2 import BusinessStatusV2, BusinessSubmissionV2
+        from src.contracts.business_v3 import BusinessStatusV3, BusinessSubmissionV3
 
         with self.tx() as c:
             row = (
@@ -242,18 +242,23 @@ class DurableStore:
                 .mappings()
                 .one_or_none()
             )
-            if (
-                row is None
-                or row["input_payload"].get("transport_version")
-                != "durable-business-v2"
-            ):
+            if row is None or row["input_payload"].get("transport_version") not in {
+                "durable-business-v2",
+                "durable-business-v3",
+            }:
                 return None
-            request = BusinessSubmissionV2.model_validate_json(
-                json.dumps(row["input_payload"])
+            assisted = (
+                row["input_payload"].get("transport_version") == "durable-business-v3"
             )
-            return BusinessStatusV2.model_validate_json(
+            request = (
+                BusinessSubmissionV3 if assisted else BusinessSubmissionV2
+            ).model_validate_json(json.dumps(row["input_payload"]))
+            return (
+                BusinessStatusV3 if assisted else BusinessStatusV2
+            ).model_validate_json(
                 json.dumps(
                     dict(
+                        transport_version=request.transport_version,
                         request_id=str(row["request_id"]),
                         job_id=str(row["id"]),
                         organization_id=str(row["organization_id"]),
@@ -270,7 +275,7 @@ class DurableStore:
         with self.tx() as c:
             if c.scalar(
                 text("SELECT version_num FROM workflow.alembic_version")
-            ) not in {"wf_0002", "wf_0003"}:
+            ) not in {"wf_0002", "wf_0003", "wf_0004", "wf_0005"}:
                 return False
             c.execute(text("SELECT * FROM workflow.jobs LIMIT 0"))
             return bool(
@@ -278,6 +283,53 @@ class DurableStore:
                     text(
                         "SELECT EXISTS(SELECT 1 FROM workflow.workers WHERE "
                         "heartbeat_at>clock_timestamp()-interval '60 seconds')"
+                    )
+                )
+            )
+
+    def matching(self, function, job, **extra):
+        suffix = {
+            "matching_claim": ",:case, :view",
+            "matching_reserve": ",:investigation,:ordinal,CAST(:cost AS numeric)",
+            "matching_record": ",:investigation,:ordinal,CAST(:record AS jsonb)",
+            "matching_complete": ",:investigation,CAST(:result AS jsonb)",
+        }[function]
+        return self.operation(
+            "SELECT workflow." + function + "(:job,:token,:generation" + suffix + ")",
+            job=job["id"],
+            token=job["lease_token"],
+            generation=job["lease_generation"],
+            **extra,
+        )
+
+    def matching_claim_job(self):
+        with self.tx() as c:
+            c.scalar(text("SELECT workflow.recover()"))
+            row = (
+                c.execute(
+                    text("SELECT * FROM workflow.claim_matching(:token)"),
+                    dict(token=uuid4()),
+                )
+                .mappings()
+                .one_or_none()
+            )
+            return dict(row) if row else None
+
+    def matching_heartbeat(self, worker):
+        self.operation("SELECT workflow.matching_heartbeat(:worker)", worker=worker)
+
+    def matching_ready(self):
+        with self.tx() as c:
+            if c.scalar(
+                text("SELECT version_num FROM workflow.alembic_version")
+            ) not in {"wf_0004", "wf_0005"}:
+                return False
+            return bool(
+                c.scalar(
+                    text(
+                        "SELECT EXISTS(SELECT 1 FROM workflow.workers WHERE "
+                        "heartbeat_at>clock_timestamp()-interval '60 seconds' "
+                        "AND matching_version='business-pipeline-v2')"
                     )
                 )
             )

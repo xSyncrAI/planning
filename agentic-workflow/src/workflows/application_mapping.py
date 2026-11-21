@@ -7,6 +7,7 @@ from uuid import UUID, uuid5
 
 from src.contracts.business_transport import canonical
 from src.contracts.business_v2 import BusinessSubmissionV2
+from src.contracts.business_v3 import BusinessSubmissionV3
 from src.contracts.extraction import Correction, Document, ExtractionRequest, Identity
 from src.contracts.matching import Binding, Completeness, Confirmation, MatchingRequest
 from src.contracts.reconciliation import Rejection
@@ -35,7 +36,12 @@ def equal(name, a, b):
 
 class ApplicationMapping:
     def __init__(self, envelope):
-        self.envelope = BusinessSubmissionV2.model_validate_json(canonical(envelope))
+        model = (
+            BusinessSubmissionV3
+            if envelope.transport_version == "durable-business-v3"
+            else BusinessSubmissionV2
+        )
+        self.envelope = model.model_validate_json(canonical(envelope))
         self.documents = []
         self.rows = {}
         self.records = {}

@@ -1,0 +1,16 @@
+# Explicit opt-in override: docker compose -f compose.yaml -f compose.matching.yaml ...
+# Ordinary compose startup stays deterministic and needs no OpenAI key.
+services:
+  api:
+    environment:
+      SYNCRAI_MATCHING_CONFIGURATION: ${SYNCRAI_MATCHING_CONFIGURATION:?Explicit approved matching configuration JSON required}
+  workflow-worker:
+    environment:
+      SYNCRAI_WORKFLOW_MATCHING_ENABLED: "true"
+      SYNCRAI_WORKFLOW_MATCHING_KEY_FILE: /run/secrets/matching_openai
+      SYNCRAI_WORKFLOW_MATCHING_ALLOWED_MODELS: ${SYNCRAI_WORKFLOW_MATCHING_ALLOWED_MODELS:?Explicit allowlisted model JSON array required}
+    secrets:
+      - matching_openai
+secrets:
+  matching_openai:
+    file: ${SYNCRAI_MATCHING_KEY_FILE:?Private OpenAI key file required}

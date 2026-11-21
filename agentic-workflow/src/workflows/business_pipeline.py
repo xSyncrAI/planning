@@ -8,6 +8,7 @@ from langgraph.graph import END, START, StateGraph
 
 from src.contracts.business_transport import canonical, fingerprint, shared_check_id
 from src.contracts.business_v2 import BusinessResultV2
+from src.contracts.business_v3 import BusinessResultV3
 from src.contracts.explanation import ExplanationRequest
 from src.contracts.reconciliation import Entry, ReconciliationRequest
 from src.workflows.application_mapping import ApplicationMapping
@@ -25,10 +26,11 @@ class State(TypedDict):
     mapping: ApplicationMapping
     request: ReconciliationRequest
     explanation: object
+    investigations: list
     result: BusinessResultV2
 
 
-def project(mapping, explanation):
+def project(mapping, explanation, investigations=None, provider_attempts=0):
     env = mapping.envelope
     req = env.request
     result = explanation.reconciliation
@@ -129,10 +131,28 @@ def project(mapping, explanation):
                 )
             )
         )
-    return BusinessResultV2.model_validate_json(
+    assisted = env.transport_version == "durable-business-v3"
+    extra = (
+        dict(
+            transport_version="durable-business-v3",
+            mapping_version="application-source-v3",
+            execution_kind="assisted-business",
+            investigations=[r.model_dump(mode="json") for r in investigations],
+            model_version=req.configuration.matching.model,
+            prompt_version=req.configuration.matching.prompt_version
+            if req.configuration.matching.mode == "openai"
+            else None,
+            provider_attempts=provider_attempts,
+        )
+        if assisted
+        else {}
+    )
+    return (BusinessResultV3 if assisted else BusinessResultV2).model_validate_json(
         canonical(
             dict(
-                graph_version="business-pipeline-v1",
+                graph_version="business-pipeline-v2"
+                if assisted
+                else "business-pipeline-v1",
                 **{
                     k: str(getattr(req, k))
                     for k in (
@@ -166,14 +186,16 @@ def project(mapping, explanation):
                 ],
                 case_findings=case_findings,
                 blockers=blockers,
+                **extra,
             )
         )
     )
 
 
 class BusinessPipeline:
-    def __init__(self, budget_factory=Budget):
+    def __init__(self, budget_factory=Budget, investigator=None):
         self.budget_factory = budget_factory
+        self.investigator = investigator
         graph = StateGraph(State)
         steps = (
             "map_inputs",
@@ -196,6 +218,7 @@ class BusinessPipeline:
     async def execute_entries(self, state):
         mapping, budget = state["mapping"], state["budget"]
         entries = []
+        investigations = []
         for member in sorted(
             mapping.envelope.context.registry, key=lambda m: m["case_id"]
         ):
@@ -205,6 +228,17 @@ class BusinessPipeline:
             )
             matching = mapping.matching(member, request, extracted)
             matched = await MatchingRunner().run(matching, budget=budget)
+            if mapping.envelope.transport_version == "durable-business-v3":
+                from src.matching_session import nonparticipating
+                from src.workflows.matching_tools import EvidenceTools
+
+                tools = EvidenceTools(matching, matched)
+                record = (
+                    await self.investigator(tools, mapping.envelope, budget)
+                    if self.investigator is not None
+                    else nonparticipating(tools, mapping.envelope)
+                )
+                investigations.append(record)
             entries.append(
                 Entry(
                     matching_request=matching,
@@ -214,6 +248,7 @@ class BusinessPipeline:
             )
         env = mapping.envelope
         return dict(
+            investigations=investigations,
             request=ReconciliationRequest(
                 organization_id=str(env.request.organization_id),
                 batch_id=str(env.request.batch_id),
@@ -221,7 +256,7 @@ class BusinessPipeline:
                 batch_context_version=env.request.context_generation,
                 registry_complete=True,
                 entries=tuple(entries),
-            )
+            ),
         )
 
     async def reconcile_explain(self, state):
@@ -237,12 +272,21 @@ class BusinessPipeline:
         return dict(explanation=explained)
 
     async def validate_output(self, state):
-        result = project(state["mapping"], state["explanation"])
+        result = project(
+            state["mapping"],
+            state["explanation"],
+            state.get("investigations"),
+            getattr(self.investigator, "dispatches", state["budget"].live_attempts),
+        )
         state["budget"].remaining("validate_output")
         return dict(result=result)
 
     async def run(self, envelope, *, budget=None):
         budget = budget or self.budget_factory()
+        if envelope.transport_version == "durable-business-v3":
+            budget.provider_limit = (
+                envelope.request.configuration.matching.limits.batch_requests
+            )
         try:
 
             async def execute():
@@ -250,9 +294,12 @@ class BusinessPipeline:
                     dict(envelope=envelope, budget=budget)
                 )
                 budget.remaining("serialization")
-                return BusinessResultV2.model_validate_json(
-                    output["result"].model_dump_json()
+                model = (
+                    BusinessResultV3
+                    if envelope.transport_version == "durable-business-v3"
+                    else BusinessResultV2
                 )
+                return model.model_validate_json(output["result"].model_dump_json())
 
             return await budget.local("business_pipeline", execute)
         except ProcessingFailure:

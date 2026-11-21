@@ -110,7 +110,7 @@ def test_openapi_case_contract():
                 and "/analysis" not in p
             ]
         )
-        == 10
+        == 11
     )
     assert paths[base]["get"]["security"] == [{"OwnerCookie": []}]
     assert (
@@ -121,6 +121,13 @@ def test_openapi_case_contract():
     )
 
     assert base + "/{case_id}/explanation" in paths
+    assert base + "/{case_id}/matching-assistance" in paths
+    assert (
+        schema["components"]["schemas"]["MatchingAssistancePage"]["properties"][
+            "items"
+        ]["maxItems"]
+        == 25
+    )
 
 
 @pytest.mark.parametrize("key", [[[], []], [None, None], [{}, {}], ["bad", "bad"]])
@@ -173,3 +180,14 @@ def test_serialized_page_guard():
     assert error.value.status == 503
     result = response(Page[CaseRow], dict(items=[row], next_cursor=None, next_url=None))
     assert result.status_code == 200 and len(result.body) < 1024 * 1024
+
+
+def test_matching_assistance_is_authenticated_and_fails_closed_without_database():
+    app = create_app(Settings(_env_file=None, account_local_http=True))
+    path = f"/api/v1/organizations/{uuid4()}/cases/{uuid4()}/matching-assistance"
+    with TestClient(app) as client:
+        assert client.get(path).status_code == 401
+        client.cookies.set("xs_owner_local", "a" * 43)
+        response = client.get(path)
+        assert response.status_code == 503
+        assert response.headers["cache-control"] == "no-store"

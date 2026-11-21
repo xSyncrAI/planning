@@ -22,5 +22,8 @@ class Settings(BaseSettings):
 
     durable_enabled: bool = False
     business_enabled: bool = False
+    matching_enabled: bool = False
+    matching_key_file: str | None = Field(default=None, repr=False)
+    matching_allowed_models: list[str] = []
     database_file: str | None = Field(default=None, repr=False)
     service_secret_file: str | None = Field(default=None, repr=False)

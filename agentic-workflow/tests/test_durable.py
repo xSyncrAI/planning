@@ -85,6 +85,8 @@ class Store:
     def heartbeat(self, worker):
         self.calls.append(("heartbeat", {}))
 
+    matching_heartbeat = heartbeat
+
 
 def job():
     return dict(id=uuid4(), input_payload=snapshot())
@@ -93,7 +95,14 @@ def job():
 @pytest.mark.parametrize(
     "mode", ["deadline", "lost", "shutdown", "oversize", "invalid"]
 )
-def test_supervisor_terminates_blocking_or_invalid_child(mode):
+@pytest.mark.parametrize("assisted", [False, True])
+def test_supervisor_terminates_blocking_or_invalid_child(mode, assisted):
+    selected_job = job()
+    if assisted:
+        from tests.matching.test_broker import request
+
+        selected_job["input_payload"] = request(False).model_dump(mode="json")
+
     async def run():
         store = Store(ownership=mode != "lost")
         code = "import time;time.sleep(10)"
@@ -106,8 +115,10 @@ def test_supervisor_terminates_blocking_or_invalid_child(mode):
             command=[sys.executable, "-I", "-c", code],
             heartbeat_seconds=0.05,
             deadline_seconds=0.3,
+            business_enabled=assisted,
+            matching_enabled=assisted,
         )
-        task = asyncio.create_task(w.execute(job()))
+        task = asyncio.create_task(w.execute(selected_job))
         if mode == "shutdown":
             await asyncio.sleep(0.1)
             w.stopping.set()

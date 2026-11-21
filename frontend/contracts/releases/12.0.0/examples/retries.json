@@ -1,0 +1,91 @@
+[
+  {
+    "name": "intake-replay",
+    "kind": "intake",
+    "same_scope": true,
+    "same_key": true,
+    "same_payload": true,
+    "expected": "replay"
+  },
+  {
+    "name": "intake-changed-payload",
+    "kind": "intake",
+    "same_scope": true,
+    "same_key": true,
+    "same_payload": false,
+    "expected": "idempotency_conflict"
+  },
+  {
+    "name": "identical-bytes-new-key",
+    "kind": "intake",
+    "same_scope": true,
+    "same_key": false,
+    "same_payload": true,
+    "expected": "new_occurrence"
+  },
+  {
+    "name": "distinct-scope",
+    "kind": "intake",
+    "same_scope": false,
+    "same_key": true,
+    "same_payload": true,
+    "expected": "new_occurrence"
+  },
+  {
+    "name": "decision-replay-after-own-version-increment",
+    "kind": "decision",
+    "authorized": true,
+    "same_key": true,
+    "same_payload": true,
+    "expected_version_matches": false,
+    "expected": "replay"
+  },
+  {
+    "name": "decision-correction-race",
+    "kind": "decision",
+    "authorized": true,
+    "same_key": false,
+    "same_payload": true,
+    "expected_version_matches": false,
+    "expected": "version_conflict"
+  },
+  {
+    "name": "decision-key-conflict",
+    "kind": "decision",
+    "authorized": true,
+    "same_key": true,
+    "same_payload": false,
+    "expected_version_matches": false,
+    "expected": "idempotency_conflict"
+  },
+  {
+    "name": "revoked-replay",
+    "kind": "decision",
+    "authorized": false,
+    "same_key": true,
+    "same_payload": true,
+    "expected_version_matches": true,
+    "expected": "forbidden"
+  },
+  {
+    "name": "workflow-retry",
+    "kind": "workflow",
+    "same_request_id": true,
+    "same_payload": true,
+    "expected": "replay"
+  },
+  {
+    "name": "workflow-changed-payload",
+    "kind": "workflow",
+    "same_request_id": true,
+    "same_payload": false,
+    "expected": "idempotency_conflict"
+  },
+  {
+    "name": "workflow-rerun",
+    "kind": "workflow",
+    "same_request_id": false,
+    "same_payload": true,
+    "expected": "new_request"
+  }
+]

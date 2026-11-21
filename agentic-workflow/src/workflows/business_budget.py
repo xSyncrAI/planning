@@ -40,6 +40,8 @@ class Budget:
         self.jitter = jitter
         self.deadline = clock() + 180
         self.attempts: list[Attempt] = []
+        self.live_attempts = 0
+        self.provider_limit = 6
         self.operations = set()
         self.counts = Counter()
 
@@ -58,6 +60,13 @@ class Budget:
         self.remaining(stage)
         return result
 
+    def reserve_live_attempt(self):
+        """Count v3 calls without relabeling legacy credential-free ledgers."""
+        self.remaining("match")
+        if len(self.attempts) + self.live_attempts >= self.provider_limit:
+            raise ProcessingFailure("provider_budget_exhausted", "match")
+        self.live_attempts += 1
+
     async def call(self, stage: str, operation: Callable[[float], Awaitable], validate):
         self.remaining(stage)
         if stage in self.operations:
@@ -65,7 +74,7 @@ class Budget:
         self.operations.add(stage)
         for number in (1, 2):
             timeout = min(30.0, self.remaining(stage))
-            if len(self.attempts) >= 6:
+            if len(self.attempts) + self.live_attempts >= self.provider_limit:
                 raise ProcessingFailure("provider_budget_exhausted", stage)
             self.counts[stage] += 1
             index = len(self.attempts)

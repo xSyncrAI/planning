@@ -91,6 +91,10 @@ def submit(c, p, batch, case, key, command, settings):
         snapshot_bytes=settings.analysis_max_snapshot_bytes,
         request_bytes=settings.analysis_max_request_bytes,
     )
+    matching = settings.matching_configuration
+    if matching.mode == "openai":
+        caps["matching"] = matching.model_dump(mode="json")
+        caps["cases"] = min(caps["cases"], matching.limits.registry_cases)
     c.exec_driver_sql("SET LOCAL lock_timeout='5s'")
     c.exec_driver_sql("SET LOCAL statement_timeout='10s'")
     return checked(
@@ -131,7 +135,7 @@ def requests(request, c, p, batch, submission):
     sql = "SELECT r.id,r.case_id,r.batch_id,r.case_revision_id,r.snapshot_analysis_id,r.expected_case_version::text,r.schema_version,r.business_pack_id,r.pack_version,r.created_at FROM app.analysis_requests r JOIN app.analysis_submission_requests m ON m.organization_id=r.organization_id AND m.request_id=r.id WHERE m.organization_id=:org AND m.submission_id=:submission"
     sql = sql.replace(
         "r.created_at FROM",
-        "r.created_at,r.input_payload->>'snapshot_id' AS snapshot_id,r.input_payload->>'input_revision' AS input_revision,r.input_payload->>'context_generation' AS context_generation,r.input_payload->'configuration' AS configuration FROM",
+        "r.created_at,r.input_payload->>'snapshot_id' AS snapshot_id,r.input_payload->>'input_revision' AS input_revision,r.input_payload->>'context_generation' AS context_generation,(r.input_payload->'configuration')-'matching' AS configuration,r.input_payload->'configuration'->'matching'->>'mode' AS matching_mode,r.input_payload->'configuration'->'matching'->>'model' AS matching_model FROM",
     )
     if after:
         if len(after) != 1:
@@ -157,7 +161,7 @@ def request_metadata(c, p, batch, submission, identity):
     row = (
         c.execute(
             text(
-                "SELECT r.id,r.case_id,r.batch_id,r.case_revision_id,r.snapshot_analysis_id,r.expected_case_version::text,r.schema_version,r.business_pack_id,r.pack_version,r.created_at,r.input_payload->>'snapshot_id' AS snapshot_id,r.input_payload->>'input_revision' AS input_revision,r.input_payload->>'context_generation' AS context_generation,r.input_payload->'configuration' AS configuration FROM app.analysis_requests r JOIN app.analysis_submission_requests m ON m.organization_id=r.organization_id AND m.request_id=r.id WHERE m.organization_id=:org AND m.submission_id=:submission AND r.id=:id"
+                "SELECT r.id,r.case_id,r.batch_id,r.case_revision_id,r.snapshot_analysis_id,r.expected_case_version::text,r.schema_version,r.business_pack_id,r.pack_version,r.created_at,r.input_payload->>'snapshot_id' AS snapshot_id,r.input_payload->>'input_revision' AS input_revision,r.input_payload->>'context_generation' AS context_generation,(r.input_payload->'configuration')-'matching' AS configuration,r.input_payload->'configuration'->'matching'->>'mode' AS matching_mode,r.input_payload->'configuration'->'matching'->>'model' AS matching_model FROM app.analysis_requests r JOIN app.analysis_submission_requests m ON m.organization_id=r.organization_id AND m.request_id=r.id WHERE m.organization_id=:org AND m.submission_id=:submission AND r.id=:id"
             ),
             dict(org=p.organization_id, submission=submission, id=identity),
         )

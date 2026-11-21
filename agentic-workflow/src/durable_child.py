@@ -1,9 +1,11 @@
 """Credential-free bounded subprocess protocol. No queue/database imports."""
 
+import asyncio
 import sys
 
 from src.contracts.business_transport import MAX_INPUT as BUSINESS_MAX_INPUT
 from src.contracts.business_v2 import BusinessChildSuccessV2, BusinessSubmissionV2
+from src.contracts.business_v3 import BusinessSubmissionV3
 from src.contracts.durable import (
     MAX_INPUT,
     ChildFailure,
@@ -18,11 +20,51 @@ from src.workflows.business_pipeline import BusinessPipeline
 
 def main(runner=None):
     try:
-        raw = sys.stdin.buffer.read(BUSINESS_MAX_INPUT + 1)
+        raw = sys.stdin.buffer.readline(BUSINESS_MAX_INPUT + 1)
         if len(raw) > BUSINESS_MAX_INPUT:
             raise ValueError
         import json
 
+        try:
+            live = json.loads(raw).get("transport_version") == "durable-business-v3"
+        except json.JSONDecodeError:
+            live = False
+        if not live:
+            # Legacy one-shot callers close stdin and may send pretty JSON.
+            raw += sys.stdin.buffer.read(BUSINESS_MAX_INPUT + 1 - len(raw))
+            if len(raw) > BUSINESS_MAX_INPUT:
+                raise ValueError
+        if live:
+            from src.matching_proxy import MatchingProxy
+
+            request = BusinessSubmissionV3.model_validate_json(raw)
+            if runner is not None:
+                result = runner(request)
+            else:
+                from src.durable_isolation import isolate
+                from src.matching_session import nonparticipating  # noqa: F401
+                from src.workflows.matching_tools import EvidenceTools  # noqa: F401
+
+                pipeline = BusinessPipeline(investigator=MatchingProxy())
+
+                async def isolated():
+                    # Event-loop/socketpair and default executor are established
+                    # before TSYNC forbids new files and network capabilities.
+                    await asyncio.to_thread(lambda: None)
+                    try:
+                        isolate()
+                    except RuntimeError as exc:
+                        raise ProcessingFailure(str(exc), "match") from None
+                    return await pipeline.run(request)
+
+                result = asyncio.run(isolated())
+            print(
+                json.dumps(
+                    dict(kind="completed", result=result.model_dump(mode="json"))
+                ),
+                flush=True,
+            )
+            return 0
         if json.loads(raw).get("transport_version") == "durable-business-v2":
             request = BusinessSubmissionV2.model_validate_json(raw)
             result = (runner or BusinessPipeline())(request)

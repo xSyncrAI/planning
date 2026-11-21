@@ -1,0 +1,871 @@
+{
+  "mode": "offline-sdk-mock",
+  "model": "offline-test-model",
+  "calls": [
+    {
+      "ordinal": 1,
+      "outcome": "completed",
+      "input_tokens": 200,
+      "reserved_usd": "0.01024",
+      "output_tokens": 100,
+      "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"list-1\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":100}",
+      "returned_model": "offline-test-model",
+      "requested_model": "offline-test-model"
+    },
+    {
+      "ordinal": 2,
+      "outcome": "completed",
+      "input_tokens": 200,
+      "reserved_usd": "0.01024",
+      "output_tokens": 100,
+      "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"inspect-1\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":100}",
+      "returned_model": "offline-test-model",
+      "requested_model": "offline-test-model"
+    },
+    {
+      "ordinal": 3,
+      "outcome": "completed",
+      "input_tokens": 200,
+      "reserved_usd": "0.01024",
+      "output_tokens": 100,
+      "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"content\":[{\"text\":\"{\\\"decisions\\\":[{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"po\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"},{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source\\\":\\\"records.29dac856-4b36-4b3a-91e1-98e8cf1fc04b\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"},{\\\"citation_ids\\\":[\\\"dc878d78a56df87304f2e510c0b8531067832c4c4747a4b99ecb5416c7135dd6\\\",\\\"565e1452de21a1140ed2beb4aade213bcc1bcc7cf129822701ea3abe5666a086\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_supplier_alias\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":\\\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"}]}\",\"type\":\"output_text\"}],\"role\":\"assistant\",\"type\":\"message\"}],\"output_tokens\":100}",
+      "returned_model": "offline-test-model",
+      "requested_model": "offline-test-model"
+    },
+    {
+      "ordinal": 1,
+      "outcome": "completed",
+      "input_tokens": 200,
+      "reserved_usd": "0.01024",
+      "output_tokens": 100,
+      "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"list-1\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":100}",
+      "returned_model": "offline-test-model",
+      "requested_model": "offline-test-model"
+    },
+    {
+      "ordinal": 2,
+      "outcome": "completed",
+      "input_tokens": 200,
+      "reserved_usd": "0.01024",
+      "output_tokens": 100,
+      "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"inspect-1\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":100}",
+      "returned_model": "offline-test-model",
+      "requested_model": "offline-test-model"
+    },
+    {
+      "ordinal": 3,
+      "outcome": "completed",
+      "input_tokens": 200,
+      "reserved_usd": "0.01024",
+      "output_tokens": 100,
+      "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"content\":[{\"text\":\"{\\\"decisions\\\":[{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"po\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"},{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source\\\":\\\"records.39f20316-8624-47a2-9c21-b56771876abe\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"},{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"}]}\",\"type\":\"output_text\"}],\"role\":\"assistant\",\"type\":\"message\"}],\"output_tokens\":100}",
+      "returned_model": "offline-test-model",
+      "requested_model": "offline-test-model"
+    },
+    {
+      "ordinal": 1,
+      "outcome": "server",
+      "input_tokens": null,
+      "reserved_usd": "0.01024",
+      "output_tokens": null,
+      "response_json": null,
+      "returned_model": null,
+      "requested_model": "offline-test-model"
+    },
+    {
+      "ordinal": 2,
+      "outcome": "server",
+      "input_tokens": null,
+      "reserved_usd": "0.01024",
+      "output_tokens": null,
+      "response_json": null,
+      "returned_model": null,
+      "requested_model": "offline-test-model"
+    }
+  ],
+  "investigations": [
+    [
+      {
+        "calls": [],
+        "state": "not_needed",
+        "tools": [],
+        "case_id": "8c63c454-2c6a-4949-883e-94269a8c6bfd",
+        "batch_id": "965b71cc-6f8d-4b26-8fb2-39bacf4b1821",
+        "provider": null,
+        "decisions": [],
+        "snapshot_id": "6d8fe160-08a1-43a6-8fbe-c2e784b93520",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "10ad1dd6-af52-4567-8916-b134429d72a7",
+        "investigation_id": "2fbc63c3-32ce-56c5-95f5-0dcfd019b660",
+        "view_fingerprint": "9b68e5a8d2c760c42740f156abb4585fdef84fc60840f65b3e5b2f27776a3292",
+        "context_fingerprint": "bce3cc0161b77d14fcb451d77d0cb6211b3f2d9cb22be2ff9f888b44b10c6704",
+        "configuration_fingerprint": "4fd80fd026b41e191a5858b560f06b96fccee95edf3fa392c2e534015781d013"
+      },
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"list-1\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"inspect-1\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          },
+          {
+            "ordinal": 3,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"content\":[{\"text\":\"{\\\"decisions\\\":[{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"po\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"},{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source\\\":\\\"records.39f20316-8624-47a2-9c21-b56771876abe\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"},{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"}]}\",\"type\":\"output_text\"}],\"role\":\"assistant\",\"type\":\"message\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          }
+        ],
+        "state": "abstained",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "list-1",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\"]}",
+            "result_fingerprint": "19e6783dabb6889105a232056d96f40198053831f07575a0992c2cff9f4ceb73"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "inspect-1",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": "ae788ab5-26ef-4f27-9bb2-9a12fc0f101e"
+            },
+            "result_json": "{\"candidate_id\":\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\",\"evidence\":{\"27ba5625d4cc317ad03a46189e0ee13020f00437bbd169c89da4c822d7b4e882\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"remit_to_address\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"12 Test Way\"},\"4c5ecafc37165fcb14083c15ce566413a8ca6a3a9098f61fe4b049b1ae031049\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"SUP-1\"},\"565e1452de21a1140ed2beb4aade213bcc1bcc7cf129822701ea3abe5666a086\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"supplier_name\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"Synthetic Supply\"},\"6db1bdb690c19bae022086c190510b4323f8ab734f6aead4d2d29733062a4e88\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"email_domain\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"\"}},\"values\":{\"email_domain\":null,\"remit_to_address\":\"12 Test Way\",\"supplier_id\":\"SUP-1\",\"supplier_name\":\"Synthetic Supply\"}}",
+            "result_fingerprint": "f8ac6da5ac53bd41383d55e0509db868a2b419c9e01e782cc43603904e28422f"
+          }
+        ],
+        "case_id": "b1851f5b-45c5-4001-a7b1-22bf39bc61d4",
+        "batch_id": "965b71cc-6f8d-4b26-8fb2-39bacf4b1821",
+        "provider": "openai",
+        "decisions": [
+          {
+            "source": "invoice",
+            "evidence": [],
+            "relation": "po",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          },
+          {
+            "source": "records.39f20316-8624-47a2-9c21-b56771876abe",
+            "evidence": [],
+            "relation": "po_line",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          },
+          {
+            "source": "invoice",
+            "evidence": [],
+            "relation": "supplier",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          }
+        ],
+        "snapshot_id": "6d8fe160-08a1-43a6-8fbe-c2e784b93520",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "10ad1dd6-af52-4567-8916-b134429d72a7",
+        "investigation_id": "d15efbb7-64a6-4064-91b4-0ab9c2600c5a",
+        "view_fingerprint": "36cfbaf1f153bcd7f97758935c33aab80f34681cdfb8af7635bcf46a5ddb29b9",
+        "context_fingerprint": "bce3cc0161b77d14fcb451d77d0cb6211b3f2d9cb22be2ff9f888b44b10c6704",
+        "configuration_fingerprint": "4fd80fd026b41e191a5858b560f06b96fccee95edf3fa392c2e534015781d013"
+      },
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"list-1\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"inspect-1\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          },
+          {
+            "ordinal": 3,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"content\":[{\"text\":\"{\\\"decisions\\\":[{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"po\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"},{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source\\\":\\\"records.29dac856-4b36-4b3a-91e1-98e8cf1fc04b\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"},{\\\"citation_ids\\\":[\\\"dc878d78a56df87304f2e510c0b8531067832c4c4747a4b99ecb5416c7135dd6\\\",\\\"565e1452de21a1140ed2beb4aade213bcc1bcc7cf129822701ea3abe5666a086\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_supplier_alias\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":\\\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"}]}\",\"type\":\"output_text\"}],\"role\":\"assistant\",\"type\":\"message\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          }
+        ],
+        "state": "suggested",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "list-1",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\"]}",
+            "result_fingerprint": "19e6783dabb6889105a232056d96f40198053831f07575a0992c2cff9f4ceb73"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "inspect-1",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": "ae788ab5-26ef-4f27-9bb2-9a12fc0f101e"
+            },
+            "result_json": "{\"candidate_id\":\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\",\"evidence\":{\"27ba5625d4cc317ad03a46189e0ee13020f00437bbd169c89da4c822d7b4e882\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"remit_to_address\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"12 Test Way\"},\"4c5ecafc37165fcb14083c15ce566413a8ca6a3a9098f61fe4b049b1ae031049\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"SUP-1\"},\"565e1452de21a1140ed2beb4aade213bcc1bcc7cf129822701ea3abe5666a086\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"supplier_name\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"Synthetic Supply\"},\"6db1bdb690c19bae022086c190510b4323f8ab734f6aead4d2d29733062a4e88\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"email_domain\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"\"}},\"values\":{\"email_domain\":null,\"remit_to_address\":\"12 Test Way\",\"supplier_id\":\"SUP-1\",\"supplier_name\":\"Synthetic Supply\"}}",
+            "result_fingerprint": "f8ac6da5ac53bd41383d55e0509db868a2b419c9e01e782cc43603904e28422f"
+          }
+        ],
+        "case_id": "edf178c5-07c5-4176-aa6b-2ca3dc88146d",
+        "batch_id": "965b71cc-6f8d-4b26-8fb2-39bacf4b1821",
+        "provider": "openai",
+        "decisions": [
+          {
+            "source": "invoice",
+            "evidence": [],
+            "relation": "po",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          },
+          {
+            "source": "records.29dac856-4b36-4b3a-91e1-98e8cf1fc04b",
+            "evidence": [],
+            "relation": "po_line",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          },
+          {
+            "source": "invoice",
+            "evidence": [
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "supplier_name",
+                  "record": 2
+                },
+                "text_raw": "Synthetic Supply",
+                "document_id": "4c22340a-8c28-43ef-b665-d643ce65fcf3",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "e81c28e3-5615-4809-8add-a61ffccd9412",
+                "source_record_id": "29dac856-4b36-4b3a-91e1-98e8cf1fc04b"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "supplier_name",
+                  "record": 2
+                },
+                "text_raw": "Synthetic Supply",
+                "document_id": "c3e22b1d-6d97-4342-8622-616d7b4270cf",
+                "content_hash": "ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4",
+                "occurrence_id": "e81c28e3-5615-4809-8add-a61ffccd9412",
+                "source_record_id": "93ba8736-d8c6-4574-962f-a11da032bfa1"
+              }
+            ],
+            "relation": "supplier",
+            "target_id": "ae788ab5-26ef-4f27-9bb2-9a12fc0f101e",
+            "hypothesis": "possible_supplier_alias",
+            "disposition": "suggestion",
+            "uncertainty": "unconfirmed"
+          }
+        ],
+        "snapshot_id": "6d8fe160-08a1-43a6-8fbe-c2e784b93520",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "10ad1dd6-af52-4567-8916-b134429d72a7",
+        "investigation_id": "1767f8a1-9c0a-4fd3-b6d4-a17a1aa7259a",
+        "view_fingerprint": "4fd7b6b2ef3d2be316b4efc939e5fb2602e967b3ffaed467573cc19dbb9daea5",
+        "context_fingerprint": "bce3cc0161b77d14fcb451d77d0cb6211b3f2d9cb22be2ff9f888b44b10c6704",
+        "configuration_fingerprint": "4fd80fd026b41e191a5858b560f06b96fccee95edf3fa392c2e534015781d013"
+      }
+    ],
+    [
+      {
+        "calls": [],
+        "state": "not_needed",
+        "tools": [],
+        "case_id": "8c63c454-2c6a-4949-883e-94269a8c6bfd",
+        "batch_id": "965b71cc-6f8d-4b26-8fb2-39bacf4b1821",
+        "provider": null,
+        "decisions": [],
+        "snapshot_id": "6d8fe160-08a1-43a6-8fbe-c2e784b93520",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "10ad1dd6-af52-4567-8916-b134429d72a7",
+        "investigation_id": "2fbc63c3-32ce-56c5-95f5-0dcfd019b660",
+        "view_fingerprint": "9b68e5a8d2c760c42740f156abb4585fdef84fc60840f65b3e5b2f27776a3292",
+        "context_fingerprint": "bce3cc0161b77d14fcb451d77d0cb6211b3f2d9cb22be2ff9f888b44b10c6704",
+        "configuration_fingerprint": "4fd80fd026b41e191a5858b560f06b96fccee95edf3fa392c2e534015781d013"
+      },
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"list-1\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"inspect-1\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          },
+          {
+            "ordinal": 3,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"content\":[{\"text\":\"{\\\"decisions\\\":[{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"po\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"},{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source\\\":\\\"records.39f20316-8624-47a2-9c21-b56771876abe\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"},{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"}]}\",\"type\":\"output_text\"}],\"role\":\"assistant\",\"type\":\"message\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          }
+        ],
+        "state": "abstained",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "list-1",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\"]}",
+            "result_fingerprint": "19e6783dabb6889105a232056d96f40198053831f07575a0992c2cff9f4ceb73"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "inspect-1",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": "ae788ab5-26ef-4f27-9bb2-9a12fc0f101e"
+            },
+            "result_json": "{\"candidate_id\":\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\",\"evidence\":{\"27ba5625d4cc317ad03a46189e0ee13020f00437bbd169c89da4c822d7b4e882\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"remit_to_address\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"12 Test Way\"},\"4c5ecafc37165fcb14083c15ce566413a8ca6a3a9098f61fe4b049b1ae031049\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"SUP-1\"},\"565e1452de21a1140ed2beb4aade213bcc1bcc7cf129822701ea3abe5666a086\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"supplier_name\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"Synthetic Supply\"},\"6db1bdb690c19bae022086c190510b4323f8ab734f6aead4d2d29733062a4e88\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"email_domain\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"\"}},\"values\":{\"email_domain\":null,\"remit_to_address\":\"12 Test Way\",\"supplier_id\":\"SUP-1\",\"supplier_name\":\"Synthetic Supply\"}}",
+            "result_fingerprint": "f8ac6da5ac53bd41383d55e0509db868a2b419c9e01e782cc43603904e28422f"
+          }
+        ],
+        "case_id": "b1851f5b-45c5-4001-a7b1-22bf39bc61d4",
+        "batch_id": "965b71cc-6f8d-4b26-8fb2-39bacf4b1821",
+        "provider": "openai",
+        "decisions": [
+          {
+            "source": "invoice",
+            "evidence": [],
+            "relation": "po",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          },
+          {
+            "source": "records.39f20316-8624-47a2-9c21-b56771876abe",
+            "evidence": [],
+            "relation": "po_line",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          },
+          {
+            "source": "invoice",
+            "evidence": [],
+            "relation": "supplier",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          }
+        ],
+        "snapshot_id": "6d8fe160-08a1-43a6-8fbe-c2e784b93520",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "10ad1dd6-af52-4567-8916-b134429d72a7",
+        "investigation_id": "d15efbb7-64a6-4064-91b4-0ab9c2600c5a",
+        "view_fingerprint": "36cfbaf1f153bcd7f97758935c33aab80f34681cdfb8af7635bcf46a5ddb29b9",
+        "context_fingerprint": "bce3cc0161b77d14fcb451d77d0cb6211b3f2d9cb22be2ff9f888b44b10c6704",
+        "configuration_fingerprint": "4fd80fd026b41e191a5858b560f06b96fccee95edf3fa392c2e534015781d013"
+      },
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"list-1\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"inspect-1\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          },
+          {
+            "ordinal": 3,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"content\":[{\"text\":\"{\\\"decisions\\\":[{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"po\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"},{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source\\\":\\\"records.29dac856-4b36-4b3a-91e1-98e8cf1fc04b\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"},{\\\"citation_ids\\\":[\\\"dc878d78a56df87304f2e510c0b8531067832c4c4747a4b99ecb5416c7135dd6\\\",\\\"565e1452de21a1140ed2beb4aade213bcc1bcc7cf129822701ea3abe5666a086\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_supplier_alias\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":\\\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"}]}\",\"type\":\"output_text\"}],\"role\":\"assistant\",\"type\":\"message\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          }
+        ],
+        "state": "suggested",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "list-1",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\"]}",
+            "result_fingerprint": "19e6783dabb6889105a232056d96f40198053831f07575a0992c2cff9f4ceb73"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "inspect-1",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": "ae788ab5-26ef-4f27-9bb2-9a12fc0f101e"
+            },
+            "result_json": "{\"candidate_id\":\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\",\"evidence\":{\"27ba5625d4cc317ad03a46189e0ee13020f00437bbd169c89da4c822d7b4e882\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"remit_to_address\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"12 Test Way\"},\"4c5ecafc37165fcb14083c15ce566413a8ca6a3a9098f61fe4b049b1ae031049\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"SUP-1\"},\"565e1452de21a1140ed2beb4aade213bcc1bcc7cf129822701ea3abe5666a086\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"supplier_name\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"Synthetic Supply\"},\"6db1bdb690c19bae022086c190510b4323f8ab734f6aead4d2d29733062a4e88\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"email_domain\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"\"}},\"values\":{\"email_domain\":null,\"remit_to_address\":\"12 Test Way\",\"supplier_id\":\"SUP-1\",\"supplier_name\":\"Synthetic Supply\"}}",
+            "result_fingerprint": "f8ac6da5ac53bd41383d55e0509db868a2b419c9e01e782cc43603904e28422f"
+          }
+        ],
+        "case_id": "edf178c5-07c5-4176-aa6b-2ca3dc88146d",
+        "batch_id": "965b71cc-6f8d-4b26-8fb2-39bacf4b1821",
+        "provider": "openai",
+        "decisions": [
+          {
+            "source": "invoice",
+            "evidence": [],
+            "relation": "po",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          },
+          {
+            "source": "records.29dac856-4b36-4b3a-91e1-98e8cf1fc04b",
+            "evidence": [],
+            "relation": "po_line",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          },
+          {
+            "source": "invoice",
+            "evidence": [
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "supplier_name",
+                  "record": 2
+                },
+                "text_raw": "Synthetic Supply",
+                "document_id": "4c22340a-8c28-43ef-b665-d643ce65fcf3",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "e81c28e3-5615-4809-8add-a61ffccd9412",
+                "source_record_id": "29dac856-4b36-4b3a-91e1-98e8cf1fc04b"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "supplier_name",
+                  "record": 2
+                },
+                "text_raw": "Synthetic Supply",
+                "document_id": "c3e22b1d-6d97-4342-8622-616d7b4270cf",
+                "content_hash": "ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4",
+                "occurrence_id": "e81c28e3-5615-4809-8add-a61ffccd9412",
+                "source_record_id": "93ba8736-d8c6-4574-962f-a11da032bfa1"
+              }
+            ],
+            "relation": "supplier",
+            "target_id": "ae788ab5-26ef-4f27-9bb2-9a12fc0f101e",
+            "hypothesis": "possible_supplier_alias",
+            "disposition": "suggestion",
+            "uncertainty": "unconfirmed"
+          }
+        ],
+        "snapshot_id": "6d8fe160-08a1-43a6-8fbe-c2e784b93520",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "10ad1dd6-af52-4567-8916-b134429d72a7",
+        "investigation_id": "1767f8a1-9c0a-4fd3-b6d4-a17a1aa7259a",
+        "view_fingerprint": "4fd7b6b2ef3d2be316b4efc939e5fb2602e967b3ffaed467573cc19dbb9daea5",
+        "context_fingerprint": "bce3cc0161b77d14fcb451d77d0cb6211b3f2d9cb22be2ff9f888b44b10c6704",
+        "configuration_fingerprint": "4fd80fd026b41e191a5858b560f06b96fccee95edf3fa392c2e534015781d013"
+      }
+    ],
+    [
+      {
+        "calls": [],
+        "state": "not_needed",
+        "tools": [],
+        "case_id": "8c63c454-2c6a-4949-883e-94269a8c6bfd",
+        "batch_id": "965b71cc-6f8d-4b26-8fb2-39bacf4b1821",
+        "provider": null,
+        "decisions": [],
+        "snapshot_id": "6d8fe160-08a1-43a6-8fbe-c2e784b93520",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "10ad1dd6-af52-4567-8916-b134429d72a7",
+        "investigation_id": "2fbc63c3-32ce-56c5-95f5-0dcfd019b660",
+        "view_fingerprint": "9b68e5a8d2c760c42740f156abb4585fdef84fc60840f65b3e5b2f27776a3292",
+        "context_fingerprint": "bce3cc0161b77d14fcb451d77d0cb6211b3f2d9cb22be2ff9f888b44b10c6704",
+        "configuration_fingerprint": "4fd80fd026b41e191a5858b560f06b96fccee95edf3fa392c2e534015781d013"
+      },
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"list-1\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"inspect-1\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          },
+          {
+            "ordinal": 3,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"content\":[{\"text\":\"{\\\"decisions\\\":[{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"po\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"},{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source\\\":\\\"records.39f20316-8624-47a2-9c21-b56771876abe\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"},{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"}]}\",\"type\":\"output_text\"}],\"role\":\"assistant\",\"type\":\"message\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          }
+        ],
+        "state": "abstained",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "list-1",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\"]}",
+            "result_fingerprint": "19e6783dabb6889105a232056d96f40198053831f07575a0992c2cff9f4ceb73"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "inspect-1",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": "ae788ab5-26ef-4f27-9bb2-9a12fc0f101e"
+            },
+            "result_json": "{\"candidate_id\":\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\",\"evidence\":{\"27ba5625d4cc317ad03a46189e0ee13020f00437bbd169c89da4c822d7b4e882\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"remit_to_address\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"12 Test Way\"},\"4c5ecafc37165fcb14083c15ce566413a8ca6a3a9098f61fe4b049b1ae031049\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"SUP-1\"},\"565e1452de21a1140ed2beb4aade213bcc1bcc7cf129822701ea3abe5666a086\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"supplier_name\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"Synthetic Supply\"},\"6db1bdb690c19bae022086c190510b4323f8ab734f6aead4d2d29733062a4e88\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"email_domain\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"\"}},\"values\":{\"email_domain\":null,\"remit_to_address\":\"12 Test Way\",\"supplier_id\":\"SUP-1\",\"supplier_name\":\"Synthetic Supply\"}}",
+            "result_fingerprint": "f8ac6da5ac53bd41383d55e0509db868a2b419c9e01e782cc43603904e28422f"
+          }
+        ],
+        "case_id": "b1851f5b-45c5-4001-a7b1-22bf39bc61d4",
+        "batch_id": "965b71cc-6f8d-4b26-8fb2-39bacf4b1821",
+        "provider": "openai",
+        "decisions": [
+          {
+            "source": "invoice",
+            "evidence": [],
+            "relation": "po",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          },
+          {
+            "source": "records.39f20316-8624-47a2-9c21-b56771876abe",
+            "evidence": [],
+            "relation": "po_line",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          },
+          {
+            "source": "invoice",
+            "evidence": [],
+            "relation": "supplier",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          }
+        ],
+        "snapshot_id": "6d8fe160-08a1-43a6-8fbe-c2e784b93520",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "10ad1dd6-af52-4567-8916-b134429d72a7",
+        "investigation_id": "d15efbb7-64a6-4064-91b4-0ab9c2600c5a",
+        "view_fingerprint": "36cfbaf1f153bcd7f97758935c33aab80f34681cdfb8af7635bcf46a5ddb29b9",
+        "context_fingerprint": "bce3cc0161b77d14fcb451d77d0cb6211b3f2d9cb22be2ff9f888b44b10c6704",
+        "configuration_fingerprint": "4fd80fd026b41e191a5858b560f06b96fccee95edf3fa392c2e534015781d013"
+      },
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"arguments\":\"{\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"list-1\",\"name\":\"list_match_candidates\",\"type\":\"function_call\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"arguments\":\"{\\\"candidate_id\\\":\\\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source_id\\\":\\\"invoice\\\"}\",\"call_id\":\"inspect-1\",\"name\":\"inspect_candidate_evidence\",\"type\":\"function_call\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          },
+          {
+            "ordinal": 3,
+            "outcome": "completed",
+            "input_tokens": 200,
+            "reserved_usd": "0.01024",
+            "output_tokens": 100,
+            "response_json": "{\"input_tokens\":200,\"kind\":\"completed\",\"model\":\"offline-test-model\",\"output\":[{\"content\":[{\"text\":\"{\\\"decisions\\\":[{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"po\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"},{\\\"citation_ids\\\":[],\\\"disposition\\\":\\\"abstention\\\",\\\"hypothesis\\\":\\\"insufficient_evidence\\\",\\\"relation\\\":\\\"po_line\\\",\\\"source\\\":\\\"records.29dac856-4b36-4b3a-91e1-98e8cf1fc04b\\\",\\\"target_id\\\":null,\\\"uncertainty\\\":\\\"insufficient_evidence\\\"},{\\\"citation_ids\\\":[\\\"dc878d78a56df87304f2e510c0b8531067832c4c4747a4b99ecb5416c7135dd6\\\",\\\"565e1452de21a1140ed2beb4aade213bcc1bcc7cf129822701ea3abe5666a086\\\"],\\\"disposition\\\":\\\"suggestion\\\",\\\"hypothesis\\\":\\\"possible_supplier_alias\\\",\\\"relation\\\":\\\"supplier\\\",\\\"source\\\":\\\"invoice\\\",\\\"target_id\\\":\\\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\\\",\\\"uncertainty\\\":\\\"unconfirmed\\\"}]}\",\"type\":\"output_text\"}],\"role\":\"assistant\",\"type\":\"message\"}],\"output_tokens\":100}",
+            "returned_model": "offline-test-model",
+            "requested_model": "offline-test-model"
+          }
+        ],
+        "state": "suggested",
+        "tools": [
+          {
+            "name": "list_match_candidates",
+            "call_id": "list-1",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": null
+            },
+            "result_json": "{\"candidate_ids\":[\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\"]}",
+            "result_fingerprint": "19e6783dabb6889105a232056d96f40198053831f07575a0992c2cff9f4ceb73"
+          },
+          {
+            "name": "inspect_candidate_evidence",
+            "call_id": "inspect-1",
+            "arguments": {
+              "relation": "supplier",
+              "source_id": "invoice",
+              "candidate_id": "ae788ab5-26ef-4f27-9bb2-9a12fc0f101e"
+            },
+            "result_json": "{\"candidate_id\":\"ae788ab5-26ef-4f27-9bb2-9a12fc0f101e\",\"evidence\":{\"27ba5625d4cc317ad03a46189e0ee13020f00437bbd169c89da4c822d7b4e882\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"remit_to_address\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"12 Test Way\"},\"4c5ecafc37165fcb14083c15ce566413a8ca6a3a9098f61fe4b049b1ae031049\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"supplier_id\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"SUP-1\"},\"565e1452de21a1140ed2beb4aade213bcc1bcc7cf129822701ea3abe5666a086\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"supplier_name\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"Synthetic Supply\"},\"6db1bdb690c19bae022086c190510b4323f8ab734f6aead4d2d29733062a4e88\":{\"content_hash\":\"ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4\",\"document_id\":\"c3e22b1d-6d97-4342-8622-616d7b4270cf\",\"location\":{\"column\":\"email_domain\",\"kind\":\"csv\",\"record\":2},\"occurrence_id\":\"e81c28e3-5615-4809-8add-a61ffccd9412\",\"source_record_id\":\"93ba8736-d8c6-4574-962f-a11da032bfa1\",\"text_raw\":\"\"}},\"values\":{\"email_domain\":null,\"remit_to_address\":\"12 Test Way\",\"supplier_id\":\"SUP-1\",\"supplier_name\":\"Synthetic Supply\"}}",
+            "result_fingerprint": "f8ac6da5ac53bd41383d55e0509db868a2b419c9e01e782cc43603904e28422f"
+          }
+        ],
+        "case_id": "edf178c5-07c5-4176-aa6b-2ca3dc88146d",
+        "batch_id": "965b71cc-6f8d-4b26-8fb2-39bacf4b1821",
+        "provider": "openai",
+        "decisions": [
+          {
+            "source": "invoice",
+            "evidence": [],
+            "relation": "po",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          },
+          {
+            "source": "records.29dac856-4b36-4b3a-91e1-98e8cf1fc04b",
+            "evidence": [],
+            "relation": "po_line",
+            "target_id": null,
+            "hypothesis": "insufficient_evidence",
+            "disposition": "abstention",
+            "uncertainty": "insufficient_evidence"
+          },
+          {
+            "source": "invoice",
+            "evidence": [
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "supplier_name",
+                  "record": 2
+                },
+                "text_raw": "Synthetic Supply",
+                "document_id": "4c22340a-8c28-43ef-b665-d643ce65fcf3",
+                "content_hash": "20284ca7d31fc532333348e7eb25ca1ca89b7413e489aadae0890e6dd0ae7035",
+                "occurrence_id": "e81c28e3-5615-4809-8add-a61ffccd9412",
+                "source_record_id": "29dac856-4b36-4b3a-91e1-98e8cf1fc04b"
+              },
+              {
+                "location": {
+                  "kind": "csv",
+                  "column": "supplier_name",
+                  "record": 2
+                },
+                "text_raw": "Synthetic Supply",
+                "document_id": "c3e22b1d-6d97-4342-8622-616d7b4270cf",
+                "content_hash": "ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4",
+                "occurrence_id": "e81c28e3-5615-4809-8add-a61ffccd9412",
+                "source_record_id": "93ba8736-d8c6-4574-962f-a11da032bfa1"
+              }
+            ],
+            "relation": "supplier",
+            "target_id": "ae788ab5-26ef-4f27-9bb2-9a12fc0f101e",
+            "hypothesis": "possible_supplier_alias",
+            "disposition": "suggestion",
+            "uncertainty": "unconfirmed"
+          }
+        ],
+        "snapshot_id": "6d8fe160-08a1-43a6-8fbe-c2e784b93520",
+        "failure_code": null,
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "10ad1dd6-af52-4567-8916-b134429d72a7",
+        "investigation_id": "1767f8a1-9c0a-4fd3-b6d4-a17a1aa7259a",
+        "view_fingerprint": "4fd7b6b2ef3d2be316b4efc939e5fb2602e967b3ffaed467573cc19dbb9daea5",
+        "context_fingerprint": "bce3cc0161b77d14fcb451d77d0cb6211b3f2d9cb22be2ff9f888b44b10c6704",
+        "configuration_fingerprint": "4fd80fd026b41e191a5858b560f06b96fccee95edf3fa392c2e534015781d013"
+      }
+    ],
+    [
+      {
+        "calls": [
+          {
+            "ordinal": 1,
+            "outcome": "server",
+            "input_tokens": null,
+            "reserved_usd": "0.01024",
+            "output_tokens": null,
+            "response_json": null,
+            "returned_model": null,
+            "requested_model": "offline-test-model"
+          },
+          {
+            "ordinal": 2,
+            "outcome": "server",
+            "input_tokens": null,
+            "reserved_usd": "0.01024",
+            "output_tokens": null,
+            "response_json": null,
+            "returned_model": null,
+            "requested_model": "offline-test-model"
+          }
+        ],
+        "state": "failed",
+        "tools": [],
+        "case_id": "fab17c95-0b4c-479f-8bdf-7d364226dc38",
+        "batch_id": "65febba2-ca00-467a-ba40-4d43c9fe6966",
+        "provider": "openai",
+        "decisions": [],
+        "snapshot_id": "aeae9d6c-3a3c-4674-9fee-732b9b709c8b",
+        "failure_code": "matching_provider_unavailable",
+        "input_revision": "1",
+        "schema_version": "matching-investigation-v1",
+        "organization_id": "10ad1dd6-af52-4567-8916-b134429d72a7",
+        "investigation_id": "d9af5caf-a1e2-4ef1-9f22-5ac8a2d70601",
+        "view_fingerprint": "c536536543d09bc2654d4ea3abad37a42bc60f8876b88783299715d1549366ca",
+        "context_fingerprint": "60fcb4f48a0eda48dfc1f0e08d5d0955f0f9d21e624a85a5f3698893bd422e83",
+        "configuration_fingerprint": "4fd80fd026b41e191a5858b560f06b96fccee95edf3fa392c2e534015781d013"
+      }
+    ]
+  ],
+  "reservations": [
+    [
+      8,
+      "0.08192",
+      "0.25"
+    ]
+  ]
+}
