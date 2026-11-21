@@ -212,3 +212,24 @@ Run `backend/.venv/bin/python -m scripts.verify_business_workspace` from the roo
 under Node 24 for harness-owned real scanner/normalizer/Linux worker/sync/browser
 acceptance. It accepts no retained target, uses no result peer and removes only
 its own resources. Screenshots are in `tasks/evidence/xSyncrAI-050/`.
+
+## Readable case review — 058 preparatory slice
+
+Case inspection groups attention checks before collapsed passes and uses readable
+English check/comparison labels. Original accepted sentences remain under Technical
+details; page counts apply only to loaded checks. Exact decimals and unknown values
+are preserved. Duplicate links identify possible candidates; shared PO-line quantity
+shortfalls must not be counted once per participating case.
+
+Current invoice lines and explicitly requested case-level source citations use the
+existing guarded APIs. Citation cards show source row/column/page locations and can
+read an exact quoted value. Long values are labeled excerpts, with the guarded original
+content link available. These are case-level references, not invented per-check joins.
+Revision drift or denied reads discard loaded source material; session scope is retained.
+Historical comparisons do not borrow the current invoice's currency.
+
+This is a read-only portion of 058, not the full decision workspace. Corrections,
+review decisions, reruns/history and document highlighting remain later work.
+See the [task record](../tasks/xSyncrAI-058.md) and
+[design](../openspec/changes/improve-read-only-case-review/design.md). No Mac demo
+update or browser visual acceptance is implied by local frontend checks.

@@ -171,7 +171,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-055 | Build client-request management and inbox pages | React UI pages | Phase 1 | Story | P1 | — | Core | To Do |
 | xSyncrAI-056 | Build the restricted client upload pages | React UI pages | Phase 1 | Story | P1 | — | Core | To Do |
 | xSyncrAI-057 | Build the exception queue page | React UI pages | Phase 2 | Story | P0 | Top #6 | Core | In Review |
-| xSyncrAI-058 | Build the case review workspace | React UI pages | Phase 2 | Story | P0 | — | Core | To Do |
+| xSyncrAI-058 | Build the case review workspace | React UI pages | Phase 2 | Story | P0 | — | Core | In Progress |
 | xSyncrAI-059 | Build the evaluation page | React UI pages | Phase 2 | Story | P1 | — | Core | To Do |
 | xSyncrAI-060 | Automate the three-service connectivity smoke test | Integration and release verification | Phase 1 | Task | P0 | Top #9 | Core | Done |
 | xSyncrAI-061 | Test account-to-client-intake end to end | Integration and release verification | Phase 1 | Task | P1 | — | Core | To Do |
@@ -788,13 +788,13 @@ Story · Phase 2 · Core · P0 · In Review
 
 ### xSyncrAI-058 — Build the case review workspace
 
-Story · Phase 2 · Core · P0 · To Do
+Story · Phase 2 · Core · P0 · In Progress
 
 **Acceptance:** Linked evidence, citations, comparisons, corrections, reruns, scoped decisions, rationale, and audit history connect to APIs with stale-data handling.
 
 **Depends on:** xSyncrAI-025, xSyncrAI-037, xSyncrAI-040, xSyncrAI-041, xSyncrAI-049, xSyncrAI-057
 
-**Owner:** Unassigned. **Estimate:** Unestimated.
+**Owner:** Hao Huynh. **Estimate:** Unestimated.
 
 ### xSyncrAI-059 — Build the evaluation page
 

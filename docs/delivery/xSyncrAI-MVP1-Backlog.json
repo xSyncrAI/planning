@@ -1041,8 +1041,8 @@
       "type": "Story",
       "scope": "Core",
       "priority": "P0",
-      "status": "To Do",
-      "assignee": "Unassigned",
+      "status": "In Progress",
+      "assignee": "Hao Huynh",
       "estimate": "Unestimated",
       "depends_on": [
         "xSyncrAI-025",

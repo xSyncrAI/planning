@@ -85,6 +85,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-052](xSyncrAI-052.md) | [Build account and organization onboarding pages](../openspec/changes/archive/2026-11-05-build-owner-account-pages/proposal.md) | Done | Unassigned |
 | [xSyncrAI-054](xSyncrAI-054.md) | Build batches and evidence-library pages | Done | Unassigned |
 | [xSyncrAI-057](xSyncrAI-057.md) | Build the exception queue page | In Review | Unassigned |
+| [xSyncrAI-058](xSyncrAI-058.md) | Build the case review workspace (read-only preparatory slice) | In Progress | Hao Huynh |
 | [xSyncrAI-060](xSyncrAI-060.md) | Automate the three-service connectivity smoke test | Done | Unassigned |
 | [xSyncrAI-069](xSyncrAI-069.md) | Automate first-prototype acceptance verification | To Do | Unassigned |
 | [xSyncrAI-070](xSyncrAI-070.md) | Add an optional Anthropic extraction provider | In Review | Hao Huynh |
