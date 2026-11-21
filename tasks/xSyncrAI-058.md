@@ -4,11 +4,11 @@
 | --- | --- |
 | Status | In Progress |
 | Owner | Hao Huynh |
-| Scope delivered for review | Read-only presentation, current invoice lines and case-level citations |
+| Scope delivered for review | Read-only checks/sources plus activity and correction-history follow-up |
 | Full-story dependencies | 025, 037, 040, 041, 049, 057; existing statuses are unchanged |
 | OpenSpec change | [improve-read-only-case-review](../openspec/changes/improve-read-only-case-review/proposal.md) |
 
-## Current review status
+## Previous read-only slice — merged in PR #14
 
 Independent review of `89651931a81c4f9d4ad1d0ef6c020cd5013f226c` closes the
 pagination fix with no regression or blocking defect. The read-only slice is ready
@@ -129,3 +129,58 @@ fixed. The inherited foreground session reset remains separately deferred and op
 No business decisions, provider calls, demo changes, merge or archive are performed by
 this documentation update. The author recommendation is to stop iterative code changes
 and hand the reviewed slice to the maintainer; marking ready is not merging.
+
+## Current follow-up — activity and recorded corrections
+
+Main `10da8b5` includes merged PR #14. Hao's instruction to keep working continues
+058 with the existing read-only activity and correction-history APIs. 040/041 remain
+To Do; no decision, rerun or correction-submission controls are added. Status stays
+**In Progress**, owner Hao.
+
+Current change: [inspect-case-activity-and-corrections](../openspec/changes/inspect-case-activity-and-corrections/proposal.md).
+The [design](../openspec/changes/inspect-case-activity-and-corrections/design.md) records
+the mock's Case history/Harbor Packaging references, current API shapes and scope.
+Readers explicitly inspect activity, correction/no-op receipts, historical before/after
+values, actor identifiers and rationale, with bounded pages and retained lineage IDs.
+Names, current currency, sources, business outcomes and automatic reruns are not inferred.
+
+Author checks and limitations: [history evidence](evidence/xSyncrAI-058/case-history-review.md).
+Independent code, actual-service historical data and desktop/390px review remain
+pending; the follow-up PR stays draft. Existing foreground-session reset and both
+nonblocking focus follow-ups remain open. No provider call, business mutation,
+retained-demo update, merge or archive is performed for this follow-up.
+
+## PR #15 review follow-up — recorded missing values
+
+The independent reviewer reproduced 339 tests, fresh install, build/contracts and
+strict change validation, plus the real owner pipeline and synthetic corrections in
+a disposable stack. Context/access/revision fences, actors, paging and keyboard use
+worked. They found one Medium wording issue: a null value said Not recorded even when
+a correction had explicitly cleared the PO.
+
+The author changes that label to **No value (missing)**, preserving Actor not recorded
+for unknown actor identity. Additional tests cover both PO directions and the three
+Low test gaps: non-invented actor names, revision-only resets and multi-step change-page
+back navigation. The shared Low replacement-focus gap remains open. See the
+[history evidence](evidence/xSyncrAI-058/case-history-review.md) for results and limits.
+
+The PR stays draft for focused re-review of this delta; no provider, demo or disposable
+stack was started/changed by the author, and no merge or archive occurred.
+
+## PR #15 focused independent closure
+
+The independent re-review of **a0e29fce19beed221677ec93f5404a8270600a52**
+closes the Medium missing-value label defect with no regressions or blocking findings.
+Fresh install, **345 tests**, typecheck, contract checks, build and network-blocked
+strict change validation passed. Lint passed with no errors and **7 existing
+react(refs) warnings**; earlier references to clean lint meant no errors.
+
+The reviewer caught 13/15 targeted mutants. Remaining nits concern independent
+context-field reset coverage and null wording for relationship history. The Low
+replacement-focus gap and foreground-session reset remain open; real link history
+and native accessibility/browser checks remain unverified. See the
+[closure evidence](evidence/xSyncrAI-058/case-history-review.md#independent-closure-at-a0e29fc).
+
+The read-only slice is ready for maintainer review/merge consideration; this supersedes
+the focused re-review gate above. Production/tests are unchanged from the reviewed
+head. Full 058 remains In Progress, and no merge or archive is performed here.

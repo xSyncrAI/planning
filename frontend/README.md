@@ -302,3 +302,17 @@ Source-field search matches actual columns/terminal fields, not internal check n
 Filename-only service failures retain the authorized view with document IDs and an
 explicit notice; access/version errors remain blocking. Busy source-read controls
 stay focusable and ignore repeat activation.
+
+## Case history — 058 read-only follow-up
+
+On a case page, choose Activity or Corrections in Case history. Activity shows persisted
+events in API order. Corrections distinguishes value changes from no-op commands;
+open an entry to read its recorded rationale and bounded before/after operations.
+Historical decimals remain exact, missing/empty values remain distinct, and current
+invoice currency is not assigned to past values. Other actors are identified by record
+ID when the API supplies no display name. Record references retain original identities
+without implying current quote access.
+
+This uses authorized GETs only. Revision drift or denial clears the history panel and
+offers Refresh case. Full decision, rerun and correction-submission UI remain later
+058 work. See the [follow-up design](../openspec/changes/inspect-case-activity-and-corrections/design.md).
