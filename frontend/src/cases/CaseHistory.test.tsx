@@ -1,6 +1,6 @@
 import {StrictMode} from 'react'
 import {afterEach,expect,it,vi} from 'vitest'
-import {act,render,screen} from '@testing-library/react'
+import {act,render,screen,within} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {MemoryRouter} from 'react-router'
 import {CaseHistory} from './CaseHistory'
@@ -134,7 +134,7 @@ it('renders null, empty and zero distinctly and escapes rationale canaries',asyn
  vi.stubGlobal('fetch',vi.fn(async(path:string)=>path===command+'/rationale'?response({...rationale,text:'<img src=x onerror=alert(1)>'}):path===command+'/operations'?response(page([{...operation,before_value:null,after_value:''},{...operation,id:c,ordinal:2,target:'line_number',before_value:1,after_value:0}])):transport(path)))
  render(<CaseHistory {...props}/>);await userEvent.click(screen.getByRole('tab',{name:'Corrections'}));await userEvent.click(await screen.findByRole('button',{name:'View correction details'}))
  expect(await screen.findByText('<img src=x onerror=alert(1)>')).toBeVisible();expect(screen.queryByRole('img')).not.toBeInTheDocument()
- expect(screen.getByRole('cell',{name:'Not recorded'})).toBeVisible();expect(screen.getByRole('cell',{name:'(Empty value)'})).toBeVisible();expect(screen.getByRole('cell',{name:'0'})).toBeVisible()
+ expect(screen.getByRole('cell',{name:'No value (missing)'})).toBeVisible();expect(screen.getByRole('cell',{name:'(Empty value)'})).toBeVisible();expect(screen.getByRole('cell',{name:'0'})).toBeVisible()
 })
 it('shows no-op receipts separately from changed revisions and empty history without fabricated events',async()=>{
  vi.stubGlobal('fetch',vi.fn(async(path:string)=>path===base+'/corrections'?response(page([{...summary,changed:false,revision_id:b,receipt:{...receipt,changed:false}}])):path===base+'/history'?response({...page([]),context}):transport(path)))
@@ -193,4 +193,54 @@ it('wires the real case route into a context-bound read-only history panel',asyn
  await userEvent.click(await screen.findByRole('tab',{name:'Activity'}));expect(await screen.findByText('Recorded by: Your account')).toBeVisible()
  expect(screen.queryByText(/This case changed/)).not.toBeInTheDocument();expect(fetcher.mock.calls.filter(([p])=>p.includes('/history')).every(([p])=>p.startsWith(base))).toBe(true)
  expect(vi.mocked(fetch).mock.calls.every(([,init])=>!init?.method||init.method==='GET')).toBe(true)
+})
+
+it.each([
+ ['PO-33837',null,['PO-33837','No value (missing)']],
+ [null,'PO-77001',['No value (missing)','PO-77001']],
+])('describes a recorded missing-value change from %s to %s accurately',async(before,after,labels)=>{
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>path===command+'/operations'?response(page([{...operation,target:'po_number',before_value:before,after_value:after}])):transport(path)))
+ render(<CaseHistory {...props}/>);await userEvent.click(screen.getByRole('tab',{name:'Corrections'}))
+ await userEvent.click(await screen.findByRole('button',{name:'View correction details'}))
+ const table=await screen.findByRole('table',{name:'PO number change'})
+ expect(within(table).getAllByRole('cell').map(cell=>cell.textContent)).toEqual(labels)
+ expect(within(table).queryByText('Not recorded')).not.toBeInTheDocument()
+ expect(screen.getByRole('article',{name:'Recorded correction'})).toHaveTextContent('Values changed')
+})
+
+it.each([[b,'User bbbbbbbb'],[null,'Actor not recorded']])('preserves recorded actor identity %s without inventing a display name',async(actorId,label)=>{
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>path===base+'/history'?response({...page([{...event,actor_id:actorId,display_name:'Invented Person'}]),context}):transport(path)))
+ render(<CaseHistory {...props}/>);await userEvent.click(screen.getByRole('tab',{name:'Activity'}))
+ expect(await screen.findByText('Recorded by: '+label)).toBeVisible()
+ expect(screen.queryByText(/Invented Person/)).not.toBeInTheDocument()
+ expect(screen.queryByText('Recorded by: Your account')).not.toBeInTheDocument()
+})
+
+it('resets loaded correction history when only the current case revision context changes',async()=>{
+ const fetcher=vi.fn(async(path:string)=>transport(path));vi.stubGlobal('fetch',fetcher)
+ const view=render(<CaseHistory {...props}/>);await userEvent.click(screen.getByRole('tab',{name:'Corrections'}))
+ await userEvent.click(await screen.findByRole('button',{name:'View correction details'}))
+ expect(await screen.findByText(rationale.text)).toBeVisible()
+ const next={...context,input_revision:'4',case_version:'8'}
+ view.rerender(<CaseHistory {...props} context={next}/>)
+ expect(screen.queryByText(rationale.text)).not.toBeInTheDocument()
+ expect(screen.queryByRole('article')).not.toBeInTheDocument()
+ expect(screen.getByRole('tab',{name:'Corrections'})).toHaveAttribute('aria-selected','false')
+ fetcher.mockImplementation(async(path:string)=>path.includes('/history')?response({...page([]),context:next}):transport(path))
+ await userEvent.click(screen.getByRole('tab',{name:'Corrections'}));await userEvent.click(await screen.findByRole('button',{name:'View correction details'}))
+ expect(await screen.findByText(rationale.text)).toBeVisible()
+})
+
+it('returns through every visited correction-change page after advancing more than once',async()=>{
+ const urls=[command+'/operations',command+'/operations?cursor=one',command+'/operations?cursor=two']
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>{
+  const index=urls.indexOf(path)
+  return index<0?transport(path):response(page([{...operation,after_value:String(100+index)}],{next_cursor:index<2?['one','two'][index]:null,next_url:urls[index+1]??null}))
+ }))
+ render(<CaseHistory {...props}/>);await userEvent.click(screen.getByRole('tab',{name:'Corrections'}));await userEvent.click(await screen.findByRole('button',{name:'View correction details'}))
+ await screen.findByRole('cell',{name:'100'})
+ for(const value of ['101','102']){await userEvent.click(screen.getByRole('button',{name:'More changes'}));expect(await screen.findByRole('cell',{name:value})).toBeVisible()}
+ expect(screen.queryByRole('button',{name:'More changes'})).not.toBeInTheDocument()
+ for(const value of ['101','100']){await userEvent.click(screen.getByRole('button',{name:'Previous change page'}));expect(await screen.findByRole('cell',{name:value})).toBeVisible();expect(screen.getByText(rationale.text)).toBeVisible()}
+ expect(screen.queryByRole('button',{name:'Previous change page'})).not.toBeInTheDocument()
 })

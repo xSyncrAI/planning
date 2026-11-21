@@ -149,3 +149,20 @@ Independent code, actual-service historical data and desktop/390px review remain
 pending; the follow-up PR stays draft. Existing foreground-session reset and both
 nonblocking focus follow-ups remain open. No provider call, business mutation,
 retained-demo update, merge or archive is performed for this follow-up.
+
+## PR #15 review follow-up — recorded missing values
+
+The independent reviewer reproduced 339 tests, fresh install, build/contracts and
+strict change validation, plus the real owner pipeline and synthetic corrections in
+a disposable stack. Context/access/revision fences, actors, paging and keyboard use
+worked. They found one Medium wording issue: a null value said Not recorded even when
+a correction had explicitly cleared the PO.
+
+The author changes that label to **No value (missing)**, preserving Actor not recorded
+for unknown actor identity. Additional tests cover both PO directions and the three
+Low test gaps: non-invented actor names, revision-only resets and multi-step change-page
+back navigation. The shared Low replacement-focus gap remains open. See the
+[history evidence](evidence/xSyncrAI-058/case-history-review.md) for results and limits.
+
+The PR stays draft for focused re-review of this delta; no provider, demo or disposable
+stack was started/changed by the author, and no merge or archive occurred.

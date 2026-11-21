@@ -12,7 +12,7 @@ const eventNames:Record<string,string>={case_created:'Case created',analysis_req
 const actor=(value:string|null,you:string)=>value===null?'Actor not recorded':value===you?'Your account':'User '+value.slice(0,8)
 const time=(value:string)=>new Date(value).toLocaleString(undefined,{timeZoneName:'short'})
 function target(value:string){if(value==='links')return 'Evidence relationship';const line=/^lines\[[0-9a-f-]{36}\]\.([a-z_]+)$/.exec(value);if(line)return humanLabel(line[1])+' (invoice line)';return /^[a-z_]+$/.test(value)?humanLabel(value):'Recorded field'}
-function valueLabel(value:RecordedValue){if(value===null)return 'Not recorded';if(typeof value==='string')return value===''?'(Empty value)':value;if(typeof value==='number')return String(value);return humanLabel(value.state)+' relationship'}
+function valueLabel(value:RecordedValue){if(value===null)return 'No value (missing)';if(typeof value==='string')return value===''?'(Empty value)':value;if(typeof value==='number')return String(value);return humanLabel(value.state)+' relationship'}
 function References({value}:{value:unknown}){return <Box component="details" sx={{mt:1}}><Typography component="summary" variant="body2">Record references</Typography><Typography component="pre" variant="caption" sx={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify(value,null,2)}</Typography></Box>}
 
 export function CaseHistory(props:Props){return <ScopedHistory key={JSON.stringify([props.org,props.caseId,props.actorId,props.context])} {...props}/>}

@@ -69,3 +69,64 @@ keyboard/screen-reader/browser checks are not established here.
 
 The full 058 mutation/decision/rerun workflow remains incomplete. This slice does not
 complete 040, 041 or 069, and no merge into main or archive is performed.
+
+## Review follow-up — missing-value wording at 518516e
+
+Parent: **518516e59ec0a34c6832b665ea75ca53d5d38434**. The independent summary
+supplied by Hao reports fresh install/checks (339 tests), strict network-blocked
+validation and actual-service verification in a separate disposable stack. The author
+did not directly read the Mac report or reuse/change that environment.
+
+### Reviewer evidence at the parent
+
+Real synthetic input was uploaded/validated/finalized/analyzed without providers.
+Recorded corrections included price 105→100.5 with raw input 100.50, a no-op, clearing
+and restoring PO, filling missing PO fields and a 4096-emoji rationale. Stale writes
+were rejected. At desktop/390px, exact values/reasons/actors, order, pagination and
+keyboard behavior worked. Real concurrent revision change and membership revocation
+failed safely; injected 403/404/409/503 and late 401 behavior also passed.
+
+The Medium finding was semantic: a recorded null value was labeled Not recorded,
+although the correction history correctly recorded either clearing an existing PO
+or supplying one previously missing. The display now says **No value (missing)**.
+This changes only the null-value formatter; Actor not recorded, empty-string and
+zero labels remain separate. No persisted value or business calculation changes.
+
+### Author reproduction and verification
+
+- Before the production fix, the six targeted additions gave **2 failures / 4 passes**
+  (39 earlier tests skipped by the filter). Both failures reproduced the clearing
+  and supplying PO directions using the exact before/after columns.
+- **345 tests passed** (339 existing plus six additions), clean typecheck/lint; current
+  contract manifest and **3 Node contract tests passed**. Build passed with the
+  existing large-chunk warning; backlog rendering matches JSON.
+- The existing null/empty/zero assertion was deliberately updated for the new label.
+  Added tests cover both PO directions, non-self/null actor labels without invented
+  names, revision-only reset on the same case, and three operation pages traversed
+  forward twice/back twice with rationale preserved.
+- Three targeted mutants are caught: inventing another user's name, removing revision
+  context from the component scope key, and returning to the first change page instead
+  of the previous one. Production bytes were restored after every mutation.
+- This environment restored an earlier partial source snapshot after startup. Before
+  editing, 116 materialized runtime/config/docs/current-contract blobs were verified
+  against 518516e. Required historical fixtures remain available; unused historical
+  releases are not all materialized. Dependencies were reused, not freshly installed.
+
+### Scope and remaining limits
+
+The reviewer identified a Low focus loss when Shift+Tab enters history content that
+will be replaced. It is the same known pattern retained from PR #14 and remains open;
+403 clearing only the history panel and the foreground-session reset are also existing
+behaviors, not new regressions. This follow-up does not change focus or access code.
+
+The parent was independently checked with actual services, including read-role and
+revocation behavior, but link-correction history, native OS focus, Safari/devices and
+screen readers remain unverified. Rationales are not paginated by the backend, and
+no unsupported continuation behavior is claimed. Strict validation passed for the
+parent; this follow-up changes design/tasks text without changing spec requirements,
+and local strict CLI validation is not claimed.
+
+The disposable reviewer stack is stopped with data retained; its lifecycle and cleanup
+were not operated here. xsyncrai-demo, the walkthrough and frozen worktrees were not
+touched. No provider call, mutation, demo rebuild, merge or archive. Keep the PR draft
+for focused independent closure of this wording/test delta.

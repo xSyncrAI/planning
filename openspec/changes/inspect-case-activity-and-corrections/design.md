@@ -32,7 +32,7 @@ not expose action controls or imply current authority.
 Corrections distinguish Values changed from No input change using the recorded
 receipt. Input revision is historical, not an analysis run number. A user explicitly
 opens one correction's rationale and operation page. Values remain exact strings;
-safe integer fields retain their exact representation. Null is Not recorded and an
+safe integer fields retain their exact representation. Null is No value (missing) and an
 empty string is Empty value; neither becomes zero. Currency is not borrowed from the
 current invoice. Link-state changes are labeled recorded relationships, with typed
 identifiers preserved in references. Citation/provenance IDs are not linked to current
@@ -81,3 +81,16 @@ App case route. It does not establish actual PostgreSQL authority, populated his
 records, an API capability deployment, native browser focus or screen-reader behavior.
 No Mac demo rebuild, source data edit, database reset or provider request is performed.
 Keep the follow-up draft for independent code and actual-service desktop/390px review.
+
+## Review correction after 518516e
+
+A null before/after field means that the recorded value was missing, including a
+deliberate correction that cleared it. The label is No value (missing), never a claim
+that history was not recorded. Actor not recorded remains the separate label for a
+null actor identity. Empty string and numeric zero remain distinct. This copy change
+does not infer why a value is absent or change persisted values/receipt semantics.
+
+Tests independently exercise clearing and supplying a PO number, the other-user/null
+actor labels, same-case revision-context replacement and two-step change-page return.
+The known Low focus loss when moving into content about to be replaced remains a
+follow-up; this wording/test revision does not change the shared focus implementation.
