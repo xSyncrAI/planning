@@ -1,5 +1,6 @@
 import {afterEach,expect,it,vi} from 'vitest'
-import {render,screen} from '@testing-library/react'
+import {render,screen,within} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import {MatchingAssistance} from './MatchingAssistance'
 import {org,id} from './fixtures.test-support'
 const analysis='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
@@ -7,20 +8,44 @@ const source={document_id:id,source_record_id:id,location:{kind:'csv',record:1,c
 const advice={relation:'supplier',source:'invoice',target_id:id,disposition:'suggestion',hypothesis:'Model hypothesis: possible supplier alias.',uncertainty:'unconfirmed',references:[source]}
 const body=()=>({organization_id:org,case_id:id,analysis_id:analysis,current:true,state:'suggested',failure_code:null,requested_model:'offline-test-model',returned_model:'offline-test-model',call_count:3,items:[advice],next_cursor:null,next_url:null})
 afterEach(()=>vi.unstubAllGlobals())
-function open(){return render(<MatchingAssistance org={org} caseId={id} analysisId={analysis} unauthorized={vi.fn()}/>)}
+function open(){return render(<MatchingAssistance org={org} caseId={id} batchId={id} analysisId={analysis} unauthorized={vi.fn()}/>)}
 it('shows unconfirmed assistance, uncertainty, actual model participation and authorized source links',async()=>{
- vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(body()))));open()
- expect(await screen.findByText('Live matching suggestion')).toBeVisible()
- expect(screen.getByText('Supplier: Unconfirmed suggestion')).toBeVisible()
- expect(screen.getByText('Uncertainty: unconfirmed')).toBeVisible()
+ const document={id,organization_id:org,batch_id:id,batch_name:'Batch',filename:'suppliers.csv',created_at:'2026-11-19T00:00:00Z',state:'finalized',byte_count:100,ordinal:0,failure_code:null,validation:null,normalization:null,disposition:'included'}
+ const fetcher=vi.fn(async(path:string)=>new Response(JSON.stringify(path.includes('/documents?')?{items:[document],next_cursor:null}:body())))
+ vi.stubGlobal('fetch',fetcher);open()
+ const card=within(await screen.findByRole('article',{name:'Supplier'}))
+ expect(card.getByText('Unconfirmed')).toBeVisible()
+ expect(card.getByText('Cited supplier: Synthetic Supply')).toBeVisible()
+ expect(fetcher.mock.calls.map(([path])=>path)).not.toContain(`/api/v1/organizations/${org}/documents?batch_id=${id}`)
+ expect(card.getByRole('link',{name:/Document/})).not.toBeVisible()
+ await userEvent.click(card.getByText('View 1 source'))
+ expect(await card.findByRole('link',{name:'suppliers.csv'})).toHaveAttribute('href',source.content_url)
+ expect(card.getByText('Synthetic Supply')).toBeVisible()
+ expect(card.getByText('Row 1 · Supplier name')).toBeVisible()
+ expect(screen.getByText(/3 provider calls recorded/)).not.toBeVisible()
+ await userEvent.click(screen.getByText('AI usage details'))
  expect(screen.getByText(/3 provider calls recorded/)).toBeVisible()
- expect(screen.getByRole('link',{name:'Open supporting source 1'})).toHaveAttribute('href',source.content_url)
+ expect(screen.getByText('Returned model: offline-test-model')).toBeVisible()
  expect(screen.queryByRole('button',{name:/confirm|approve|resolve/i})).not.toBeInTheDocument()
 })
-it.each([['abstained','Live investigation abstained'],['not_needed','Exact matches — live assistance not needed'],['disabled','Deterministic analysis'],['unavailable','Live assistance unavailable'],['failed','Live investigation failed — deterministic results retained']])('shows the actual %s state',async(state,label)=>{
+it.each([['abstained','No match suggested. The available evidence was insufficient.'],['not_needed','Exact matches found. AI matching was not needed.'],['disabled','AI matching was off for this analysis.'],['unavailable','AI matching was unavailable.'],['failed','AI matching failed. The rule-based results are still available.']])('shows the actual %s state',async(state,label)=>{
  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({...body(),state,items:[],failure_code:state==='failed'?'matching_provider_unavailable':null}))));open()
  expect(await screen.findByText(label)).toBeVisible()
- if(state==='failed')expect(screen.getByRole('alert')).toHaveTextContent('No successful live recommendation is claimed')
+ if(state==='failed'){
+  await userEvent.click(screen.getByText('AI usage details'))
+  expect(screen.getByText('Failure: Matching provider unavailable')).toBeVisible()
+ }
+})
+it('does not turn different cited PO numbers into a single suggested value',async()=>{
+ const references=['PO-1','PO-2'].map(excerpt=>({...source,location:{...source.location,column:'po_number'},excerpt}))
+ vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({...body(),items:[{...advice,relation:'po',references}]}))));open()
+ const card=within(await screen.findByRole('article',{name:'Purchase order'}))
+ expect(card.getByText('Possible purchase order reference.')).toBeVisible()
+ expect(card.queryByText(/Cited PO:/)).not.toBeInTheDocument()
+ await userEvent.click(card.getByText('View 2 sources'))
+ expect(card.getByText('PO-1')).toBeVisible()
+ expect(card.getByText('PO-2')).toBeVisible()
+ expect(card.getAllByRole('link',{name:/Document/})[0]).toHaveAttribute('href',source.content_url)
 })
 it('labels stale advice as historical',async()=>{
  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({...body(),current:false}))));open()
@@ -39,12 +64,12 @@ it.each(['foreign','source_link','state','continuation'])('rejects unsafe %s res
 
 it.each([7,8])('renders an accepted expanded-profile result with %s calls',async(call_count)=>{
  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({...body(),call_count}))));open()
- expect(await screen.findByText('Live matching suggestion')).toBeVisible()
+ expect(await screen.findByText('Unconfirmed')).toBeVisible()
+ await userEvent.click(screen.getByText('AI usage details'))
  expect(screen.getByText(new RegExp(`${call_count} provider calls recorded`))).toBeVisible()
- expect(screen.getByRole('link',{name:'Open supporting source 1'})).toHaveAttribute('href',source.content_url)
 })
 it('rejects a call count beyond the supported eight-call profile',async()=>{
  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({...body(),call_count:9}))));open()
  expect(await screen.findByRole('alert')).toHaveTextContent('could not be loaded')
- expect(screen.queryByText('Live matching suggestion')).not.toBeInTheDocument()
+ expect(screen.queryByText('Unconfirmed')).not.toBeInTheDocument()
 })

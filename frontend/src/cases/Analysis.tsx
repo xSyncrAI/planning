@@ -30,7 +30,7 @@ export function Analysis({org,caseId,analysisId,batchId,currency,unauthorized}:{
  },[url,org,caseId,analysisId,prefix,unauthorized,pagination])
  function denied(status:number){setPage(null);setError(true);if(status===401)unauthorized()}
  return <Paper variant="outlined" sx={{p:{xs:2,sm:3},my:2,overflowWrap:'anywhere'}}><Stack spacing={2}>
-  <Typography component="h2" variant="h2" ref={pagination.target} tabIndex={-1} sx={{'&:focus-visible':{outline:'2px solid',outlineColor:'primary.main',outlineOffset:4}}}>Reconciliation checks</Typography>
+  <Typography id="reconciliation-checks" component="h2" variant="h2" ref={pagination.target} tabIndex={-1} sx={{scrollMarginTop:100,'&:focus-visible':{outline:'2px solid',outlineColor:'primary.main',outlineOffset:4}}}>Reconciliation checks</Typography>
   <Typography variant="body2" color="text.secondary">Comparisons retain the values from the accepted analysis. Missing information is not treated as zero.</Typography>
   {busy&&<Typography role="status">Loading reconciliation checks…</Typography>}
   {error&&<Alert severity="warning">The accepted explanation could not be loaded. Refresh the case to confirm current results.</Alert>}

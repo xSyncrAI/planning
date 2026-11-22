@@ -45,6 +45,12 @@ it('labels shared PO-line demand, links duplicate candidates and does not claim 
  expect(screen.getByRole('row',{name:'Quantity shortfall 30'})).toBeVisible()
  expect(screen.queryByText(b)).not.toBeInTheDocument()
 })
+it('distinguishes invoice and shared PO scope for checks with the same title',async()=>{
+ open([make({check_type:'receipt_coverage'}),make({id:b,sentence_url:`${prefix}/values/explanations/${b}`,check_type:'receipt_coverage',scope:'po_line'})])
+ const cards=await screen.findAllByRole('article',{name:'Goods received check'})
+ expect(within(cards[0]).getByText('Invoice line',{exact:true})).toBeVisible()
+ expect(within(cards[1]).getByText('Shared PO line',{exact:true})).toBeVisible()
+})
 it('sorts checks consistently within a page without implying later pages passed',async()=>{
  open([make({id:b,sentence_url:`${prefix}/values/explanations/${b}`,check_type:'receipt_coverage'}),make()],true,prefix+'/explanation?cursor=next&limit=25')
  await screen.findByRole('heading',{name:'Needs attention'})

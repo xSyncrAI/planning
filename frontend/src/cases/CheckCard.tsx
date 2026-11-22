@@ -6,8 +6,13 @@ import {TechnicalExplanation} from './TechnicalExplanation'
 
 export function CheckCard({finding,currency,onDenied}:{finding:Finding;currency?:string|null;onDenied?:(status:number)=>void}) {
  const title=checkTitle(finding);const rows=comparisonRows(finding);const location=useLocation()
+ const scope=finding.scope==='po_line'?'Shared PO line':finding.scope==='line'?'Invoice line':null
  return <Box component="article" aria-label={title} sx={{p:2,border:1,borderColor:'divider',borderRadius:2}}>
-  <Stack direction="row" sx={{gap:1,alignItems:'center',flexWrap:'wrap'}}><Typography component="h4" variant="subtitle1" sx={{fontSize:18,fontWeight:600}}>{title}</Typography><Chip size="small" label={finding.result==='unable_to_evaluate'?'Unable to evaluate':finding.result==='pass'?'Passed':'Review required'} color={finding.result==='pass'?'success':'warning'}/></Stack>
+  <Stack direction="row" sx={{gap:1,alignItems:'center',flexWrap:'wrap'}}>
+   <Typography component="h4" variant="subtitle1" sx={{fontSize:18,fontWeight:600}}>{title}</Typography>
+   {scope&&<Chip size="small" variant="outlined" label={scope}/>}
+   <Chip size="small" label={finding.result==='unable_to_evaluate'?'Unable to evaluate':finding.result==='pass'?'Passed':'Review required'} color={finding.result==='pass'?'success':'warning'}/>
+  </Stack>
   <Typography sx={{mt:1}}>{checkSummary(finding)}</Typography>
   {validationReason(finding)&&<Typography variant="body2">Reason: {reasonLabel(validationReason(finding)!)}</Typography>}
   {finding.scope==='po_line'&&<Typography variant="body2" color="text.secondary" sx={{mt:1}}>Shared PO-line check. This may include other invoices. {finding.check_type==='receipt_coverage'?'Count a shared quantity shortfall once, not once per case.':'Do not count the same shared finding again for each case.'}</Typography>}

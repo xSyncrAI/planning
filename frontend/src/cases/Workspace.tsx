@@ -7,8 +7,9 @@ import type {Receipt as CorrectionReceipt} from './historyReads'
 import {usePaginationFocus} from './paginationFocus'
 import {MatchingAssistance} from './MatchingAssistance'
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
-import {Alert,Box,Button,Chip,LinearProgress,MenuItem,Paper,Stack,TextField,Typography} from '@mui/material'
+import {Alert,Box,Button,Chip,Divider,LinearProgress,MenuItem,Paper,Stack,TextField,Typography} from '@mui/material'
 import ArrowForwardOutlined from '@mui/icons-material/ArrowForwardOutlined'
+import ArrowDownwardOutlined from '@mui/icons-material/ArrowDownwardOutlined'
 import {DataGrid,useGridApiRef,type GridColDef} from '@mui/x-data-grid'
 import {Link,useLocation,useNavigate,useParams} from 'react-router'
 import {useAppSelector} from '../session/store'
@@ -18,6 +19,57 @@ import {context,defaultQuery,parseQuery,type QueueContext} from './query'
 const human=(s:string|null)=>s ? labels[s]??s.replaceAll('_',' ') : 'Not analyzed'
 const amount=(value:string|null,currency:string|null)=>value===null?'Unknown amount':`${value} ${currency??'Unknown currency'}`
 function States({row}:{row:CaseRow}) {return <Stack spacing={.5}><Chip size="small" label={labels[row.status]} color={row.status==='awaiting_review'?'warning':'default'} sx={{alignSelf:'flex-start'}}/><Typography variant="caption">Processing: {human(row.state.processing)}</Typography><Typography variant="caption">Analysis: {row.state.analysis_freshness??'Not analyzed'}</Typography>{row.state.analysis_freshness==='stale'&&row.state.last_accepted_outcome&&<Typography variant="caption">Historical: {human(row.state.last_accepted_outcome)}</Typography>}</Stack>}
+
+function CaseSummary({detail,owner}:{detail:CaseDetail;owner:boolean}) {
+ const {state,accepted_analysis:analysis}=detail
+ const historical=analysis?.current===false||state.analysis_freshness==='stale'
+ const fields=[
+  {label:'Invoice amount',value:amount(detail.invoice_total,detail.currency)},
+  {label:'Purchase order',value:detail.po_number??'Unknown PO'},
+  {label:'Discrepancy / exposure',value:detail.discrepancy===null?'Not evaluated':amount(detail.discrepancy,detail.currency)},
+ ]
+ return <Paper component="section" aria-labelledby="invoice-summary" variant="outlined" sx={{p:{xs:2,sm:3},overflowWrap:'anywhere'}}>
+  <Stack spacing={2}>
+   <Stack direction={{xs:'column',sm:'row'}} sx={{gap:1.5,justifyContent:'space-between',alignItems:{xs:'flex-start',sm:'center'}}}>
+    <Box sx={{minWidth:0}}>
+     <Typography id="invoice-summary" component="h2" variant="h2" sx={{fontSize:{xs:'1.5rem',sm:'1.75rem'},lineHeight:1.2}}>{detail.invoice_number??'Unknown invoice'}</Typography>
+     <Typography color="text.secondary" sx={{mt:.5}}>{detail.supplier_name??'Unknown supplier'}</Typography>
+    </Box>
+    <Chip label={labels[detail.status]} color={detail.status==='awaiting_review'||historical?'warning':'default'}/>
+   </Stack>
+   <Box component="dl" sx={{m:0,display:'grid',gridTemplateColumns:{xs:'1fr',md:'repeat(3, minmax(0, 1fr))'},gap:1.5}}>
+    {fields.map(({label,value},index)=><Box key={label} sx={{p:1.5,borderRadius:1,bgcolor:'background.default'}}>
+     <Typography component="dt" variant="body2" color="text.secondary">{label}</Typography>
+     <Typography component="dd" variant="subtitle1" sx={{m:0,mt:.25,fontWeight:600,fontSize:index===0?'1.25rem':undefined,fontVariantNumeric:'tabular-nums'}}>{value}</Typography>
+    </Box>)}
+   </Box>
+   <Stack direction={{xs:'column',sm:'row'}} sx={{gap:1,alignItems:{xs:'flex-start',sm:'center'},justifyContent:'space-between'}}>
+    <Stack direction="row" sx={{gap:1,flexWrap:'wrap',color:'text.secondary'}}>
+     <Typography variant="body2">{historical?'Analysis out of date':analysis?.current?'Analysis up to date':'No accepted analysis'}</Typography>
+     <Typography variant="body2" aria-hidden="true">·</Typography>
+     <Typography variant="body2">Processing: {human(state.processing)}</Typography>
+    </Stack>
+    {analysis&&<Button variant="outlined" endIcon={<ArrowDownwardOutlined/>} onClick={()=>document.getElementById('reconciliation-checks')?.focus()}>
+     {historical?'View historical checks':'View reconciliation checks'}
+    </Button>}
+   </Stack>
+   {historical&&<Typography variant="body2">Previous checks do not reflect the current inputs. Last accepted outcome: {human(state.last_accepted_outcome)}.</Typography>}
+   {detail.status==='rejected'&&<Typography variant="body2">Rejected cases cannot be corrected.</Typography>}
+   {!owner&&detail.status!=='rejected'&&<Typography variant="body2">Case inspection is read-only for your role.</Typography>}
+   <Divider/>
+   <Box component="details">
+    <Typography component="summary" variant="body2" sx={{width:'fit-content',cursor:'pointer',color:'text.secondary',fontWeight:600}}>Analysis details</Typography>
+    <Stack spacing={.5} sx={{pt:1,color:'text.secondary'}}>
+     <Typography variant="body2">Business Pack: {detail.business_pack_id} · Version: {detail.pack_version}</Typography>
+     <Typography variant="body2">Input revision: {detail.input_revision} · Concurrency version: {detail.version}</Typography>
+     <Typography variant="body2">Current outcome: {state.current_outcome===null?'Unavailable for current inputs':human(state.current_outcome)}</Typography>
+     <Typography variant="body2">Last accepted outcome (historical): {human(state.last_accepted_outcome)}</Typography>
+     <Typography variant="body2">Accepted analysis: {analysis?(analysis.current?'Current':'Historical'):'Not analyzed'}</Typography>
+    </Stack>
+   </Box>
+  </Stack>
+ </Paper>
+}
 export function CaseWorkspace(){
  const org=useAppSelector(s=>s.workspace.selectedOrganization)!
  const generation=useAppSelector(s=>s.session.generation)
@@ -106,12 +158,12 @@ function Scoped({org,scope,actorId,owner,writable,unauthorized}:{org:string;scop
  {loading&&<Box role="status"><LinearProgress aria-label="Loading cases"/><Typography sx={{my:2}}>Loading {caseId?'case':'queue'}…</Typography></Box>}
  {correction&&<Alert severity="success"><Typography component="h2" variant="subtitle1" ref={correctionFocus.target} tabIndex={-1}>{correction.changed?'Correction recorded':'No input change recorded'}</Typography><Typography>{correction.changed?'Previous analyses for this batch are now stale. No checks were rerun.':'The server recorded an identical value; no new input revision or analysis was created.'} Input revision: {correction.input_revision}. Refresh to inspect the current case and history.</Typography><Button onClick={()=>{pageHeading.current?.focus();setCorrection(null);setRefresh(v=>v+1)}}>Refresh case</Button></Alert>}
  {rerunQueued&&<Alert severity="info"><Typography component="h2" variant="subtitle1" ref={rerunHeading} tabIndex={-1}>Rerun queued</Typography><Typography>Analysis has been queued for this invoice. Refresh the case to check its progress and any new findings.</Typography><Button onClick={()=>{pageHeading.current?.focus();setRerunQueued(false);setRefresh(v=>v+1)}}>Refresh case</Button></Alert>}
- {caseId&&detail&&<Paper variant="outlined" sx={{p:{xs:2,sm:3},overflowWrap:'anywhere'}}><Stack spacing={2}><Typography variant="h2">{detail.invoice_number??'Unknown invoice'}</Typography><Typography>{detail.supplier_name??'Unknown supplier'}</Typography><States row={detail}/><Typography>Purchase order: {detail.po_number??'Unknown PO'}</Typography><Typography>Invoice amount: {amount(detail.invoice_total,detail.currency)}</Typography><Typography>Discrepancy / exposure: {detail.discrepancy===null?'Not evaluated':amount(detail.discrepancy,detail.currency)}</Typography><Typography>Business Pack: {detail.business_pack_id} · Version: {detail.pack_version}</Typography><Typography>Input revision: {detail.input_revision} · Concurrency version: {detail.version}</Typography><Typography>Current outcome: {detail.state.current_outcome===null?'Unavailable for current inputs':human(detail.state.current_outcome)}</Typography><Typography>Last accepted outcome (historical): {human(detail.state.last_accepted_outcome)}</Typography><Typography>Accepted analysis: {detail.accepted_analysis?(detail.accepted_analysis.current?'Current':'Historical'):'Not analyzed'}</Typography><Alert severity="info">{detail.status==='rejected'?'Rejected cases cannot be corrected.':owner?'Owners can correct selected input fields with source evidence below.':'Case inspection is read-only for your role.'} Reviewer decisions and reruns are separate. Clearance never authorizes payment.</Alert></Stack></Paper>}
+ {caseId&&detail&&<CaseSummary detail={detail} owner={owner}/>}
+ {caseId&&detail?.accepted_analysis&&<Analysis key={org+caseId+detail.accepted_analysis.id} org={org} caseId={caseId} analysisId={detail.accepted_analysis.id} batchId={detail.batch_id} currency={detail.currency} unauthorized={end}/>}
+ {caseId&&detail?.accepted_analysis?.graph_version==='business-pipeline-v2'&&<MatchingAssistance key={'matching'+org+caseId+detail.accepted_analysis.id} org={org} caseId={caseId} batchId={detail.batch_id} analysisId={detail.accepted_analysis.id} unauthorized={end}/>}
  {caseId&&detail&&owner&&detail.status!=='rejected'&&<CaseCorrection org={org} detail={detail} actorId={actorId} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)} onSaved={(receipt,trigger)=>{correctionFocus.start(trigger);setCorrection(receipt);setDetail(null);correctionFocus.complete()}}/>}
  {caseId&&detail&&['queued','running'].includes(detail.state.processing)&&<Button onClick={()=>{pageHeading.current?.focus();setRefresh(v=>v+1)}}>Check analysis progress</Button>}
  {caseId&&detail&&owner&&detail.status!=='rejected'&&<CaseRerun key={detail.version} org={org} detail={detail} actorId={actorId} unauthorized={end} onRefresh={()=>{pageHeading.current?.focus();setRefresh(v=>v+1)}} onQueued={trigger=>{rerunFocus(trigger);setRerunQueued(true);setDetail(null);showRerunNotice()}}/>}
- {caseId&&detail?.accepted_analysis?.graph_version==='business-pipeline-v2'&&<MatchingAssistance key={'matching'+org+caseId+detail.accepted_analysis.id} org={org} caseId={caseId} analysisId={detail.accepted_analysis.id} unauthorized={end}/>}
- {caseId&&detail?.accepted_analysis&&<Analysis key={org+caseId+detail.accepted_analysis.id} org={org} caseId={caseId} analysisId={detail.accepted_analysis.id} batchId={detail.batch_id} currency={detail.currency} unauthorized={end}/>}
  {caseId&&detail&&<CaseSources key={org+caseId+detail.version} org={org} caseId={caseId} batchId={detail.batch_id} context={{input_revision:detail.input_revision,case_version:detail.version,accepted_result_id:detail.accepted_analysis?.id??null,analysis_current:detail.accepted_analysis?.current??false}} currency={detail.currency} unauthorized={end}/>}
  {caseId&&detail&&<CaseHistory org={org} caseId={caseId} actorId={actorId} context={{input_revision:detail.input_revision,case_version:detail.version,accepted_result_id:detail.accepted_analysis?.id??null,analysis_current:detail.accepted_analysis?.current??false}} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)}/>}
  {!caseId&&parsed.valid&&<Paper variant="outlined" sx={{overflow:'hidden',minWidth:0}}><Box sx={{p:2.5}}><Typography variant="h2">Invoice review queue</Typography><Typography variant="body2" color="text.secondary" sx={{mt:1}}>Evidence ready. Your judgment where it matters.</Typography>

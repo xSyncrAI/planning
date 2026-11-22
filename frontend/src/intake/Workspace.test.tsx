@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { act, fireEvent, render,screen,waitFor } from '@testing-library/react'
+import { act, fireEvent, render,screen,waitFor,within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach,beforeEach,expect,it,vi } from 'vitest'
@@ -42,6 +42,33 @@ it('requires explicit failed-file exclusion, sends complete sets and shows recei
   const write=fetcher.mock.calls.find(c=>String(c[0]).endsWith('/finalize'))!
   expect(JSON.parse(String(write[1]?.body))).toEqual({included_document_ids:[good],excluded_document_ids:[bad]})
   expect(screen.queryByRole('button',{name:'Upload files'})).not.toBeInTheDocument()
+})
+it('puts each next action in the same bar and starts analysis only on explicit request',async()=>{
+  let submitted=false
+  const original=fetcher.getMockImplementation() as (path:string,init?:RequestInit)=>Promise<Response>
+  fetcher.mockImplementation(async(path:string,init?:RequestInit)=>{
+    if(path.endsWith('/analysis-readiness'))return new Response(JSON.stringify({
+      allowed:true,owner_eligible:true,reason_codes:[],expected_context_generation:'1',
+      configuration:{business_pack_id:'procure_to_pay',pack_version:'v1',rule_set_id:good,schema_version:'v1',evaluator_version:'v1',definition_fingerprint:'a'.repeat(64)},
+      submission:null,
+    }))
+    if(path.endsWith('/analysis')){submitted=true;return new Response(JSON.stringify({id:good,batch_id:batch,request_count:1}))}
+    return original(path,init)
+  })
+  const user=userEvent.setup();open(`/batches/${batch}`)
+  const bar=await screen.findByRole('region',{name:'Batch actions'})
+  expect(within(bar).getByText('Confirm which security-rejected files to exclude.')).toBeVisible()
+  await user.click(screen.getByRole('checkbox',{name:/Exclude rejected.txt/}))
+  await user.click(within(bar).getByRole('button',{name:'Finalize intake'}))
+  await user.click(screen.getByRole('button',{name:'Confirm finalization'}))
+  expect(await within(bar).findByText('Intake finalized. Ready to start analysis.')).toBeVisible()
+  const start=await within(bar).findByRole('button',{name:'Start analysis'})
+  expect(bar).toHaveFocus()
+  expect(within(bar).queryByRole('button',{name:'Finalize intake'})).not.toBeInTheDocument()
+  expect(submitted).toBe(false)
+  await user.click(start)
+  expect(await within(bar).findByRole('link',{name:'View cases'})).toHaveAttribute('href',`/review?batch_id=${batch}`)
+  expect(submitted).toBe(true)
 })
 it('keeps viewer browsing read-only',async()=>{
   role='viewer';open(`/batches/${batch}`)

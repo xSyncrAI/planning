@@ -16,6 +16,19 @@ export class SourceReadError extends Error {
  status:number
  constructor(status=0){super(status===409?'This case changed. Refresh the case before reading more evidence.':status===403?'Access to this case is no longer available.':'Case evidence could not be loaded.');this.status=status}
 }
+export async function readDocumentNames(org:string,batchId:string,signal:AbortSignal,unauthorized:()=>void) {
+ if(!uuid.test(batchId))throw new SourceReadError()
+ const client=createIntakeClient(org,signal,unauthorized)
+ const names:Record<string,string>={}
+ let cursor:string|undefined
+ for(let i=0;i<5;i++){
+  const page=await client.documents(batchId,cursor)
+  for(const document of page.items)names[document.id]=document.filename
+  if(!page.next_cursor)break
+  cursor=page.next_cursor
+ }
+ return names
+}
 export function sourceReader(org:string,caseId:string,context:ReadContext,signal:AbortSignal,unauthorized:()=>void) {
  const base=`/api/v1/organizations/${org}/cases/${caseId}`
  if(!uuid.test(org)||!uuid.test(caseId))throw new SourceReadError()
@@ -52,17 +65,7 @@ export function sourceReader(org:string,caseId:string,context:ReadContext,signal
    }
    return {items,next_url:url??null}
   },
-  async documentNames(batchId:string) {
-   if(!uuid.test(batchId))throw new SourceReadError()
-   const client=createIntakeClient(org,signal,unauthorized);const names:Record<string,string>={};let cursor:string|undefined
-   for(let i=0;i<5;i++){
-    const p=await client.documents(batchId,cursor)
-    for(const d of p.items)names[d.id]=d.filename
-    if(!p.next_cursor)return names
-    cursor=p.next_cursor
-   }
-   return names
-  },
+  documentNames:(batchId:string)=>readDocumentNames(org,batchId,signal,unauthorized),
   async quotedText(citation:SourceCitation) {
    const url=`${base}/values/citations/${citation.id}`
    if(!uuid.test(citation.id)||citation.text_url!==url)throw new SourceReadError()

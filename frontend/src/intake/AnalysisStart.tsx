@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Alert, Button, Paper, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, Stack, Typography } from '@mui/material'
 import { Link } from 'react-router'
 import { useAppSelector } from '../session/store'
 import { useSessionRuntime } from '../session/context'
@@ -70,16 +70,36 @@ export function AnalysisStart({batchId,signal}:{batchId:string;signal:AbortSigna
     }catch(e){if(!signal.aborted){const terminal=e instanceof Failure&&[403,404,409,413,415,422].includes(e.status);if(terminal){setAttempt(null);forget(key)}setMessage(terminal?'Analysis was not accepted for this command. Refresh readiness and review access or changed inputs before starting again.':'The response was not confirmed. Inspect persisted state or retry the identical command; it may already have committed.');await load()}}
     finally{lock.current=false;if(!signal.aborted)setBusy(false)}
   }
-  return <Paper variant="outlined" sx={{p:3,my:3}}><Stack spacing={2}><Typography variant="h2">Analysis</Typography>
-    {accepted?<Alert severity="info">{execution?.running?'Analysis running':execution?.failed?'Analysis has failures':execution?.completed===accepted.request_count?'Execution completed':'Queued for analysis'} · {accepted.request_count} case{accepted.request_count===1?'':'s'} · Submission {accepted.id}. {execution?`${execution.pending} pending · ${execution.running} running · ${execution.failed} failed · ${execution.completed} completed. ${execution.outcome_pending} completed result(s) await an accepted business outcome. ${execution.accepted??0} accepted reconciliation result(s); review may remain open. ${execution.invalid??0} result(s) could not be accepted.${execution.sync_available?'':' Sync process is unavailable.'}`:'Execution and results are pending.'}</Alert>:<>
-      {!ready&&<Typography role="status">Checking analysis readiness…</Typography>}
-      {ready?.reason_codes.map(code=><Alert severity="warning" key={code}>{reasons[code]??'Analysis is not ready for this evidence.'}</Alert>)}
-      {owner?<Button variant="contained" disabled={busy||(!attempt&&!ready?.allowed)} onClick={()=>void start()}>{busy?'Submitting analysis…':attempt?'Retry identical analysis request':'Start analysis'}</Button>:<Typography>Only an organization owner can start analysis.</Typography>}
-    </>}
+  const executionStatus=execution?.running?'Analysis running':execution?.failed?'Analysis has failures':execution?.completed===accepted?.request_count&&accepted?'Execution completed':'Queued for analysis'
+  const readinessText=!owner?'Only an organization owner can start analysis.'
+    : attempt?'Retry the same request to recover its result.'
+    : ready?.allowed?'Intake finalized. Ready to start analysis.'
+    : message&&!ready?'Analysis readiness is unconfirmed. Refresh to retry.'
+    : ready?.reason_codes.length?reasons[ready.reason_codes[0]]??'Analysis is not ready for this evidence.'
+    : ready?'Analysis is not ready.':'Checking analysis readiness…'
+  return <Stack spacing={1}>
+    <Stack direction="row" sx={{gap:1.5,flexWrap:'wrap',justifyContent:'space-between',alignItems:'center'}}>
+      <Box role="status" id="batch-action-hint" sx={{minWidth:0,flex:'1 1 220px'}}>
+        <Typography variant="body2" color="text.secondary">{accepted?`${executionStatus} · ${accepted.request_count} case${accepted.request_count===1?'':'s'}`:readinessText}</Typography>
+        {accepted&&execution&&<Typography variant="caption" color="text.secondary">{execution.accepted??0} accepted reconciliation result{execution.accepted===1?'':'s'} · {execution.outcome_pending} awaiting outcome</Typography>}
+      </Box>
+      <Stack direction="row" sx={{gap:.5,flexWrap:'wrap',alignItems:'center'}}>
+        {!accepted&&<Button size="small" disabled={busy} onClick={()=>void load()}>Refresh analysis readiness</Button>}
+        {accepted?<Button variant="contained" component={Link} to={`/review?batch_id=${batchId}`}>View cases</Button>
+          : owner&&<Button variant="contained" aria-describedby="batch-action-hint" disabled={busy||(!attempt&&!ready?.allowed)} onClick={()=>void start()}>
+            {busy?'Submitting analysis…':attempt?'Retry identical analysis request':'Start analysis'}
+          </Button>}
+      </Stack>
+    </Stack>
     {!!execution?.reason_codes?.length&&<Alert severity="warning">{execution.reason_codes.includes('business_pipeline_unavailable')?'Analysis is unavailable for this batch. Your request and evidence are retained.':'Analysis could not finish for every case. Your evidence is retained. View cases for current outcomes.'}</Alert>}
     {executionError&&<Alert severity="warning">Execution status could not be refreshed. Last observed state is retained; this does not indicate completion.</Alert>}
     {message&&<Alert severity="warning">{message}</Alert>}
-    <Stack direction="row" sx={{gap:1,flexWrap:'wrap'}}><Button disabled={busy} onClick={()=>void load()}>Refresh analysis readiness</Button>{accepted&&<Button component={Link} to={`/review?batch_id=${batchId}`}>View cases</Button>}</Stack>
-    <Typography variant="body2" color="text.secondary">Starting analysis freezes evidence and queues requests. It does not authorize payment.</Typography>
-  </Stack></Paper>
+    {accepted&&<Box component="details" sx={{overflowWrap:'anywhere',maxHeight:'30dvh',overflowY:'auto'}}>
+      <Typography component="summary" variant="body2" sx={{cursor:'pointer',width:'fit-content',color:'text.secondary'}}>Execution details</Typography>
+      <Typography variant="body2">Submission {accepted.id}.</Typography>
+      <Typography variant="body2">{execution?`${execution.pending} pending · ${execution.running} running · ${execution.failed} failed · ${execution.completed} completed. ${execution.outcome_pending} completed result(s) await an accepted business outcome. ${execution.invalid??0} result(s) could not be accepted.${execution.sync_available?'':' Sync process is unavailable.'}`:'Execution and results are pending.'}</Typography>
+    </Box>}
+    {!accepted&&ready?.reason_codes.slice(1).map(code=><Typography variant="body2" color="text.secondary" key={code}>{reasons[code]??'Analysis is not ready for this evidence.'}</Typography>)}
+    {owner&&!accepted&&ready?.allowed&&!attempt&&<Typography variant="caption" color="text.secondary">Starting analysis queues requests. It does not authorize payment.</Typography>}
+  </Stack>
 }

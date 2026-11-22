@@ -148,6 +148,8 @@ function BatchDetail({client,signal,writable,error,fail,recheck,batchId}:Common 
   const [busy,setBusy]=useState(false);const lock=useRef(false);const fileInput=useRef<HTMLInputElement|null>(null);const [progress,setProgress]=useState<number|null>(null);const [stage,setStage]=useState('')
   const [excluded,setExcluded]=useState<string[]>([]);const [confirm,setConfirm]=useState(false)
   const finalAttempt=useRef<{key:string;good:string[];bad:string[]}|null>(null)
+  const actions=useRef<HTMLElement>(null)
+  const focusAfterFinalize=useRef(false)
   const cancel=useRef<AbortController|null>(null);const failures=useRef(0); const serial=useRef(0)
   useEffect(()=>selection.subscribe(()=>{
     if(lock.current)return
@@ -170,6 +172,19 @@ function BatchDetail({client,signal,writable,error,fail,recheck,batchId}:Common 
   const evidence=useEvidence(client,signal,fail)
   const documents=data?.intakes.flatMap(o=>o.documents)??[]
   const ready=data?disposition(data,excluded):null
+  const unconfirmedExclusions=ready?.bad.filter(id=>!excluded.includes(id)).length??0
+  const finalizationHint=busy?'An intake operation is in progress.'
+    : !documents.length?'Upload evidence to continue.'
+    : unconfirmedExclusions?'Confirm which security-rejected files to exclude.'
+    : !ready?.allowed?'Wait for uploads and security checks. At least one safe file is required.'
+    : 'Finalization closes this batch to new uploads.'
+  const finalized=!!data?.finalization
+  useEffect(()=>{
+    if(finalized&&focusAfterFinalize.current){
+      focusAfterFinalize.current=false
+      actions.current?.focus({preventScroll:true})
+    }
+  },[finalized])
   function select(chosen:File[]) {if(busy||upload)return;selection.write(batchId,chosen);setFiles(chosen);setFileError(selectable(chosen))}
   async function send() {
     if(lock.current)return
@@ -185,16 +200,15 @@ function BatchDetail({client,signal,writable,error,fail,recheck,batchId}:Common 
     if(lock.current||!ready?.allowed)return
     lock.current=true;setBusy(true);fail(null)
     const attempt=finalAttempt.current??{key:crypto.randomUUID(),good:ready.good,bad:ready.bad};finalAttempt.current=attempt
-    try {await client.finalize(batchId,attempt.key,attempt.good,attempt.bad);if(!signal.aborted){finalAttempt.current=null;setConfirm(false);setStage('Intake finalized. New admission is closed; original files and excluded history are retained.')}}
+    try {await client.finalize(batchId,attempt.key,attempt.good,attempt.bad);if(!signal.aborted){finalAttempt.current=null;focusAfterFinalize.current=true;setConfirm(false);setStage('Intake finalized. New admission is closed; original files and excluded history are retained.')}}
     catch(e){if(!signal.aborted){fail(e);setConfirm(false);if(e instanceof IntakeError&&e.status===409)finalAttempt.current=null}}
     finally{lock.current=false;if(!signal.aborted){setBusy(false);await load()}}
   }
-  return <><Heading title="Batch files" subtitle={data?.name??'Inspect persisted intake and security validation.'} action={<Button component={Link} to="/batches">All batches</Button>}/>
+  return <Box><Heading title="Batch files" subtitle={data?.name??'Inspect persisted intake and security validation.'} action={<Button component={Link} to="/batches">All batches</Button>}/>
     <ErrorNotice error={error} retry={()=>{fail(null);void load()}} recheck={recheck}/>
     {loading&&<LinearProgress aria-label="Loading batch"/>}
     {data&&<><Stack direction="row" sx={{gap:2,alignItems:"center",flexWrap:"wrap",mb:2}}><Chip label={data.finalization?'Intake finalized':data.state}/><Typography variant="caption" sx={{overflowWrap:'anywhere'}}>{data.id}</Typography><Button disabled={loading} onClick={()=>{fail(null);void load()}}>Refresh status</Button><Button component={Link} to={`/evidence?batch_id=${data.id}`}>Browse batch evidence</Button></Stack>
       {data.finalization&&<Alert severity="success" sx={{mb:3,overflowWrap:'anywhere'}}>Intake finalized at {new Date(data.finalization.created_at).toLocaleString()}. Receipt: {data.finalization.id}. Included: {data.finalization.included_document_ids.length}; excluded: {data.finalization.excluded_document_ids.length}. This does not indicate analysis, clearance or payment approval.</Alert>}
-      {data.finalization&&<AnalysisStart batchId={batchId} signal={signal}/>}
       {writable&&data.state==='staging'&&<Paper variant="outlined" sx={{p:3,mb:3}}><Typography variant="h2" sx={{mb:2}}>Add evidence</Typography><Box onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();select(Array.from(e.dataTransfer.files))}} sx={{border:'1px dashed #9aaea6',borderRadius:2,p:3,textAlign:'center',bgcolor:'#fafaf7'}}><UploadOutlined color="action"/><Typography sx={{mb:1}}>Drop documents here or choose files</Typography><Button variant="outlined" disabled={busy||!!upload} onClick={()=>fileInput.current?.click()}>Choose files</Button><input ref={fileInput} aria-label="Choose evidence files" tabIndex={-1} type="file" multiple accept=".pdf,.csv,.txt,.eml" disabled={busy||!!upload} onClick={e=>selection.capturePicker(batchId,e.currentTarget)} style={{position:'absolute',width:1,height:1,clipPath:'inset(50%)'}}/><Typography variant="caption" sx={{display:"block",mt:1}}>PDF, CSV, TXT or EML · 10 files · 10 MB each · 50 MB per request. Synthetic evidence only.</Typography></Box>
         {files.map((f,i)=><Typography key={i} variant="body2" sx={{mt:1,overflowWrap:'anywhere'}}>{f.name} · {f.size.toLocaleString()} bytes</Typography>)}
         {fileError&&<Alert severity="error" sx={{mt:2}}>{fileError}</Alert>}
@@ -206,10 +220,19 @@ function BatchDetail({client,signal,writable,error,fail,recheck,batchId}:Common 
         {documents.map(d=><Box key={d.id}><Stack sx={rowStyle}><DescriptionOutlined color="action"/><Box sx={{flex:1,minWidth:0,overflowWrap:'anywhere'}}><Typography sx={{fontWeight:600}}>{d.filename}</Typography><Typography variant="caption">{d.byte_count.toLocaleString()} bytes · {d.id}</Typography><Status doc={{...d,disposition:data.finalization?(data.finalization.excluded_document_ids.includes(d.id)?'excluded':'included'):'unfinalized'}}/>
           {writable&&data.state==='staging'&&d.state==='failed'&&d.validation?.state==='failed'&&<FormControlLabel control={<Checkbox checked={excluded.includes(d.id)} disabled={busy} onChange={(_,v)=>{setExcluded(prev=>v?[...prev,d.id]:prev.filter(id=>id!==d.id));finalAttempt.current=null}}/>} label={`Exclude ${d.filename} from ready intake; retain its history`}/>}</Box><Button variant="outlined" disabled={!safe(d)||evidence.busy} onClick={()=>void evidence.open(d)}>{d.validation?.detected_profile==='csv'?'Download CSV':'Inspect evidence'}</Button></Stack><Divider/></Box>)}
       </Paper>
-      {writable&&data.state==='staging'&&<Box component="section" aria-label="Finalize intake" sx={{my:3}}><FinalizationWarning documents={documents}/><Button variant="contained" disabled={busy||!ready?.allowed} onClick={()=>setConfirm(true)}>Finalize intake</Button><Typography variant="body2" color="text.secondary" sx={{mt:1}}>Finalization closes this batch to new uploads. Wait for security validation and initial transfers; you can also wait for file preparation before finalizing. At least one safe file is required. Explicitly exclude each security-failed file.</Typography></Box>}
       {!!data.intakes.length&&<Paper variant="outlined" sx={{p:2.5,mt:3,overflowWrap:'anywhere'}}><Typography variant="h2" sx={{mb:2}}>Transfer history</Typography>{data.intakes.map(o=><Box key={o.id} sx={{mb:2}}><Typography variant="body2">Operation {o.id} · {o.state}</Typography>{o.attempts.map(a=><Typography key={a.id} variant="caption" sx={{display:"block"}}>{a.kind} · {a.state} · cleanup {a.cleanup_state}{a.failure_code?` · ${finding(a.failure_code)}`:''}</Typography>)}</Box>)}<Typography variant="body2" color="text.secondary">Stopped or interrupted transfers may already have committed. Refresh before starting another upload. Failed attempts and exclusions retain their history.</Typography></Paper>}
+      {writable&&data.state==='staging'&&<Box component="section" aria-label="Finalize intake" sx={{mt:3}}><FinalizationWarning documents={documents}/>
+        <Typography variant="body2" color="text.secondary">Finalization closes this batch to new uploads. At least one security-validated file is required. Explicitly exclude each security-failed file.</Typography>
+      </Box>}
+      {(data.finalization||writable&&data.state==='staging')&&<Paper component="section" aria-label="Batch actions" ref={actions} tabIndex={-1} variant="outlined" elevation={0}
+        sx={{position:'sticky',bottom:0,zIndex:2,mt:2,p:{xs:1.5,sm:2},pb:'max(12px, env(safe-area-inset-bottom))',boxShadow:3,borderTop:2,borderTopColor:'primary.main'}}>
+        {data.finalization?<AnalysisStart batchId={batchId} signal={signal}/>:<Stack direction="row" sx={{gap:1.5,flexWrap:'wrap',justifyContent:'space-between',alignItems:'center'}}>
+          <Typography variant="body2" color="text.secondary" id="batch-action-hint">{finalizationHint}</Typography>
+          <Button variant="contained" aria-describedby="batch-action-hint" disabled={busy||!ready?.allowed} onClick={()=>setConfirm(true)}>Finalize intake</Button>
+        </Stack>}
+      </Paper>}
     </>}
     {!uuid.test(batchId)&&<Alert severity="error">Invalid batch identifier.</Alert>}
     <Dialog open={confirm} onClose={()=>{if(!busy)setConfirm(false)}} fullWidth><DialogTitle>Finalize intake?</DialogTitle><DialogContent><FinalizationWarning documents={documents}/><Typography>Include {ready?.good.length??0} security-validated files and explicitly exclude {ready?.bad.length??0} security-failed files. Finalization closes this batch to new uploads and preserves all excluded files and their history.</Typography><Typography sx={{mt:2}}>Ready means intake finalized. It does not start analysis or authorize payment.</Typography></DialogContent><DialogActions><Button disabled={busy} onClick={()=>setConfirm(false)}>Cancel</Button><Button variant="contained" disabled={busy||!ready?.allowed} onClick={()=>void finalize()}>Confirm finalization</Button></DialogActions></Dialog>
-    {evidence.preview}</>
+    {evidence.preview}</Box>
 }
