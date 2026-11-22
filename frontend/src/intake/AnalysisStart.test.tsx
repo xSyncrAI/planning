@@ -1,4 +1,4 @@
-import { render,screen,waitFor } from '@testing-library/react'
+import { act,render,screen,waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach,afterEach,expect,it,vi } from 'vitest'
@@ -69,6 +69,37 @@ it('keeps an uncertain command unchanged across remount and retries explicitly',
   expect(await screen.findByText(/Queued for analysis/)).toBeVisible()
   expect(requests).toHaveLength(2);expect(requests[0].body).toBe(requests[1].body)
   expect((requests[0].headers as Record<string,string>)['Idempotency-Key']).toBe((requests[1].headers as Record<string,string>)['Idempotency-Key'])
+})
+it.each([['never reached the server',false],['committed before its response was lost',true]])('after a same-tab reload, a start that %s is recovered without automatic submission',async(_name,commit)=>{
+  const user=userEvent.setup();let posts=0;const baseFetch=globalThis.fetch
+  vi.stubGlobal('fetch',vi.fn(async(path:string,init?:RequestInit)=>{
+    if(path.endsWith('/analysis')&&++posts===1){requests.push(init!);if(commit)committed=true;throw new TypeError('Response lost')}
+    return baseFetch(path,init)
+  }))
+  const csrfCalls=()=>vi.mocked(fetch).mock.calls.filter(([path])=>String(path).endsWith('/csrf')).length
+  const page=open();const start=await screen.findByRole('button',{name:'Start analysis'});await waitFor(()=>expect(start).toBeEnabled());await user.click(start)
+  if(commit){
+    // Readiness reports the committed submission, so the server receipt replaces the local retry.
+    expect(await screen.findByText(new RegExp(`Submission ${id}`))).toBeVisible()
+    act(()=>{window.dispatchEvent(new Event('pagehide'))});page.unmount();open()
+    expect(await screen.findByText(new RegExp(`Submission ${id}`))).toBeVisible()
+    expect(screen.queryByRole('button',{name:'Retry identical analysis request'})).not.toBeInTheDocument()
+    expect(requests).toHaveLength(1);expect(restore(recoveryKey(id,org,batch))).toBeNull()
+    return
+  }
+  expect(await screen.findByRole('button',{name:'Retry identical analysis request'})).toBeEnabled()
+  // A reload fires pagehide on the old document, then a fresh app verifies the session again.
+  act(()=>{window.dispatchEvent(new Event('pagehide'))});page.unmount()
+  expect(restore(recoveryKey(id,org,batch))).not.toBeNull()
+  open()
+  const retry=await screen.findByRole('button',{name:'Retry identical analysis request'})
+  expect(requests).toHaveLength(1)
+  const proofs=csrfCalls();await user.click(retry)
+  expect(await screen.findByText(/Queued for analysis/)).toBeVisible()
+  expect(requests).toHaveLength(2);expect(csrfCalls()).toBe(proofs+1)
+  expect(requests[1].body).toBe(requests[0].body)
+  expect((requests[1].headers as Record<string,string>)['Idempotency-Key']).toBe((requests[0].headers as Record<string,string>)['Idempotency-Key'])
+  expect(restore(recoveryKey(id,org,batch))).toBeNull()
 })
 it('clears retained commands on organization change and sign-out',()=>{
   const store=createAppStore();createSessionRuntime(store)

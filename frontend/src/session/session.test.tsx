@@ -8,6 +8,7 @@ import { createAppStore, workspaceActions } from './store'
 import { createSessionRuntime } from './runtime'
 import { App } from '../app/App'
 import { safeReturnTarget } from './context'
+import { clearAnalysisRecovery, recoveryKey } from '../intake/analysisRecovery'
 const id = '10000000-0000-4000-8000-000000000001'
 const org = '20000000-0000-4000-8000-000000000001'
 const second = '30000000-0000-4000-8000-000000000001'
@@ -91,6 +92,42 @@ describe('session state and runtime', () => {
     window.dispatchEvent(new Event('focus')); await waitFor(() => expect(f.me).toHaveBeenCalledTimes(2))
     f.me.mockRejectedValueOnce(new SessionError(401)); channel.onmessage({ data: 'invalidate' })
     await waitFor(() => expect(f.runtime.store.getState().session.status).toBe('anonymous')); detach()
+  })
+  const third = '50000000-0000-4000-8000-000000000001'
+  const retained = () => Object.keys(sessionStorage).filter(k => k.startsWith('xsyncrai.analysis-command.v1:')).sort()
+  const seed = (...keys: string[]) => { for (const k of keys) sessionStorage.setItem(k, JSON.stringify({ key: crypto.randomUUID(), command: {} })) }
+  it('keeps scoped analysis retries through a page teardown and prunes them to the next verified owner', async () => {
+    clearAnalysisRecovery()
+    const f = fixture(); const owned = { ...profile(), memberships: [...profile().memberships, { organization_id: second, organization_name: 'Viewer org', role: 'viewer' as const }] }
+    f.me.mockImplementation(async () => ({ profile: owned, deadline: Date.now() + 3600000 }))
+    const detach = f.runtime.attach(); await f.runtime.check()
+    const batchRetry = recoveryKey(id, org, third), caseRetry = recoveryKey(id, org, third, second)
+    const foreign = [recoveryKey(second, org, third), recoveryKey(id, second, third), recoveryKey(id, third, third, second)]
+    seed(batchRetry, caseRetry, ...foreign)
+    window.dispatchEvent(new Event('pagehide'))
+    // The page still discards private session memory, but a reload is not an authority change.
+    expect(f.runtime.store.getState()).toMatchObject({ session: { status: 'anonymous', profile: null }, workspace: { selectedOrganization: null } })
+    expect(retained()).toEqual([batchRetry, caseRetry, ...foreign].sort())
+    detach()
+    const reloaded = createSessionRuntime(createAppStore(), { me: f.me, logout: vi.fn(), clear: vi.fn() })
+    await reloaded.check()
+    expect(retained()).toEqual([batchRetry, caseRetry].sort())
+    clearAnalysisRecovery()
+  })
+  it.each([
+    ['sign-out', async (f: ReturnType<typeof fixture>) => { await f.runtime.logout() }],
+    ['a rejected session', async (f: ReturnType<typeof fixture>) => { f.me.mockRejectedValueOnce(new SessionError(401)); await f.runtime.check() }],
+    ['an expired session', async (f: ReturnType<typeof fixture>) => { f.me.mockResolvedValueOnce({ profile: profile(), deadline: Date.now() - 1 }); await f.runtime.check() }],
+    ['an account replacement', async (f: ReturnType<typeof fixture>) => { f.me.mockResolvedValueOnce({ profile: { ...profile(), user: { ...profile().user, id: second } }, deadline: Date.now() + 3600000 }); await f.runtime.check() }],
+    ['an organization switch', async (f: ReturnType<typeof fixture>) => { f.runtime.selectOrganization(second); await waitFor(() => expect(f.runtime.store.getState().session.status).toBe('ready')) }],
+  ])('clears analysis retries after %s', async (_name, change) => {
+    clearAnalysisRecovery()
+    const f = fixture(); const both = { ...profile(), memberships: [...profile().memberships, { organization_id: second, organization_name: 'Second', role: 'owner' as const }] }
+    f.me.mockImplementation(async () => ({ profile: both, deadline: Date.now() + 3600000 }))
+    await f.runtime.check()
+    seed(recoveryKey(id, org, third), recoveryKey(id, org, third, second), recoveryKey(id, second, third))
+    await change(f)
+    expect(retained()).toEqual([])
   })
 })
 describe('session UI boundary', () => {
