@@ -139,6 +139,7 @@ it('wires accepted analysis, revision and batch identity from the real case rout
  expect(await screen.findByText('Reason: Required value missing or not validated')).toBeVisible()
  await userEvent.click(screen.getByRole('button',{name:'View cited source values'}))
  expect(await screen.findByText('route-invoice.csv · '+id.slice(0,8))).toBeVisible()
+ await userEvent.click(screen.getByRole('button',{name:'Reconciliation checks'}))
  expect(screen.getByRole('link',{name:'View source evidence'})).toHaveAttribute('href','/batches/'+batch)
  expect(fetcher.mock.calls.some(([p])=>String(p).startsWith(`/api/v1/organizations/${org}/documents?`)&&new URL(String(p),'http://local').searchParams.get('batch_id')===batch)).toBe(true)
  expect(screen.queryByText(/This case changed/)).not.toBeInTheDocument()

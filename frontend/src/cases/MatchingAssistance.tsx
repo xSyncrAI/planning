@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react'
-import {Alert,Box,Button,Chip,Link,Paper,Stack,Typography} from '@mui/material'
+import {Alert,Box,Button,Chip,Link,Paper,Stack,Table,TableBody,TableCell,TableContainer,TableHead,TableRow,Typography} from '@mui/material'
 import {object,uuid} from './api'
 import {humanLabel} from './checkPresentation'
 import {readDocumentNames} from './sourceReads'
@@ -7,9 +7,9 @@ import {SourceQuickLook,type CsvCitation} from './SourceQuickLook'
 
 type Source={document_id:string;source_record_id:string;location:Record<string,string|number|null>;excerpt:string;incomplete:boolean;content_url:string}
 const relations={
- supplier:{label:'Supplier',column:'supplier_name',evidence:'Cited supplier',reason:'Possible supplier alias.'},
- po:{label:'Purchase order',column:'po_number',evidence:'Cited PO',reason:'Possible purchase order reference.'},
- po_line:{label:'Purchase order line',column:'po_line_number',evidence:'Cited PO line',reason:'Possible purchase order line match.'},
+ supplier:{label:'Supplier',column:'supplier_name',reason:'Possible supplier alias.'},
+ po:{label:'Purchase order',column:'po_number',reason:'Possible purchase order reference.'},
+ po_line:{label:'Purchase order line',column:'po_line_number',reason:'Possible purchase order line match.'},
 }
 type Advice={relation:keyof typeof relations;source:string;target_id:string|null;disposition:'suggestion'|'abstention';hypothesis:string;uncertainty:string;references:Source[]}
 type Page={organization_id:string;case_id:string;analysis_id:string;current:boolean;state:string;failure_code:string|null;requested_model:string|null;returned_model:string|null;call_count:number;items:Advice[];next_cursor:string|null;next_url:string|null}
@@ -41,21 +41,46 @@ function sourceLabel({location}:Source){
 }
 const disclosureStyle={cursor:'pointer',width:'fit-content',fontWeight:600,color:'primary.main'} as const
 
+function evidenceTable(items:Advice[]){
+ const sources=new Map<string,{documentId:string;record:number|null;url:string;csv:boolean;values:Map<string,Map<string,Source>>}>()
+ const fields=new Map<string,string>()
+ for(const {references} of items){
+  for(const ref of references){
+   const {kind,record,column}=ref.location
+   const csv=kind==='csv'
+   const row=csv&&typeof record==='number'?record:null
+   const key=JSON.stringify([ref.document_id,row])
+   let source=sources.get(key)
+   if(!source){
+    source={documentId:ref.document_id,record:row,url:ref.content_url,csv,values:new Map()}
+    sources.set(key,source)
+   }
+   const field=csv&&typeof column==='string'?column:JSON.stringify(Object.entries(ref.location).sort())
+   fields.set(field,csv&&typeof column==='string'?humanLabel(column):sourceLabel(ref)||'Cited value')
+   const values=source.values.get(field)??new Map<string,Source>()
+   values.set(JSON.stringify([ref.excerpt,ref.incomplete]),ref)
+   source.values.set(field,values)
+  }
+ }
+ return {sources:[...sources.values()],fields:[...fields]}
+}
+
 export function MatchingAssistance({org,caseId,batchId,analysisId,unauthorized}:{org:string;caseId:string;batchId:string;analysisId:string;unauthorized:()=>void}){
  const [url,setUrl]=useState(`/api/v1/organizations/${org}/cases/${caseId}/matching-assistance`)
  const [page,setPage]=useState<Page|null>(null);const [error,setError]=useState(false)
- const [sourcesOpened,setSourcesOpened]=useState(false)
  const [names,setNames]=useState<Record<string,string>>({})
  const [preview,setPreview]=useState<CsvCitation|null>(null)
+ const {sources,fields}=evidenceTable(page?.items??[])
+ const hasEvidence=sources.length>0
  useEffect(()=>{
-  if(!sourcesOpened)return
+  if(!hasEvidence)return
   const controller=new AbortController()
   // References are already authorized. If names are unavailable, keep the document IDs and original links.
   void readDocumentNames(org,batchId,controller.signal,unauthorized).then(result=>{
    if(!controller.signal.aborted)setNames(result)
   }).catch(()=>{})
   return()=>controller.abort()
- },[org,batchId,unauthorized,sourcesOpened])
+ },[org,batchId,unauthorized,hasEvidence])
  useEffect(()=>{
   const controller=new AbortController()
   // eslint-disable-next-line react-hooks/set-state-in-effect -- Discard the previous scoped page before fetching.
@@ -87,31 +112,51 @@ export function MatchingAssistance({org,caseId,batchId,analysisId,unauthorized}:
       <Chip size="small" variant="outlined" color={suggested?'warning':'default'} label={suggested?'Unconfirmed':'No match suggested'}/>
      </Stack>
      <Typography variant="body2" color="text.secondary">{suggested
-      ? citedValues.length===1?`${relation.evidence}: ${citedValues[0]}`:relation.reason
+      ? citedValues.length===1?`Possible match: ${item.relation==='po_line'?'line ':''}${citedValues[0]}`:relation.reason
       : 'Insufficient evidence to recommend a match.'}</Typography>
-     {item.references.length>0&&<Box component="details" onToggle={event=>{if(event.currentTarget.open)setSourcesOpened(true)}}>
-      <Typography component="summary" variant="body2" sx={disclosureStyle}>View {item.references.length} {item.references.length===1?'source':'sources'}</Typography>
-      <Stack component="ul" spacing={1} sx={{m:0,mt:1,pl:0,listStyle:'none'}}>
-       {item.references.map((ref,i)=>{
-        const filename=names[ref.document_id]??`Document ${ref.document_id.slice(0,8)}`
-        const {kind,record,column}=ref.location
-        const csv=kind==='csv'
-        const citation=csv&&typeof record==='number'&&record>=2&&record<=100000&&typeof column==='string'&&column
-         ?{documentId:ref.document_id,filename,record,column,excerpt:ref.excerpt,incomplete:ref.incomplete}:null
-        return <Box component="li" key={ref.document_id+ref.source_record_id+i} sx={{p:1.25,bgcolor:'background.default',borderRadius:1}}>
-         <Typography variant="body2" sx={{fontWeight:600}}>{filename}</Typography>
-         <Typography component="blockquote" variant="body2" sx={{m:0,mt:.5,whiteSpace:'pre-wrap'}}>{ref.excerpt||'Empty source value'}{ref.incomplete?'…':''}</Typography>
-         {sourceLabel(ref)&&<Typography variant="caption" color="text.secondary">{sourceLabel(ref)}</Typography>}
-         <Stack direction="row" sx={{alignItems:'center',gap:1,flexWrap:'wrap',mt:.5}}>
-          {citation&&<Button variant="outlined" size="small" aria-label={`Quick look: ${filename}, row ${record}, ${humanLabel(citation.column)}`} onClick={()=>setPreview(citation)}>Quick look</Button>}
-          <Link href={ref.content_url} download variant="caption">{csv?'Download CSV':'Download original'}</Link>
-         </Stack>
-        </Box>
-       })}
-      </Stack>
-     </Box>}
     </Stack>
    })}
+   {hasEvidence&&<Box>
+    <Typography component="h3" variant="subtitle1" sx={{fontWeight:700,mb:1}}>Source evidence</Typography>
+    <TableContainer role="region" aria-label="Source evidence comparison" tabIndex={0} sx={{border:1,borderColor:'divider',borderRadius:1.5}}>
+     <Table size="small" aria-label="Cited values by source" sx={{minWidth:130+sources.length*150,tableLayout:'fixed'}}>
+      <TableHead sx={{bgcolor:'background.default'}}><TableRow>
+       <TableCell sx={{width:130}}>Field</TableCell>
+       {sources.map(({documentId,record})=><TableCell key={`${documentId}:${record}`} sx={{verticalAlign:'top',overflowWrap:'anywhere'}}>
+        <Typography variant="body2" sx={{fontWeight:700}}>{names[documentId]??`Document ${documentId.slice(0,8)}`}</Typography>
+        {record!==null&&<Typography variant="caption" color="text.secondary">CSV row {record}</Typography>}
+       </TableCell>)}
+      </TableRow></TableHead>
+      <TableBody>
+       {fields.map(([field,label])=><TableRow key={field}>
+        <TableCell component="th" scope="row">{label}</TableCell>
+        {sources.map(source=>{
+         const values=source.values.get(field)
+         return <TableCell key={`${source.documentId}:${source.record}`} sx={{verticalAlign:'top',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>
+          {values?[...values.values()].map((ref,i)=><Box key={i}>{ref.excerpt||'Empty'}{ref.incomplete?'…':''}</Box>):<Box component="span" aria-label="Not cited" sx={{color:'text.secondary'}}>—</Box>}
+         </TableCell>
+        })}
+       </TableRow>)}
+       <TableRow>
+        <TableCell component="th" scope="row">Source actions</TableCell>
+        {sources.map(({documentId,record,url,csv,values})=>{
+         const filename=names[documentId]??`Document ${documentId.slice(0,8)}`
+         const cited=[...values.values()].flatMap(group=>[...group.values()].flatMap(ref=>
+          typeof ref.location.column==='string'&&ref.location.column?[{column:ref.location.column,excerpt:ref.excerpt,incomplete:ref.incomplete}]:[]))
+         const citation=csv&&record!==null&&record>=2&&record<=100000&&cited.length>0?{documentId,filename,record,fields:cited}:null
+         return <TableCell key={`${documentId}:${record}`} sx={{verticalAlign:'top'}}>
+          <Stack spacing={.5} sx={{alignItems:'flex-start'}}>
+           {citation&&<Button variant="outlined" size="small" aria-label={`Quick look: ${filename}, row ${record}`} onClick={()=>setPreview(citation)}>Quick look</Button>}
+           <Link href={url} download variant="caption">{csv?'Download CSV':'Download original'}</Link>
+          </Stack>
+         </TableCell>
+        })}
+       </TableRow>
+      </TableBody>
+     </Table>
+    </TableContainer>
+    <Typography variant="caption" color="text.secondary">— means this field was not cited from that source.</Typography>
+   </Box>}
    {page.next_url&&<Button onClick={()=>setUrl(page.next_url!)}>More recommendations</Button>}
    <Box component="details">
     <Typography component="summary" variant="body2" sx={disclosureStyle}>AI usage details</Typography>

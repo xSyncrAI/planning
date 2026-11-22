@@ -65,12 +65,20 @@ export function comparisonRows(finding: Finding) {
 }
 export function checkSummary(finding: Finding) {
   if (finding.check_type === 'input_validation' && finding.result !== 'pass') return checkField(finding) ? `The ${humanLabel(checkField(finding)!).toLowerCase().replace(/\bpo\b/g, 'PO')} is missing or could not be validated.` : 'A required input field is missing or could not be validated.'
-  if (finding.result === 'unable_to_evaluate') return finding.issue_category === 'unsupported'
-    ? 'This check cannot be evaluated under the supported rules. Review the available evidence.'
-    : 'There is not enough validated information to complete this check. Review the available evidence.'
+  if (finding.result === 'unable_to_evaluate') {
+    if (finding.issue_category === 'unsupported') return 'This check cannot be evaluated under the supported rules. Review the available evidence.'
+    switch (finding.check_type) {
+      case 'duplicate_detection': return 'A confirmed supplier, an invoice number, and enough invoice records are needed to rule out duplicates.'
+      case 'supplier_identity': return 'The supplier could not be confirmed from the available evidence.'
+      case 'po_link': return 'A purchase order could not be confirmed for this invoice and supplier.'
+      case 'po_line_link': return 'A purchase order line could not be confirmed for this invoice line.'
+      case 'unit_price_vs_po': return 'An invoice unit price and a confirmed PO unit price are needed to compare prices.'
+      default: return 'There is not enough validated information to complete this check. Review the available evidence.'
+    }
+  }
   if (finding.result === 'pass') return 'This check passed in the accepted analysis.'
   switch (finding.check_type) {
-    case 'duplicate_detection': return 'Possible duplicate invoices were identified. Review the related cases; neither invoice has been rejected by this check.'
+    case 'duplicate_detection': return 'The check found another invoice with the same invoice number and confirmed supplier. Review the related cases; neither invoice has been rejected by this check.'
     case 'unit_price_vs_po': return 'The invoice unit price does not match the purchase order price.'
     case 'receipt_coverage': return 'Invoice demand exceeds the eligible quantity received for this PO line.'
     case 'po_quantity_ceiling': return 'The ordered quantity check requires review for this PO line.'

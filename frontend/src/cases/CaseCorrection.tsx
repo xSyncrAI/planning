@@ -79,7 +79,7 @@ function Scoped(props:Props){
  const selectedLines=[...(lines?.items??[])].sort((a,b)=>(a.line_number??Infinity)-(b.line_number??Infinity)||a.line_id.localeCompare(b.line_id)),lineChoices=line&&!selectedLines.some(l=>l.line_id===line.line_id)?[line,...selectedLines]:selectedLines
  const editable=phase==='edit'&&!busy
  return <Paper component="section" aria-label="Correct invoice fields" variant="outlined" sx={{p:{xs:2,sm:3},my:2,minWidth:0,overflowWrap:'anywhere'}}><Stack spacing={2}>
-  <Typography component="h2" variant="h2">Correct invoice fields</Typography>
+  <Typography id="correct-invoice-fields" component="h2" variant="h2" tabIndex={-1} sx={{...focusStyle,scrollMarginTop:100}}>Correct invoice fields</Typography>
   <Typography variant="body2">Owner-only changes to recorded inputs. Original evidence and correction history are preserved. This does not resolve an exception or authorize payment.</Typography>
   {phase==='closed'&&<Button aria-disabled={busy} onClick={e=>{if(!lock.current)open(e.currentTarget)}}>Prepare a correction</Button>}
   {busy&&<Typography role="status">{phase==='closed'?'Loading current evidence…':'Working… Do not submit another correction.'}</Typography>}
