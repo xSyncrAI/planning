@@ -3,14 +3,20 @@
 ### Requirement: Analysis retry survives a same-tab reload
 
 The workspace SHALL keep an uncertain Start analysis or Rerun checks command through a same-tab
-reload. It SHALL restore it only after the session check verifies the same signed-in owner,
-organization and target, and SHALL submit it only after an explicit retry.
+reload when session storage is available. It SHALL restore a retry only for the verified
+owner, active organization and matching target. The workspace opens in the first active
+organization by ID after reload.
 
 #### Scenario: Retry after a reload
-- **WHEN** an owner's analysis response was lost and the owner reloads the same tab
-- **THEN** after the session is verified, the workspace offers a retry of that command
+- **WHEN** an owner's analysis response was lost and the same tab reloads into that organization's matching target
+- **THEN** after session verification the workspace offers an explicit retry, or displays the original receipt if readiness has confirmed it
 - **AND** an explicit retry sends the identical body and idempotency key with a fresh CSRF proof
-- **AND** no request is sent automatically
+- **AND** reload never submits a command automatically
+
+#### Scenario: Reload opens a different organization
+- **WHEN** a multi-organization owner's saved command belongs to a different organization from the one selected after reload
+- **THEN** the workspace does not offer that retry in the selected organization
+- **AND** an explicit switch to the command's organization clears the saved retry
 
 #### Scenario: Another scope after a reload
 - **WHEN** the reloaded session belongs to another account, or the user is no longer an owner of that organization
