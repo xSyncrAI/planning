@@ -49,8 +49,12 @@ function CaseSummary({detail,owner}:{detail:CaseDetail;owner:boolean}) {
      <Typography variant="body2" aria-hidden="true">·</Typography>
      <Typography variant="body2">Processing: {human(state.processing)}</Typography>
     </Stack>
-    {analysis&&<Button variant="outlined" endIcon={<ArrowDownwardOutlined/>} onClick={()=>document.getElementById('reconciliation-checks')?.focus()}>
-     {historical?'View historical checks':'View reconciliation checks'}
+    {analysis&&<Button variant="outlined" endIcon={<ArrowDownwardOutlined/>} onClick={()=>{
+     const heading=document.getElementById('reconciliation-checks')
+     heading?.focus({preventScroll:true})
+     heading?.scrollIntoView({block:'start'})
+    }}>
+     {historical?'Jump to historical checks':'Jump to reconciliation checks'}
     </Button>}
    </Stack>
    {historical&&<Typography variant="body2">Previous checks do not reflect the current inputs. Last accepted outcome: {human(state.last_accepted_outcome)}.</Typography>}
