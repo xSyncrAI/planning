@@ -146,11 +146,11 @@ it.each(['owner','reviewer','viewer','rejected'])('wires role %s through the rea
   const r=transport(String(p)),v=await r.json()
   return json({...v,...('context'in v?{context:{input_revision:accepted?'2':'1',case_version:accepted?'2':'1',accepted_result_id:a,analysis_current:!accepted}}:{})},r.status)
  }))
- render(<MemoryRouter initialEntries={['/review/'+id]}><App runtime={createSessionRuntime()}/></MemoryRouter>);await screen.findByText('Purchase order: PO-1')
+ render(<MemoryRouter initialEntries={['/review/'+id]}><App runtime={createSessionRuntime()}/></MemoryRouter>);await screen.findByText('PO-1')
  if(role!=='owner'){expect(screen.queryByRole('region',{name:'Correct invoice fields'})).not.toBeInTheDocument();expect(screen.queryByRole('button',{name:'Prepare a correction'})).not.toBeInTheDocument();if(role==='rejected')expect(screen.getByText(/Rejected cases cannot be corrected/)).toBeVisible();return}
  expect(screen.getByRole('heading',{name:'Reconciliation checks'})).toBeVisible()
- await fill();await userEvent.click(screen.getByRole('button',{name:'Save correction'}));expect(await screen.findByRole('heading',{name:'Correction recorded'})).toHaveFocus();expect(screen.queryByText('Purchase order: PO-1')).not.toBeInTheDocument();expect(screen.queryByRole('heading',{name:'Case history'})).not.toBeInTheDocument();expect(screen.queryByRole('heading',{name:'Reconciliation checks'})).not.toBeInTheDocument()
- expect(screen.getByRole('alert')).toHaveTextContent('No checks were rerun');await userEvent.click(within(screen.getByRole('alert')).getByRole('button',{name:'Refresh case'}));expect(await screen.findByText('Purchase order: PO-1045')).toBeVisible();expect(screen.getByRole('heading',{name:'Case inspection'})).toHaveFocus()
+ await fill();await userEvent.click(screen.getByRole('button',{name:'Save correction'}));expect(await screen.findByRole('heading',{name:'Correction recorded'})).toHaveFocus();expect(screen.queryByText('PO-1')).not.toBeInTheDocument();expect(screen.queryByRole('heading',{name:'Case history'})).not.toBeInTheDocument();expect(screen.queryByRole('heading',{name:'Reconciliation checks'})).not.toBeInTheDocument()
+ expect(screen.getByRole('alert')).toHaveTextContent('No checks were rerun');await userEvent.click(within(screen.getByRole('alert')).getByRole('button',{name:'Refresh case'}));expect(await screen.findByText('PO-1045')).toBeVisible();expect(screen.getByRole('heading',{name:'Case inspection'})).toHaveFocus()
 })
 
 it('keeps the original command locked after a retry is rejected',async()=>{

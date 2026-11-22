@@ -1,5 +1,5 @@
 import {StrictMode} from 'react'
-import {configure,render,screen,waitFor,act} from '@testing-library/react'
+import {configure,render,screen,waitFor,act,within} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {MemoryRouter,useLocation,useNavigate} from 'react-router'
 import {afterEach,beforeEach,expect,it,vi} from 'vitest'
@@ -47,7 +47,7 @@ it('pages on the server, restores visited pages and restarts on page-size change
  await userEvent.click(screen.getByLabelText('Page size'));await userEvent.click(screen.getByRole('option',{name:'50'}));await waitFor(()=>expect(screen.getByTestId('url')).toHaveTextContent('limit=50'))
 })
 it('opens current detail and restores query through explicit return and browser history',async()=>{
- open('/review?status=pending&q=INV&limit=25');await screen.findByRole('grid');await userEvent.click(screen.getByRole('button',{name:/Open INV-1/}));expect(await screen.findByRole('heading',{name:'Case inspection'})).toBeVisible();expect(screen.getByText('Accepted analysis: Not analyzed')).toBeVisible()
+ open('/review?status=pending&q=INV&limit=25');await screen.findByRole('grid');await userEvent.click(screen.getByRole('button',{name:/Open INV-1/}));expect(await screen.findByRole('heading',{name:'Case inspection'})).toBeVisible();expect(await screen.findByText(/No accepted analysis/)).toBeVisible()
  expect(screen.queryByRole('button',{name:/resolve|rerun|reject invoice/i})).not.toBeInTheDocument();expect(screen.getByRole('link',{name:'Review queue'})).toHaveAttribute('aria-current','page')
  await userEvent.click(screen.getByRole('link',{name:'Back to queue'}));await screen.findByRole('grid');expect(screen.getByTestId('url')).toHaveTextContent('q=INV')
  await userEvent.click(screen.getByRole('button',{name:'History back'}));await screen.findByRole('heading',{name:'Case inspection'});await userEvent.click(screen.getByRole('button',{name:'History forward'}));await screen.findByRole('grid')
@@ -65,6 +65,35 @@ it('shows an honest empty queue before production and generic missing detail',as
 })
 it('renders stale outcomes as history and failed processing independently',async()=>{
  items=[row({status:'stale',currency:null,state:{processing:'failed',analysis_freshness:'stale',current_outcome:null,last_accepted_outcome:'auto_cleared',can_close:false}})];open();await screen.findByText('Historical: Auto-cleared');expect(screen.getByText('Processing: failed')).toBeVisible();expect(screen.getByText(/Unknown currency/)).toBeVisible()
+})
+it('keeps exact invoice values in the summary and identifies stale checks as historical',async()=>{
+ fetcher.mockImplementation(async (path:string)=>{
+  if(path.endsWith('/auth/me'))return new Response(JSON.stringify(profile))
+  if(path.endsWith('/'+id))return new Response(JSON.stringify(row({
+   status:'stale',po_number:null,
+   state:{processing:'failed',analysis_freshness:'stale',current_outcome:null,last_accepted_outcome:'auto_cleared',can_close:false},
+   accepted_analysis:{id,current:false,graph_version:'business-pipeline-v2'},
+  })))
+  return new Response('{}',{status:404})
+ })
+ open('/review/'+id)
+ const summary=within(await screen.findByRole('region',{name:'INV-1'}))
+ expect(summary.getByText('9007199254740993.012345 USD')).toBeVisible()
+ expect(summary.getByText('Unknown PO')).toBeVisible()
+ expect(summary.getByText('Not evaluated')).toBeVisible()
+ expect(summary.getByText('Stale analysis')).toBeVisible()
+ expect(summary.getByText('Analysis out of date')).toBeVisible()
+ expect(summary.getByText('Processing: failed')).toBeVisible()
+ expect(summary.getByText(/Last accepted outcome: Auto-cleared/)).toBeVisible()
+ expect(summary.getByText(/Concurrency version/)).not.toBeVisible()
+ await userEvent.click(summary.getByText('Analysis details'))
+ expect(summary.getByText(/Concurrency version/)).toBeVisible()
+ const matches=screen.getByRole('heading',{name:'Suggested matches'})
+ const scrollIntoView=vi.fn()
+ Object.defineProperty(matches,'scrollIntoView',{value:scrollIntoView})
+ await userEvent.click(summary.getByRole('button',{name:'Jump to suggested matches'}))
+ expect(matches).toHaveFocus()
+ expect(scrollIntoView).toHaveBeenCalledWith({block:'start'})
 })
 it('discards late organization data and clears private content on 401',async()=>{
  const runtime=createSessionRuntime();open('/review',runtime);await screen.findByRole('grid')
@@ -106,9 +135,11 @@ it('wires accepted analysis, revision and batch identity from the real case rout
  })
  open('/review/'+id)
  expect(await screen.findByText('ROUTE-LINE',{}, {timeout:2000})).toBeVisible()
+ expect(screen.queryByRole('button',{name:'Jump to suggested matches'})).not.toBeInTheDocument()
  expect(await screen.findByText('Reason: Required value missing or not validated')).toBeVisible()
  await userEvent.click(screen.getByRole('button',{name:'View cited source values'}))
  expect(await screen.findByText('route-invoice.csv · '+id.slice(0,8))).toBeVisible()
+ await userEvent.click(screen.getByRole('button',{name:'Reconciliation checks'}))
  expect(screen.getByRole('link',{name:'View source evidence'})).toHaveAttribute('href','/batches/'+batch)
  expect(fetcher.mock.calls.some(([p])=>String(p).startsWith(`/api/v1/organizations/${org}/documents?`)&&new URL(String(p),'http://local').searchParams.get('batch_id')===batch)).toBe(true)
  expect(screen.queryByText(/This case changed/)).not.toBeInTheDocument()

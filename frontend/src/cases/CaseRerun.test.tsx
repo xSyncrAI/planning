@@ -211,7 +211,7 @@ it.each(['owner', 'reviewer', 'viewer', 'rejected', 'running'])('wires the case 
     return json({}, 404)
   })
   render(<MemoryRouter initialEntries={['/review/' + id]}><App runtime={createSessionRuntime()}/></MemoryRouter>)
-  await screen.findByText('Purchase order: PO-1')
+  await screen.findByText('PO-1')
   if (role !== 'owner') {
     expect(screen.queryByRole('region', { name: 'Rerun reconciliation checks' })).not.toBeInTheDocument()
     expect(wire.mock.calls.map(([path]) => path)).not.toContain(readyPath)
@@ -220,7 +220,7 @@ it.each(['owner', 'reviewer', 'viewer', 'rejected', 'running'])('wires the case 
   await userEvent.click(await prepare())
   const acknowledged = await screen.findByRole('heading', { name: 'Rerun queued' })
   expect(acknowledged).toHaveFocus()
-  expect(screen.queryByText('Purchase order: PO-1')).not.toBeInTheDocument()
+  expect(screen.queryByText('PO-1')).not.toBeInTheDocument()
   expect(writes()).toHaveLength(1)
   await userEvent.click(within(screen.getByRole('alert')).getByRole('button', { name: 'Refresh case' }))
   expect(await screen.findByText('Processing: queued')).toBeVisible()
@@ -251,7 +251,7 @@ function reloadableCase(commit: boolean, verified: () => { user: string, role: s
 const page = () => render(<MemoryRouter initialEntries={['/review/' + id]}><App runtime={createSessionRuntime()}/></MemoryRouter>)
 async function loseThenReload() {
   const before = page()
-  await screen.findByText('Purchase order: PO-1')
+  await screen.findByText('PO-1')
   await userEvent.click(await prepare())
   expect(await screen.findByRole('heading', { name: 'Rerun outcome unconfirmed' })).toBeVisible()
   // A same-tab reload fires pagehide on the old document; the next app starts from a fresh session check.
@@ -259,7 +259,7 @@ async function loseThenReload() {
   before.unmount()
   expect(restore(key, true)).toBeTruthy()
   page()
-  await screen.findByText('Purchase order: PO-1')
+  await screen.findByText('PO-1')
 }
 
 it.each([['never reached the server', false], ['committed before its response was lost', true]])('after a same-tab reload, a rerun that %s is retried only explicitly with the identical command', async (_name, commit) => {
@@ -283,14 +283,14 @@ it.each([['another account', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'owner'], [
   let after = false
   reloadableCase(false, () => after ? { user, role } : { user: actorId, role: 'owner' })
   const before = page()
-  await screen.findByText('Purchase order: PO-1')
+  await screen.findByText('PO-1')
   await userEvent.click(await prepare())
   expect(await screen.findByRole('heading', { name: 'Rerun outcome unconfirmed' })).toBeVisible()
   act(() => { window.dispatchEvent(new Event('pagehide')) })
   before.unmount()
   after = true
   page()
-  await screen.findByText('Purchase order: PO-1')
+  await screen.findByText('PO-1')
   expect(screen.queryByRole('button', { name: 'Retry same rerun' })).not.toBeInTheDocument()
   expect(Object.keys(sessionStorage).filter(k => k.startsWith('xsyncrai.analysis-command.v1:'))).toEqual([])
   expect(writes()).toHaveLength(1)

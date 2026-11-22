@@ -9,7 +9,8 @@ import {TechnicalExplanation} from './TechnicalExplanation'
 import {checkSummary,checkTitle,comparisonRows,type Finding} from './checkPresentation'
 import {sourceReader,type ReadContext,type SourceCitation} from './sourceReads'
 import {citationGroups} from './sourcePresentation'
-import {org,id} from './fixtures.test-support'
+import {org,id,row} from './fixtures.test-support'
+import type {CaseDetail} from './api'
 
 const a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const base=`/api/v1/organizations/${org}/cases/${id}`
@@ -21,6 +22,9 @@ const citation=(key=a,document=id,extra={}):SourceCitation=>({id:key,document_id
 const document=(key:string,filename:string)=>({id:key,filename,organization_id:org,batch_id:id,batch_name:'Synthetic batch',created_at:'2026-11-20T00:00:00Z',disposition:'included',byte_count:100,ordinal:0,state:'validated',failure_code:null,validation:{state:'succeeded'},normalization:{state:'succeeded'}})
 const explanation=(items:Finding[],next_url:string|null=null)=>({organization_id:org,case_id:id,analysis_id:a,current:true,items,next_url})
 const props={org,caseId:id,context,currency:'USD',unauthorized:()=>{}}
+const reviewInvoice:CaseDetail={...row(),status:'awaiting_review',state:{
+ processing:'completed',analysis_freshness:'current',current_outcome:'awaiting_review',last_accepted_outcome:'awaiting_review',can_close:false,
+},accepted_analysis:{id:a,current:true}}
 afterEach(()=>vi.unstubAllGlobals())
 
 it('distinguishes PO-line totals from this invoice and keeps currency off quantities',async()=>{
@@ -77,6 +81,52 @@ it('carries the original filtered queue and scroll context through duplicate nav
  render(<MemoryRouter initialEntries={[{pathname:'/review/'+id,state}]}><CheckCard finding={finding({check_type:'duplicate_detection',compared:{candidate_case_ids:b}})}/><RouteState/></MemoryRouter>)
  await userEvent.click(screen.getByRole('link',{name:'View possible duplicate 1'}))
  expect(JSON.parse(screen.getByTestId('route-state').textContent!)).toEqual(state)
+})
+
+it('puts the duplicate comparison before detailed checks and uses current scoped case data',async()=>{
+ const invoice={...reviewInvoice,invoice_number:'INV-704',invoice_total:'40.00'}
+ const candidate={...row({id:b,invoice_number:'INV-704',invoice_total:'60.00'}),accepted_analysis:null}
+ const duplicate=finding({check_type:'duplicate_detection',scope:'invoice',compared:{candidate_case_ids:b}})
+ const shortfall=finding({id:b,sentence_url:base+'/values/explanations/'+b})
+ const fetcher=vi.fn(async(path:string)=>new Response(JSON.stringify(
+  path===base+'/explanation'?explanation([shortfall,duplicate]):candidate)))
+ vi.stubGlobal('fetch',fetcher)
+ render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} invoice={invoice} unauthorized={()=>{}}/></MemoryRouter>)
+ const next=within(screen.getByRole('region',{name:'Review next'}))
+ expect(await next.findByText(/same invoice number and confirmed supplier/)).toBeVisible()
+ const compare=within(next.getByRole('table',{name:'Possible duplicate invoices'}))
+ expect(await compare.findByRole('row',{name:'Invoice number INV-704 INV-704'})).toBeVisible()
+ expect(compare.getByRole('row',{name:'Invoice amount 40.00 USD 60.00 USD'})).toBeVisible()
+ expect(compare.getByRole('link',{name:'View possible duplicate 1'})).toHaveAttribute('href','/review/'+b)
+ expect(fetcher).toHaveBeenCalledWith(`/api/v1/organizations/${org}/cases/${b}`,expect.objectContaining({credentials:'same-origin'}))
+ const checks=screen.getByRole('button',{name:'Reconciliation checks'})
+ expect(checks).toHaveAttribute('aria-expanded','false')
+ expect(checks).toHaveTextContent('1 more check needs attention')
+ await userEvent.click(checks)
+ expect(await screen.findByRole('row',{name:'Quantity shortfall 30'})).toBeVisible()
+ expect(screen.getAllByRole('table',{name:'Possible duplicate invoices'})).toHaveLength(1)
+})
+
+it.each([
+ ['price mismatch',finding({check_type:'unit_price_vs_po',scope:'line',compared:{invoice_price:'105',po_price:'100',price_variance:'200'}}),'Invoice price vs. PO price'],
+ ['receiving shortfall',finding({compared:{confirmed_demand:'60',limit:'50',shortfall:'10'}}),'Goods received check'],
+ ['unconfirmed supplier',finding({check_type:'supplier_identity',result:'unable_to_evaluate',scope:'invoice',compared:{}}),'Supplier match'],
+ ['missing PO',finding({check_type:'po_link',result:'unable_to_evaluate',scope:'invoice',compared:{}}),'Purchase order match'],
+])('puts the primary %s check in Review next',async(_name,check,title)=>{
+ vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(explanation([check])))))
+ render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} invoice={reviewInvoice} unauthorized={()=>{}}/></MemoryRouter>)
+ const next=within(screen.getByRole('region',{name:'Review next'}))
+ expect(await next.findByRole('heading',{name:title})).toBeVisible()
+ expect(screen.getByRole('button',{name:'Reconciliation checks'})).toHaveAttribute('aria-expanded','false')
+})
+
+it('gives a clean case a short result without opening all passed checks',async()=>{
+ const passed=finding({check_type:'supplier_identity',result:'pass'})
+ vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(explanation([passed])))))
+ render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} invoice={{...reviewInvoice,status:'auto_cleared'}} unauthorized={()=>{}}/></MemoryRouter>)
+ expect(await screen.findByText('No checks need attention.')).toBeVisible()
+ expect(screen.getByRole('button',{name:'Reconciliation checks'})).toHaveAttribute('aria-expanded','false')
+ expect(screen.queryByRole('article',{name:'Supplier match'})).not.toBeInTheDocument()
 })
 
 it('groups duplicate source locations without combining invoice and PO documents or losing field paths',()=>{

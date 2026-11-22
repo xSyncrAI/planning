@@ -80,8 +80,10 @@ it.each([['never reached the server',false],['committed before its response was 
   const page=open();const start=await screen.findByRole('button',{name:'Start analysis'});await waitFor(()=>expect(start).toBeEnabled());await user.click(start)
   if(commit){
     // Readiness reports the committed submission, so the server receipt replaces the local retry.
+    await user.click(await screen.findByText('Execution details'))
     expect(await screen.findByText(new RegExp(`Submission ${id}`))).toBeVisible()
     act(()=>{window.dispatchEvent(new Event('pagehide'))});page.unmount();open()
+    await user.click(await screen.findByText('Execution details'))
     expect(await screen.findByText(new RegExp(`Submission ${id}`))).toBeVisible()
     expect(screen.queryByRole('button',{name:'Retry identical analysis request'})).not.toBeInTheDocument()
     expect(requests).toHaveLength(1);expect(restore(recoveryKey(id,org,batch))).toBeNull()
@@ -118,6 +120,7 @@ it('fails storage recovery safely and rejects extra retained members',()=>{
 it('displays actual running counts without claiming completion',async()=>{
   committed=true;execution={...execution,pending:0,running:1};open()
   expect(await screen.findByText(/Analysis running/)).toBeVisible()
+  await userEvent.click(screen.getByText('Execution details'))
   expect(await screen.findByText(/0 pending · 1 running · 0 failed · 0 completed/)).toBeVisible()
   expect(requests).toHaveLength(0)
 })
@@ -130,5 +133,6 @@ it('shows unavailable business capability and retains case navigation',async()=>
 it('distinguishes stored completion from an accepted business outcome',async()=>{
   committed=true;execution={...execution,pending:0,completed:1,outcome_pending:1};open()
   expect(await screen.findByText(/Execution completed/)).toBeVisible()
+  await userEvent.click(screen.getByText('Execution details'))
   expect(await screen.findByText(/1 completed result\(s\) await an accepted business outcome/)).toBeVisible()
 })
