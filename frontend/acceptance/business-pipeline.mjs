@@ -43,19 +43,29 @@ async function accepted(url,count){
  await page.goto(url)
  await expect(page.getByText(new RegExp(`${count} accepted reconciliation result`))).toBeVisible({timeout:150000})
 }
-async function inspect(number,outcome,screenshot){
+async function inspect(number,outcome,screenshot,{duplicate=false}={}){
  await page.getByRole('link',{name:'View cases',exact:true}).click()
  const response=page.waitForResponse(r=>/\/api\/v1\/organizations\/[^/]+\/cases\/[^/?]+$/.test(r.url())&&r.request().method()==='GET')
  await page.getByRole('button',{name:new RegExp('Open '+number+' ')}).first().click()
  const detail=await (await response).json()
- await page.getByRole('heading',{name:'Evidence-backed explanation',exact:true}).waitFor()
+ const reviewNext=page.getByRole('region',{name:'Review next',exact:true})
+ await reviewNext.waitFor()
  await expect(page.getByText(outcome,{exact:true}).first()).toBeVisible()
- await expect(page.getByText('Reconciliation clearance does not authorize payment.',{exact:true})).toBeVisible()
+ const checks=page.getByRole('button',{name:'Reconciliation checks',exact:true})
+ await expect(checks).toHaveAttribute('aria-expanded','false')
+ if(duplicate){
+  const comparison=reviewNext.getByRole('table',{name:'Possible duplicate invoices',exact:true})
+  await expect(comparison.getByRole('row',{name:`Invoice number ${number} ${number}`,exact:true})).toBeVisible()
+  await expect(comparison.getByRole('row',{name:'Supplier ID on record SUP-1 SUP-1',exact:true})).toBeVisible()
+  await expect(comparison.getByRole('link',{name:'View possible duplicate 1',exact:true})).toBeVisible()
+ }
  await page.screenshot({path:config.evidence+'/'+screenshot+'.png',fullPage:true})
  await page.setViewportSize({width:390,height:844})
  if(!await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))throw Error('mobile overflow')
  await page.screenshot({path:config.evidence+'/'+screenshot+'-mobile.png',fullPage:false})
  await page.setViewportSize({width:1440,height:1100})
+ await checks.click()
+ await expect(page.getByText('Reconciliation clearance does not authorize payment.',{exact:true})).toBeVisible()
  await page.getByRole('link',{name:'View source evidence',exact:true}).click();await page.getByRole('heading',{level:1,name:'Batch files',exact:true}).waitFor()
  return detail
 }
@@ -75,7 +85,7 @@ try{
  stage='duplicate and unknown tax'
  const duplicate=await upload('050 duplicates and unknown',row('r1','DUP-050',2,25,'')+row('r2','DUP-050',2,25,''))
  await start();await accepted(duplicate,2)
- await inspect('DUP-050','Review required','duplicate')
+ await inspect('DUP-050','Review required','duplicate',{duplicate:true})
  stage='worker outage and retained work'
  const outage=await upload('050 worker restart',row('r1','RESTART-050',2))
  execFileSync('docker',['stop',config.worker],{stdio:'pipe',timeout:60000})
@@ -100,7 +110,7 @@ try{
   const value=await (await context.request.get(base)).json()
   return value.input_revision==='2'&&value.state.processing==='completed'&&value.state.current_outcome==='awaiting_review'
  },{timeout:150000}).toBe(true)
- await page.goto(config.origin+'/review/'+cleanCase.id);await page.getByRole('heading',{name:'Evidence-backed explanation',exact:true}).waitFor()
+ await page.goto(config.origin+'/review/'+cleanCase.id);await page.getByRole('region',{name:'Review next',exact:true}).waitFor()
  await page.screenshot({path:config.evidence+'/corrected-rerun.png',fullPage:true})
  process.stdout.write('PASS 050 real scan/normalize/finalize, durable clean/review/shared/duplicate results, browser-close independence, worker recovery and scoped desktop/mobile evidence\n')
 }catch(error){await page.screenshot({path:config.evidence+'/failure.png',fullPage:true});process.stderr.write('050 stage: '+stage+'\n');throw error}finally{await context.close();await browser.close()}
