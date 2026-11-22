@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review |
+| Status | Done |
 | Owner | Unassigned |
 | Dependencies | [008](xSyncrAI-008.md), [013](xSyncrAI-013.md), [024](xSyncrAI-024.md), [026](xSyncrAI-026.md); existing review obligations preserved |
 | OpenSpec change | [implement-case-read-apis](../openspec/changes/archive/2026-11-12-implement-case-read-apis/proposal.md) |
@@ -61,3 +61,7 @@ Fresh verification:
 - `backend/.venv/bin/python -m database.verify_cases`: passed real HTTP owner/reviewer/viewer access, tenant denial, filters/literal search, keyset pages, exact values, accepted/shared checks, evidence, Unicode fragments, revision conflicts, state and read-only business tables. The first sandboxed attempt could not start Docker; the approved rerun passed using the harness-owned disposable database and cleanup.
 
 036 remains **In Review**. Its implemented and technically verified interfaces can be used by 038 without waiting for a Done label; final user acceptance, browser acceptance outside this API story, and any unrelated release reviews remain pending. Recheck compatibility as 038 adds its producer.
+
+## Acceptance — November 22, 2026
+
+The user accepted the stable, working current version and explicitly requested that all stories in review move to Done. This acceptance supersedes earlier pending-review status statements in this task; prior verification evidence, scope boundaries, and implementation limitations remain recorded above. This status update does not merge a pull request or archive an OpenSpec change.

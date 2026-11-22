@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review |
+| Status | Done |
 | Owner | Unassigned |
 | Dependencies | [xSyncrAI-022](xSyncrAI-022.md): delivered and archived, still In Review |
 | OpenSpec change | [validate-quarantine-uploaded-files](../openspec/changes/archive/2026-11-07-validate-quarantine-uploaded-files/proposal.md) |
@@ -85,3 +85,7 @@ Strict validation passed all 24 maintained specs and the active change. Semantic
 The user requested archival after delivery readiness and spec sync. Archived [validate-quarantine-uploaded-files](../openspec/changes/archive/2026-11-07-validate-quarantine-uploaded-files/proposal.md) with all four artifacts and CLI-tracked 16/16 tasks complete. Both delta capabilities already matched maintained specs (nine evidence-validation additions and two modified/two added environment requirements), so no further sync was needed. Relocation-sensitive artifact/task links were refreshed, and original delivery evidence and limitations are preserved above.
 
 Post-archive checks passed: all 24 maintained specs and 26 archived task records validated strictly; all 13 delta requirement/scenario bodies still match maintained specs; scoped links/anchors, empty active inventory, backlog consistency and whitespace checks passed. Runtime tests were not rerun for this archival/documentation-only operation. Story/task/index remain In Review and Unassigned; archival adds no contract-review or implementation-completion assertion. No commit or push occurred. Next work is any remaining delivery/contract review or a separately scoped story.
+
+## Acceptance — November 22, 2026
+
+The user accepted the stable, working current version and explicitly requested that all stories in review move to Done. This acceptance supersedes earlier pending-review status statements in this task; prior verification evidence, scope boundaries, and implementation limitations remain recorded above. This status update does not merge a pull request or archive an OpenSpec change.

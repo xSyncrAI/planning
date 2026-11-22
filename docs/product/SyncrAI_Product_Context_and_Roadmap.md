@@ -212,6 +212,16 @@ Each important field or conclusion should preserve:
 
 AI should not replace deterministic logic where ordinary code is more reliable.
 
+## User-configurable exception handling and guardrails
+
+MVP 1 should give authorized owners a simple settings form to configure how the agentic pipeline handles supported errors and business exceptions before analysis. Use predefined conditions and actions rather than a general workflow builder. Settings should cover required evidence, allowed business tolerances, ambiguity handling, and recovery actions: request correction or more information, require human review, stop affected processing, or retry transient technical failures within a system-enforced limit.
+
+For example: “missing receipt → request more information,” “ambiguous supplier → human review,” and a bounded retry count for transient model errors. Retrying a technical failure must not clear a business discrepancy. Unknown errors, conflicting instructions, and exhausted retries must produce explicit unresolved or failed outcomes with reasons; AI must not invent values, assume missing evidence, or guess that a failed check passed.
+
+Optional explanatory instructions can guide AI interpretation, but structured controls take precedence. Configuration cannot bypass organization isolation, evidence traceability, mandatory checks, system spending/retry ceilings, or the prohibition on payment authorization. Validate settings before a run and show their effective defaults. Freeze the configuration and version with the analysis input; record the triggering exception, rule applied, recovery action, and outcome in history. Setting changes require a new run rather than rewriting earlier results. Enforce controls in application/workflow code and validate model outputs against them; a prompt alone is not a guardrail.
+
+This is a product requirement requiring implementation planning and verification, not a claim of delivered functionality. Bounded user-authored settings belong to MVP 1; AI-generated reusable policy suggestions and a general policy editor remain later-release work.
+
 # 9. Human Role
 
 Humans are a scarce approval resource.

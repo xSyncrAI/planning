@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review — implementation verified; user acceptance pending |
+| Status | Done |
 | Owner | Unassigned |
 | Dependencies | xSyncrAI-017 (Done), xSyncrAI-024 (In Review), xSyncrAI-043 (Done), xSyncrAI-046 (Done) |
 | OpenSpec change | [implement-exact-first-matching](../openspec/changes/implement-exact-first-matching/proposal.md) |
@@ -26,3 +26,7 @@ Checks passed November 18, 2026:
 - Strict OpenSpec validation and backlog consistency passed. All 155 local Markdown links/anchors and scoped whitespace checks passed. Backlog comparison with HEAD confirms only 047 changed, from To Do to In Review; task/index agree and external service/released contract paths are unchanged.
 
 The local producer supplies completeness and reviewer authority assertions; this command does not authenticate current application permissions. Receipt completeness is conservative across the supplied context, with conflict provenance and potential PO keys retained. No quantity sums, receipt allocation, reconciliation outcomes, production clearance, durable jobs, application import or payment actions are delivered. Original extraction findings remain inspectable even after a supplied reviewer identity confirmation. No live AI calls or paid evaluation occurred. Dependency 024 remains In Review. User acceptance is pending; no commit, push, specification sync or archive performed.
+
+## Acceptance — November 22, 2026
+
+The user accepted the stable, working current version and explicitly requested that all stories in review move to Done. This acceptance supersedes earlier pending-review status statements in this task; prior verification evidence, scope boundaries, and implementation limitations remain recorded above. This status update does not merge a pull request or archive an OpenSpec change.

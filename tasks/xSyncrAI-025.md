@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review |
+| Status | Done |
 | Owner | Unassigned |
 | Dependencies | [013](xSyncrAI-013.md), [023](xSyncrAI-023.md), [024](xSyncrAI-024.md): In Review |
 | OpenSpec change | [serve-scoped-evidence](../openspec/changes/archive/2026-11-11-serve-scoped-evidence/proposal.md) |
@@ -69,3 +69,7 @@ Created the [maintained evidence-content-access specification](../openspec/specs
 Archived the change at the linked archive location and refreshed relocation-sensitive links. Story status remains **In Review**, Unassigned: this archival request does not assert a separate completed user acceptance review. Existing runtime evidence and prerequisite statuses are preserved. No runtime code changed, and service tests were not rerun for this specification/documentation operation. No commit or push occurred.
 
 Final strict maintained-spec and archived-task validation, local links/anchors, empty active-change inventory, generated-backlog consistency and whitespace checks passed. Next step is user acceptance review and any explicitly requested delivery-status update; no further workflow was started.
+
+## Acceptance — November 22, 2026
+
+The user accepted the stable, working current version and explicitly requested that all stories in review move to Done. This acceptance supersedes earlier pending-review status statements in this task; prior verification evidence, scope boundaries, and implementation limitations remain recorded above. This status update does not merge a pull request or archive an OpenSpec change.

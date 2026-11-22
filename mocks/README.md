@@ -45,8 +45,8 @@ Validation: checked the review interactions, receipt citation, duplicate decisio
 
 ## Other interactions
 
-- Review the queue, switch status tabs, and search by invoice, supplier, or purchase order.
-- Filter exception types and open individual cases.
+- Review the queue, select summary cards to filter, and search by invoice, supplier, or purchase order. Invoices processed shows all cases; Auto-cleared shows passing cases; Review required and Amount under review show open review cases, including awaiting information.
+- Filter exception types and open individual cases by clicking anywhere on a row. The underlined supplier button also supports Tab followed by Enter or Space. There is no separate arrow column.
 - Inspect invoice, purchase-order, receipt, and email evidence using the case tabs and source citations.
 - Compare Invoice / PO / Receipt / Difference together above the source viewer. The queue separates invoice amount from price discrepancy or unsupported quantity value; unknown values remain “Not evaluated” or “Not determined.” Duplicate candidates are not a confirmed loss.
 - Record a scoped resolution, rejection, or information request with a required rationale. Missing evidence and extraction issues block resolution.
@@ -77,3 +77,35 @@ Batch labels distinguish **Processing complete** from outstanding review. Warnin
 Open **Client requests** and create a request. Preview the client flow, request a demo code, and enter the code shown in the clearly labeled demo mail preview. The code expires after 10 minutes; five failed guesses block verification. A resend has a 60-second cooldown and does not reset failed attempts. The invitation lasts 24 hours and the verified session 30 minutes. Use the simulation buttons to explore expiry without waiting.
 
 Select synthetic files and submit their filenames. Return to the owner view to see the submission inbox. Owners can revoke an outstanding request. No email is sent, no file contents are read, and no actual files are transferred. All state disappears on refresh/reset. These browser checks demonstrate UX only; see [the security specification](../docs/architecture/xSyncrAI-Accounts-and-Intake.md#secure-client-intake) for required server enforcement, quotas, file validation, and delivery controls.
+
+## Animated batch-processing preview
+
+Choose **New batch → Run sample batch** to see an approximately eighteen-second, five-stage animation: validation, extraction, matching, reconciliation checks, and outcomes. **Continue browsing** (or the close button) dismisses the dialog while the preview runs; use the workspace banner’s **View progress** to reopen it. Completion adds the same two fixed auto-cleared sample invoices. Refreshing resets the simulation.
+
+Stage labels and progress are simulated, not real worker telemetry or elapsed-time predictions. The animation respects reduced-motion preferences. Production design should use server-reported per-stage counts, processed/total files, early case outcomes, last-progress time, and explicit retry/failure states. Large batches should run durably while users browse; polling or events reconnect to the actual job. Do not invent percentages or completion estimates. Processing completion and human review completion remain separate.
+
+Animation design controls: **Previous stage** and **Next stage** step through the five stages and pause automatic advancement. The boundary buttons are disabled at the first/last stage. Toggle **Auto-play** to resume and finish the sample batch. These controls are for mock design, not production job controls.
+
+The processing preview uses a five-stage carousel: shield (validation), scan lines (extraction), linked records (matching), scales (reconciliation), and checked report (outcomes). The current stage is centered and enlarged; neighboring stages are smaller and muted. Previous/Next and Auto-play move the same carousel. Each stage retains its own color; reduced-motion disables sliding and floating.
+
+Carousel transitions slide, scale, and fade over 1.4 seconds; Auto-play advances every 3.6 seconds so each stage settles before the next transition. Reduced-motion preferences intentionally keep transitions instant.
+
+The processing layout now shows only the stage carousel and a centered explanation of the current stage beneath it. The duplicate stage checklist and completed-stage counter were removed; design navigation and Auto-play remain available.
+
+Review queue styling: alternating white/soft neutral rows, a stronger mint hover/keyboard-focus highlight with a teal leading accent, and warm amber rounded Review required badges. Awaiting information retains its own blue mail badge; status text and icons remain visible alongside color.
+
+Pending-review badges in the invoice table have a slow amber shadow pulse and a steady status dot. The animation does not change row size, move text, or flash; reduced-motion preferences disable the pulse. Awaiting-information and completed outcomes do not pulse.
+
+The review queue no longer repeats status filters as table tabs. Summary cards are keyboard-accessible filter buttons with a selected state. Selecting a card clears search/exception filters and updates the table heading. Both Review required and Amount under review describe the same open-review cohort and highlight together. Earlier tab walkthroughs describe the prior design.
+
+Case reconciliation checks now use compact cards with a passed-check count, distinct labeled status badges, and check/alert/clock/shield icons. Items needing review or not evaluated appear first. Human resolutions remain distinct from deterministic passes and do not increase the passed count. This is presentation of the existing synthetic check data, not new rule execution.
+
+Workspace canvas: warm ivory with understated teal and peach ambient gradients, white content surfaces, and soft panel shadows. The navy navigation and semantic status colors remain; evidence and tables retain neutral reading surfaces.
+
+Current palette experiment: dark slate canvas and slate content panels, lighter text, teal row selection, and preserved semantic badges. Source-document paper and dialogs remain light for reading and animation design. This supersedes the earlier ivory canvas experiment. Visual browser review remains required.
+
+Palette revision: the dark slate experiment was removed in favor of a light blue-slate canvas, consistent white content cards, cool panel headers, and a pale blue explanation panel with dark text. The navy sidebar remains. This supersedes both the ivory and dark slate experiments.
+
+The processing dialog now shares the light blue-slate workspace palette, with a cool header, blue simulation notice, and neutral cool guidance panel; stage icon colors remain distinct.
+
+Action palette: indigo primary buttons, accent labels/links, focus indicators, and navigation accents replace terracotta. Amber review warnings and the stage-specific carousel colors retain their semantic roles.

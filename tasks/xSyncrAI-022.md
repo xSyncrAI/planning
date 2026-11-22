@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review |
+| Status | Done |
 | Owner | Unassigned |
 | Dependencies | xSyncrAI-006 and xSyncrAI-008 Done; xSyncrAI-013 In Review, authorization foundation delivered |
 | OpenSpec change | [implement-owner-batches-file-staging](../openspec/changes/archive/2026-11-06-implement-owner-batches-file-staging/proposal.md) |
@@ -42,3 +42,7 @@ Strict validation passed for all 23 maintained specs and the active change; back
 The user authorized archival after the readiness assessment and spec sync. Archived as [2026-11-06-implement-owner-batches-file-staging](../openspec/changes/archive/2026-11-06-implement-owner-batches-file-staging/proposal.md) with all four artifacts and CLI-tracked 19/19 tasks complete. Both delta capabilities already matched maintained specs (nine intake requirements and three reset modifications), so no additional sync was needed. Relocation-sensitive archive/task links were refreshed and original verification evidence is preserved.
 
 Strict maintained-spec/archive validation, scoped links/anchors, active-change inventory, backlog consistency and whitespace checks passed. Runtime tests were not rerun for this archive/documentation-only operation. Story/task/index remain In Review with the recorded review and fixture-renderer limitations; archival makes no additional completion or contract-review assertion. No commit, push, deployment or persistent-environment migration occurred. Next work is any remaining delivery review and the separately scoped downstream intake stories.
+
+## Acceptance — November 22, 2026
+
+The user accepted the stable, working current version and explicitly requested that all stories in review move to Done. This acceptance supersedes earlier pending-review status statements in this task; prior verification evidence, scope boundaries, and implementation limitations remain recorded above. This status update does not merge a pull request or archive an OpenSpec change.

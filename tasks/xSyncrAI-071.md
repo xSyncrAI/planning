@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review — implementation and live acceptance complete |
+| Status | Done |
 | Owner | Unassigned |
 | Priority / scope | P0 / Core for the stakeholder demo |
 | Dependencies | 047 matching, 045 durable jobs, 039 dispatch/import, 050 integrated business pipeline, 057 case inspection/queue |
@@ -281,3 +281,7 @@ absence of upload/provider dispatch or secret output; shell syntax and lint pass
 The launcher itself has not been started against a retained environment by the
 assistant; the presenter explicitly authorizes/configures the new manual run by
 executing the documented command. Core 071 acceptance evidence/status is unchanged.
+
+## Acceptance — November 22, 2026
+
+The user accepted the stable, working current version and explicitly requested that all stories in review move to Done. This acceptance supersedes earlier pending-review status statements in this task; prior verification evidence, scope boundaries, and implementation limitations remain recorded above. This status update does not merge a pull request or archive an OpenSpec change.

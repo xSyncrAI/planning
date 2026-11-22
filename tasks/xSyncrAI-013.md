@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review |
+| Status | Done |
 | Owner | Unassigned |
 | Dependencies | xSyncrAI-012, xSyncrAI-008 — both Done |
 | OpenSpec change | [enforce-organization-role-authorization](../openspec/changes/archive/2026-11-06-enforce-organization-role-authorization/proposal.md) |
@@ -41,3 +41,7 @@ The change remains active and story/task/index status stays In Review. Review an
 The user authorized archiving the completed authorization foundation after confirming that OpenSpec archival does not mark the broader backlog story Done. All four artifacts and 11/11 CLI-tracked tasks were complete; all six delta requirements matched the maintained tenant spec, so no additional sync was needed. Archived as [authorization foundation](../openspec/changes/archive/2026-11-06-enforce-organization-role-authorization/proposal.md). Relocation-sensitive artifact links and current callers were refreshed. Strict maintained-spec/archive validation, local links, active-change inventory, backlog consistency and scoped whitespace checks passed. Runtime tests were not rerun for this move/documentation-only operation.
 
 Story 013 stays In Review with its recorded future record/file/client/workflow endpoint acceptance obligations. The implementation evidence above is preserved; no new completion assertion, commit or push occurred. Next work is downstream endpoint adoption and acceptance, through its own story workflow.
+
+## Acceptance — November 22, 2026
+
+The user accepted the stable, working current version and explicitly requested that all stories in review move to Done. This acceptance supersedes earlier pending-review status statements in this task; prior verification evidence, scope boundaries, and implementation limitations remain recorded above. This status update does not merge a pull request or archive an OpenSpec change.

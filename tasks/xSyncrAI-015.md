@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review |
+| Status | Done |
 | Owner | Unassigned |
 | Dependencies | xSyncrAI-010, xSyncrAI-011, xSyncrAI-012, xSyncrAI-013, xSyncrAI-014 |
 | OpenSpec change | [test-owner-account-lifecycle](../openspec/changes/archive/2026-11-06-test-owner-account-lifecycle/proposal.md) |
@@ -47,3 +47,7 @@ Strict validation passed for all 22 maintained specs and the active change; gene
 Archived the completed acceptance-tooling change at the user's request as [2026-11-06-test-owner-account-lifecycle](../openspec/changes/archive/2026-11-06-test-owner-account-lifecycle/proposal.md). CLI checks confirmed all artifacts done or intentionally skipped and 13/13 tracked tasks complete. No delta specs existed (`skip_specs: true`), so no specification merge was needed. Archive naming was collision-checked; relocation-sensitive links were refreshed and verification evidence retained.
 
 Strict maintained-spec and archived-change validation, scoped links/anchors, active-change inventory, generated-backlog consistency and whitespace checks passed. Runtime tests were not rerun for this archive/documentation-only operation. Story/task/index status stays In Review; archival neither resolves the same-document verification-link finding nor authorizes its frontend fix or marks story 013 complete. Next work is review and a separately scoped resolution of that finding. No commit or push occurred.
+
+## Acceptance — November 22, 2026
+
+The user accepted the stable, working current version and explicitly requested that all stories in review move to Done. This acceptance supersedes earlier pending-review status statements in this task; prior verification evidence, scope boundaries, and implementation limitations remain recorded above. This status update does not merge a pull request or archive an OpenSpec change.

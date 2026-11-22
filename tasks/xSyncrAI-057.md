@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review |
+| Status | Done |
 | Owner | Unassigned |
 | Dependencies | [036](xSyncrAI-036.md) (In Review; contract candidate 7.2.0 review pending), [051](xSyncrAI-051.md) (Done) |
 | OpenSpec change | [build-exception-queue](../openspec/changes/archive/2026-11-15-build-exception-queue/proposal.md) |
@@ -46,3 +46,7 @@ Under the explicit sync/archive request, created the maintained [exception queue
 Archived `build-exception-queue` as [2026-11-15-build-exception-queue](../openspec/changes/archive/2026-11-15-build-exception-queue/proposal.md) under the user's explicit sync/archive authorization. All four artifacts and 11/11 implementation tasks were complete. Both maintained specs already matched their deltas, so archival skipped repeating the verified sync. Original metadata, artifacts and screenshot evidence are retained; relocation-sensitive links were refreshed.
 
 All 30 maintained specs passed standard validation. The change and new queue spec passed strict validation; workspace-navigation retains its existing requirement-length warning under strict mode. Post-sync/archive content and scenario comparison, links/anchors, empty active-change inventory, backlog consistency and whitespace checks passed. No runtime code changed or service tests were rerun for this documentation operation. Status remains In Review, Unassigned, with the separate 036 contract review obligation preserved. No commit or push occurred. Next step is any remaining delivery/contract review and an explicitly requested status update.
+
+## Acceptance — November 22, 2026
+
+The user accepted the stable, working current version and explicitly requested that all stories in review move to Done. This acceptance supersedes earlier pending-review status statements in this task; prior verification evidence, scope boundaries, and implementation limitations remain recorded above. This status update does not merge a pull request or archive an OpenSpec change.

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review |
+| Status | Done |
 | Owner | Unassigned |
 | Dependencies | [016](xSyncrAI-016.md) Done; [022](xSyncrAI-022.md) and [023](xSyncrAI-023.md) delivered/archived, In Review |
 | OpenSpec change | [normalize-structured-evidence](../openspec/changes/archive/2026-11-11-normalize-structured-evidence/proposal.md) |
@@ -64,3 +64,7 @@ The change remains active at this sync checkpoint; archival follows under the sa
 Archived [normalize-structured-evidence](../openspec/changes/archive/2026-11-11-normalize-structured-evidence/proposal.md) as `2026-11-11-normalize-structured-evidence` under the user's explicit sync/archive request. All four planning artifacts and CLI-counted 20/20 implementation tasks were complete. All three delta capabilities already matched the synced maintained specs; no requirement or scenario was omitted. The original metadata and verification history are preserved, and relocation-sensitive artifact/task/current-caller links were refreshed.
 
 Story/task/index remain **In Review**, Unassigned; archival records no additional delivery or HTTP-contract review. Strict validation passed all 25 maintained specs; archived coverage remains 18/18 requirements and 20/20 tasks. Active-change inventory is empty, and scoped local links/anchors, backlog consistency and whitespace checks passed. Runtime tests were not rerun for this spec/documentation-only operation; the prior acceptance evidence remains above. No commit, push or persistent migration occurred. Next action is any remaining delivery/contract review; no further workflow is started automatically.
+
+## Acceptance — November 22, 2026
+
+The user accepted the stable, working current version and explicitly requested that all stories in review move to Done. This acceptance supersedes earlier pending-review status statements in this task; prior verification evidence, scope boundaries, and implementation limitations remain recorded above. This status update does not merge a pull request or archive an OpenSpec change.

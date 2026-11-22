@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review — implementation verified; user acceptance pending |
+| Status | Done |
 | Owner | Unassigned |
 | Dependencies | xSyncrAI-006, xSyncrAI-044 (Done) |
 | OpenSpec change | [implement-durable-workflow-jobs](../openspec/changes/implement-durable-workflow-jobs/proposal.md) |
@@ -32,3 +32,7 @@ Passed November 18–19, 2026 (local session crossed UTC midnight):
 Results retain 044 demonstration/stub limitations and false clearance eligibility. Orchestration of 046–049, application submission/import 038/039, production clearance, manual-retry UI, node checkpoints and payment remain outside this slice. The internal bearer principal is a trusted local service/operator capability across organizations; it is not a browser/owner credential. No live provider calls were used. Fault injection and cleanup were confined to harness-owned resources; existing developer/demo data was not reset.
 
 All 15 implementation tasks are complete. User review is pending; no commit, push, specification sync or archive was performed. Review the authenticated synthetic walkthrough and evidence before requesting finalization.
+
+## Acceptance — November 22, 2026
+
+The user accepted the stable, working current version and explicitly requested that all stories in review move to Done. This acceptance supersedes earlier pending-review status statements in this task; prior verification evidence, scope boundaries, and implementation limitations remain recorded above. This status update does not merge a pull request or archive an OpenSpec change.

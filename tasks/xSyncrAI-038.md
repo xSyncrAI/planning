@@ -1,6 +1,6 @@
 # xSyncrAI-038 — Submit immutable analysis requests
 
-- Status: In Review
+- Status: Done
 - Owner: Unassigned
 - Dependencies: xSyncrAI-027, xSyncrAI-036, xSyncrAI-008; see [backlog acceptance](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-038--submit-immutable-analysis-requests).
 - OpenSpec change: [`submit-immutable-analysis-requests`](../openspec/changes/archive/2026-11-19-submit-immutable-analysis-requests/proposal.md)
@@ -84,3 +84,7 @@ Under the explicit sync/archive request, merged all 12 added requirements and th
 User explicitly requested sync and archive after the recorded implementation verification. Archived `submit-immutable-analysis-requests` as [2026-11-19-submit-immutable-analysis-requests](../openspec/changes/archive/2026-11-19-submit-immutable-analysis-requests/proposal.md), preserving all artifacts, metadata, screenshots and 19/19 completed tasks. The 12 added requirements/scenarios were synced and content-verified before archival; the CLI therefore skipped repeating the merge. The maintained analysis-persistence spec now has 20 requirements with its original Purpose/eight requirements preserved.
 
 All 32 maintained specs passed standard validation; analysis-persistence and the change passed strict validation before relocation. The existing unrelated workspace-navigation requirement-length warning remains. Archive links, delta/main content parity, active inventory, generated backlog consistency and whitespace checks passed. Status remains **In Review**, Unassigned; contract candidate 8.1.0 acceptance and explicit local deployment remain separate. This operation changed documentation/specification organization only; runtime tests were not rerun and no commit or push occurred.
+
+## Acceptance — November 22, 2026
+
+The user accepted the stable, working current version and explicitly requested that all stories in review move to Done. This acceptance supersedes earlier pending-review status statements in this task; prior verification evidence, scope boundaries, and implementation limitations remain recorded above. This status update does not merge a pull request or archive an OpenSpec change.

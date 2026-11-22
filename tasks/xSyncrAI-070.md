@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review — implementation frozen at `2fd469a`; merged with main `1cc7c14`; OpenAI replay regression tests added; Linux/arm64 verification done; awaiting Mike's review of the expanded 047 replay and his `extraction-v1` confirmation |
+| Status | Done |
 | Owner | Hao Huynh |
 | Reviewer | Mike (required before merge, including the provisional `extraction-v1` decision) |
 | Dependencies | xSyncrAI-046 (Done), xSyncrAI-047 (In Review), xSyncrAI-048 (Done), xSyncrAI-049 (Done) |
@@ -211,3 +211,7 @@ Reviewer handoff: [mike-handoff.md](evidence/xSyncrAI-070/mike-handoff.md).
 - **Linux verification** (image rebuild, parser isolation, resource and cleanup probes, in-container SDK mock, wrapper credential boundary) was reproduced on `linux/arm64` only (see above). `linux/amd64` was not run. Host unit tests use the in-process parser, as main's own tests do.
 - **No live evidence.** No model quality, latency or usage has been observed for this adapter.
 - **Assumptions for review:** backlog scope `Stretch` and priority `P2`; the shared `SYNCRAI_EXTRACTION_MODEL` setting across providers; reusing `invoice-extraction-v1` as the prompt version.
+
+## Acceptance — November 22, 2026
+
+The user accepted the stable, working current version and explicitly requested that all stories in review move to Done. This acceptance supersedes earlier pending-review status statements in this task; prior verification evidence, scope boundaries, and implementation limitations remain recorded above. This status update does not merge a pull request or archive an OpenSpec change.

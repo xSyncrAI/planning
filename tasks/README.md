@@ -1,5 +1,36 @@
 # xSyncrAI tasks
 
+## Agentic workflow completion — November 22, 2026
+
+Current working list: the eight previously identified unfinished stories plus four mock-refresh follow-ups, **12 stories total**. This combines workflow/backend, UI and verification work; it is a scope list, not a promised one-week delivery schedule or a change to existing priorities/demo tags. 058 is In Progress with Hao Huynh; the other 11 stories are To Do after reconciling the incoming branch. Story dependencies in the backlog determine implementation order; rows below are grouped by responsibility.
+
+| Area | Story | Work |
+| --- | --- | --- |
+| Workflow and backend | [xSyncrAI-072](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-072--integrate-live-openai-invoice-field-extraction-into-the-owner-workflow) | Integrate live OpenAI invoice-field extraction into the owner workflow |
+| Workflow and backend | [xSyncrAI-040](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-040--implement-scoped-reviewer-decisions) | Implement scoped reviewer decisions |
+| Workflow and backend | [xSyncrAI-041](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-041--implement-reruns-and-case-history-apis) | Implement reruns and case history APIs |
+| Review experience and mock refresh | [xSyncrAI-073](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-073--apply-the-refreshed-blue-slate-and-indigo-application-theme) | Apply the refreshed blue-slate and indigo application theme |
+| Review experience and mock refresh | [xSyncrAI-074](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-074--show-durable-batch-progress-with-an-animated-stage-carousel) | Show durable batch progress with an animated stage carousel |
+| Review experience and mock refresh | [xSyncrAI-075](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-075--refresh-review-queue-cards,-row-navigation-and-pending-badges) | Refresh review queue cards, row navigation and pending badges |
+| Review experience and mock refresh | [xSyncrAI-076](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-076--present-reconciliation-checks-as-prioritized-outcome-cards) | Present reconciliation checks as prioritized outcome cards |
+| Review experience and mock refresh | [xSyncrAI-058](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-058--build-the-case-review-workspace) | Build the case review workspace |
+| Verification and evaluation | [xSyncrAI-063](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-063--test-workflow-recovery-and-stale-result-safety) | Test workflow recovery and stale-result safety |
+| Verification and evaluation | [xSyncrAI-069](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-069--automate-first-prototype-acceptance-verification) | Automate first-prototype acceptance verification |
+| Verification and evaluation | [xSyncrAI-059](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-059--build-the-evaluation-page) | Build the evaluation page |
+| Verification and evaluation | [xSyncrAI-064](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-064--run-held-out-reconciliation-and-ai-evaluation) | Run held-out reconciliation and AI evaluation |
+
+073 supplies the shared theme; 076 supplies the refreshed checks presentation reused by 058, which retains full review actions. 074 must use real job telemetry, not the mock’s timing or designer controls. Existing 069 acceptance covers the earlier prototype and must be reviewed during planning before claiming it verifies every newly added feature.
+
+**Unassigned backlog gap:** user-configurable exception handling and guardrails are documented in the product plan but still need a dedicated story. They are additional to these 12, not silently counted as implemented or covered by the UI refresh. The separately discussed batch-results destination also remains a design gap.
+
+## Mock refresh follow-up — November 22, 2026
+
+Stories [073](xSyncrAI-073.md)–[076](xSyncrAI-076.md) capture the approved mock refresh for production: shared theme, real batch progress/carousel, summary-card queue filtering and row navigation, and prioritized check cards. All are To Do; original completed stories retain their status. 076 coordinates with existing 058 for the full review workspace. Mock animation Previous/Next and Auto-play remain design tools, not production job controls. The separately discussed batch-results destination remains a design gap, not an implemented mock screen or an acceptance claim in these four stories.
+
+## Review acceptance — November 22, 2026
+
+The user accepted the stable, working current version and requested all 15 stories in review be marked Done: xSyncrAI-013, xSyncrAI-015, xSyncrAI-022, xSyncrAI-023, xSyncrAI-024, xSyncrAI-025, xSyncrAI-026, xSyncrAI-036, xSyncrAI-037, xSyncrAI-038, xSyncrAI-045, xSyncrAI-047, xSyncrAI-057, xSyncrAI-070, xSyncrAI-071. The backlog JSON, generated Markdown, task status summaries, and index now reflect that acceptance. Earlier dated pending-review statements below and in task narratives are historical and superseded by this acceptance; recorded scope and implementation limitations remain. No PR merge or OpenSpec archival is implied.
+
 ## Next demo deadline focus
 
 **November 20 addition:** [071](xSyncrAI-071.md) is the P0 live agentic matching handoff, before the final demo gate. Deterministic CSV extraction and reconciliation stay intact; the model investigates ambiguous matches using restricted evidence tools. 071 must supply its live acceptance evidence alongside 069; the existing 069 baseline alone does not establish live-mode success. The user approved an expanded $2/48-request GPT-6 Luna rerun after the first $0.10 test. Larger limits worked; the 14-request rerun exposed a model citation typo and an application SQL ceiling, fixed with zero-call replay. The citation fix and final live browser acceptance passed; 071 is ready for review.
@@ -56,31 +87,31 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-010](xSyncrAI-010.md) | Implement owner registration and organization creation | Done | Unassigned |
 | [xSyncrAI-011](xSyncrAI-011.md) | Verify owner email through the local inbox | Done | Unassigned |
 | [xSyncrAI-012](xSyncrAI-012.md) | Implement owner login, logout, and sessions | Done | Unassigned |
-| [xSyncrAI-013](xSyncrAI-013.md) | Enforce organization and role authorization | In Review | Unassigned |
+| [xSyncrAI-013](xSyncrAI-013.md) | Enforce organization and role authorization | Done | Unassigned |
 | [xSyncrAI-014](xSyncrAI-014.md) | Implement local password recovery | Done | Unassigned |
-| [xSyncrAI-015](xSyncrAI-015.md) | Test the complete owner account lifecycle | In Review | Unassigned |
+| [xSyncrAI-015](xSyncrAI-015.md) | Test the complete owner account lifecycle | Done | Unassigned |
 | [xSyncrAI-016](xSyncrAI-016.md) | Define the synthetic scenario and label contract | Done | Hao Huynh |
 | [xSyncrAI-017](xSyncrAI-017.md) | Generate deterministic structured records | Done | Unassigned |
 | [xSyncrAI-018](xSyncrAI-018.md) | Generate invoice PDFs and supplier emails | Done | Unassigned |
 | [xSyncrAI-019](xSyncrAI-019.md) | Separate development and held-out labels | Done | Unassigned |
 | [xSyncrAI-020](xSyncrAI-020.md) | Generate repeated and adversarial exceptions | Done | Unassigned |
 | [xSyncrAI-021](xSyncrAI-021.md) | Provide seed, reset, and demo fixtures | Done | Unassigned |
-| [xSyncrAI-022](xSyncrAI-022.md) | Implement owner batches and file staging | In Review | Unassigned |
-| [xSyncrAI-023](xSyncrAI-023.md) | Validate and quarantine uploaded files | In Review | Unassigned |
-| [xSyncrAI-024](xSyncrAI-024.md) | Normalize structured records and source metadata | In Review | Unassigned |
-| [xSyncrAI-025](xSyncrAI-025.md) | Serve scoped evidence safely | In Review | Unassigned |
-| [xSyncrAI-026](xSyncrAI-026.md) | Record intake audit and field provenance | In Review | Unassigned |
+| [xSyncrAI-022](xSyncrAI-022.md) | Implement owner batches and file staging | Done | Unassigned |
+| [xSyncrAI-023](xSyncrAI-023.md) | Validate and quarantine uploaded files | Done | Unassigned |
+| [xSyncrAI-024](xSyncrAI-024.md) | Normalize structured records and source metadata | Done | Unassigned |
+| [xSyncrAI-025](xSyncrAI-025.md) | Serve scoped evidence safely | Done | Unassigned |
+| [xSyncrAI-026](xSyncrAI-026.md) | Record intake audit and field provenance | Done | Unassigned |
 | [xSyncrAI-027](xSyncrAI-027.md) | Finalize intake and recover partial uploads | Done | Unassigned |
 | [xSyncrAI-028](xSyncrAI-028.md) | Create owner-managed client upload requests | Done | Hao Huynh |
-| [xSyncrAI-036](xSyncrAI-036.md) | Implement case list and detail APIs | In Review | Unassigned |
-| [xSyncrAI-037](xSyncrAI-037.md) | Implement validated corrections and evidence links | In Review | Unassigned |
-| [xSyncrAI-038](xSyncrAI-038.md) | Submit immutable analysis requests | In Review | Unassigned |
+| [xSyncrAI-036](xSyncrAI-036.md) | Implement case list and detail APIs | Done | Unassigned |
+| [xSyncrAI-037](xSyncrAI-037.md) | Implement validated corrections and evidence links | Done | Unassigned |
+| [xSyncrAI-038](xSyncrAI-038.md) | Submit immutable analysis requests | Done | Unassigned |
 | [xSyncrAI-042](xSyncrAI-042.md) | Implement summary and evaluation read APIs | Done | Unassigned |
 | [xSyncrAI-043](xSyncrAI-043.md) | Design the bounded LangGraph pipeline | Done | Unassigned |
 | [xSyncrAI-044](xSyncrAI-044.md) | Build a simple end-to-end graph | Done | Unassigned |
-| [xSyncrAI-045](xSyncrAI-045.md) | Implement durable workflow jobs and leases | In Review | Unassigned |
+| [xSyncrAI-045](xSyncrAI-045.md) | Implement durable workflow jobs and leases | Done | Unassigned |
 | [xSyncrAI-046](xSyncrAI-046.md) | Implement source-aware extraction and validation | Done | Unassigned |
-| [xSyncrAI-047](xSyncrAI-047.md) | Implement exact-first matching and ambiguity handling | In Review | Unassigned |
+| [xSyncrAI-047](xSyncrAI-047.md) | Implement exact-first matching and ambiguity handling | Done | Unassigned |
 | [xSyncrAI-048](xSyncrAI-048.md) | Implement deterministic reconciliation rules | Done | Unassigned |
 | [xSyncrAI-049](xSyncrAI-049.md) | Generate grounded explanations with a fallback | Done | Unassigned |
 | [xSyncrAI-050](xSyncrAI-050.md) | Integrate workflow output and auto-clear policy | Done | Unassigned |
@@ -88,13 +119,17 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-052](xSyncrAI-052.md) | [Build account and organization onboarding pages](../openspec/changes/archive/2026-11-05-build-owner-account-pages/proposal.md) | Done | Unassigned |
 | [xSyncrAI-053](xSyncrAI-053.md) | Build the overview page | Done | Unassigned |
 | [xSyncrAI-054](xSyncrAI-054.md) | Build batches and evidence-library pages | Done | Unassigned |
-| [xSyncrAI-057](xSyncrAI-057.md) | Build the exception queue page | In Review | Unassigned |
+| [xSyncrAI-057](xSyncrAI-057.md) | Build the exception queue page | Done | Unassigned |
 | [xSyncrAI-058](xSyncrAI-058.md) | Build the case review workspace (read-only preparatory slice) | In Progress | Hao Huynh |
 | [xSyncrAI-060](xSyncrAI-060.md) | Automate the three-service connectivity smoke test | Done | Unassigned |
 | [xSyncrAI-069](xSyncrAI-069.md) | Automate first-prototype acceptance verification | To Do | Unassigned |
-| [xSyncrAI-070](xSyncrAI-070.md) | Add an optional Anthropic extraction provider | In Review | Hao Huynh |
-| [xSyncrAI-071](xSyncrAI-071.md) | [Integrate live agentic matching into the owner workflow](../openspec/changes/integrate-live-agentic-matching/proposal.md) | In Review | Unassigned |
+| [xSyncrAI-070](xSyncrAI-070.md) | Add an optional Anthropic extraction provider | Done | Hao Huynh |
+| [xSyncrAI-071](xSyncrAI-071.md) | [Integrate live agentic matching into the owner workflow](../openspec/changes/integrate-live-agentic-matching/proposal.md) | Done | Unassigned |
 | [xSyncrAI-072](xSyncrAI-072.md) | Integrate live OpenAI invoice-field extraction into the owner workflow | To Do | Unassigned |
+| [xSyncrAI-073](xSyncrAI-073.md) | Apply the refreshed blue-slate and indigo application theme | To Do | Unassigned |
+| [xSyncrAI-074](xSyncrAI-074.md) | Show durable batch progress with an animated stage carousel | To Do | Unassigned |
+| [xSyncrAI-075](xSyncrAI-075.md) | Refresh review queue cards, row navigation and pending badges | To Do | Unassigned |
+| [xSyncrAI-076](xSyncrAI-076.md) | Present reconciliation checks as prioritized outcome cards | To Do | Unassigned |
 
 For work planned through OpenSpec, link the corresponding change from the task file. OpenSpec proposals, specifications, designs, and implementation checklists remain under `openspec/`; link to those artifacts rather than duplicating their checklists here.
 

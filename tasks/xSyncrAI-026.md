@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review |
+| Status | Done |
 | Owner | Unassigned |
 | Dependencies | [024](xSyncrAI-024.md), [025](xSyncrAI-025.md): delivered/archived, In Review |
 | OpenSpec change | [record-intake-audit-provenance](../openspec/changes/archive/2026-11-11-record-intake-audit-provenance/proposal.md) |
@@ -51,3 +51,7 @@ The user requested sync and archival of `record-intake-audit-provenance`. Create
 Archived `record-intake-audit-provenance` as `2026-11-11-record-intake-audit-provenance` under the user's explicit sync/archive request. CLI confirmed all four planning artifacts and 14/14 implementation tasks complete. The sole delta capability already matched the maintained specification, so the archive command skipped repeating the verified sync. Original metadata, artifacts and runtime evidence are preserved; relocation-sensitive artifact and task links were refreshed.
 
 Story/task/index remain **In Review**, Unassigned; archival does not assert a separate acceptance or contract review. Persistent deployment still requires the documented explicit migration/backfill. No runtime code changed or tests were rerun for this specification/documentation operation. Final strict validation passed all 27 maintained specs. Archived comparison confirmed 10/10 requirements, every scenario and 14/14 completed tasks; original metadata, local links/anchors, empty active-change inventory, generated-backlog consistency and whitespace checks passed. No commit or push occurred. Next step is any remaining acceptance/contract review and an explicitly requested delivery-status update.
+
+## Acceptance — November 22, 2026
+
+The user accepted the stable, working current version and explicitly requested that all stories in review move to Done. This acceptance supersedes earlier pending-review status statements in this task; prior verification evidence, scope boundaries, and implementation limitations remain recorded above. This status update does not merge a pull request or archive an OpenSpec change.

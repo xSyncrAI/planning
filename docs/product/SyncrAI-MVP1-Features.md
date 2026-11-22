@@ -32,6 +32,8 @@ Apply the product overview's [simplicity, cost, and ease of integration decision
 
 Slack and WhatsApp are [potential messaging integrations to evaluate](SyncrAI_Product_Context_and_Roadmap.md#potential-messaging-integrations-slack-and-whatsapp), beginning with notifications and links to the application. Neither is a committed MVP 1 core feature; chat-based intake or approvals require a separate scope decision.
 
+MVP 1 also requires [user-configurable exception handling and guardrails](SyncrAI_Product_Context_and_Roadmap.md#user-configurable-exception-handling-and-guardrails): bounded settings for supported evidence requirements, tolerances, ambiguity handling, and recovery actions, with enforced limits and versioned run history. Unresolved errors must remain explicit rather than being guessed away by AI. This requirement needs implementation planning and verification; AI-generated reusable policy suggestions remain MVP 3.
+
 Every important value or conclusion should retain its source reference, extraction or matching method, relevant uncertainty, applicable policy version, and decision history. Parse supported structured inputs deterministically; use AI where document or email interpretation requires it. Field corrections remain a recovery path rather than the normal intake process.
 
 MVP 2 adds stronger evidence linking, grouping, safe batch approval, and evidence-backed common-cause hypotheses. Evaluate raw exceptions, human decisions, cases resolved per approval, reviews avoided, and Decision Compression Ratio on a defined cohort, including review overhead and unresolved cases.

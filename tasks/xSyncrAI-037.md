@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Review |
+| Status | Done |
 | Owner | Unassigned |
 | Dependencies | [025](xSyncrAI-025.md), [036](xSyncrAI-036.md); both remain In Review |
 | OpenSpec change | [implement-validated-case-corrections](../openspec/changes/archive/2026-11-19-implement-validated-case-corrections/proposal.md) |
@@ -47,3 +47,7 @@ Under the explicit sync/archive request, created the maintained [case-correction
 Archived `implement-validated-case-corrections` as [2026-11-19-implement-validated-case-corrections](../openspec/changes/archive/2026-11-19-implement-validated-case-corrections/proposal.md) under the user’s explicit sync/archive authorization. All four artifacts and 14/14 implementation tasks were complete. The ten-requirement, twenty-scenario delta already matched the maintained specification exactly, so the archive command skipped repeating that verified sync. Metadata, implementation verification evidence and historical artifacts are retained; relocation-sensitive links were refreshed.
 
 All 32 maintained specs passed standard validation; the new spec and change passed strict validation before archival. The existing unrelated workspace-navigation requirement-length warning remains. Post-archive exact spec/Purpose comparison, 19 local links/anchors, metadata preservation, selected-change removal from the active inventory, task/backlog consistency and whitespace checks passed. Status stays In Review, Unassigned, with candidate 8.0.0 review and explicit app_0013 deployment still pending. Archival is not a separate contract approval. No runtime code changed or service tests were rerun for this documentation operation. No commit or push occurred. Next step is the remaining contract/delivery review and deployment when explicitly requested.
+
+## Acceptance — November 22, 2026
+
+The user accepted the stable, working current version and explicitly requested that all stories in review move to Done. This acceptance supersedes earlier pending-review status statements in this task; prior verification evidence, scope boundaries, and implementation limitations remain recorded above. This status update does not merge a pull request or archive an OpenSpec change.
