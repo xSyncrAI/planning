@@ -4,24 +4,42 @@ import userEvent from '@testing-library/user-event'
 import {MatchingAssistance} from './MatchingAssistance'
 import {org,id} from './fixtures.test-support'
 const analysis='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
-const source={document_id:id,source_record_id:id,location:{kind:'csv',record:1,column:'supplier_name'},excerpt:'Synthetic Supply',incomplete:false,content_url:`/api/v1/organizations/${org}/documents/${id}/content`}
+const source={document_id:id,source_record_id:id,location:{kind:'csv',record:2,column:'supplier_name'},excerpt:'Synthetic Supply',incomplete:false,content_url:`/api/v1/organizations/${org}/documents/${id}/content`}
 const advice={relation:'supplier',source:'invoice',target_id:id,disposition:'suggestion',hypothesis:'Model hypothesis: possible supplier alias.',uncertainty:'unconfirmed',references:[source]}
 const body=()=>({organization_id:org,case_id:id,analysis_id:analysis,current:true,state:'suggested',failure_code:null,requested_model:'offline-test-model',returned_model:'offline-test-model',call_count:3,items:[advice],next_cursor:null,next_url:null})
 afterEach(()=>vi.unstubAllGlobals())
 function open(){return render(<MatchingAssistance org={org} caseId={id} batchId={id} analysisId={analysis} unauthorized={vi.fn()}/>)}
-it('shows unconfirmed assistance, uncertainty, actual model participation and authorized source links',async()=>{
+it('previews the cited CSV row in the case and offers a separate download',async()=>{
  const document={id,organization_id:org,batch_id:id,batch_name:'Batch',filename:'suppliers.csv',created_at:'2026-11-19T00:00:00Z',state:'finalized',byte_count:100,ordinal:0,failure_code:null,validation:null,normalization:null,disposition:'included'}
- const fetcher=vi.fn(async(path:string)=>new Response(JSON.stringify(path.includes('/documents?')?{items:[document],next_cursor:null}:body())))
- vi.stubGlobal('fetch',fetcher);open()
+ const csv='supplier_name,notes\r\n"Other,\r\nSupplier",Before\r\nSynthetic Supply,"Office ""A"", Boston"'
+ const cited={...source,location:{...source.location,record:3}}
+ const fetcher=vi.fn(async(path:string)=>path===source.content_url
+  ?new Response(csv,{headers:{'Content-Type':'text/csv','Content-Disposition':'attachment; filename="suppliers.csv"','Content-Length':String(new TextEncoder().encode(csv).length)}})
+  :new Response(JSON.stringify(path.includes('/documents?')?{items:[document],next_cursor:null}:{...body(),items:[{...advice,references:[cited]}]})))
+ vi.stubGlobal('Blob',(await new Response().blob()).constructor);vi.stubGlobal('fetch',fetcher);open()
  const card=within(await screen.findByRole('article',{name:'Supplier'}))
  expect(card.getByText('Unconfirmed')).toBeVisible()
  expect(card.getByText('Cited supplier: Synthetic Supply')).toBeVisible()
  expect(fetcher.mock.calls.map(([path])=>path)).not.toContain(`/api/v1/organizations/${org}/documents?batch_id=${id}`)
- expect(card.getByRole('link',{name:/Document/})).not.toBeVisible()
+ expect(card.getByRole('link',{name:'Download CSV'})).not.toBeVisible()
  await userEvent.click(card.getByText('View 1 source'))
- expect(await card.findByRole('link',{name:'suppliers.csv'})).toHaveAttribute('href',source.content_url)
+ expect(await card.findByText('suppliers.csv')).toBeVisible()
+ expect(card.getByRole('link',{name:'Download CSV'})).toHaveAttribute('href',source.content_url)
  expect(card.getByText('Synthetic Supply')).toBeVisible()
- expect(card.getByText('Row 1 · Supplier name')).toBeVisible()
+ expect(card.getByText('Row 3 · Supplier name')).toBeVisible()
+ expect(fetcher.mock.calls.map(([path])=>path)).not.toContain(source.content_url)
+ const quickLook=card.getByRole('button',{name:/Quick look: suppliers\.csv/})
+ await userEvent.click(quickLook)
+ const dialog=within(await screen.findByRole('dialog',{name:'suppliers.csv'}))
+ expect(dialog.getByText('CSV row 3 · Supplier name')).toBeVisible()
+ const row=within(await dialog.findByRole('table',{name:'All fields in CSV row 3'}))
+ expect(row.getByText('Cited field')).toBeVisible()
+ expect(row.getByText('Synthetic Supply')).toBeVisible()
+ expect(row.getByText('Office "A", Boston')).toBeVisible()
+ expect(row.queryByText('Before')).not.toBeInTheDocument()
+ await userEvent.click(dialog.getByRole('button',{name:'Close'}))
+ expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+ expect(quickLook).toHaveFocus()
  expect(screen.getByText(/3 provider calls recorded/)).not.toBeVisible()
  await userEvent.click(screen.getByText('AI usage details'))
  expect(screen.getByText(/3 provider calls recorded/)).toBeVisible()
@@ -45,7 +63,17 @@ it('does not turn different cited PO numbers into a single suggested value',asyn
  await userEvent.click(card.getByText('View 2 sources'))
  expect(card.getByText('PO-1')).toBeVisible()
  expect(card.getByText('PO-2')).toBeVisible()
- expect(card.getAllByRole('link',{name:/Document/})[0]).toHaveAttribute('href',source.content_url)
+ expect(card.getAllByRole('link',{name:'Download CSV'})[0]).toHaveAttribute('href',source.content_url)
+})
+it('keeps the cited excerpt visible when the original cannot be previewed',async()=>{
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>path===source.content_url?new Response(null,{status:403}):new Response(JSON.stringify(body()))));open()
+ const card=within(await screen.findByRole('article',{name:'Supplier'}))
+ await userEvent.click(card.getByText('View 1 source'))
+ await userEvent.click(card.getByRole('button',{name:/Quick look/}))
+ const dialog=within(await screen.findByRole('dialog'))
+ expect(await dialog.findByRole('alert')).toHaveTextContent('could not be previewed')
+ expect(dialog.getByText('Synthetic Supply')).toBeVisible()
+ expect(dialog.queryByRole('table')).not.toBeInTheDocument()
 })
 it('labels stale advice as historical',async()=>{
  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({...body(),current:false}))));open()

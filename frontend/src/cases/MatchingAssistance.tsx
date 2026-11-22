@@ -3,6 +3,7 @@ import {Alert,Box,Button,Chip,Link,Paper,Stack,Typography} from '@mui/material'
 import {object,uuid} from './api'
 import {humanLabel} from './checkPresentation'
 import {readDocumentNames} from './sourceReads'
+import {SourceQuickLook,type CsvCitation} from './SourceQuickLook'
 
 type Source={document_id:string;source_record_id:string;location:Record<string,string|number|null>;excerpt:string;incomplete:boolean;content_url:string}
 const relations={
@@ -45,6 +46,7 @@ export function MatchingAssistance({org,caseId,batchId,analysisId,unauthorized}:
  const [page,setPage]=useState<Page|null>(null);const [error,setError]=useState(false)
  const [sourcesOpened,setSourcesOpened]=useState(false)
  const [names,setNames]=useState<Record<string,string>>({})
+ const [preview,setPreview]=useState<CsvCitation|null>(null)
  useEffect(()=>{
   if(!sourcesOpened)return
   const controller=new AbortController()
@@ -68,7 +70,8 @@ export function MatchingAssistance({org,caseId,batchId,analysisId,unauthorized}:
   return()=>controller.abort()
  },[url,org,caseId,analysisId,unauthorized])
  return <Paper data-testid="matching-assistance" variant="outlined" sx={{p:{xs:2,sm:3},my:2,overflowWrap:'anywhere'}}><Stack spacing={2}>
-  <Typography variant="h2">Suggested matches</Typography>
+  <Typography id="suggested-matches" component="h2" variant="h2" tabIndex={-1}
+   sx={{scrollMarginTop:100,'&:focus-visible':{outline:'2px solid',outlineColor:'primary.main',outlineOffset:4}}}>Suggested matches</Typography>
   {!page&&!error&&<Typography role="status">Loading suggested matches…</Typography>}
   {error&&<Alert severity="warning">Suggested matches could not be loaded. Refresh the case to confirm current results.</Alert>}
   {page&&<>
@@ -89,12 +92,22 @@ export function MatchingAssistance({org,caseId,batchId,analysisId,unauthorized}:
      {item.references.length>0&&<Box component="details" onToggle={event=>{if(event.currentTarget.open)setSourcesOpened(true)}}>
       <Typography component="summary" variant="body2" sx={disclosureStyle}>View {item.references.length} {item.references.length===1?'source':'sources'}</Typography>
       <Stack component="ul" spacing={1} sx={{m:0,mt:1,pl:0,listStyle:'none'}}>
-       {item.references.map((ref,i)=><Box component="li" key={ref.document_id+ref.source_record_id+i} sx={{p:1.25,bgcolor:'background.default',borderRadius:1}}>
-        <Link href={ref.content_url} variant="body2">{names[ref.document_id]??`Document ${ref.document_id.slice(0,8)}`}</Link>
-        <Typography component="blockquote" variant="body2" sx={{m:0,mt:.5,fontWeight:600,whiteSpace:'pre-wrap'}}>{ref.excerpt||'Empty source value'}</Typography>
-        {sourceLabel(ref)&&<Typography variant="caption" color="text.secondary">{sourceLabel(ref)}</Typography>}
-        {ref.incomplete&&<Typography variant="caption" sx={{display:'block'}}>Open the file for the complete value.</Typography>}
-       </Box>)}
+       {item.references.map((ref,i)=>{
+        const filename=names[ref.document_id]??`Document ${ref.document_id.slice(0,8)}`
+        const {kind,record,column}=ref.location
+        const csv=kind==='csv'
+        const citation=csv&&typeof record==='number'&&record>=2&&record<=100000&&typeof column==='string'&&column
+         ?{documentId:ref.document_id,filename,record,column,excerpt:ref.excerpt,incomplete:ref.incomplete}:null
+        return <Box component="li" key={ref.document_id+ref.source_record_id+i} sx={{p:1.25,bgcolor:'background.default',borderRadius:1}}>
+         <Typography variant="body2" sx={{fontWeight:600}}>{filename}</Typography>
+         <Typography component="blockquote" variant="body2" sx={{m:0,mt:.5,whiteSpace:'pre-wrap'}}>{ref.excerpt||'Empty source value'}{ref.incomplete?'…':''}</Typography>
+         {sourceLabel(ref)&&<Typography variant="caption" color="text.secondary">{sourceLabel(ref)}</Typography>}
+         <Stack direction="row" sx={{alignItems:'center',gap:1,flexWrap:'wrap',mt:.5}}>
+          {citation&&<Button variant="outlined" size="small" aria-label={`Quick look: ${filename}, row ${record}, ${humanLabel(citation.column)}`} onClick={()=>setPreview(citation)}>Quick look</Button>}
+          <Link href={ref.content_url} download variant="caption">{csv?'Download CSV':'Download original'}</Link>
+         </Stack>
+        </Box>
+       })}
       </Stack>
      </Box>}
     </Stack>
@@ -108,5 +121,5 @@ export function MatchingAssistance({org,caseId,batchId,analysisId,unauthorized}:
     {page.failure_code&&<Typography variant="body2">Failure: {humanLabel(page.failure_code)}</Typography>}
    </Box>
   </>}
- </Stack></Paper>
+ </Stack>{preview&&<SourceQuickLook org={org} citation={preview} unauthorized={unauthorized} onClose={()=>setPreview(null)}/>}</Paper>
 }

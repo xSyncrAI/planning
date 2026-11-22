@@ -72,7 +72,7 @@ it('keeps exact invoice values in the summary and identifies stale checks as his
   if(path.endsWith('/'+id))return new Response(JSON.stringify(row({
    status:'stale',po_number:null,
    state:{processing:'failed',analysis_freshness:'stale',current_outcome:null,last_accepted_outcome:'auto_cleared',can_close:false},
-   accepted_analysis:{id,current:false},
+   accepted_analysis:{id,current:false,graph_version:'business-pipeline-v2'},
   })))
   return new Response('{}',{status:404})
  })
@@ -88,11 +88,11 @@ it('keeps exact invoice values in the summary and identifies stale checks as his
  expect(summary.getByText(/Concurrency version/)).not.toBeVisible()
  await userEvent.click(summary.getByText('Analysis details'))
  expect(summary.getByText(/Concurrency version/)).toBeVisible()
- const checks=screen.getByRole('heading',{name:'Reconciliation checks'})
+ const matches=screen.getByRole('heading',{name:'Suggested matches'})
  const scrollIntoView=vi.fn()
- Object.defineProperty(checks,'scrollIntoView',{value:scrollIntoView})
- await userEvent.click(summary.getByRole('button',{name:'Jump to historical checks'}))
- expect(checks).toHaveFocus()
+ Object.defineProperty(matches,'scrollIntoView',{value:scrollIntoView})
+ await userEvent.click(summary.getByRole('button',{name:'Jump to suggested matches'}))
+ expect(matches).toHaveFocus()
  expect(scrollIntoView).toHaveBeenCalledWith({block:'start'})
 })
 it('discards late organization data and clears private content on 401',async()=>{
@@ -135,6 +135,7 @@ it('wires accepted analysis, revision and batch identity from the real case rout
  })
  open('/review/'+id)
  expect(await screen.findByText('ROUTE-LINE',{}, {timeout:2000})).toBeVisible()
+ expect(screen.queryByRole('button',{name:'Jump to suggested matches'})).not.toBeInTheDocument()
  expect(await screen.findByText('Reason: Required value missing or not validated')).toBeVisible()
  await userEvent.click(screen.getByRole('button',{name:'View cited source values'}))
  expect(await screen.findByText('route-invoice.csv · '+id.slice(0,8))).toBeVisible()

@@ -20,7 +20,7 @@ const human=(s:string|null)=>s ? labels[s]??s.replaceAll('_',' ') : 'Not analyze
 const amount=(value:string|null,currency:string|null)=>value===null?'Unknown amount':`${value} ${currency??'Unknown currency'}`
 function States({row}:{row:CaseRow}) {return <Stack spacing={.5}><Chip size="small" label={labels[row.status]} color={row.status==='awaiting_review'?'warning':'default'} sx={{alignSelf:'flex-start'}}/><Typography variant="caption">Processing: {human(row.state.processing)}</Typography><Typography variant="caption">Analysis: {row.state.analysis_freshness??'Not analyzed'}</Typography>{row.state.analysis_freshness==='stale'&&row.state.last_accepted_outcome&&<Typography variant="caption">Historical: {human(row.state.last_accepted_outcome)}</Typography>}</Stack>}
 
-function CaseSummary({detail,owner}:{detail:CaseDetail;owner:boolean}) {
+function CaseSummary({detail,owner,hasSuggestedMatches}:{detail:CaseDetail;owner:boolean;hasSuggestedMatches:boolean}) {
  const {state,accepted_analysis:analysis}=detail
  const historical=analysis?.current===false||state.analysis_freshness==='stale'
  const fields=[
@@ -49,12 +49,12 @@ function CaseSummary({detail,owner}:{detail:CaseDetail;owner:boolean}) {
      <Typography variant="body2" aria-hidden="true">·</Typography>
      <Typography variant="body2">Processing: {human(state.processing)}</Typography>
     </Stack>
-    {analysis&&<Button variant="outlined" endIcon={<ArrowDownwardOutlined/>} onClick={()=>{
-     const heading=document.getElementById('reconciliation-checks')
+    {hasSuggestedMatches&&<Button variant="outlined" endIcon={<ArrowDownwardOutlined/>} onClick={()=>{
+     const heading=document.getElementById('suggested-matches')
      heading?.focus({preventScroll:true})
      heading?.scrollIntoView({block:'start'})
     }}>
-     {historical?'Jump to historical checks':'Jump to reconciliation checks'}
+     Jump to suggested matches
     </Button>}
    </Stack>
    {historical&&<Typography variant="body2">Previous checks do not reflect the current inputs. Last accepted outcome: {human(state.last_accepted_outcome)}.</Typography>}
@@ -154,6 +154,7 @@ function Scoped({org,scope,actorId,owner,writable,unauthorized}:{org:string;scop
   {field:'open',headerName:'Open',width:110,renderCell:({row})=><Button size="small" aria-label={`Open ${row.invoice_number??'case'} ${row.id}`} onClick={()=>open(row)} endIcon={<ArrowForwardOutlined/>}>Open</Button>}
  ] satisfies GridColDef<CaseRow>[]).map(c=>({...c,sortable:false,filterable:false,disableColumnMenu:true}))
  const starts=saved?.starts??[]
+ const matchingAnalysis=detail?.accepted_analysis?.graph_version==='business-pipeline-v2'?detail.accepted_analysis:null
  const heading=<Stack spacing={1.5} sx={{mb:3}}><Typography variant="overline" color="text.secondary">Procure-to-pay / Reconciliation</Typography><Stack direction={{xs:'column',sm:'row'}} sx={{gap:2,justifyContent:'space-between'}}><Typography component="h1" variant="h1" ref={pageHeading} tabIndex={-1}>{caseId?'Case inspection':'Review queue'}</Typography>{!caseId&&<Button component={Link} to="/batches" variant="contained">{writable?'New batch':'Browse batches'}</Button>}</Stack><Typography color="text.secondary">{caseId?'Current invoice identity and analysis state.':'A clearer view of every exception. Review invoices with the supporting evidence connected.'}</Typography></Stack>
  return <Box aria-busy={loading} sx={{minWidth:0}}>{heading}<Box role="status" aria-live="polite">{announcement}</Box>
  {caseId&&<Button component={Link} to={saved?.url??'/review?'+defaultQuery} state={saved} sx={{mb:2}}>Back to queue</Button>}
@@ -162,9 +163,9 @@ function Scoped({org,scope,actorId,owner,writable,unauthorized}:{org:string;scop
  {loading&&<Box role="status"><LinearProgress aria-label="Loading cases"/><Typography sx={{my:2}}>Loading {caseId?'case':'queue'}…</Typography></Box>}
  {correction&&<Alert severity="success"><Typography component="h2" variant="subtitle1" ref={correctionFocus.target} tabIndex={-1}>{correction.changed?'Correction recorded':'No input change recorded'}</Typography><Typography>{correction.changed?'Previous analyses for this batch are now stale. No checks were rerun.':'The server recorded an identical value; no new input revision or analysis was created.'} Input revision: {correction.input_revision}. Refresh to inspect the current case and history.</Typography><Button onClick={()=>{pageHeading.current?.focus();setCorrection(null);setRefresh(v=>v+1)}}>Refresh case</Button></Alert>}
  {rerunQueued&&<Alert severity="info"><Typography component="h2" variant="subtitle1" ref={rerunHeading} tabIndex={-1}>Rerun queued</Typography><Typography>Analysis has been queued for this invoice. Refresh the case to check its progress and any new findings.</Typography><Button onClick={()=>{pageHeading.current?.focus();setRerunQueued(false);setRefresh(v=>v+1)}}>Refresh case</Button></Alert>}
- {caseId&&detail&&<CaseSummary detail={detail} owner={owner}/>}
+ {caseId&&detail&&<CaseSummary detail={detail} owner={owner} hasSuggestedMatches={!!matchingAnalysis}/>}
  {caseId&&detail?.accepted_analysis&&<Analysis key={org+caseId+detail.accepted_analysis.id} org={org} caseId={caseId} analysisId={detail.accepted_analysis.id} batchId={detail.batch_id} currency={detail.currency} unauthorized={end}/>}
- {caseId&&detail?.accepted_analysis?.graph_version==='business-pipeline-v2'&&<MatchingAssistance key={'matching'+org+caseId+detail.accepted_analysis.id} org={org} caseId={caseId} batchId={detail.batch_id} analysisId={detail.accepted_analysis.id} unauthorized={end}/>}
+ {caseId&&detail&&matchingAnalysis&&<MatchingAssistance key={'matching'+org+caseId+matchingAnalysis.id} org={org} caseId={caseId} batchId={detail.batch_id} analysisId={matchingAnalysis.id} unauthorized={end}/>}
  {caseId&&detail&&owner&&detail.status!=='rejected'&&<CaseCorrection org={org} detail={detail} actorId={actorId} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)} onSaved={(receipt,trigger)=>{correctionFocus.start(trigger);setCorrection(receipt);setDetail(null);correctionFocus.complete()}}/>}
  {caseId&&detail&&['queued','running'].includes(detail.state.processing)&&<Button onClick={()=>{pageHeading.current?.focus();setRefresh(v=>v+1)}}>Check analysis progress</Button>}
  {caseId&&detail&&owner&&detail.status!=='rejected'&&<CaseRerun key={detail.version} org={org} detail={detail} actorId={actorId} unauthorized={end} onRefresh={()=>{pageHeading.current?.focus();setRefresh(v=>v+1)}} onQueued={trigger=>{rerunFocus(trigger);setRerunQueued(true);setDetail(null);showRerunNotice()}}/>}
