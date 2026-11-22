@@ -19,7 +19,9 @@ function references(received=100){return [
 async function upload(name,rows,received=100){
  await page.goto(config.origin+'/batches');await page.getByRole('button',{name:'New batch',exact:true}).click()
  await page.getByLabel('Batch name',{exact:true}).fill(name);await page.getByRole('button',{name:'Create batch',exact:true}).click()
- await page.getByLabel('Choose evidence files').setInputFiles([file('invoice.csv',invoiceHeader+rows),...references(received)])
+ const picker=page.waitForEvent('filechooser')
+ await page.getByRole('button',{name:'Choose files',exact:true}).click()
+ await (await picker).setFiles([file('invoice.csv',invoiceHeader+rows),...references(received)])
  await page.getByRole('button',{name:'Upload files',exact:true}).click()
  await page.getByText('Upload admitted. Follow the current security-validation status below.',{exact:true}).waitFor()
  const until=Date.now()+180000
@@ -94,9 +96,14 @@ try{
  await accepted(outage,1);await inspect('RESTART-050','Auto-cleared','restart')
  stage='real correction and explicit rerun'
  const base=`${config.origin}/api/v1/organizations/${cleanCase.organization_id}/cases/${cleanCase.id}`
- let citation=null;let citationUrl=base+'/citations?limit=100'
- while(citationUrl&&!citation){const citations=await (await context.request.get(citationUrl)).json();citation=citations.items.find(item=>item.document_id&&item.location_kind==='csv');citationUrl=citations.next_url?config.origin+citations.next_url:null}
- if(!citation)throw Error('original CSV citation unavailable')
+ const sourceResponse=await context.request.get(base+'/correction-sources',{params:{field:'po_number'}})
+ await expect(sourceResponse).toBeOK()
+ const sources=await sourceResponse.json()
+ const [citation]=sources.items
+ if(sources.field!=='po_number'||sources.line_id!==null||sources.context.case_version!==cleanCase.version||
+  sources.items.length!==1||sources.has_more||!citation?.id||citation.value!=='PO-1'||citation.truncated){
+  throw Error('Expected one original PO-1 cell for the clean invoice')
+ }
  async function write(path,body,key){
   const proof=await (await context.request.post(config.origin+'/api/v1/auth/csrf',{headers:{Origin:config.origin}})).json()
   const response=await context.request.post(path,{headers:{Origin:config.origin,'X-CSRF-Token':proof.csrf_token,...(key?{'Idempotency-Key':key}:{})},data:body})
