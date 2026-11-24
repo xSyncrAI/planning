@@ -46,7 +46,7 @@ it('recovers a committed receipt after response loss without another start',asyn
 })
 it('shows interpretation blockers and offers no enabled start',async()=>{
   reasons=['interpretation_not_ready'];open()
-  expect(await screen.findByText(/PDF extraction and TXT interpretation/)).toBeVisible()
+  expect(await screen.findByText(/supported normalization or PDF preparation/)).toBeVisible()
   expect(screen.getByRole('button',{name:'Start analysis'})).toBeDisabled();expect(requests).toHaveLength(0)
 })
 it('restores the exact bounded command and isolates recovery namespaces',()=>{

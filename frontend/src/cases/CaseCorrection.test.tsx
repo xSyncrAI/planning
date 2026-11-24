@@ -34,6 +34,16 @@ async function prepare(){await userEvent.click(screen.getByRole('button',{name:'
 async function fill(){await prepare();await userEvent.clear(screen.getByLabelText('Replacement value (raw text)'));await userEvent.type(screen.getByLabelText('Replacement value (raw text)'),'PO-1045');await userEvent.type(screen.getByLabelText('Reason for correction'),'Verified the PO against the invoice.');await userEvent.click(screen.getByRole('radio'));await userEvent.click(screen.getByRole('button',{name:'Review correction'}))}
 function writes(){return vi.mocked(fetch).mock.calls.filter(([p])=>p===base+'/corrections')}
 afterEach(()=>{vi.unstubAllGlobals();vi.clearAllMocks()})
+it('labels a pending PDF document anchor without claiming an extracted field value',async()=>{
+ const pdf={...source,record_number:null,value:'Synthetic Supply',location_kind:'pdf',page:1,purpose:'document_anchor'}
+ vi.stubGlobal('fetch',vi.fn(async(path:string)=>path.includes('/correction-sources?')?json({context,field:'po_number',line_id:null,has_more:false,items:[pdf]}):transport(path)))
+ render(<CaseCorrection {...props} detail={{...detail,po_number:null}}/>)
+ await fill()
+ expect(screen.getByText('Document reference; no extracted field value: Synthetic Supply')).toBeVisible()
+ expect(screen.getByText(/PDF page 1/)).toBeVisible()
+ expect(screen.queryByText('Original cell value: Synthetic Supply')).toBeNull()
+ expect(writes()).toHaveLength(0)
+})
 it('does not load or write on mount, requires evidence/rationale and an explicit review then save',async()=>{
  open();expect(fetch).not.toHaveBeenCalled();await prepare()
  expect(screen.getAllByRole('radio')).toHaveLength(1);expect(screen.getByText(/Source document · cccccccc/)).toBeVisible()

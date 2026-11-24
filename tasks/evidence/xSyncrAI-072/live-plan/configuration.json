@@ -1,0 +1,22 @@
+{
+  "mode": "openai",
+  "model": "gpt-6-luna",
+  "prompt_version": "invoice-extraction-v1",
+  "schema_version": "durable-extraction-v1",
+  "parser_version": "pdf-regions-v1/pdfplumber-0.11.10",
+  "limits": {
+    "pdf_documents": 1,
+    "document_requests": 2,
+    "batch_requests": 2,
+    "input_tokens": 12000,
+    "output_tokens": 8192,
+    "execution_requests": 2,
+    "execution_seconds": 180
+  },
+  "authorized_run_id": "6c010f35-1a97-4c8a-bab1-c141a07c383a",
+  "run_requests": 6,
+  "run_spend_usd": "0.04",
+  "batch_spend_usd": "0.02",
+  "input_usd_per_million": "0.10",
+  "output_usd_per_million": "0.50"
+}

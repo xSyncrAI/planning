@@ -8,6 +8,7 @@ from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from src.contracts.business_v3 import MatchingConfiguration
+from src.contracts.business_v4 import ExtractionConfiguration
 
 
 class Settings(BaseSettings):
@@ -25,6 +26,18 @@ class Settings(BaseSettings):
     debug: bool = False
 
     matching_configuration: MatchingConfiguration = MatchingConfiguration()
+    extraction_configuration: ExtractionConfiguration | None = None
+
+    @field_validator("extraction_configuration", mode="before")
+    @classmethod
+    def extraction_json(cls, value):
+        if isinstance(value, dict):
+            import json
+
+            return ExtractionConfiguration.model_validate_json(
+                json.dumps(value, allow_nan=False)
+            )
+        return value
 
     @field_validator("matching_configuration", mode="before")
     @classmethod

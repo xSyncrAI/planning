@@ -24,7 +24,13 @@ QUANTITY = frozenset({"receipt_coverage", "po_quantity_ceiling"})
 
 
 def validate(value, envelope):
-    if envelope.transport_version == "durable-business-v3":
+    pdf = envelope.transport_version == "durable-business-v4"
+    if pdf:
+        from src.contracts.business_v4 import validate_business_identity as validate_pdf
+        from src.pdf_acceptance import line_path, validate_pdf_checks
+
+        result = validate_pdf(value, envelope)
+    elif envelope.transport_version == "durable-business-v3":
         from src.contracts.business_v3 import (
             validate_business_identity as validate_assisted,
         )
@@ -56,7 +62,15 @@ def validate(value, envelope):
             )
             if row is None:
                 raise ValueError("incomplete_policy_lineage")
-            subject = case + ":records." + row["source_row_id"]
+            subject = (
+                case
+                + ":"
+                + (
+                    line_path(envelope, member, line["line_id"])
+                    if pdf
+                    else "records." + row["source_row_id"]
+                )
+            )
             case_rows[case][line["line_id"]] = subject
             expected.update(("line", typ, subject) for typ in LINE)
     checks = {(c.scope, c.check_type, c.subject): c for c in result.checks}
@@ -101,8 +115,12 @@ def validate(value, envelope):
                         for c in result.checks
                     ):
                         raise ValueError("missing_shared_quantity_participation")
+    if pdf:
+        expected.update(validate_pdf_checks(result, envelope))
     # Replay normalization locally so omission of a source finding cannot clear a case.
     for doc in envelope.documents:
+        if doc.profile == "pdf":
+            continue
         parsed = list(records(doc.content.encode(), doc.profile))
         source_rows = {r["record_number"]: r for r in doc.source_rows}
         for row in parsed:
@@ -210,6 +228,15 @@ def outcome(value, envelope):
     if result.blockers[case] or any(c.result != "pass" for c in involved):
         return "awaiting_review"
     member = envelope.request.case_input
+    if envelope.transport_version == "durable-business-v4":
+        from src.pdf_acceptance import effective_member, source
+
+        doc = source(envelope, member)
+        if doc is not None:
+            record = next(
+                e for e in result.extractions if e.document_id == doc.document_id
+            )
+            member = effective_member(envelope, member, record)
     # Check frozen identity evidence independently of eligibility flags.
     refs = envelope.context.reference_records
     supplier = member["header"].get("supplier_id")

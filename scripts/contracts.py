@@ -162,6 +162,26 @@ def check():
                 or (source / name).read_bytes() != (target / name).read_bytes()
             ):
                 raise ValueError("Consumer artifact drift: " + folder + "/" + name)
+    # These schemas are deliberately planned-only until the PDF runtime lands.
+    # Independent service exporters and frozen digests still gate wire drift.
+    candidates = []
+    for folder in ("backend", "agentic-workflow"):
+        candidates.append(
+            subprocess.check_output(
+                [
+                    str(ROOT / folder / ".venv/bin/python"),
+                    "-c",
+                    (
+                        "from src.contracts.pdf_candidate import check, export;"
+                        "from src.contracts.business_transport import canonical;"
+                        "check();print(canonical(export()))"
+                    ),
+                ],
+                cwd=ROOT / folder,
+            )
+        )
+    if candidates[0] != candidates[1]:
+        raise ValueError("Independent PDF candidate schemas disagree")
     print(
         "PASS aggregate contracts: independent exporters, releases "
         "and consumer provenance"

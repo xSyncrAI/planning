@@ -26,7 +26,8 @@ def main(runner=None):
         import json
 
         try:
-            live = json.loads(raw).get("transport_version") == "durable-business-v3"
+            version = json.loads(raw).get("transport_version")
+            live = version in {"durable-business-v3", "durable-business-v4"}
         except json.JSONDecodeError:
             live = False
         if not live:
@@ -35,9 +36,15 @@ def main(runner=None):
             if len(raw) > BUSINESS_MAX_INPUT:
                 raise ValueError
         if live:
+            from src.contracts.business_v4 import BusinessSubmissionV4
+            from src.extraction_proxy import ExtractionProxy
             from src.matching_proxy import MatchingProxy
+            from src.workflows.pdf_pipeline import PdfPipeline
 
-            request = BusinessSubmissionV3.model_validate_json(raw)
+            pdf = version == "durable-business-v4"
+            request = (
+                BusinessSubmissionV4 if pdf else BusinessSubmissionV3
+            ).model_validate_json(raw)
             if runner is not None:
                 result = runner(request)
             else:
@@ -45,7 +52,11 @@ def main(runner=None):
                 from src.matching_session import nonparticipating  # noqa: F401
                 from src.workflows.matching_tools import EvidenceTools  # noqa: F401
 
-                pipeline = BusinessPipeline(investigator=MatchingProxy())
+                pipeline = (
+                    PdfPipeline(ExtractionProxy())
+                    if pdf
+                    else BusinessPipeline(investigator=MatchingProxy())
+                )
 
                 async def isolated():
                     # Event-loop/socketpair and default executor are established

@@ -21,6 +21,10 @@ SIGNATURE = "CAST(:org AS uuid),CAST(:doc AS uuid),:token"
 
 
 class Normalizer:
+    claim_function = "app.claim_normalization"
+    renew_function = "app.renew_normalization"
+    fail_function = "app.fail_normalization"
+
     def __init__(self, runtime, settings):
         self.runtime, self.settings = runtime, settings
         self.stopping = asyncio.Event()
@@ -123,9 +127,15 @@ class Normalizer:
 
     async def start(self):
         self.tasks = [asyncio.create_task(self.slot()) for _ in range(2)]
+        from src.pdf_preparer import PdfPreparer
+
+        self.pdf_preparer = PdfPreparer(self.runtime, self.settings)
+        await self.pdf_preparer.start()
 
     async def close(self):
         self.stopping.set()
+        if getattr(self, "pdf_preparer", None) is not None:
+            await self.pdf_preparer.close()
         await asyncio.gather(*self.tasks)
         if self.publication_engine is not None:
             self.publication_engine.dispose()
@@ -151,7 +161,7 @@ class Normalizer:
                     await self.pause()
                     continue
                 claim = await asyncio.to_thread(
-                    self.call, "SELECT app.claim_normalization()"
+                    self.call, "SELECT " + self.claim_function + "()"
                 )
                 if claim is None:
                     await self.pause()
@@ -168,7 +178,7 @@ class Normalizer:
                         if not done:
                             await asyncio.to_thread(
                                 self.call,
-                                "SELECT app.renew_normalization(" + SIGNATURE + ")",
+                                "SELECT " + self.renew_function + "(" + SIGNATURE + ")",
                                 **params,
                             )
                 finally:
@@ -177,7 +187,7 @@ class Normalizer:
                 if reason is not None and not self.stopping.is_set():
                     await asyncio.to_thread(
                         self.call,
-                        "SELECT app.fail_normalization(" + SIGNATURE + ",:reason)",
+                        "SELECT " + self.fail_function + "(" + SIGNATURE + ",:reason)",
                         **params,
                         reason=reason,
                     )
@@ -192,7 +202,11 @@ class Normalizer:
                     try:
                         await asyncio.to_thread(
                             self.call,
-                            "SELECT app.fail_normalization(" + SIGNATURE + ",:reason)",
+                            "SELECT "
+                            + self.fail_function
+                            + "("
+                            + SIGNATURE
+                            + ",:reason)",
                             **params,
                             reason="dependency_unavailable",
                         )

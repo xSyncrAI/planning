@@ -61,7 +61,13 @@ def metadata(resource, *extra, collection=False):
 )
 def readiness(request, c, p):
     return response(
-        Readiness, service.readiness(c, p, identifier(request.path_params["batch_id"]))
+        Readiness,
+        service.readiness(
+            c,
+            p,
+            identifier(request.path_params["batch_id"]),
+            settings=request.app.state.settings,
+        ),
     )
 
 
@@ -77,7 +83,13 @@ def readiness(request, c, p):
 def rerun_readiness(request, c, p):
     return response(
         Readiness,
-        service.readiness(c, p, None, identifier(request.path_params["case_id"])),
+        service.readiness(
+            c,
+            p,
+            None,
+            identifier(request.path_params["case_id"]),
+            settings=request.app.state.settings,
+        ),
     )
 
 

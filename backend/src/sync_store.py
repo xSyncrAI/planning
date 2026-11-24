@@ -34,6 +34,7 @@ class SyncStore:
             "sync_import",
             "sync_heartbeat",
             "sync_ready",
+            "pdf_capability_heartbeat",
             "business_claim",
             "business_renew",
             "business_fail",

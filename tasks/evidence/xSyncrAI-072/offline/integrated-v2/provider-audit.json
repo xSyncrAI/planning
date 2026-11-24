@@ -1,0 +1,29 @@
+{
+  "mode": "offline-sdk-mock",
+  "acceptance_complete": false,
+  "configuration": {
+    "mode": "openai",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "prompt_version": "invoice-extraction-v1",
+    "schema_version": "durable-extraction-v1",
+    "parser_version": "pdf-regions-v1/pdfplumber-0.11.10",
+    "limits": {
+      "pdf_documents": 3,
+      "document_requests": 2,
+      "batch_requests": 6,
+      "input_tokens": 12000,
+      "output_tokens": 8192,
+      "execution_requests": 6,
+      "execution_seconds": 180
+    },
+    "authorized_run_id": "0af1f514-122e-4e80-9395-3355c0fcc9a9",
+    "run_requests": 12,
+    "run_spend_usd": "0.50",
+    "batch_spend_usd": "0.25",
+    "input_usd_per_million": "1",
+    "output_usd_per_million": "2"
+  },
+  "calls": [],
+  "interpretations": [],
+  "reservations": []
+}

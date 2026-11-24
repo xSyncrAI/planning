@@ -1,0 +1,8 @@
+{
+  "authorized_at": "2026-11-24T02:06:36.703747+00:00",
+  "user_message": "yes go ahead",
+  "approved_scope": "The immediately preceding request: GPT-6-luna, at most six total requests including retries, USD 0.04 ceiling. One known-transient retry per document generation within all remaining limits.",
+  "configuration": "configuration.json",
+  "authorized_run_id": "6c010f35-1a97-4c8a-bab1-c141a07c383a",
+  "previous_story_budgets_reused": false
+}

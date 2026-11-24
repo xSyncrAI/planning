@@ -1,0 +1,109 @@
+{
+  "mode": "offline-sdk-mock",
+  "checks": [
+    {
+      "case_id": "a5b93ad1-8d8e-489a-af73-bcc0321f3459",
+      "input_revision": "1",
+      "status": "auto_cleared",
+      "metadata": {
+        "state": "completed",
+        "current": true,
+        "document_id": "69db9e80-494c-412b-9a1d-286352e3f10b",
+        "preparation_id": "92836aba-59c0-4861-af8c-7c4af6cf2c5c",
+        "extraction_id": "f0b0190c-b2bc-4a76-99ed-b8d87716518a",
+        "requested_model": "gpt-4.1-mini-2025-04-14",
+        "returned_model": "gpt-4.1-mini-2025-04-14",
+        "prompt_version": "invoice-extraction-v1",
+        "parser_version": "pdf-regions-v1/pdfplumber-0.11.10",
+        "schema_version": "durable-extraction-v1",
+        "recorded_call_count": 1,
+        "input_tokens": 200,
+        "output_tokens": 100,
+        "failure_code": null,
+        "content_url": "/api/v1/organizations/dab1379f-6fda-42a2-82a7-23a7ac0f1077/documents/69db9e80-494c-412b-9a1d-286352e3f10b/content"
+      }
+    },
+    {
+      "control": "restart-cached-rerun",
+      "extraction_id": "f0b0190c-b2bc-4a76-99ed-b8d87716518a",
+      "analysis_id": "7ae1b3e7-29f9-399f-b613-a92811817fc1"
+    },
+    {
+      "case_id": "7a50554f-a5d4-4753-85b5-9b10f6fdaa91",
+      "input_revision": "1",
+      "status": "awaiting_review",
+      "metadata": {
+        "state": "completed",
+        "current": true,
+        "document_id": "b3c09242-612e-4917-8a7a-488e7b318957",
+        "preparation_id": "c15167d3-07f8-44d9-90e4-86f802818c9f",
+        "extraction_id": "a26bc39b-0855-4572-ad0e-942e9640c5bd",
+        "requested_model": "gpt-4.1-mini-2025-04-14",
+        "returned_model": "gpt-4.1-mini-2025-04-14",
+        "prompt_version": "invoice-extraction-v1",
+        "parser_version": "pdf-regions-v1/pdfplumber-0.11.10",
+        "schema_version": "durable-extraction-v1",
+        "recorded_call_count": 1,
+        "input_tokens": 200,
+        "output_tokens": 100,
+        "failure_code": null,
+        "content_url": "/api/v1/organizations/dab1379f-6fda-42a2-82a7-23a7ac0f1077/documents/b3c09242-612e-4917-8a7a-488e7b318957/content"
+      }
+    },
+    {
+      "case_id": "19ea1cf2-a99a-4e6f-a109-441e9d915cf0",
+      "input_revision": "1",
+      "status": "awaiting_review",
+      "metadata": {
+        "state": "transient_failed",
+        "current": true,
+        "document_id": "767ab78a-96e7-4df2-8573-2712e84f9f21",
+        "preparation_id": "9587349e-8473-4ee4-83ac-51193c45454c",
+        "extraction_id": "28e53d5f-720f-414b-ad78-1c65bac8ff1d",
+        "requested_model": "gpt-4.1-mini-2025-04-14",
+        "returned_model": null,
+        "prompt_version": "invoice-extraction-v1",
+        "parser_version": "pdf-regions-v1/pdfplumber-0.11.10",
+        "schema_version": "durable-extraction-v1",
+        "recorded_call_count": 2,
+        "input_tokens": null,
+        "output_tokens": null,
+        "failure_code": "extraction_transient_failed",
+        "content_url": "/api/v1/organizations/dab1379f-6fda-42a2-82a7-23a7ac0f1077/documents/767ab78a-96e7-4df2-8573-2712e84f9f21/content"
+      }
+    },
+    {
+      "control": "explicit-owner-transient-recovery",
+      "original": "28e53d5f-720f-414b-ad78-1c65bac8ff1d",
+      "recovered": "69ff1c4e-16b0-4f10-a5a3-91ede03ac564"
+    },
+    {
+      "case_id": "fbfbb1fa-6f02-4d09-9745-d7fa822baa60",
+      "input_revision": "1",
+      "status": "awaiting_review",
+      "metadata": {
+        "state": "indeterminate",
+        "current": true,
+        "document_id": "6d1b590e-b1e4-40cc-a850-27d3911913a1",
+        "preparation_id": "5ecfcd76-a0d0-44b8-98da-a6371f2745fe",
+        "extraction_id": "fa4c9276-30f0-4dfc-9d9c-ba8e927af476",
+        "requested_model": "gpt-4.1-mini-2025-04-14",
+        "returned_model": null,
+        "prompt_version": "invoice-extraction-v1",
+        "parser_version": "pdf-regions-v1/pdfplumber-0.11.10",
+        "schema_version": "durable-extraction-v1",
+        "recorded_call_count": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "failure_code": "extraction_indeterminate",
+        "content_url": "/api/v1/organizations/dab1379f-6fda-42a2-82a7-23a7ac0f1077/documents/6d1b590e-b1e4-40cc-a850-27d3911913a1/content"
+      }
+    },
+    {
+      "control": "indeterminate-no-redispatch",
+      "extraction_id": "fa4c9276-30f0-4dfc-9d9c-ba8e927af476"
+    }
+  ],
+  "outage": "injected SDK 503; no paid calls",
+  "payment_authority": false
+}

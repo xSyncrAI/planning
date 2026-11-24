@@ -74,6 +74,17 @@ forwards the key by environment name, never as a command argument, and the parse
 child receives neither key nor provider capability. No frontend/API key injection
 or production secret-file requirement is introduced.
 
+OpenAI extraction validates returned model identity against the selected profile
+(including the reviewed GPT-4.1 mini snapshot) and records only locally classified
+response statuses. Missing, negative, boolean or noninteger usage fails safely
+with unknown accounting; it is never reported as zero or negative consumption.
+Failure-record construction cannot replace the original provider error or alter
+its retry classification. Degraded records retain replay identity with unknown
+usage; if any dispatched attempt cannot be recorded at all, extraction cannot
+complete successfully. Evaluators retain conservative reservations for unknown
+usage. These safeguards do not enable integrated PDF execution or authorize paid
+calls; story 072's durable integration remains separately tracked.
+
 ```sh
 agentic-workflow/.venv/bin/python agentic-workflow/tools/extraction_linux.py --provider openai --model gpt-6-luna < agentic-workflow/examples/extraction/classic-request.json
 ```
@@ -644,3 +655,72 @@ fresh business-capable heartbeat; disabled or incompatible execution fails safel
 Retained v1 envelopes and old contract releases remain unchanged and cannot become
 skeleton jobs or accepted outcomes. The original diagnostic/skeleton routes stay
 independent. Compose enables the real executor without provider credentials.
+
+### PDF extraction ledger (072, execution integration pending)
+
+Explicit migration `wf_0006` adds private document, owner-generation, call and
+batch ledgers. Runtime workers may use only fenced security-definer helpers;
+they cannot directly edit or erase ledger rows. A document's semantic cache key
+binds tenant, document/occurrence, original hash, preparation fingerprint,
+model/prompt/parser/schema and token caps. Corrections and authorization budgets
+are excluded, so a successful interpretation survives an owner rerun without
+another call. Known transient failures are retained within their original owner
+submission; only a new owner submission may open a new attempt generation.
+Permanent failures and indeterminate dispatched calls remain reusable terminal
+records, requiring explicit operational recovery rather than automatic retry.
+
+Reservations precede dispatch and remain charged even when response/usage is
+unknown. The existing authorized-run ledger is the shared capability namespace:
+using a run UUID for incompatible matching/PDF configurations fails closed,
+rather than allocating independent allowances. PDF batch counters bind the
+batch and authorized run, not a changing snapshot. Populated ledger downgrade
+is refused; retain history and use forward repair. These helpers alone do not
+advertise a PDF executor or activate the v4 HTTP transport.
+
+Zero-call disposable verification: from the root, run
+`PYTHONPATH=agentic-workflow:. agentic-workflow/.venv/bin/python -m database.verify_pdf_extraction`.
+
+### PDF supervisor protocol and deployment
+
+The v4 worker uses `ExtractionBroker`; its isolated graph child sends only a
+closed `extraction_document` frame with document ID and preparation fingerprint.
+The supervisor independently reads the frozen PDF bytes, reproduces preparation,
+checks the configured model allowlist, performs conservative token preflight,
+reserves durable spend, invokes the hardened 046 adapter and saves the sanitized
+call/proposal before replying. IPC frames are capped at 1 MiB. The child has no
+provider key or DB connection, receives a scrubbed environment, and on Linux
+TSYNC denies secret-file opens, sockets and process access. The worker cancels
+provider work on lease loss and independently replays the entire child result
+before guarded completion. A persisted completed proposal can finish after a
+crash without another dispatch; an unrecorded dispatch remains indeterminate.
+
+Run the PDF worker only on Linux after explicit `wf_0006` and `wf_0007` upgrades.
+Set `SYNCRAI_WORKFLOW_DURABLE_ENABLED=true`, `BUSINESS_ENABLED=true` and
+`EXTRACTION_ENABLED=true` (each variable uses the `SYNCRAI_WORKFLOW_` prefix).
+`EXTRACTION_KEY_FILE` points to a supervisor-only mounted secret;
+`EXTRACTION_ALLOWED_MODELS` is an explicit JSON allowlist of reviewed adapter
+profiles. Neither setting belongs in the browser, graph payload or child env.
+Missing/empty key, missing allowlist, unsupported model/platform or disabled
+business execution fails startup before a PDF capability heartbeat. Matching
+uses its separate existing settings and is optional. Generic/business/matching
+workers exclude PDF jobs; a PDF worker handles PDF and historical jobs, and
+handles v3 matching jobs only when that capability is separately enabled.
+These opt-in switches do not authorize paid calls or activate application import.
+
+Each document generation permits at most two calls, with only a known transient
+connection/timeout/rate-limit/server response eligible for the second. Each
+execution permits at most six new calls and 180 seconds; narrower frozen limits
+apply. Document attempts, persistent batch limits and the shared authorized-run
+request/spend ceilings all apply before dispatch. Reservations use maximum input
+and output tokens at frozen explicit prices, rounded upward to nine decimal
+places; they are never refunded for missing usage. Retry-after waits must fit
+the remaining deadline. Budget exhaustion before any dispatch fails the job
+without fabricating a provider record. Owner-only generations can retry known
+transient terminal failures with remaining aggregate allowance; automatic
+recovery cannot create a new generation or repeat an indeterminate call.
+
+Offline checks include `tests/extraction/test_durable_broker.py`,
+`tests/extraction/test_pdf_pipeline.py`, the disposable ledger verifier above,
+and `python -m tests.extraction.linux_broker_probe` inside the isolated Linux
+workflow image with current source/tests/contracts mounted. The Linux probe uses
+an SDK mock with networking disabled; it is not live-provider acceptance.

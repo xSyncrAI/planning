@@ -1,0 +1,59 @@
+{
+  "artifacts": {
+    "application.openapi.json": {
+      "owner": "application-api",
+      "sha256": "4bf532304c3855ce9f98ce4c1c8e114e9bfcc86de5d89c7ef519b6088a77d50d",
+      "status": "implemented"
+    },
+    "business-foundation.openapi.json": {
+      "owner": "application-api",
+      "sha256": "aac981666a908927d6b04d9b7c28415602fb14e4aed9915d8253e4c1b709c671",
+      "status": "planned"
+    },
+    "examples/case-corrections.json": {
+      "owner": "application-api",
+      "sha256": "1cd9574a0170a75f1631afc5415acc2606996d06e97a241fe925a43cbb0bb668",
+      "status": "planned"
+    },
+    "examples/citations.json": {
+      "owner": "application-api",
+      "sha256": "0a2be271b8a7ca512f1a21b472ce041f37fa683a352f3296cc5eb7c79963befe",
+      "status": "planned"
+    },
+    "examples/components.json": {
+      "owner": "application-api",
+      "sha256": "1f4be27309400241ea82bf382e335cf9613a4b3098eb38d58615a3c8a2b00a11",
+      "status": "planned"
+    },
+    "examples/intake-mapping.json": {
+      "owner": "application-api",
+      "sha256": "e5dee9f88cee047088d69c27c8aa32147cec223a3274c458ecd41eece56ca70a",
+      "status": "planned"
+    },
+    "examples/matching.json": {
+      "owner": "application-api",
+      "sha256": "4cb1b6dd62e58b47e5756b3e1ca2f49d11851459d776a3a69e482a6a83a1762e",
+      "status": "planned"
+    },
+    "examples/retries.json": {
+      "owner": "application-api",
+      "sha256": "2c55a2b4478f8fe50bbecce3964f4450c8d313bb4d751fa871ab23db405ed1a6",
+      "status": "planned"
+    },
+    "examples/summary.json": {
+      "owner": "application-api",
+      "sha256": "1e145881d67139b85e903dd4ff658bcd3a4a32e4f535f6f74a3f524bc28d934c",
+      "status": "planned"
+    },
+    "workflow.openapi.json": {
+      "owner": "workflow-api",
+      "sha256": "97ff30154a4bb0bf91b89424c86b45d7a07287ff424b3440d44fd509aad33589",
+      "status": "implemented"
+    }
+  },
+  "migration_plan_sha256": "3bdc37484679d546b4d6907beff24843838f375dddd03c897e14f9b2b9bc0fbb",
+  "previous": "17.0.0",
+  "source_manifest_sha256": "7e11f8704e240117a3d791927f13f4b5ad6a50ee140477b471deb2297a54acae",
+  "state": "candidate",
+  "version": "18.0.0"
+}

@@ -1,0 +1,1191 @@
+{
+  "classic": {
+    "field_paths": [
+      "header.invoice_number",
+      "header.supplier_id",
+      "header.supplier_name",
+      "header.remit_to_address",
+      "header.po_number",
+      "header.invoice_date",
+      "header.currency",
+      "header.tax",
+      "header.shipping",
+      "header.discount",
+      "header.invoice_total",
+      "lines.1.line_number",
+      "lines.1.po_line_number",
+      "lines.1.item_code",
+      "lines.1.quantity",
+      "lines.1.unit",
+      "lines.1.unit_price",
+      "lines.1.line_amount"
+    ],
+    "layout": "P1",
+    "line_count": 1,
+    "parser_version": "pdf-regions-v1/pdfplumber-0.11.10",
+    "regions": [
+      {
+        "bbox": [
+          150.0,
+          132.07000000000005,
+          175.56,
+          142.07000000000005
+        ],
+        "field_path": "header.invoice_number",
+        "page": 1,
+        "region": "r1",
+        "text": "INV-1"
+      },
+      {
+        "bbox": [
+          150.0,
+          147.07000000000005,
+          201.14000000000001,
+          157.07000000000005
+        ],
+        "field_path": "header.invoice_date",
+        "page": 1,
+        "region": "r2",
+        "text": "2026-10-01"
+      },
+      {
+        "bbox": [
+          150.0,
+          162.07000000000005,
+          173.34,
+          172.07000000000005
+        ],
+        "field_path": "header.po_number",
+        "page": 1,
+        "region": "r3",
+        "text": "PO-1"
+      },
+      {
+        "bbox": [
+          150.0,
+          177.07000000000005,
+          179.45,
+          187.07000000000005
+        ],
+        "field_path": "header.supplier_id",
+        "page": 1,
+        "region": "r4",
+        "text": "SUP-1"
+      },
+      {
+        "bbox": [
+          150.0,
+          192.07000000000005,
+          171.10999999999999,
+          202.07000000000005
+        ],
+        "field_path": "header.currency",
+        "page": 1,
+        "region": "r5",
+        "text": "USD"
+      },
+      {
+        "bbox": [
+          54.0,
+          87.27700000000004,
+          103.51100000000001,
+          98.27700000000004
+        ],
+        "field_path": "header.supplier_name",
+        "page": 1,
+        "region": "r6",
+        "text": "Synthetic"
+      },
+      {
+        "bbox": [
+          106.569,
+          87.27700000000004,
+          143.24300000000002,
+          98.27700000000004
+        ],
+        "field_path": "header.supplier_name",
+        "page": 1,
+        "region": "r7",
+        "text": "Supply"
+      },
+      {
+        "bbox": [
+          54.0,
+          103.07000000000005,
+          65.12,
+          113.07000000000005
+        ],
+        "field_path": "header.remit_to_address",
+        "page": 1,
+        "region": "r8",
+        "text": "12"
+      },
+      {
+        "bbox": [
+          67.9,
+          103.07000000000005,
+          87.35,
+          113.07000000000005
+        ],
+        "field_path": "header.remit_to_address",
+        "page": 1,
+        "region": "r9",
+        "text": "Test"
+      },
+      {
+        "bbox": [
+          90.13,
+          103.07000000000005,
+          110.13000000000001,
+          113.07000000000005
+        ],
+        "field_path": "header.remit_to_address",
+        "page": 1,
+        "region": "r10",
+        "text": "Way"
+      },
+      {
+        "bbox": [
+          538.54,
+          367.07,
+          557.9999999999999,
+          377.07
+        ],
+        "field_path": "header.tax",
+        "page": 1,
+        "region": "r11",
+        "text": "0.00"
+      },
+      {
+        "bbox": [
+          538.54,
+          382.07,
+          557.9999999999999,
+          392.07
+        ],
+        "field_path": "header.shipping",
+        "page": 1,
+        "region": "r12",
+        "text": "0.00"
+      },
+      {
+        "bbox": [
+          538.54,
+          397.07,
+          557.9999999999999,
+          407.07
+        ],
+        "field_path": "header.discount",
+        "page": 1,
+        "region": "r13",
+        "text": "0.00"
+      },
+      {
+        "bbox": [
+          532.98,
+          412.07,
+          558.0,
+          422.07
+        ],
+        "field_path": "header.invoice_total",
+        "page": 1,
+        "region": "r14",
+        "text": "20.00"
+      },
+      {
+        "bbox": [
+          54.0,
+          250.86300000000006,
+          59.004,
+          259.86300000000006
+        ],
+        "field_path": "lines.1.line_number",
+        "page": 1,
+        "region": "r15",
+        "text": "1"
+      },
+      {
+        "bbox": [
+          90.0,
+          250.86300000000006,
+          95.004,
+          259.86300000000006
+        ],
+        "field_path": "lines.1.po_line_number",
+        "page": 1,
+        "region": "r16",
+        "text": "1"
+      },
+      {
+        "bbox": [
+          140.0,
+          250.86300000000006,
+          153.005,
+          259.86300000000006
+        ],
+        "field_path": "lines.1.item_code",
+        "page": 1,
+        "region": "r17",
+        "text": "IT1"
+      },
+      {
+        "bbox": [
+          294.996,
+          250.86300000000006,
+          300.0,
+          259.86300000000006
+        ],
+        "field_path": "lines.1.quantity",
+        "page": 1,
+        "region": "r18",
+        "text": "2"
+      },
+      {
+        "bbox": [
+          315.0,
+          250.86300000000006,
+          327.006,
+          259.86300000000006
+        ],
+        "field_path": "lines.1.unit",
+        "page": 1,
+        "region": "r19",
+        "text": "EA"
+      },
+      {
+        "bbox": [
+          407.474,
+          250.86300000000006,
+          440.0,
+          259.86300000000006
+        ],
+        "field_path": "lines.1.unit_price",
+        "page": 1,
+        "region": "r20",
+        "text": "10.0000"
+      },
+      {
+        "bbox": [
+          535.482,
+          250.86300000000006,
+          558.0,
+          259.86300000000006
+        ],
+        "field_path": "lines.1.line_amount",
+        "page": 1,
+        "region": "r21",
+        "text": "20.00"
+      }
+    ]
+  },
+  "five-missing-tax": {
+    "field_paths": [
+      "header.invoice_number",
+      "header.supplier_id",
+      "header.supplier_name",
+      "header.remit_to_address",
+      "header.po_number",
+      "header.invoice_date",
+      "header.currency",
+      "header.tax",
+      "header.shipping",
+      "header.discount",
+      "header.invoice_total",
+      "lines.1.line_number",
+      "lines.1.po_line_number",
+      "lines.1.item_code",
+      "lines.1.quantity",
+      "lines.1.unit",
+      "lines.1.unit_price",
+      "lines.1.line_amount",
+      "lines.2.line_number",
+      "lines.2.po_line_number",
+      "lines.2.item_code",
+      "lines.2.quantity",
+      "lines.2.unit",
+      "lines.2.unit_price",
+      "lines.2.line_amount",
+      "lines.3.line_number",
+      "lines.3.po_line_number",
+      "lines.3.item_code",
+      "lines.3.quantity",
+      "lines.3.unit",
+      "lines.3.unit_price",
+      "lines.3.line_amount",
+      "lines.4.line_number",
+      "lines.4.po_line_number",
+      "lines.4.item_code",
+      "lines.4.quantity",
+      "lines.4.unit",
+      "lines.4.unit_price",
+      "lines.4.line_amount",
+      "lines.5.line_number",
+      "lines.5.po_line_number",
+      "lines.5.item_code",
+      "lines.5.quantity",
+      "lines.5.unit",
+      "lines.5.unit_price",
+      "lines.5.line_amount"
+    ],
+    "layout": "P2",
+    "line_count": 5,
+    "parser_version": "pdf-regions-v1/pdfplumber-0.11.10",
+    "regions": [
+      {
+        "bbox": [
+          420.0,
+          102.86300000000006,
+          443.004,
+          111.86300000000006
+        ],
+        "field_path": "header.invoice_number",
+        "page": 1,
+        "region": "r1",
+        "text": "INV-1"
+      },
+      {
+        "bbox": [
+          420.0,
+          116.86300000000006,
+          466.026,
+          125.86300000000006
+        ],
+        "field_path": "header.invoice_date",
+        "page": 1,
+        "region": "r2",
+        "text": "2026-10-01"
+      },
+      {
+        "bbox": [
+          420.0,
+          130.86300000000006,
+          441.00600000000003,
+          139.86300000000006
+        ],
+        "field_path": "header.po_number",
+        "page": 1,
+        "region": "r3",
+        "text": "PO-1"
+      },
+      {
+        "bbox": [
+          420.0,
+          144.86300000000006,
+          446.505,
+          153.86300000000006
+        ],
+        "field_path": "header.supplier_id",
+        "page": 1,
+        "region": "r4",
+        "text": "SUP-1"
+      },
+      {
+        "bbox": [
+          420.0,
+          158.86300000000006,
+          438.99899999999997,
+          167.86300000000006
+        ],
+        "field_path": "header.currency",
+        "page": 1,
+        "region": "r5",
+        "text": "USD"
+      },
+      {
+        "bbox": [
+          320.0,
+          63.277000000000044,
+          369.51099999999997,
+          74.27700000000004
+        ],
+        "field_path": "header.supplier_name",
+        "page": 1,
+        "region": "r6",
+        "text": "Synthetic"
+      },
+      {
+        "bbox": [
+          372.569,
+          63.277000000000044,
+          409.243,
+          74.27700000000004
+        ],
+        "field_path": "header.supplier_name",
+        "page": 1,
+        "region": "r7",
+        "text": "Supply"
+      },
+      {
+        "bbox": [
+          320.0,
+          78.86300000000006,
+          330.00800000000004,
+          87.86300000000006
+        ],
+        "field_path": "header.remit_to_address",
+        "page": 1,
+        "region": "r8",
+        "text": "12"
+      },
+      {
+        "bbox": [
+          332.51,
+          78.86300000000006,
+          350.015,
+          87.86300000000006
+        ],
+        "field_path": "header.remit_to_address",
+        "page": 1,
+        "region": "r9",
+        "text": "Test"
+      },
+      {
+        "bbox": [
+          352.517,
+          78.86300000000006,
+          370.517,
+          87.86300000000006
+        ],
+        "field_path": "header.remit_to_address",
+        "page": 1,
+        "region": "r10",
+        "text": "Way"
+      },
+      {
+        "bbox": [
+          242.486,
+          350.863,
+          260.0,
+          359.863
+        ],
+        "field_path": "header.shipping",
+        "page": 1,
+        "region": "r11",
+        "text": "0.00"
+      },
+      {
+        "bbox": [
+          242.486,
+          364.863,
+          260.0,
+          373.863
+        ],
+        "field_path": "header.discount",
+        "page": 1,
+        "region": "r12",
+        "text": "0.00"
+      },
+      {
+        "bbox": [
+          232.478,
+          378.863,
+          260.0,
+          387.863
+        ],
+        "field_path": "header.invoice_total",
+        "page": 1,
+        "region": "r13",
+        "text": "100.00"
+      },
+      {
+        "bbox": [
+          54.0,
+          220.86300000000006,
+          59.004,
+          229.86300000000006
+        ],
+        "field_path": "lines.1.line_number",
+        "page": 1,
+        "region": "r14",
+        "text": "1"
+      },
+      {
+        "bbox": [
+          78.0,
+          220.86300000000006,
+          91.00500000000001,
+          229.86300000000006
+        ],
+        "field_path": "lines.1.item_code",
+        "page": 1,
+        "region": "r15",
+        "text": "IT1"
+      },
+      {
+        "bbox": [
+          334.996,
+          220.86300000000006,
+          340.0,
+          229.86300000000006
+        ],
+        "field_path": "lines.1.quantity",
+        "page": 1,
+        "region": "r16",
+        "text": "2"
+      },
+      {
+        "bbox": [
+          348.0,
+          220.86300000000006,
+          360.006,
+          229.86300000000006
+        ],
+        "field_path": "lines.1.unit",
+        "page": 1,
+        "region": "r17",
+        "text": "EA"
+      },
+      {
+        "bbox": [
+          417.474,
+          220.86300000000006,
+          450.0,
+          229.86300000000006
+        ],
+        "field_path": "lines.1.unit_price",
+        "page": 1,
+        "region": "r18",
+        "text": "10.0000"
+      },
+      {
+        "bbox": [
+          460.0,
+          220.86300000000006,
+          465.004,
+          229.86300000000006
+        ],
+        "field_path": "lines.1.po_line_number",
+        "page": 1,
+        "region": "r19",
+        "text": "1"
+      },
+      {
+        "bbox": [
+          535.482,
+          220.86300000000006,
+          558.0,
+          229.86300000000006
+        ],
+        "field_path": "lines.1.line_amount",
+        "page": 1,
+        "region": "r20",
+        "text": "20.00"
+      },
+      {
+        "bbox": [
+          54.0,
+          236.86300000000006,
+          59.004,
+          245.86300000000006
+        ],
+        "field_path": "lines.2.line_number",
+        "page": 1,
+        "region": "r21",
+        "text": "2"
+      },
+      {
+        "bbox": [
+          78.0,
+          236.86300000000006,
+          91.00500000000001,
+          245.86300000000006
+        ],
+        "field_path": "lines.2.item_code",
+        "page": 1,
+        "region": "r22",
+        "text": "IT2"
+      },
+      {
+        "bbox": [
+          334.996,
+          236.86300000000006,
+          340.0,
+          245.86300000000006
+        ],
+        "field_path": "lines.2.quantity",
+        "page": 1,
+        "region": "r23",
+        "text": "2"
+      },
+      {
+        "bbox": [
+          348.0,
+          236.86300000000006,
+          360.006,
+          245.86300000000006
+        ],
+        "field_path": "lines.2.unit",
+        "page": 1,
+        "region": "r24",
+        "text": "EA"
+      },
+      {
+        "bbox": [
+          417.474,
+          236.86300000000006,
+          450.0,
+          245.86300000000006
+        ],
+        "field_path": "lines.2.unit_price",
+        "page": 1,
+        "region": "r25",
+        "text": "10.0000"
+      },
+      {
+        "bbox": [
+          460.0,
+          236.86300000000006,
+          465.004,
+          245.86300000000006
+        ],
+        "field_path": "lines.2.po_line_number",
+        "page": 1,
+        "region": "r26",
+        "text": "2"
+      },
+      {
+        "bbox": [
+          535.482,
+          236.86300000000006,
+          558.0,
+          245.86300000000006
+        ],
+        "field_path": "lines.2.line_amount",
+        "page": 1,
+        "region": "r27",
+        "text": "20.00"
+      },
+      {
+        "bbox": [
+          54.0,
+          252.86300000000006,
+          59.004,
+          261.86300000000006
+        ],
+        "field_path": "lines.3.line_number",
+        "page": 1,
+        "region": "r28",
+        "text": "3"
+      },
+      {
+        "bbox": [
+          78.0,
+          252.86300000000006,
+          91.00500000000001,
+          261.86300000000006
+        ],
+        "field_path": "lines.3.item_code",
+        "page": 1,
+        "region": "r29",
+        "text": "IT3"
+      },
+      {
+        "bbox": [
+          334.996,
+          252.86300000000006,
+          340.0,
+          261.86300000000006
+        ],
+        "field_path": "lines.3.quantity",
+        "page": 1,
+        "region": "r30",
+        "text": "2"
+      },
+      {
+        "bbox": [
+          348.0,
+          252.86300000000006,
+          360.006,
+          261.86300000000006
+        ],
+        "field_path": "lines.3.unit",
+        "page": 1,
+        "region": "r31",
+        "text": "EA"
+      },
+      {
+        "bbox": [
+          417.474,
+          252.86300000000006,
+          450.0,
+          261.86300000000006
+        ],
+        "field_path": "lines.3.unit_price",
+        "page": 1,
+        "region": "r32",
+        "text": "10.0000"
+      },
+      {
+        "bbox": [
+          460.0,
+          252.86300000000006,
+          465.004,
+          261.86300000000006
+        ],
+        "field_path": "lines.3.po_line_number",
+        "page": 1,
+        "region": "r33",
+        "text": "3"
+      },
+      {
+        "bbox": [
+          535.482,
+          252.86300000000006,
+          558.0,
+          261.86300000000006
+        ],
+        "field_path": "lines.3.line_amount",
+        "page": 1,
+        "region": "r34",
+        "text": "20.00"
+      },
+      {
+        "bbox": [
+          54.0,
+          268.86300000000006,
+          59.004,
+          277.86300000000006
+        ],
+        "field_path": "lines.4.line_number",
+        "page": 1,
+        "region": "r35",
+        "text": "4"
+      },
+      {
+        "bbox": [
+          78.0,
+          268.86300000000006,
+          91.00500000000001,
+          277.86300000000006
+        ],
+        "field_path": "lines.4.item_code",
+        "page": 1,
+        "region": "r36",
+        "text": "IT4"
+      },
+      {
+        "bbox": [
+          334.996,
+          268.86300000000006,
+          340.0,
+          277.86300000000006
+        ],
+        "field_path": "lines.4.quantity",
+        "page": 1,
+        "region": "r37",
+        "text": "2"
+      },
+      {
+        "bbox": [
+          348.0,
+          268.86300000000006,
+          360.006,
+          277.86300000000006
+        ],
+        "field_path": "lines.4.unit",
+        "page": 1,
+        "region": "r38",
+        "text": "EA"
+      },
+      {
+        "bbox": [
+          417.474,
+          268.86300000000006,
+          450.0,
+          277.86300000000006
+        ],
+        "field_path": "lines.4.unit_price",
+        "page": 1,
+        "region": "r39",
+        "text": "10.0000"
+      },
+      {
+        "bbox": [
+          460.0,
+          268.86300000000006,
+          465.004,
+          277.86300000000006
+        ],
+        "field_path": "lines.4.po_line_number",
+        "page": 1,
+        "region": "r40",
+        "text": "4"
+      },
+      {
+        "bbox": [
+          535.482,
+          268.86300000000006,
+          558.0,
+          277.86300000000006
+        ],
+        "field_path": "lines.4.line_amount",
+        "page": 1,
+        "region": "r41",
+        "text": "20.00"
+      },
+      {
+        "bbox": [
+          54.0,
+          284.863,
+          59.004,
+          293.863
+        ],
+        "field_path": "lines.5.line_number",
+        "page": 1,
+        "region": "r42",
+        "text": "5"
+      },
+      {
+        "bbox": [
+          78.0,
+          284.863,
+          91.00500000000001,
+          293.863
+        ],
+        "field_path": "lines.5.item_code",
+        "page": 1,
+        "region": "r43",
+        "text": "IT5"
+      },
+      {
+        "bbox": [
+          334.996,
+          284.863,
+          340.0,
+          293.863
+        ],
+        "field_path": "lines.5.quantity",
+        "page": 1,
+        "region": "r44",
+        "text": "2"
+      },
+      {
+        "bbox": [
+          348.0,
+          284.863,
+          360.006,
+          293.863
+        ],
+        "field_path": "lines.5.unit",
+        "page": 1,
+        "region": "r45",
+        "text": "EA"
+      },
+      {
+        "bbox": [
+          417.474,
+          284.863,
+          450.0,
+          293.863
+        ],
+        "field_path": "lines.5.unit_price",
+        "page": 1,
+        "region": "r46",
+        "text": "10.0000"
+      },
+      {
+        "bbox": [
+          460.0,
+          284.863,
+          465.004,
+          293.863
+        ],
+        "field_path": "lines.5.po_line_number",
+        "page": 1,
+        "region": "r47",
+        "text": "5"
+      },
+      {
+        "bbox": [
+          535.482,
+          284.863,
+          558.0,
+          293.863
+        ],
+        "field_path": "lines.5.line_amount",
+        "page": 1,
+        "region": "r48",
+        "text": "20.00"
+      }
+    ]
+  },
+  "variant": {
+    "field_paths": [
+      "header.invoice_number",
+      "header.supplier_id",
+      "header.supplier_name",
+      "header.remit_to_address",
+      "header.po_number",
+      "header.invoice_date",
+      "header.currency",
+      "header.tax",
+      "header.shipping",
+      "header.discount",
+      "header.invoice_total",
+      "lines.1.line_number",
+      "lines.1.po_line_number",
+      "lines.1.item_code",
+      "lines.1.quantity",
+      "lines.1.unit",
+      "lines.1.unit_price",
+      "lines.1.line_amount"
+    ],
+    "layout": "P2",
+    "line_count": 1,
+    "parser_version": "pdf-regions-v1/pdfplumber-0.11.10",
+    "regions": [
+      {
+        "bbox": [
+          420.0,
+          102.86300000000006,
+          443.004,
+          111.86300000000006
+        ],
+        "field_path": "header.invoice_number",
+        "page": 1,
+        "region": "r1",
+        "text": "INV-1"
+      },
+      {
+        "bbox": [
+          420.0,
+          116.86300000000006,
+          466.026,
+          125.86300000000006
+        ],
+        "field_path": "header.invoice_date",
+        "page": 1,
+        "region": "r2",
+        "text": "2026-10-01"
+      },
+      {
+        "bbox": [
+          420.0,
+          130.86300000000006,
+          441.00600000000003,
+          139.86300000000006
+        ],
+        "field_path": "header.po_number",
+        "page": 1,
+        "region": "r3",
+        "text": "PO-1"
+      },
+      {
+        "bbox": [
+          420.0,
+          144.86300000000006,
+          446.505,
+          153.86300000000006
+        ],
+        "field_path": "header.supplier_id",
+        "page": 1,
+        "region": "r4",
+        "text": "SUP-1"
+      },
+      {
+        "bbox": [
+          420.0,
+          158.86300000000006,
+          438.99899999999997,
+          167.86300000000006
+        ],
+        "field_path": "header.currency",
+        "page": 1,
+        "region": "r5",
+        "text": "USD"
+      },
+      {
+        "bbox": [
+          320.0,
+          63.277000000000044,
+          369.51099999999997,
+          74.27700000000004
+        ],
+        "field_path": "header.supplier_name",
+        "page": 1,
+        "region": "r6",
+        "text": "Synthetic"
+      },
+      {
+        "bbox": [
+          372.569,
+          63.277000000000044,
+          409.243,
+          74.27700000000004
+        ],
+        "field_path": "header.supplier_name",
+        "page": 1,
+        "region": "r7",
+        "text": "Supply"
+      },
+      {
+        "bbox": [
+          320.0,
+          78.86300000000006,
+          330.00800000000004,
+          87.86300000000006
+        ],
+        "field_path": "header.remit_to_address",
+        "page": 1,
+        "region": "r8",
+        "text": "12"
+      },
+      {
+        "bbox": [
+          332.51,
+          78.86300000000006,
+          350.015,
+          87.86300000000006
+        ],
+        "field_path": "header.remit_to_address",
+        "page": 1,
+        "region": "r9",
+        "text": "Test"
+      },
+      {
+        "bbox": [
+          352.517,
+          78.86300000000006,
+          370.517,
+          87.86300000000006
+        ],
+        "field_path": "header.remit_to_address",
+        "page": 1,
+        "region": "r10",
+        "text": "Way"
+      },
+      {
+        "bbox": [
+          242.486,
+          336.863,
+          260.0,
+          345.863
+        ],
+        "field_path": "header.tax",
+        "page": 1,
+        "region": "r11",
+        "text": "0.00"
+      },
+      {
+        "bbox": [
+          242.486,
+          350.863,
+          260.0,
+          359.863
+        ],
+        "field_path": "header.shipping",
+        "page": 1,
+        "region": "r12",
+        "text": "0.00"
+      },
+      {
+        "bbox": [
+          242.486,
+          364.863,
+          260.0,
+          373.863
+        ],
+        "field_path": "header.discount",
+        "page": 1,
+        "region": "r13",
+        "text": "0.00"
+      },
+      {
+        "bbox": [
+          237.482,
+          378.863,
+          260.0,
+          387.863
+        ],
+        "field_path": "header.invoice_total",
+        "page": 1,
+        "region": "r14",
+        "text": "20.00"
+      },
+      {
+        "bbox": [
+          54.0,
+          220.86300000000006,
+          59.004,
+          229.86300000000006
+        ],
+        "field_path": "lines.1.line_number",
+        "page": 1,
+        "region": "r15",
+        "text": "1"
+      },
+      {
+        "bbox": [
+          78.0,
+          220.86300000000006,
+          91.00500000000001,
+          229.86300000000006
+        ],
+        "field_path": "lines.1.item_code",
+        "page": 1,
+        "region": "r16",
+        "text": "IT1"
+      },
+      {
+        "bbox": [
+          334.996,
+          220.86300000000006,
+          340.0,
+          229.86300000000006
+        ],
+        "field_path": "lines.1.quantity",
+        "page": 1,
+        "region": "r17",
+        "text": "2"
+      },
+      {
+        "bbox": [
+          348.0,
+          220.86300000000006,
+          360.006,
+          229.86300000000006
+        ],
+        "field_path": "lines.1.unit",
+        "page": 1,
+        "region": "r18",
+        "text": "EA"
+      },
+      {
+        "bbox": [
+          417.474,
+          220.86300000000006,
+          450.0,
+          229.86300000000006
+        ],
+        "field_path": "lines.1.unit_price",
+        "page": 1,
+        "region": "r19",
+        "text": "10.0000"
+      },
+      {
+        "bbox": [
+          460.0,
+          220.86300000000006,
+          465.004,
+          229.86300000000006
+        ],
+        "field_path": "lines.1.po_line_number",
+        "page": 1,
+        "region": "r20",
+        "text": "1"
+      },
+      {
+        "bbox": [
+          535.482,
+          220.86300000000006,
+          558.0,
+          229.86300000000006
+        ],
+        "field_path": "lines.1.line_amount",
+        "page": 1,
+        "region": "r21",
+        "text": "20.00"
+      }
+    ]
+  }
+}

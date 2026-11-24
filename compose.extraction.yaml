@@ -1,0 +1,21 @@
+# Explicit opt-in only; ordinary Compose does not load a model key.
+services:
+  api:
+    environment:
+      SYNCRAI_EXTRACTION_CONFIGURATION: ${SYNCRAI_EXTRACTION_CONFIGURATION:?Approved extraction configuration JSON required}
+  sync-worker:
+    environment:
+      SYNCRAI_EXTRACTION_CONFIGURATION: ${SYNCRAI_EXTRACTION_CONFIGURATION:?Approved extraction configuration JSON required}
+  workflow:
+    environment:
+      SYNCRAI_WORKFLOW_EXTRACTION_ENABLED: "true"
+  workflow-worker:
+    environment:
+      SYNCRAI_WORKFLOW_EXTRACTION_ENABLED: "true"
+      SYNCRAI_WORKFLOW_EXTRACTION_KEY_FILE: /run/secrets/extraction_openai
+      SYNCRAI_WORKFLOW_EXTRACTION_ALLOWED_MODELS: ${SYNCRAI_WORKFLOW_EXTRACTION_ALLOWED_MODELS:?Explicit allowlisted model JSON array required}
+    secrets:
+      - extraction_openai
+secrets:
+  extraction_openai:
+    file: ${SYNCRAI_EXTRACTION_KEY_FILE:?Private OpenAI key file required}

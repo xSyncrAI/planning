@@ -320,3 +320,41 @@ For example, an empty library returns `{"items":[],"next_cursor":null}`. A batch
 ```json
 {"items":[{"id":"30000000-0000-4000-8000-000000000001","organization_id":"20000000-0000-4000-8000-000000000001","name":"Synthetic intake","state":"staging","created_at":"2026-11-12T00:00:00Z"}],"next_cursor":null}
 ```
+
+
+## PDF structural preparation boundary (072)
+
+`src.pdf_preparation.prepare` invokes 046's canonical Linux child without provider
+credentials. The backend image explicitly packages only `extraction_child.py`,
+`extraction_pdf.py` and `extraction_values.py` from workflow source under
+`/opt/syncrai-pdf`; it does not vendor a second layout algorithm or install the
+workflow service. Both environments use pdfplumber 0.11.10. The child retains
+046's memory/CPU/syscall restrictions, a 15-second deadline and 256 KiB output
+limit. The parent validates the closed structural output and always reaps an
+unfinished child. Unsupported hosts fail explicitly.
+
+Preparation supplies exact text regions and technical line positions, not valid
+business values or clearance. The caller remains responsible for current
+security/byte authority and fenced durable publication. This helper and build
+input alone do not enable PDF readiness, create cases or dispatch paid extraction;
+those integration tasks remain tracked in 072. The executable Linux probe is
+`tests/pdf_preparation_linux.py`; native parent-boundary tests use controlled
+children and make no provider calls.
+
+
+Explicit migration `app_0022` installs separate preparation work/results and
+immutable technical source/line anchors. The normalizer starts one independent
+PDF preparation slot; old schemas leave that slot unavailable without changing
+CSV/EML normalization. Deferred PDF normalization is never relabeled successful.
+Only current admitted, security-validated, hash-matching PDFs can be claimed.
+Claims expire and fence obsolete workers, including expiry during publication
+lock waits. Infrastructure failures retain bounded retry scheduling; unsupported
+layouts and invalid/private bytes remain inspectable failures. Publication creates
+no cases, normalized business values, analysis outcomes or model calls.
+
+Run `backend/.venv/bin/python -m database.verify_pdf_preparation` from the root for
+owned disposable PostgreSQL verification of upgrade, crash/reclaim, post-lock
+fencing, atomic anchors, runtime-role denial and retained history. Deploy through
+explicit database upgrade, never startup migration. Populated downgrade is
+refused; disable the consumer and use forward repair while retaining evidence.
+PDF Start analysis remains blocked until the subsequent 072 integration lands.

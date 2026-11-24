@@ -295,3 +295,17 @@ it.each([['another account', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'owner'], [
   expect(Object.keys(sessionStorage).filter(k => k.startsWith('xsyncrai.analysis-command.v1:'))).toEqual([])
   expect(writes()).toHaveLength(1)
 })
+
+
+it('allows a completed current PDF to request an explicit unchanged rerun', async () => {
+  open({...detail, extraction_url: base + '/extraction', state: {...detail.state, analysis_freshness: 'current'}})
+  await prepare()
+  expect(wire.mock.calls.map(([path]) => path)).toEqual([readyPath])
+  expect(writes()).toHaveLength(0)
+})
+
+it('keeps completed current CSV rerun controls unchanged', () => {
+  open({...detail, extraction_url: null, state: {...detail.state, analysis_freshness: 'current'}})
+  expect(screen.queryByRole('button', {name: 'Check rerun readiness'})).not.toBeInTheDocument()
+  expect(wire).not.toHaveBeenCalled()
+})

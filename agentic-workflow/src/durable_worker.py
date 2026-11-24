@@ -49,8 +49,18 @@ class Worker:
         matching_api_key=None,
         matching_allowed_models=(),
         matching_client=None,
+        extraction_enabled=False,
+        extraction_api_key=None,
+        extraction_allowed_models=(),
+        extraction_client=None,
+        extraction_parser=None,
     ):
         self.store = store
+        self.extraction_enabled = extraction_enabled
+        self.extraction_api_key = extraction_api_key
+        self.extraction_allowed_models = extraction_allowed_models
+        self.extraction_client = extraction_client
+        self.extraction_parser = extraction_parser
         self.business_enabled = business_enabled
         self.matching_enabled = matching_enabled
         self.matching_api_key = matching_api_key
@@ -91,9 +101,15 @@ class Worker:
             investigator = RecordedInvestigator(
                 result.investigations, result.provider_attempts
             )
-        verification = asyncio.create_task(
-            BusinessPipeline(investigator=investigator).run(request, budget=budget)
-        )
+        if request.transport_version == "durable-business-v4":
+            from src.workflows.pdf_pipeline import PdfPipeline, RecordedExtractor
+
+            pipeline = PdfPipeline(
+                RecordedExtractor(result.extractions, result.provider_attempts)
+            )
+        else:
+            pipeline = BusinessPipeline(investigator=investigator)
+        verification = asyncio.create_task(pipeline.run(request, budget=budget))
         try:
             while not verification.done():
                 remaining = self.deadline_seconds - (time.monotonic() - started)
@@ -125,8 +141,10 @@ class Worker:
 
     async def execute(self, job):
         started = time.monotonic()
+        pdf = job["input_payload"].get("transport_version") == "durable-business-v4"
         assisted = (
-            job["input_payload"].get("transport_version") == "durable-business-v3"
+            pdf
+            or job["input_payload"].get("transport_version") == "durable-business-v3"
         )
         business = (
             assisted
@@ -139,10 +157,16 @@ class Worker:
                 raise ValueError("business_executor_disabled")
             from src.contracts.business_v3 import BusinessSubmissionV3
 
-            if assisted and not self.matching_enabled:
+            if pdf and not self.extraction_enabled:
+                raise ValueError("extraction_executor_disabled")
+            if assisted and not pdf and not self.matching_enabled:
                 raise ValueError("matching_executor_disabled")
+            from src.contracts.business_v4 import BusinessSubmissionV4
+
             request = (
-                BusinessSubmissionV3
+                BusinessSubmissionV4
+                if pdf
+                else BusinessSubmissionV3
                 if assisted
                 else BusinessSubmissionV2
                 if business
@@ -201,17 +225,35 @@ class Worker:
                     bounded(child.stderr, 16384),
                 )
             else:
-                from src.matching_broker import MAX_FRAME, MatchingBroker
+                if pdf:
+                    from src.extraction_broker import MAX_FRAME, ExtractionBroker
 
-                broker = MatchingBroker(
-                    request,
-                    self.store,
-                    job,
-                    deadline=started + self.deadline_seconds,
-                    api_key=self.matching_api_key,
-                    allowed_models=self.matching_allowed_models,
-                    client=self.matching_client,
-                )
+                    broker = ExtractionBroker(
+                        request,
+                        self.store,
+                        job,
+                        deadline=started + self.deadline_seconds,
+                        api_key=self.extraction_api_key,
+                        allowed_models=self.extraction_allowed_models,
+                        client=self.extraction_client,
+                        **(
+                            {"parser": self.extraction_parser}
+                            if self.extraction_parser
+                            else {}
+                        ),
+                    )
+                else:
+                    from src.matching_broker import MAX_FRAME, MatchingBroker
+
+                    broker = MatchingBroker(
+                        request,
+                        self.store,
+                        job,
+                        deadline=started + self.deadline_seconds,
+                        api_key=self.matching_api_key,
+                        allowed_models=self.matching_allowed_models,
+                        client=self.matching_client,
+                    )
                 errors = asyncio.create_task(bounded(child.stderr, 16384))
                 try:
                     while True:
@@ -225,11 +267,15 @@ class Worker:
                                 if result.get(
                                     "provider_attempts"
                                 ) != broker.dispatches or {
-                                    str(r.case_id): r.model_dump(mode="json")
+                                    str(
+                                        r.document_id if pdf else r.case_id
+                                    ): r.model_dump(mode="json")
                                     for r in broker.finished.values()
                                 } != {
-                                    r["case_id"]: r
-                                    for r in result.get("investigations", [])
+                                    r["document_id" if pdf else "case_id"]: r
+                                    for r in result.get(
+                                        "extractions" if pdf else "investigations", []
+                                    )
                                 }:
                                     raise ValueError("matching_broker_result_mismatch")
                             stdout = line
@@ -306,7 +352,13 @@ class Worker:
                     data = json.loads(output)
                     if data.get("kind") == "completed":
                         if business:
-                            if assisted:
+                            if pdf:
+                                from src.contracts.business_v4 import (
+                                    validate_business_identity as validate_pdf,
+                                )
+
+                                result = validate_pdf(data["result"], request)
+                            elif assisted:
                                 from src.contracts.business_v3 import (
                                     validate_business_identity as validate_assisted,
                                 )
@@ -370,6 +422,8 @@ class Worker:
                 )
         finally:
             stop.cancel()
+            if pdf:
+                task.cancel()
             if child.returncode is None:
                 await signal_group(signal.SIGTERM)
                 try:
@@ -389,12 +443,18 @@ class Worker:
         while not self.stopping.is_set():
             try:
                 await self.heartbeat()
-                job = await self.db(
-                    self.store.matching_claim_job
-                    if self.matching_enabled
-                    else self.store.business_claim
-                    if self.business_enabled
-                    else self.store.claim
+                job = (
+                    await self.db(
+                        self.store.extraction_claim_job, matching=self.matching_enabled
+                    )
+                    if self.extraction_enabled
+                    else await self.db(
+                        self.store.matching_claim_job
+                        if self.matching_enabled
+                        else self.store.business_claim
+                        if self.business_enabled
+                        else self.store.claim
+                    )
                 )
                 if job is not None and not self.stopping.is_set():
                     await self.execute(job)
@@ -407,6 +467,11 @@ class Worker:
                 pass
 
     async def heartbeat(self):
+        if self.extraction_enabled:
+            await self.db(
+                self.store.extraction_heartbeat, self.id, matching=self.matching_enabled
+            )
+            return
         await self.db(
             self.store.matching_heartbeat
             if self.matching_enabled
@@ -429,12 +494,32 @@ def main():
             from pathlib import Path
 
             key = Path(settings.matching_key_file).read_text().strip()
+        extraction_key = None
+        if settings.extraction_enabled:
+            from pathlib import Path
+
+            from src.workflows.extraction_provider import MODEL_PROFILES
+
+            if (
+                sys.platform != "linux"
+                or not settings.business_enabled
+                or not settings.extraction_key_file
+                or not settings.extraction_allowed_models
+                or not set(settings.extraction_allowed_models) <= MODEL_PROFILES.keys()
+            ):
+                raise ValueError("extraction_configuration_unavailable")
+            extraction_key = Path(settings.extraction_key_file).read_text().strip()
+            if not extraction_key:
+                raise ValueError("extraction_configuration_unavailable")
         worker = Worker(
             store,
             business_enabled=settings.business_enabled,
             matching_enabled=settings.matching_enabled,
             matching_api_key=key,
             matching_allowed_models=settings.matching_allowed_models,
+            extraction_enabled=settings.extraction_enabled,
+            extraction_api_key=extraction_key,
+            extraction_allowed_models=settings.extraction_allowed_models,
         )
 
         async def run():

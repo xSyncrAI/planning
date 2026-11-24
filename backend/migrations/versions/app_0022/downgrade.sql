@@ -1,0 +1,10 @@
+DROP FUNCTION app.publish_pdf_preparation(uuid,uuid,bigint,jsonb,text);
+DROP FUNCTION app.fail_pdf_preparation(uuid,uuid,bigint,text);
+DROP FUNCTION app.renew_pdf_preparation(uuid,uuid,bigint);
+DROP FUNCTION app.pdf_preparation_descriptor(uuid,uuid,bigint);
+DROP FUNCTION app.claim_pdf_preparation();
+DROP TABLE app.analysis_pdf_interpretations;
+DROP TABLE app.pdf_interpretations;
+DROP TABLE app.pdf_preparation_lines;
+DROP TABLE app.pdf_preparations;
+DROP TABLE app.pdf_preparation_work;

@@ -1,5 +1,6 @@
 """Pure mapping plus bounded private reads; no current business-context lookup."""
 
+import base64
 import hashlib
 import time
 from uuid import UUID
@@ -24,6 +25,12 @@ class MappingFailure(ValueError):
 
 def hydrate(source, root, *, integrated=False):
     if "envelope" in source:
+        if source["envelope"].get("transport_version") == "durable-business-v4":
+            from src.contracts.business_v4 import BusinessSubmissionV4
+
+            return BusinessSubmissionV4.model_validate_json(
+                canonical(source["envelope"])
+            )
         if source["envelope"].get("transport_version") == "durable-business-v3":
             from src.contracts.business_v3 import BusinessSubmissionV3
 
@@ -46,8 +53,11 @@ def hydrate(source, root, *, integrated=False):
     ):
         raise MappingFailure("workflow_capacity_exceeded")
     deadline = time.monotonic() + 30
+    pdf = "extraction" in source["request"]["configuration"]
     for doc in documents:
-        if doc["profile"] not in {"csv", "eml"}:
+        if doc["profile"] not in (
+            {"csv", "eml", "pdf"} if pdf and integrated else {"csv", "eml"}
+        ):
             raise MappingFailure("unsupported_workflow_mapping")
         with admitted_reader(
             root, doc.pop("storage_key"), doc["byte_count"], doc["content_hash"]
@@ -57,7 +67,11 @@ def hydrate(source, root, *, integrated=False):
             raise MappingFailure("evidence_read_timeout")
         if hashlib.sha256(raw).hexdigest() != doc["content_hash"]:
             raise MappingFailure("evidence_integrity_failed")
-        doc["content"] = raw.decode("utf-8")
+        doc["content"] = (
+            base64.b64encode(raw).decode("ascii")
+            if doc["profile"] == "pdf"
+            else raw.decode("utf-8")
+        )
     return map_snapshot(source, integrated=integrated)
 
 
@@ -65,29 +79,41 @@ def map_snapshot(source, *, integrated=False):
     live = (
         source["request"]["configuration"].get("matching", {}).get("mode") == "openai"
     )
-    if live and not integrated:
+    pdf = "extraction" in source["request"]["configuration"]
+    if (live or pdf) and not integrated:
         raise MappingFailure("unsupported_workflow_mapping")
     data = {
-        "transport_version": "durable-business-v3"
+        "transport_version": "durable-business-v4"
+        if pdf
+        else "durable-business-v3"
         if live
         else "durable-business-v2"
         if integrated
         else "durable-business-v1",
-        "mapping_version": "application-source-v3"
+        "mapping_version": "application-source-v4"
+        if pdf
+        else "application-source-v3"
         if live
         else "application-source-v2"
         if integrated
         else "application-source-v1",
-        "graph_version": "business-pipeline-v2" if live else "business-pipeline-v1",
+        "graph_version": "business-pipeline-v3"
+        if pdf
+        else "business-pipeline-v2"
+        if live
+        else "business-pipeline-v1",
         **source,
     }
     if len(canonical(data).encode()) > MAX_INPUT:
         raise MappingFailure("workflow_capacity_exceeded")
     from src.contracts.business_v2 import BusinessSubmissionV2
     from src.contracts.business_v3 import BusinessSubmissionV3
+    from src.contracts.business_v4 import BusinessSubmissionV4
 
     envelope = (
-        BusinessSubmissionV3
+        BusinessSubmissionV4
+        if pdf
+        else BusinessSubmissionV3
         if live
         else BusinessSubmissionV2
         if integrated
@@ -108,7 +134,13 @@ def map_snapshot(source, *, integrated=False):
         raise MappingFailure("incomplete_line_lineage")
     for member in envelope.context.registry:
         record = records.get(member["source_record_id"])
-        if record is None or record[0]["record_kind"] != "invoice":
+        if (
+            record is None
+            or record[0].get(
+                "record_kind", "invoice" if record[1].profile == "pdf" else None
+            )
+            != "invoice"
+        ):
             raise MappingFailure("incomplete_source_lineage")
         for line in member["lines"]:
             mapping = line_map[line["line_id"]]
@@ -121,7 +153,10 @@ def map_snapshot(source, *, integrated=False):
                 raise MappingFailure("invalid_line_lineage")
     for doc in envelope.documents:
         for row in doc.source_rows:
-            if row["organization_id"] != str(req.organization_id):
+            if row.get(
+                "organization_id",
+                str(req.organization_id) if doc.profile == "pdf" else None,
+            ) != str(req.organization_id):
                 raise MappingFailure("foreign_source_lineage")
         for reference in doc.normalization_references:
             if (
@@ -134,7 +169,11 @@ def map_snapshot(source, *, integrated=False):
 
 
 def validate_result(value, envelope):
-    if envelope.transport_version in {"durable-business-v2", "durable-business-v3"}:
+    if envelope.transport_version in {
+        "durable-business-v2",
+        "durable-business-v3",
+        "durable-business-v4",
+    }:
         from src.business_policy import validate
 
         return validate(value, envelope)

@@ -185,7 +185,7 @@ class DurableStore:
         with self.tx() as c:
             if c.scalar(
                 text("SELECT version_num FROM workflow.alembic_version")
-            ) not in {"wf_0003", "wf_0004", "wf_0005"}:
+            ) not in {"wf_0003", "wf_0004", "wf_0005", "wf_0006", "wf_0007"}:
                 return False
             return bool(
                 c.scalar(
@@ -232,6 +232,7 @@ class DurableStore:
         from src.contracts.business_transport import fingerprint
         from src.contracts.business_v2 import BusinessStatusV2, BusinessSubmissionV2
         from src.contracts.business_v3 import BusinessStatusV3, BusinessSubmissionV3
+        from src.contracts.business_v4 import BusinessStatusV4, BusinessSubmissionV4
 
         with self.tx() as c:
             row = (
@@ -245,16 +246,26 @@ class DurableStore:
             if row is None or row["input_payload"].get("transport_version") not in {
                 "durable-business-v2",
                 "durable-business-v3",
+                "durable-business-v4",
             }:
                 return None
+            pdf = row["input_payload"].get("transport_version") == "durable-business-v4"
             assisted = (
                 row["input_payload"].get("transport_version") == "durable-business-v3"
             )
             request = (
-                BusinessSubmissionV3 if assisted else BusinessSubmissionV2
+                BusinessSubmissionV4
+                if pdf
+                else BusinessSubmissionV3
+                if assisted
+                else BusinessSubmissionV2
             ).model_validate_json(json.dumps(row["input_payload"]))
             return (
-                BusinessStatusV3 if assisted else BusinessStatusV2
+                BusinessStatusV4
+                if pdf
+                else BusinessStatusV3
+                if assisted
+                else BusinessStatusV2
             ).model_validate_json(
                 json.dumps(
                     dict(
@@ -275,7 +286,7 @@ class DurableStore:
         with self.tx() as c:
             if c.scalar(
                 text("SELECT version_num FROM workflow.alembic_version")
-            ) not in {"wf_0002", "wf_0003", "wf_0004", "wf_0005"}:
+            ) not in {"wf_0002", "wf_0003", "wf_0004", "wf_0005", "wf_0006", "wf_0007"}:
                 return False
             c.execute(text("SELECT * FROM workflow.jobs LIMIT 0"))
             return bool(
@@ -322,7 +333,7 @@ class DurableStore:
         with self.tx() as c:
             if c.scalar(
                 text("SELECT version_num FROM workflow.alembic_version")
-            ) not in {"wf_0004", "wf_0005"}:
+            ) not in {"wf_0004", "wf_0005", "wf_0006", "wf_0007"}:
                 return False
             return bool(
                 c.scalar(
@@ -330,6 +341,60 @@ class DurableStore:
                         "SELECT EXISTS(SELECT 1 FROM workflow.workers WHERE "
                         "heartbeat_at>clock_timestamp()-interval '60 seconds' "
                         "AND matching_version='business-pipeline-v2')"
+                    )
+                )
+            )
+
+    def extraction(self, function, job, **extra):
+        suffix = {
+            "pdf_claim": ",:document,:profile",
+            "pdf_reserve": ",:extraction,:ordinal,CAST(:cost AS numeric)",
+            "pdf_record": (
+                ",:extraction,:ordinal,CAST(:record AS jsonb),CAST(:fields AS jsonb)"
+            ),
+            "pdf_complete": ",:extraction,CAST(:result AS jsonb)",
+        }[function]
+        return self.operation(
+            "SELECT workflow." + function + "(:job,:token,:generation" + suffix + ")",
+            job=job["id"],
+            token=job["lease_token"],
+            generation=job["lease_generation"],
+            **extra,
+        )
+
+    def extraction_claim_job(self, matching=False):
+        with self.tx() as c:
+            c.scalar(text("SELECT workflow.recover()"))
+            row = (
+                c.execute(
+                    text("SELECT * FROM workflow.claim_pdf(:token,:matching)"),
+                    dict(token=uuid4(), matching=matching),
+                )
+                .mappings()
+                .one_or_none()
+            )
+            return dict(row) if row else None
+
+    def extraction_heartbeat(self, worker, matching=False):
+        self.operation(
+            "SELECT workflow.pdf_heartbeat(:worker,:matching)",
+            worker=worker,
+            matching=matching,
+        )
+
+    def extraction_ready(self):
+        with self.tx() as c:
+            if (
+                c.scalar(text("SELECT version_num FROM workflow.alembic_version"))
+                != "wf_0007"
+            ):
+                return False
+            return bool(
+                c.scalar(
+                    text(
+                        "SELECT EXISTS(SELECT 1 FROM workflow.workers WHERE "
+                        "heartbeat_at>clock_timestamp()-interval '60 seconds' "
+                        "AND extraction_version='business-pipeline-v3')"
                     )
                 )
             )

@@ -953,7 +953,10 @@ def main():
                 (historical, org, f["case"]),
             )
             c.execute("UPDATE app.cases SET input_revision=2 WHERE id=%s", (f["case"],))
-        migrate(cluster.target, "app")
+        # Exercise 037's own reversible adoption before later revisions
+        # deliberately retain immutable snapshot history. Run the service
+        # regression suite against the full current head after re-upgrade.
+        migrate(cluster.target, "app", "app_0013")
         with cluster.admin() as c:
             qualities = dict(
                 c.execute(

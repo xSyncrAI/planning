@@ -124,3 +124,36 @@ while their demand is excluded only through attributable frozen rejection.
 publication, rejection/rerun, missing-authority denial and historical immutability
 in disposable PostgreSQL before exercising the connected pipeline. This is not
 an operator rollout command and does not reset developer/demo environments.
+
+
+## PDF pending publication (072)
+
+Explicit `app_0023` adds a separate PDF-only readiness/publication path; historical
+CSV/EML commands keep their existing producer. `SYNCRAI_EXTRACTION_CONFIGURATION`
+is an optional server-owned JSON configuration, disabled when absent. It requires
+explicit model/parser versions, token/call limits, authorized-run identity and
+positive batch/run spend and price ceilings. None of these are public Start
+command fields. Public metadata retains the core policy configuration without
+exposing the private extraction allowance.
+
+Included PDFs require current owner-origin/security authority, complete supported
+structural preparation and a recent compatible PDF capability heartbeat. A
+skeleton, ordinary business or matching heartbeat does not satisfy this gate.
+The opt-in extraction worker publishes this heartbeat only with compatible
+runtime configuration. Publication alone does not establish live acceptance;
+see [072 setup](../localdev/README.md#opt-in-pdf-extraction-072).
+
+One Start action atomically publishes pending cases/technical lines, unknown
+business fields, immutable preparation fingerprints, requests and a durable
+receipt. Equal retries recover the exact receipt; distinct document occurrences
+remain distinct even for identical PDF bytes. Each explicit owner submission has
+one shared extraction generation; automatic workflow retries cannot change it.
+An unchanged owner rerun preserves input revision and stable identities while
+creating a new request/generation. No result, extracted value or clearance is
+created during submission. Existing finalization remains security-based.
+
+`backend/.venv/bin/python -m database.verify_pdf_analysis_requests` verifies this
+boundary through real authenticated owner HTTP APIs and owned disposable
+PostgreSQL, with a controlled capability peer and no provider calls. It also
+verifies independent interpretation adoption, rollback, current projection and
+clearance guards. This evidence is separate from browser/provider acceptance.

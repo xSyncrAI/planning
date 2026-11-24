@@ -190,3 +190,52 @@ that mapping independently. Prompt-v1 keeps its existing renderer and decoder.
 Install app_0021 and compatible contract candidate 13.0.0 before selecting v2.
 Private reasoning is still excluded from audit and browser responses. Unknown or
 duplicate labels fail permanently, with no fuzzy substitution or model repair.
+
+## Frozen PDF transport (072)
+
+Explicit `app_0025` adds a separate PDF-aware authority/hydration path while
+retaining historical CSV/EML helpers and envelope bytes. It rechecks admission,
+current security hashes/policy, finalization inclusion, owner origins and exact
+immutable preparation ID/fingerprint before returning either source descriptors
+or an already frozen envelope. A reset/revocation cannot bypass these checks by
+replaying stored bytes. Hydration uses the same no-follow private admitted-byte
+reader and SHA-256 verification; PDF bytes use canonical base64. Preparation
+payload/fingerprint and technical line anchors travel beside the bytes. Storage
+keys, private paths and credentials are removed before freezing.
+
+Requests with server-owned extraction configuration select `durable-business-v4`,
+`application-source-v4`, `business-pipeline-v3`; the three-PDF bound and existing
+stricter aggregate/expanded limits apply. Unknown, malformed or unprepared
+versions fail closed without dropping a document. v1/v2/v3 frozen envelopes retain
+their original dispatch and exact retry identity. The sync worker observes the
+PDF-specific authenticated workflow capability every ten seconds only when its
+server extraction configuration is present. Missing/stale/failed observations
+publish unavailable capability; a generic or matching heartbeat cannot enable
+PDF Start. Transport activation alone does not authorize paid calls; guarded
+PDF outcome adoption is described below.
+
+## Guarded PDF adoption (072)
+
+Explicit `app_0026` verifies immutable database preparation/source/line anchors,
+exact quoted field support, semantic configuration and model/call metadata before
+storing a v4 transport result. `pdf_acceptance.py` independently interprets exact
+decimals, required/structural fields, corrections, arithmetic and blockers without
+workflow imports or provider access. The database independently checks actual
+projected inputs, identity/duplicate evidence and bounded shared demand before
+allowing clearance; a workflow clearance flag cannot substitute for those facts.
+
+Promotion stores immutable interpretation records and analysis references in the
+same guarded transaction as accepted checks, outcome and the case pointer. Equal
+imports/promotions are no-ops; conflicting content fails. Active request, revision,
+context, policy, current security and rejection fences retain late output as
+history. An injected failure after the first interpretation/reference insertion
+rolls back the entire adoption. Initial PDF input revisions and batch context are
+never rewritten by extraction. `app_0027` derives reads from the accepted artifact
+plus latest authorized field corrections; the original artifact remains intact.
+
+
+PDF check IDs and shared-check uniqueness include the complete immutable
+extraction-record set. A successful cached rerun reuses that scope across targets;
+known-transient recovery gets a new scope while keeping earlier unknown checks
+and reservations. Historical v1/v2/v3 rows keep the original empty scope and
+uniqueness semantics. Conflicting payloads within the same scope still fail.

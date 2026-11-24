@@ -693,7 +693,13 @@
         "xSyncrAI-036",
         "xSyncrAI-037"
       ],
-      "acceptance_criteria": "Resolve/reject/request-more records rationale, actor, issue scope, status, and history in one transaction; unresolved blockers and stale versions prevent closure."
+      "acceptance_criteria": "Resolve/reject/request-more records rationale, actor, issue scope, status, and history in one transaction; unresolved blockers and stale versions prevent closure.",
+      "labels": [
+        "next-deliverable",
+        "agentic-workflow-completion",
+        "next-deliverable-order-02"
+      ],
+      "deliverable_order": 2
     },
     {
       "id": "xSyncrAI-041",
@@ -712,7 +718,13 @@
         "xSyncrAI-039",
         "xSyncrAI-040"
       ],
-      "acceptance_criteria": "New evidence/corrections create a new revision/run; affected resolutions require renewed review; prior values, decisions, and runs remain inspectable."
+      "acceptance_criteria": "New evidence/corrections create a new revision/run; affected resolutions require renewed review; prior values, decisions, and runs remain inspectable.",
+      "labels": [
+        "next-deliverable",
+        "agentic-workflow-completion",
+        "next-deliverable-order-03"
+      ],
+      "deliverable_order": 3
     },
     {
       "id": "xSyncrAI-042",
@@ -1052,7 +1064,13 @@
         "xSyncrAI-049",
         "xSyncrAI-057"
       ],
-      "acceptance_criteria": "Linked evidence, citations, comparisons, corrections, reruns, scoped decisions, rationale, and audit history connect to APIs with stale-data handling. Reuse the refreshed reconciliation-check presentation delivered under xSyncrAI-076; 058 retains ownership of the complete decision/correction/rerun workspace."
+      "acceptance_criteria": "Linked evidence, citations, comparisons, corrections, reruns, scoped decisions, rationale, and audit history connect to APIs with stale-data handling. Reuse the refreshed reconciliation-check presentation delivered under xSyncrAI-076; 058 retains ownership of the complete decision/correction/rerun workspace.",
+      "labels": [
+        "next-deliverable",
+        "agentic-workflow-completion",
+        "next-deliverable-order-08"
+      ],
+      "deliverable_order": 8
     },
     {
       "id": "xSyncrAI-059",
@@ -1070,7 +1088,13 @@
         "xSyncrAI-042",
         "xSyncrAI-051"
       ],
-      "acceptance_criteria": "Display real held-out metrics/counts with dataset and sample sizes; distinguish unmeasured metrics from zero values and show failure breakdowns."
+      "acceptance_criteria": "Display real held-out metrics/counts with dataset and sample sizes; distinguish unmeasured metrics from zero values and show failure breakdowns.",
+      "labels": [
+        "next-deliverable",
+        "agentic-workflow-completion",
+        "next-deliverable-order-10"
+      ],
+      "deliverable_order": 10
     },
     {
       "id": "xSyncrAI-060",
@@ -1153,7 +1177,13 @@
         "xSyncrAI-045",
         "xSyncrAI-050"
       ],
-      "acceptance_criteria": "Restart workers/APIs, retry requests and imports, expire leases, edit a running case, and verify no lost requests or duplicate/stale business outcomes."
+      "acceptance_criteria": "Restart workers/APIs, retry requests and imports, expire leases, edit a running case, and verify no lost requests or duplicate/stale business outcomes.",
+      "labels": [
+        "next-deliverable",
+        "agentic-workflow-completion",
+        "next-deliverable-order-09"
+      ],
+      "deliverable_order": 9
     },
     {
       "id": "xSyncrAI-064",
@@ -1177,7 +1207,13 @@
         "xSyncrAI-050",
         "xSyncrAI-059"
       ],
-      "acceptance_criteria": "Measure field/matching correctness, exception precision/recall, unsafe auto-clear counts, provenance, latency, retries, and failure isolation on sealed synthetic scenarios."
+      "acceptance_criteria": "Measure field/matching correctness, exception precision/recall, unsafe auto-clear counts, provenance, latency, retries, and failure isolation on sealed synthetic scenarios.",
+      "labels": [
+        "next-deliverable",
+        "agentic-workflow-completion",
+        "next-deliverable-order-11"
+      ],
+      "deliverable_order": 11
     },
     {
       "id": "xSyncrAI-065",
@@ -1308,7 +1344,13 @@
       ],
       "acceptance_criteria": "After the 20-task owner-prototype sequence, one documented local command verifies isolated real services with synthetic CSV invoice/reference inputs: owner upload, validation/normalization, finalization, browser Start analysis, initial case publication, durable dispatch through the real 046–049 pipeline, idempotent result import, 050 outcome policy, API-backed queue/evidence navigation and overview counts/filter links. Retain original scoped evidence/audit/provenance, separate extraction/explanations/fallback, durable lease/recovery and versioned correction API checks. Test foreign/client/unclassified provenance denial, unsupported/deferred PDF rejection, retries, stale-result rejection after correction, worker/API interruption and cleanup. Reuse 060 while preserving its quick command; report stages/platform and fail nonzero on unexpected assertion or cleanup failure. No fabricated outcomes or runtime answer labels. Client intake, PDF extraction import, full review/decision workspace, evaluation UI and held-out evaluation remain deferred; clearance never authorizes payment.",
       "demo_focus": "Gate",
-      "demo_order": 22
+      "demo_order": 22,
+      "labels": [
+        "next-deliverable",
+        "agentic-workflow-completion",
+        "next-deliverable-order-12"
+      ],
+      "deliverable_order": 12
     },
     {
       "id": "xSyncrAI-070",
@@ -1359,7 +1401,7 @@
       "type": "Story",
       "scope": "Core",
       "priority": "P1",
-      "status": "To Do",
+      "status": "Done",
       "assignee": "Unassigned",
       "estimate": "Unestimated",
       "depends_on": [
@@ -1374,7 +1416,13 @@
         "xSyncrAI-050",
         "xSyncrAI-057"
       ],
-      "acceptance_criteria": "Reuse 046 to extract invoice header and line fields from supported text-layer PDF evidence through explicit live OpenAI mode in the authorized durable owner workflow. Define PDF readiness and case publication before enabling Start analysis; retain scanned, immutable authorized evidence, independently validated exact citations, corrections and uncertain/missing-field blockers. Persist versioned extraction/model/usage metadata and show extracted values, provenance and honest live/failure state in existing case inspection. Preserve deterministic CSV extraction, matching, reconciliation and application outcome authority. Enforce bounded calls/time/spend, credential/parser isolation, lease fencing, idempotent import and recorded-output replay without repeated provider calls. Pass offline boundary/recovery tests and a separately authorized bounded real browser-to-provider-to-persisted-result smoke with supported, missing-field and outage cases. OCR, scanned PDFs, Anthropic/070, general email interpretation and matching assistance/071 are excluded. See tasks/xSyncrAI-072.md for scope and planning questions."
+      "acceptance_criteria": "Reuse 046 to extract invoice header and line fields from supported text-layer PDF evidence through explicit live OpenAI mode in the authorized durable owner workflow. Define PDF readiness and case publication before enabling Start analysis; retain scanned, immutable authorized evidence, independently validated exact citations, corrections and uncertain/missing-field blockers. Persist versioned extraction/model/usage metadata and show extracted values, provenance and honest live/failure state in existing case inspection. Preserve deterministic CSV extraction, matching, reconciliation and application outcome authority. Enforce bounded calls/time/spend, credential/parser isolation, lease fencing, idempotent import and recorded-output replay without repeated provider calls. Pass offline boundary/recovery tests and a separately authorized bounded real browser-to-provider-to-persisted-result smoke with supported, missing-field and outage cases. OCR, scanned PDFs, Anthropic/070, general email interpretation and matching assistance/071 are excluded. See tasks/xSyncrAI-072.md for scope and planning questions.",
+      "labels": [
+        "next-deliverable",
+        "agentic-workflow-completion",
+        "next-deliverable-order-01"
+      ],
+      "deliverable_order": 1
     },
     {
       "id": "xSyncrAI-073",
@@ -1391,7 +1439,13 @@
         "xSyncrAI-051",
         "xSyncrAI-052"
       ],
-      "acceptance_criteria": "Apply the final mocks/index.html palette through shared React/Material UI theme tokens: light blue-slate canvas, consistent white content surfaces, cool panel headers and subtle shadows, indigo primary actions/accent text/focus states, and navy navigation. Cover account, overview, intake, queue, case, evaluation and modal surfaces as delivered; reusable tokens govern remaining pages. Match the processing dialog palette and retain distinct semantic warning/success/error states, white evidence paper, and stage-specific icon colors. Remove superseded ivory/dark-slate/terracotta styling; preserve readable text, visible focus, responsive layouts and accessible contrast. Verify representative desktop/narrow screens and component states, especially explanation text, dialogs, selected/disabled controls and evidence tables; record screenshots and relevant regression checks."
+      "acceptance_criteria": "Apply the final mocks/index.html palette through shared React/Material UI theme tokens: light blue-slate canvas, consistent white content surfaces, cool panel headers and subtle shadows, indigo primary actions/accent text/focus states, and navy navigation. Cover account, overview, intake, queue, case, evaluation and modal surfaces as delivered; reusable tokens govern remaining pages. Match the processing dialog palette and retain distinct semantic warning/success/error states, white evidence paper, and stage-specific icon colors. Remove superseded ivory/dark-slate/terracotta styling; preserve readable text, visible focus, responsive layouts and accessible contrast. Verify representative desktop/narrow screens and component states, especially explanation text, dialogs, selected/disabled controls and evidence tables; record screenshots and relevant regression checks.",
+      "labels": [
+        "next-deliverable",
+        "agentic-workflow-completion",
+        "next-deliverable-order-04"
+      ],
+      "deliverable_order": 4
     },
     {
       "id": "xSyncrAI-074",
@@ -1412,7 +1466,13 @@
         "xSyncrAI-054",
         "xSyncrAI-073"
       ],
-      "acceptance_criteria": "Connect authorized batch/run progress to a nonblocking processing dialog and reopenable workspace banner using real application/workflow telemetry. Show validation/readiness, extraction, matching, reconciliation and outcome preparation with distinct icons/colors; center and enlarge the active stage with neighboring stages subdued, smooth approximately 1.4-second sliding/scaling/fading, floating shadows, and a concise current-stage explanation rather than a duplicate stage checklist. Stage names must map to actual lifecycle events, including intake work completed before analysis; concurrent files may occupy different stages. Expose honest per-stage/file counts where available, explicit queued/running/completed/partial-failure/stalled-or-unavailable states, and a last-update indication; never simulate worker progress, invent percentages/ETAs, or claim every file passed. Preserve org authorization, durable run identity, reconnection after reload, bounded polling or events, idempotent results and failure recovery. Closing the dialog or browsing does not stop the job. Respect reduced motion and keyboard/screen-reader access; avoid distracting repeated announcements. Mock Previous/Next, Auto-play and 3.6-second timers are design-only and never control or fake production work. Verify large synthetic batches, intermediate events, failures, disconnect/reconnect, stale responses, final totals and background browsing without paid model calls unless separately authorized."
+      "acceptance_criteria": "Connect authorized batch/run progress to a nonblocking processing dialog and reopenable workspace banner using real application/workflow telemetry. Show validation/readiness, extraction, matching, reconciliation and outcome preparation with distinct icons/colors; center and enlarge the active stage with neighboring stages subdued, smooth approximately 1.4-second sliding/scaling/fading, floating shadows, and a concise current-stage explanation rather than a duplicate stage checklist. Stage names must map to actual lifecycle events, including intake work completed before analysis; concurrent files may occupy different stages. Expose honest per-stage/file counts where available, explicit queued/running/completed/partial-failure/stalled-or-unavailable states, and a last-update indication; never simulate worker progress, invent percentages/ETAs, or claim every file passed. Preserve org authorization, durable run identity, reconnection after reload, bounded polling or events, idempotent results and failure recovery. Closing the dialog or browsing does not stop the job. Respect reduced motion and keyboard/screen-reader access; avoid distracting repeated announcements. Mock Previous/Next, Auto-play and 3.6-second timers are design-only and never control or fake production work. Verify large synthetic batches, intermediate events, failures, disconnect/reconnect, stale responses, final totals and background browsing without paid model calls unless separately authorized.",
+      "labels": [
+        "next-deliverable",
+        "agentic-workflow-completion",
+        "next-deliverable-order-05"
+      ],
+      "deliverable_order": 5
     },
     {
       "id": "xSyncrAI-075",
@@ -1432,7 +1492,13 @@
         "xSyncrAI-057",
         "xSyncrAI-073"
       ],
-      "acceptance_criteria": "Match the refreshed invoice queue: remove repeated table status tabs and use keyboard-accessible summary cards as API-backed table filters. Invoices processed selects all; Auto-cleared selects cleared cases; Review required and Amount under review select the same pending cohort including awaiting information and highlight together. Preserve invoice-value versus discrepancy semantics and honest unavailable aggregates. Show selected/pressed states and the effective filter in the table heading; card changes reset search/exception filters and pagination intentionally, and returning from a case preserves queue context. Support scalable server search/filter/pagination with accurate scoped counts, not just filtering the current page. Remove the arrow column; clicking a noninteractive row area opens its case, with a native keyboard-accessible supplier action and no duplicate activation or interference with text selection/embedded controls. Add alternating row surfaces, pronounced mint hover/focus and teal edge highlights, rounded amber Review required badges with a visible 2.4-second halo/dot pulse, and a separate static awaiting-information badge. Completed states do not pulse; reduced motion disables animation. Verify card/table/overview consistency, all and pending cohorts, pagination, navigation, keyboard, contrast, reduced motion and desktop/narrow layouts."
+      "acceptance_criteria": "Match the refreshed invoice queue: remove repeated table status tabs and use keyboard-accessible summary cards as API-backed table filters. Invoices processed selects all; Auto-cleared selects cleared cases; Review required and Amount under review select the same pending cohort including awaiting information and highlight together. Preserve invoice-value versus discrepancy semantics and honest unavailable aggregates. Show selected/pressed states and the effective filter in the table heading; card changes reset search/exception filters and pagination intentionally, and returning from a case preserves queue context. Support scalable server search/filter/pagination with accurate scoped counts, not just filtering the current page. Remove the arrow column; clicking a noninteractive row area opens its case, with a native keyboard-accessible supplier action and no duplicate activation or interference with text selection/embedded controls. Add alternating row surfaces, pronounced mint hover/focus and teal edge highlights, rounded amber Review required badges with a visible 2.4-second halo/dot pulse, and a separate static awaiting-information badge. Completed states do not pulse; reduced motion disables animation. Verify card/table/overview consistency, all and pending cohorts, pagination, navigation, keyboard, contrast, reduced motion and desktop/narrow layouts.",
+      "labels": [
+        "next-deliverable",
+        "agentic-workflow-completion",
+        "next-deliverable-order-06"
+      ],
+      "deliverable_order": 6
     },
     {
       "id": "xSyncrAI-076",
@@ -1451,7 +1517,13 @@
         "xSyncrAI-057",
         "xSyncrAI-073"
       ],
-      "acceptance_criteria": "Replace the case reconciliation check list with compact outcome cards matching the refreshed mock: pass/review/not-evaluated/human-resolved icons and text badges, semantic colored accents, readable comparison detail, and a summary of passed checks over the applicable reported check cohort. Show review-needed items first, then not-evaluated, human-resolved and passed checks. Human resolutions must not increase deterministic pass counts; unknown/pending/unsupported checks must never be presented as passed, and unavailable denominators stay explicit. Render versioned current API results and preserve citations/provenance, explanation readability, stale-analysis indications and links/history already supported. Backend outcomes remain authoritative; never infer real check results from the mock exception type or fixed seven-check sample. Retain clear distinction between reconciliation clearance and payment authority. Verify mixed states, missing results, stale runs, human resolutions, long content, keyboard/screen-reader access, contrast and responsive layouts. Coordinate with 058 so presentation is reused by the full review workspace without duplicating decision/correction/rerun behavior."
+      "acceptance_criteria": "Replace the case reconciliation check list with compact outcome cards matching the refreshed mock: pass/review/not-evaluated/human-resolved icons and text badges, semantic colored accents, readable comparison detail, and a summary of passed checks over the applicable reported check cohort. Show review-needed items first, then not-evaluated, human-resolved and passed checks. Human resolutions must not increase deterministic pass counts; unknown/pending/unsupported checks must never be presented as passed, and unavailable denominators stay explicit. Render versioned current API results and preserve citations/provenance, explanation readability, stale-analysis indications and links/history already supported. Backend outcomes remain authoritative; never infer real check results from the mock exception type or fixed seven-check sample. Retain clear distinction between reconciliation clearance and payment authority. Verify mixed states, missing results, stale runs, human resolutions, long content, keyboard/screen-reader access, contrast and responsive layouts. Coordinate with 058 so presentation is reused by the full review workspace without duplicating decision/correction/rerun behavior.",
+      "labels": [
+        "next-deliverable",
+        "agentic-workflow-completion",
+        "next-deliverable-order-07"
+      ],
+      "deliverable_order": 7
     }
   ]
 }

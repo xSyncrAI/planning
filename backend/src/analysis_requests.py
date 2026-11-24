@@ -50,12 +50,31 @@ def locate(c, p, batch, case=None):
     return batch, None
 
 
-def readiness(c, p, batch, case=None):
+def has_pdf(c, p, batch):
+    return c.scalar(
+        text(
+            "SELECT EXISTS(SELECT 1 FROM app.batch_finalization_documents f JOIN app.document_validations v ON v.organization_id=f.organization_id AND v.document_id=f.document_id WHERE f.organization_id=:org AND f.batch_id=:batch AND f.disposition='included' AND v.detected_profile='pdf')"
+        ),
+        dict(org=p.organization_id, batch=batch),
+    )
+
+
+def readiness(c, p, batch, case=None, settings=None):
     batch, version = locate(c, p, batch, case)
+    config = getattr(settings, "extraction_configuration", None)
+    pdf = config is not None and has_pdf(c, p, batch)
     value = checked(
         c.scalar(
-            text("SELECT app.analysis_readiness(:org,:batch)"),
-            dict(org=p.organization_id, batch=batch),
+            text(
+                "SELECT app.pdf_analysis_readiness(:org,:batch,CAST(:extraction AS jsonb))"
+                if pdf
+                else "SELECT app.analysis_readiness(:org,:batch)"
+            ),
+            dict(
+                org=p.organization_id,
+                batch=batch,
+                **({"extraction": config.model_dump_json()} if pdf else {}),
+            ),
         )
     )
     value["expected_case_version"] = version
@@ -92,7 +111,12 @@ def submit(c, p, batch, case, key, command, settings):
         request_bytes=settings.analysis_max_request_bytes,
     )
     matching = settings.matching_configuration
-    if matching.mode == "openai":
+    pdf = settings.extraction_configuration is not None and has_pdf(c, p, batch)
+    if pdf:
+        caps["extraction"] = settings.extraction_configuration.model_dump(mode="json")
+        caps["cases"] = min(caps["cases"], 100)
+        caps["lines"] = min(caps["lines"], 1000)
+    elif matching.mode == "openai":
         caps["matching"] = matching.model_dump(mode="json")
         caps["cases"] = min(caps["cases"], matching.limits.registry_cases)
     c.exec_driver_sql("SET LOCAL lock_timeout='5s'")
@@ -100,7 +124,9 @@ def submit(c, p, batch, case, key, command, settings):
     return checked(
         c.scalar(
             text(
-                "SELECT app.submit_owner_analysis(:org,:batch,:case,:key,CAST(:cmd AS jsonb),CAST(:caps AS jsonb))"
+                "SELECT app.submit_owner_pdf_analysis(:org,:batch,:case,:key,CAST(:cmd AS jsonb),CAST(:caps AS jsonb))"
+                if pdf
+                else "SELECT app.submit_owner_analysis(:org,:batch,:case,:key,CAST(:cmd AS jsonb),CAST(:caps AS jsonb))"
             ),
             dict(
                 org=p.organization_id,
@@ -135,7 +161,7 @@ def requests(request, c, p, batch, submission):
     sql = "SELECT r.id,r.case_id,r.batch_id,r.case_revision_id,r.snapshot_analysis_id,r.expected_case_version::text,r.schema_version,r.business_pack_id,r.pack_version,r.created_at FROM app.analysis_requests r JOIN app.analysis_submission_requests m ON m.organization_id=r.organization_id AND m.request_id=r.id WHERE m.organization_id=:org AND m.submission_id=:submission"
     sql = sql.replace(
         "r.created_at FROM",
-        "r.created_at,r.input_payload->>'snapshot_id' AS snapshot_id,r.input_payload->>'input_revision' AS input_revision,r.input_payload->>'context_generation' AS context_generation,(r.input_payload->'configuration')-'matching' AS configuration,r.input_payload->'configuration'->'matching'->>'mode' AS matching_mode,r.input_payload->'configuration'->'matching'->>'model' AS matching_model FROM",
+        "r.created_at,r.input_payload->>'snapshot_id' AS snapshot_id,r.input_payload->>'input_revision' AS input_revision,r.input_payload->>'context_generation' AS context_generation,(r.input_payload->'configuration')-'matching'-'extraction' AS configuration,r.input_payload->'configuration'->'matching'->>'mode' AS matching_mode,r.input_payload->'configuration'->'matching'->>'model' AS matching_model FROM",
     )
     if after:
         if len(after) != 1:
@@ -161,7 +187,7 @@ def request_metadata(c, p, batch, submission, identity):
     row = (
         c.execute(
             text(
-                "SELECT r.id,r.case_id,r.batch_id,r.case_revision_id,r.snapshot_analysis_id,r.expected_case_version::text,r.schema_version,r.business_pack_id,r.pack_version,r.created_at,r.input_payload->>'snapshot_id' AS snapshot_id,r.input_payload->>'input_revision' AS input_revision,r.input_payload->>'context_generation' AS context_generation,(r.input_payload->'configuration')-'matching' AS configuration,r.input_payload->'configuration'->'matching'->>'mode' AS matching_mode,r.input_payload->'configuration'->'matching'->>'model' AS matching_model FROM app.analysis_requests r JOIN app.analysis_submission_requests m ON m.organization_id=r.organization_id AND m.request_id=r.id WHERE m.organization_id=:org AND m.submission_id=:submission AND r.id=:id"
+                "SELECT r.id,r.case_id,r.batch_id,r.case_revision_id,r.snapshot_analysis_id,r.expected_case_version::text,r.schema_version,r.business_pack_id,r.pack_version,r.created_at,r.input_payload->>'snapshot_id' AS snapshot_id,r.input_payload->>'input_revision' AS input_revision,r.input_payload->>'context_generation' AS context_generation,(r.input_payload->'configuration')-'matching'-'extraction' AS configuration,r.input_payload->'configuration'->'matching'->>'mode' AS matching_mode,r.input_payload->'configuration'->'matching'->>'model' AS matching_model FROM app.analysis_requests r JOIN app.analysis_submission_requests m ON m.organization_id=r.organization_id AND m.request_id=r.id WHERE m.organization_id=:org AND m.submission_id=:submission AND r.id=:id"
             ),
             dict(org=p.organization_id, submission=submission, id=identity),
         )

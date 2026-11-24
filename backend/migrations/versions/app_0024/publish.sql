@@ -1,0 +1,122 @@
+CREATE OR REPLACE FUNCTION app.submit_owner_pdf_analysis(p_org uuid,p_batch uuid,p_case uuid,p_key text,p_cmd jsonb,p_caps jsonb) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,app AS $$
+#variable_conflict use_column
+DECLARE b app.batches; c app.cases; h app.normalized_invoice_headers; l app.normalized_invoice_lines;
+ rev app.case_revisions; ln app.case_line_revisions; pr app.field_provenance;
+ ready jsonb; cfg jsonb; prior app.analysis_submissions; scope_key text; fp text; docs uuid[];
+ sid uuid:=gen_random_uuid(); aid uuid:=gen_random_uuid(); snap uuid; cid uuid; rid uuid; lid uuid; req uuid;
+ composition jsonb; old_comp jsonb; payload jsonb; ids uuid[]:='{}'; receipt jsonb; rawcfg jsonb;
+ now_at timestamptz:=clock_timestamp(); references_json jsonb; links_json jsonb; registry_json jsonb; prov jsonb; original_provenance uuid; context_fp text; context_wire text; pdf app.pdf_preparations; pdf_line app.pdf_preparation_lines;
+BEGIN
+ IF NOT app.member_access(p_org,true) OR NOT EXISTS(SELECT 1 FROM app.memberships WHERE organization_id=p_org AND user_id=app.context_uuid('xsyncrai.user_id') AND role='owner' AND revoked_at IS NULL) THEN RAISE EXCEPTION 'forbidden' USING ERRCODE='42501'; END IF;
+ -- Configuration selection and installation use the same organization lock.
+ PERFORM id FROM app.organizations WHERE id=p_org FOR SHARE;
+ SELECT * INTO b FROM app.batches WHERE organization_id=p_org AND id=p_batch FOR UPDATE;
+ IF NOT FOUND THEN RETURN jsonb_build_object('error','not_found'); END IF;
+ IF p_case IS NOT NULL AND NOT EXISTS(SELECT 1 FROM app.cases WHERE organization_id=p_org AND batch_id=p_batch AND id=p_case) THEN RETURN jsonb_build_object('error','not_found'); END IF;
+ PERFORM id FROM app.cases WHERE organization_id=p_org AND batch_id=p_batch ORDER BY id FOR UPDATE;
+ scope_key:=CASE WHEN p_case IS NULL THEN 'batch:'||p_batch::text ELSE 'case:'||p_case::text END;
+ fp:=app.analysis_fingerprint(p_cmd);
+ SELECT * INTO prior FROM app.analysis_submissions WHERE organization_id=p_org AND scope=scope_key AND idempotency_key=p_key;
+ IF FOUND THEN
+  IF prior.command_fingerprint<>fp THEN RETURN jsonb_build_object('error','idempotency_conflict'); END IF;
+  RETURN prior.receipt;
+ END IF;
+ IF p_key IS NULL OR length(p_key) NOT BETWEEN 1 AND 256 THEN RETURN jsonb_build_object('error','validation_error'); END IF;
+ IF p_case IS NULL AND EXISTS(SELECT 1 FROM app.analysis_submissions WHERE organization_id=p_org AND batch_id=p_batch AND case_id IS NULL) THEN RETURN jsonb_build_object('error','batch_analysis_started'); END IF;
+ ready:=app.pdf_analysis_readiness(p_org,p_batch,p_caps->'extraction'); cfg:=ready->'configuration';
+ IF cfg='null'::jsonb OR cfg IS NULL THEN RETURN jsonb_build_object('error','dependency_unavailable'); END IF;
+ rawcfg:=p_cmd-'expected_context_generation'-'expected_case_version';
+ IF rawcfg<>cfg OR p_cmd->>'expected_context_generation'<>b.context_generation::text THEN RETURN jsonb_build_object('error','version_conflict'); END IF;
+ IF p_caps ? 'matching' OR p_caps->'extraction'->>'mode' IS DISTINCT FROM 'openai' THEN RETURN jsonb_build_object('error','pdf_extraction_unavailable'); END IF;
+ cfg:=cfg||jsonb_build_object('extraction',p_caps->'extraction');
+ IF ready->'reason_codes' ? 'unsupported_origin' THEN RETURN jsonb_build_object('error','unsupported_origin'); END IF;
+ IF jsonb_array_length(ready->'reason_codes')>0 THEN RETURN jsonb_build_object('error','batch_not_ready'); END IF;
+ IF (ready->>'invoice_count')::integer>(p_caps->>'cases')::integer THEN RAISE EXCEPTION 'capacity' USING ERRCODE='54000'; END IF;
+ SELECT array_agg(document_id ORDER BY document_id) INTO docs FROM app.batch_finalization_documents WHERE organization_id=p_org AND batch_id=p_batch AND disposition='included';
+ IF (SELECT count(*) FROM app.normalized_invoice_lines l JOIN app.normalized_invoice_headers h ON h.organization_id=l.organization_id AND h.id=l.invoice_header_id JOIN app.document_normalizations n ON n.organization_id=h.organization_id AND n.id=h.normalization_id WHERE h.organization_id=p_org AND n.document_id=ANY(docs))+(SELECT count(*) FROM app.pdf_preparation_lines l JOIN app.pdf_preparations p ON p.organization_id=l.organization_id AND p.id=l.preparation_id WHERE p.organization_id=p_org AND p.document_id=ANY(docs))>(p_caps->>'lines')::integer THEN RAISE EXCEPTION 'capacity' USING ERRCODE='54000'; END IF;
+ IF p_case IS NULL THEN
+  IF EXISTS(SELECT 1 FROM app.cases WHERE organization_id=p_org AND batch_id=p_batch) THEN RETURN jsonb_build_object('error','batch_analysis_started'); END IF;
+  FOR h IN SELECT x.* FROM app.normalized_invoice_headers x JOIN app.document_normalizations n ON n.organization_id=x.organization_id AND n.id=x.normalization_id WHERE x.organization_id=p_org AND n.document_id=ANY(docs) ORDER BY x.source_record_id LOOP
+   cid:=gen_random_uuid(); rid:=gen_random_uuid();
+   INSERT INTO app.cases(id,organization_id,batch_id,source_record_id,business_pack_id,pack_version) VALUES(cid,p_org,p_batch,h.source_record_id,cfg->>'business_pack_id',cfg->>'pack_version');
+   INSERT INTO app.case_revisions(id,organization_id,case_id,revision,invoice_number,supplier_id,supplier_name,remit_to_address,po_number,invoice_date,currency,tax,shipping,discount,invoice_total,classifications,changed_by)
+   VALUES(rid,p_org,cid,1,h.invoice_number,h.supplier_id,h.supplier_name,h.remit_to_address,h.po_number,h.invoice_date,h.currency,h.tax,h.shipping,h.discount,h.invoice_total,h.classifications,app.context_uuid('xsyncrai.user_id'));
+   INSERT INTO app.case_revision_link_sets VALUES(p_org,cid,rid,'current');
+   FOR l IN SELECT * FROM app.normalized_invoice_lines WHERE organization_id=p_org AND invoice_header_id=h.id ORDER BY source_row_id LOOP
+    lid:=gen_random_uuid();
+    INSERT INTO app.case_lines(id,organization_id,case_id,source_row_id) VALUES(lid,p_org,cid,l.source_row_id);
+    INSERT INTO app.case_line_revisions(id,organization_id,case_id,case_revision_id,line_id,line_number,po_line_number,item_code,quantity,unit,unit_price,line_amount,classifications)
+    VALUES(gen_random_uuid(),p_org,cid,rid,lid,l.line_number,l.po_line_number,l.item_code,l.quantity,l.unit,l.unit_price,l.line_amount,l.classifications);
+   END LOOP;
+   FOR pr IN SELECT x.* FROM app.field_provenance x JOIN app.source_rows s ON s.organization_id=x.organization_id AND s.id=x.source_row_id WHERE x.organization_id=p_org AND s.source_record_id=h.source_record_id AND x.normalization_reference_id IS NOT NULL ORDER BY x.id LOOP
+    original_provenance:=pr.id; pr.id:=gen_random_uuid(); pr.normalization_reference_id:=NULL; pr.case_revision_id:=rid; pr.created_at:=now_at;
+    SELECT x.id INTO pr.line_revision_id FROM app.case_lines s JOIN app.case_line_revisions x ON x.organization_id=s.organization_id AND x.line_id=s.id WHERE s.organization_id=p_org AND s.case_id=cid AND s.source_row_id=pr.source_row_id AND x.case_revision_id=rid;
+    INSERT INTO app.field_provenance SELECT pr.*;
+    INSERT INTO app.provenance_inputs(id,organization_id,derived_id,input_id) VALUES(gen_random_uuid(),p_org,pr.id,original_provenance);
+   END LOOP;
+   INSERT INTO app.case_events(id,organization_id,case_id,event_type,actor_id,metadata) VALUES(gen_random_uuid(),p_org,cid,'case_created',app.context_uuid('xsyncrai.user_id'),jsonb_build_object('input_revision','1'));
+  END LOOP;
+  FOR pdf IN SELECT * FROM app.pdf_preparations WHERE organization_id=p_org AND document_id=ANY(docs) ORDER BY document_id LOOP
+   cid:=gen_random_uuid(); rid:=gen_random_uuid();
+   INSERT INTO app.cases(id,organization_id,batch_id,source_record_id,business_pack_id,pack_version) VALUES(cid,p_org,p_batch,pdf.source_record_id,cfg->>'business_pack_id',cfg->>'pack_version');
+   INSERT INTO app.case_revisions(id,organization_id,case_id,revision,classifications,changed_by) VALUES(rid,p_org,cid,1,'{"extraction":"pending"}',app.context_uuid('xsyncrai.user_id'));
+   INSERT INTO app.case_revision_link_sets VALUES(p_org,cid,rid,'current');
+   FOR pdf_line IN SELECT * FROM app.pdf_preparation_lines WHERE organization_id=p_org AND preparation_id=pdf.id ORDER BY technical_ordinal LOOP
+    lid:=gen_random_uuid();
+    INSERT INTO app.case_lines(id,organization_id,case_id,source_row_id) VALUES(lid,p_org,cid,pdf_line.source_row_id);
+    INSERT INTO app.case_line_revisions(id,organization_id,case_id,case_revision_id,line_id,classifications) VALUES(gen_random_uuid(),p_org,cid,rid,lid,'{"extraction":"pending"}');
+   END LOOP;
+   PERFORM app.seed_pdf_case_provenance(p_org,cid,rid,pdf.id);
+   INSERT INTO app.case_events(id,organization_id,case_id,event_type,actor_id,metadata) VALUES(gen_random_uuid(),p_org,cid,'case_created',app.context_uuid('xsyncrai.user_id'),jsonb_build_object('input_revision','1','extraction','pending'));
+  END LOOP;
+ ELSE
+  SELECT * INTO c FROM app.cases WHERE organization_id=p_org AND id=p_case;
+  IF c.rejected_at IS NOT NULL THEN RETURN jsonb_build_object('error','case_not_editable'); END IF;
+  IF c.version::text<>p_cmd->>'expected_case_version' THEN RETURN jsonb_build_object('error','version_conflict'); END IF;
+ END IF;
+ -- All source versions are bounded to finalized included document membership.
+ SELECT coalesce(jsonb_agg(v ORDER BY v->>'id'),'[]') INTO references_json FROM (
+ SELECT to_jsonb(s) AS v FROM app.supplier_versions s JOIN app.source_records r ON r.organization_id=s.organization_id AND r.id=s.source_record_id WHERE s.organization_id=p_org AND r.document_id=ANY(docs)
+ UNION ALL SELECT to_jsonb(s) FROM app.purchase_order_versions s JOIN app.source_records r ON r.organization_id=s.organization_id AND r.id=s.source_record_id WHERE s.organization_id=p_org AND r.document_id=ANY(docs)
+ UNION ALL SELECT to_jsonb(s)||jsonb_build_object('ordered_quantity',s.ordered_quantity::text,'unit_price',s.unit_price::text) FROM app.purchase_order_line_versions s JOIN app.source_rows r ON r.organization_id=s.organization_id AND r.id=s.source_row_id JOIN app.source_records t ON t.organization_id=r.organization_id AND t.id=r.source_record_id WHERE s.organization_id=p_org AND t.document_id=ANY(docs)
+ UNION ALL SELECT to_jsonb(s)||jsonb_build_object('received_quantity',s.received_quantity::text) FROM app.receipt_line_versions s JOIN app.source_rows r ON r.organization_id=s.organization_id AND r.id=s.source_row_id JOIN app.source_records t ON t.organization_id=r.organization_id AND t.id=r.source_record_id WHERE s.organization_id=p_org AND t.document_id=ANY(docs)
+ UNION ALL SELECT to_jsonb(s) FROM app.email_versions s JOIN app.source_records r ON r.organization_id=s.organization_id AND r.id=s.source_record_id WHERE s.organization_id=p_org AND r.document_id=ANY(docs)
+ ) vals;
+ SELECT coalesce(jsonb_agg(to_jsonb(e) ORDER BY e.id),'[]') INTO links_json FROM app.evidence_links e JOIN app.cases t ON t.organization_id=e.organization_id AND t.id=e.case_id JOIN app.case_revisions r ON r.organization_id=t.organization_id AND r.case_id=t.id AND r.revision=t.input_revision JOIN app.case_revision_evidence_links m ON m.organization_id=e.organization_id AND m.revision_id=r.id AND m.link_id=e.id WHERE t.organization_id=p_org AND t.batch_id=p_batch;
+ SELECT coalesce(jsonb_agg(jsonb_build_object('case_id',t.id,'source_record_id',t.source_record_id,'input_revision',t.input_revision::text,'revision_id',r.id,'rejected_at',t.rejected_at,'header',to_jsonb(r)||jsonb_build_object('tax',r.tax::text,'shipping',r.shipping::text,'discount',r.discount::text,'invoice_total',r.invoice_total::text),'lines',(SELECT coalesce(jsonb_agg(to_jsonb(x)||jsonb_build_object('quantity',x.quantity::text,'unit_price',x.unit_price::text,'line_amount',x.line_amount::text) ORDER BY x.line_id),'[]') FROM app.case_line_revisions x WHERE x.organization_id=p_org AND x.case_revision_id=r.id)) ORDER BY t.id),'[]') INTO registry_json FROM app.cases t JOIN app.case_revisions r ON r.organization_id=t.organization_id AND r.case_id=t.id AND r.revision=t.input_revision WHERE t.organization_id=p_org AND t.batch_id=p_batch;
+ registry_json:=app.freeze_registry_rejections(p_org,registry_json);
+ SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY x.id),'[]') INTO prov FROM app.field_provenance x WHERE x.organization_id=p_org AND x.check_result_id IS NULL AND x.shared_check_id IS NULL AND (x.document_id=ANY(docs) OR x.case_revision_id IN(SELECT r.id FROM app.case_revisions r JOIN app.cases t ON t.organization_id=r.organization_id AND t.id=r.case_id WHERE t.organization_id=p_org AND t.batch_id=p_batch AND r.revision=t.input_revision));
+ composition:=jsonb_build_object('schema_version','application-analysis-v1','context_generation',b.context_generation::text,'registry',registry_json,'reference_records',references_json,'receipts',(SELECT coalesce(jsonb_agg(value ORDER BY value->>'id'),'[]') FROM jsonb_array_elements(references_json) WHERE value ? 'received_quantity'),'links',links_json,'findings',(SELECT coalesce(jsonb_agg(to_jsonb(f) ORDER BY f.id),'[]') FROM app.source_findings f JOIN app.source_rows r ON r.organization_id=f.organization_id AND r.id=f.source_row_id JOIN app.source_records t ON t.organization_id=r.organization_id AND t.id=r.source_record_id WHERE f.organization_id=p_org AND t.document_id=ANY(docs)),'completeness',jsonb_build_object('included_document_ids',docs,'evidence',(SELECT jsonb_agg(jsonb_build_object('document_id',d.id,'occurrence_id',d.occurrence_id,'content_hash',d.content_hash,'normalization_id',CASE WHEN v.detected_profile='pdf' THEN p.id ELSE n.id END,'adapter_version',CASE WHEN v.detected_profile='pdf' THEN 'pdf-preparation-v1' ELSE n.adapter_version END,'schema_version',CASE WHEN v.detected_profile='pdf' THEN 'pdf-preparation-v1' ELSE n.schema_version END,'preparation_fingerprint',p.preparation_fingerprint,'validation_policy',v.policy_version) ORDER BY d.id) FROM app.documents d LEFT JOIN app.document_normalizations n ON n.organization_id=d.organization_id AND n.document_id=d.id LEFT JOIN app.pdf_preparations p ON p.organization_id=d.organization_id AND p.document_id=d.id JOIN app.document_validations v ON v.organization_id=d.organization_id AND v.document_id=d.id WHERE d.organization_id=p_org AND d.id=ANY(docs))),'provenance',prov);
+ IF composition::text ~ '(?i)"(password|token|secret|credentials|storage_key|private_path|fixture_id|family_id|split|generator_seed|expected_outcome|ground_truth|labels)"[[:space:]]*:' THEN RAISE EXCEPTION 'invalid runtime snapshot' USING ERRCODE='22023'; END IF;
+ context_wire:=app.analysis_canonical(composition);
+ IF octet_length(context_wire)>(p_caps->>'snapshot_bytes')::integer THEN RAISE EXCEPTION 'capacity' USING ERRCODE='54000'; END IF;
+ context_fp:=encode(sha256(convert_to(context_wire,'UTF8')),'hex');
+ SELECT id,composition INTO snap,old_comp FROM app.batch_snapshots WHERE organization_id=p_org AND batch_id=p_batch AND context_version=b.context_generation;
+ IF snap IS NOT NULL AND old_comp<>composition THEN RAISE EXCEPTION 'context mismatch' USING ERRCODE='22023'; END IF;
+ IF snap IS NULL THEN
+  snap:=gen_random_uuid(); INSERT INTO app.batch_snapshots(id,organization_id,batch_id,context_version,schema_version,composition,content_fingerprint) VALUES(snap,p_org,p_batch,b.context_generation,'application-analysis-v1',composition,context_fp);
+ END IF;
+ INSERT INTO app.snapshot_analyses(id,organization_id,batch_id,snapshot_id,rule_set_id,execution_key,evaluator_version) VALUES(aid,p_org,p_batch,snap,(cfg->>'rule_set_id')::uuid,sid::text,cfg->>'evaluator_version');
+ FOR c IN SELECT * FROM app.cases WHERE organization_id=p_org AND batch_id=p_batch AND (p_case IS NULL OR id=p_case) ORDER BY id LOOP
+  SELECT * INTO rev FROM app.case_revisions WHERE organization_id=p_org AND case_id=c.id AND revision=c.input_revision;
+  req:=gen_random_uuid();
+  payload:=jsonb_build_object('schema_version','application-analysis-v1','request_id',req,'organization_id',p_org,'case_id',c.id,'batch_id',p_batch,'case_revision_id',rev.id,'input_revision',c.input_revision::text,'expected_case_version',(c.version+CASE WHEN p_case IS NULL THEN 0 ELSE 1 END)::text,'snapshot_id',snap,'snapshot_analysis_id',aid,'extraction_generation',sid,'context_generation',b.context_generation::text,'configuration',cfg,'rule_definition',(SELECT definition FROM app.rule_sets WHERE organization_id=p_org AND id=(cfg->>'rule_set_id')::uuid),'case_input',(SELECT value FROM jsonb_array_elements(registry_json) WHERE value->>'case_id'=c.id::text),'context_fingerprint',context_fp);
+  IF octet_length(app.analysis_canonical(payload))>(p_caps->>'request_bytes')::integer THEN RAISE EXCEPTION 'capacity' USING ERRCODE='54000'; END IF;
+  INSERT INTO app.analysis_requests(id,organization_id,case_id,batch_id,case_revision_id,snapshot_analysis_id,idempotency_key,input_payload,input_fingerprint,schema_version,business_pack_id,pack_version,expected_case_version) VALUES(req,p_org,c.id,p_batch,rev.id,aid,sid::text,payload,app.analysis_fingerprint(payload),'application-analysis-v1',cfg->>'business_pack_id',cfg->>'pack_version',(payload->>'expected_case_version')::bigint);
+  INSERT INTO app.analysis_deliveries(id,organization_id,request_id) VALUES(gen_random_uuid(),p_org,req);
+  UPDATE app.cases SET active_request_id=req,processing='queued',version=(payload->>'expected_case_version')::bigint,accepted_is_stale=accepted_is_stale OR (accepted_result_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM app.analysis_results z JOIN app.analysis_requests q ON q.organization_id=z.organization_id AND q.id=z.request_id JOIN app.snapshot_analyses a ON a.organization_id=q.organization_id AND a.id=q.snapshot_analysis_id WHERE z.organization_id=p_org AND z.id=c.accepted_result_id AND q.case_revision_id=rev.id AND a.snapshot_id=snap AND a.rule_set_id=(cfg->>'rule_set_id')::uuid)) WHERE organization_id=p_org AND id=c.id;
+  INSERT INTO app.case_events(id,organization_id,case_id,event_type,actor_id,request_id,metadata) VALUES(gen_random_uuid(),p_org,c.id,'analysis_requested',app.context_uuid('xsyncrai.user_id'),req,jsonb_build_object('submission_id',sid,'context_generation',b.context_generation::text));
+  ids:=array_append(ids,req);
+ END LOOP;
+ receipt:=jsonb_build_object('id',sid,'batch_id',p_batch,'case_id',p_case,'context_generation',b.context_generation::text,'created_at',now_at,'request_count',cardinality(ids),'requests_url','/api/v1/organizations/'||p_org::text||'/batches/'||p_batch::text||'/analysis-submissions/'||sid::text||'/requests');
+ INSERT INTO app.analysis_submissions VALUES(sid,p_org,p_batch,p_case,scope_key,p_key,fp,receipt,app.context_uuid('xsyncrai.user_id'),now_at);
+ INSERT INTO app.analysis_submission_requests SELECT p_org,sid,unnest(ids);
+ UPDATE app.batches SET state='analyzing' WHERE organization_id=p_org AND id=p_batch;
+ RETURN receipt;
+EXCEPTION WHEN program_limit_exceeded THEN RETURN jsonb_build_object('error','analysis_capacity_exceeded');
+END $$;
+ALTER FUNCTION app.submit_owner_pdf_analysis(uuid,uuid,uuid,text,jsonb,jsonb) OWNER TO xs_gate;
+REVOKE ALL ON FUNCTION app.submit_owner_pdf_analysis(uuid,uuid,uuid,text,jsonb,jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.submit_owner_pdf_analysis(uuid,uuid,uuid,text,jsonb,jsonb) TO xs_app;
+

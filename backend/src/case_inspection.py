@@ -6,6 +6,7 @@
 import base64
 import binascii
 import json
+import re
 from datetime import datetime
 from urllib.parse import urlencode
 from uuid import UUID
@@ -67,6 +68,27 @@ FIELDS = """c.id,c.organization_id,c.batch_id,c.source_record_id,c.created_at,
  AND x.check_type='unit_price_vs_po' AND NOT EXISTS(SELECT 1 FROM app.check_results other
  WHERE other.organization_id=c.organization_id AND other.result_id=c.accepted_result_id
  AND other.check_type<>'unit_price_vs_po' AND other.result IS DISTINCT FROM 'pass')) AS computed_price_discrepancy"""
+
+
+def header_sql(name):
+    return (
+        "CASE WHEN pdf.data IS NOT NULL THEN CASE WHEN length(pdf.data->'effective'->'header'->>'"
+        + name
+        + "')<=4096 THEN pdf.data->'effective'->'header'->>'"
+        + name
+        + "' END ELSE r."
+        + name
+        + "::text END"
+    )
+
+
+BASE += " LEFT JOIN LATERAL (SELECT app.pdf_case_snapshot(c.organization_id,c.id) AS data) pdf ON true"
+FIELDS = re.sub(
+    r"r\.(invoice_number|supplier_id|supplier_name|po_number|invoice_total|currency|invoice_date|remit_to_address|tax|shipping|discount)(?:::text)?(?=,)",
+    lambda match: header_sql(match[1]) + " AS " + match[1],
+    FIELDS,
+)
+
 OUTCOME = """CASE WHEN c.rejected_at IS NOT NULL THEN 'rejected'  WHEN
 c.accepted_result_id IS NULL THEN 'pending'  WHEN (NOT app.business_current(c.organization_id,c.id)) THEN
 'stale'  WHEN c.last_accepted_outcome='awaiting_review' AND
@@ -207,6 +229,7 @@ def state(row):
 
 def project(row):
     result = dict(row)
+    result.pop("pdf_snapshot", None)
     result["state"] = state(row)
     result["version"] = str(row["version"])
     result["input_revision"] = str(row["input_revision"])
@@ -238,7 +261,7 @@ def get_case(c, p, case):
         c,
         "SELECT "
         + FIELDS
-        + " "
+        + ",pdf.data AS pdf_snapshot "
         + BASE
         + " WHERE c.organization_id=:org AND c.id=:case",
         dict(org=p.organization_id, case=case),
@@ -289,7 +312,7 @@ def list_cases(request, c, p):
     params = dict(org=p.organization_id, limit=limit + 1)
     where = " WHERE c.organization_id=:org"
     for key, expr in [
-        ("supplier_id", "r.supplier_id"),
+        ("supplier_id", header_sql("supplier_id")),
         ("batch_id", "c.batch_id"),
         ("status", OUTCOME),
     ]:
@@ -302,8 +325,14 @@ def list_cases(request, c, p):
             + q["q"].replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             + "%"
         )
-        where += """ AND (r.invoice_number ILIKE :q OR r.supplier_name ILIKE :q OR r.supplier_id
-ILIKE :q OR r.po_number ILIKE :q)"""
+        where += (
+            " AND ("
+            + " OR ".join(
+                header_sql(n) + " ILIKE :q"
+                for n in ("invoice_number", "supplier_name", "supplier_id", "po_number")
+            )
+            + ")"
+        )
     if "type" in filters:
         where += " AND " + type_predicate(q["type"], params)
     if after is not None:
@@ -485,6 +514,35 @@ WHERE true"""
     for item in rows[:limit]:
         base = url(org, case)
         if kind == "lines":
+            snapshot = row.get("pdf_snapshot")
+            if snapshot:
+                effective = next(
+                    (
+                        line
+                        for line in snapshot["effective"]["lines"]
+                        if line["line_id"] == str(item["line_id"])
+                    ),
+                    None,
+                )
+                if effective:
+                    for name in (
+                        "line_number",
+                        "po_line_number",
+                        "item_code",
+                        "quantity",
+                        "unit",
+                        "unit_price",
+                        "line_amount",
+                    ):
+                        value = effective.get(name)
+                        item[name] = (
+                            value
+                            if name in {"line_number", "po_line_number"}
+                            or value is None
+                            else str(value)
+                            if len(str(value)) <= 4096
+                            else None
+                        )
             item["classifications_url"] = base + f"/values/lines/{item['id']}"
         elif kind == "checks":
             item["compared_values_url"] = (
@@ -556,6 +614,9 @@ def detail(request, c, p, case):
     )
     for kind in ("lines", "checks", "evidence", "history"):
         result[kind] = collection(request, c, p, row, kind, initial=True)
+    result["extraction_url"] = (
+        url(p.organization_id, case, "/extraction") if row.get("pdf_snapshot") else None
+    )
     result["participations_url"] = url(p.organization_id, case, "/participations")
     result["citations_url"] = url(p.organization_id, case, "/citations")
     return result

@@ -6,7 +6,7 @@ export const headerFields={po_number:'PO number',invoice_total:'Invoice total'} 
 export const lineFields={po_line_number:'PO line number',quantity:'Quantity',unit_price:'Unit price',line_amount:'Line amount'} as const
 export interface FieldEdit {line_id?:string;field:string;replacement_raw:string|null;citation_ids:string[]}
 export interface FieldCommand {expected_case_version:string;idempotency_key:string;rationale:string;fields:FieldEdit[];links:never[]}
-export interface CorrectionSource {id:string;document_id:string;record_number:number;value:string;truncated:boolean}
+export interface CorrectionSource {id:string;document_id:string;record_number:number|null;value:string;truncated:boolean;location_kind?:'pdf';page?:1;purpose?:'prepared_region'|'document_anchor'}
 export interface CorrectionSources {items:CorrectionSource[];has_more:boolean}
 const revision=(v:unknown):v is string=>typeof v==='string'&&/^[1-9][0-9]{0,18}$/.test(v)&&BigInt(v)<=9223372036854775807n
 const id=(v:unknown):v is string=>typeof v==='string'&&uuid.test(v)
@@ -34,7 +34,12 @@ export async function readCorrectionSources(org:string,caseId:string,context:Rea
  if(!object(value)||!sameContext(value.context,context))throw new CorrectionWriteError(409)
  if(value.field!==field||value.line_id!==lineId||typeof value.has_more!=='boolean'||!Array.isArray(value.items)||value.items.length>100)throw new CorrectionWriteError()
  const items:CorrectionSource[]=value.items.map(item=>{
-  if(!object(item)||!id(item.id)||!id(item.document_id)||typeof item.record_number!=='number'||!Number.isSafeInteger(item.record_number)||item.record_number<2||typeof item.value!=='string'||[...item.value].length>1024||typeof item.truncated!=='boolean')throw new CorrectionWriteError()
+  if(!object(item)||!id(item.id)||!id(item.document_id)||typeof item.value!=='string'||[...item.value].length>1024||typeof item.truncated!=='boolean')throw new CorrectionWriteError()
+  if(item.location_kind==='pdf'){
+   if(item.record_number!==null||item.page!==1||(item.purpose!=='prepared_region'&&item.purpose!=='document_anchor'))throw new CorrectionWriteError()
+   return {id:item.id,document_id:item.document_id,record_number:null,value:item.value,truncated:item.truncated,location_kind:'pdf',page:1,purpose:item.purpose}
+  }
+  if((item.location_kind!==undefined&&item.location_kind!=='csv')||(item.page!==undefined&&item.page!==null)||(item.purpose!==undefined&&item.purpose!=='field_value')||typeof item.record_number!=='number'||!Number.isSafeInteger(item.record_number)||item.record_number<2)throw new CorrectionWriteError()
   return {id:item.id,document_id:item.document_id,record_number:item.record_number,value:item.value,truncated:item.truncated}
  })
  if(new Set(items.map(item=>item.id)).size!==items.length)throw new CorrectionWriteError()

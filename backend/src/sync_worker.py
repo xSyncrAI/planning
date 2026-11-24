@@ -19,8 +19,18 @@ BACKOFF = (5, 15, 30, 60, 60)
 
 
 class SyncWorker:
-    def __init__(self, store, client, root, *, clock=None, heartbeat_seconds=20):
+    def __init__(
+        self,
+        store,
+        client,
+        root,
+        *,
+        clock=None,
+        heartbeat_seconds=20,
+        extraction_enabled=False,
+    ):
         self.store, self.client, self.root = store, client, root
+        self.extraction_enabled = extraction_enabled
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.stopping = asyncio.Event()
         self.worker_id = uuid4()
@@ -87,9 +97,12 @@ class SyncWorker:
                 parsed = json.loads(bytes(body), object_pairs_hook=unique_object)
                 from src.contracts.business_v2 import BusinessStatusV2
                 from src.contracts.business_v3 import BusinessStatusV3
+                from src.contracts.business_v4 import BusinessStatusV4
 
                 model = (
-                    BusinessStatusV3
+                    BusinessStatusV4
+                    if envelope.transport_version == "durable-business-v4"
+                    else BusinessStatusV3
                     if envelope.transport_version == "durable-business-v3"
                     else BusinessStatusV2
                     if envelope.transport_version == "durable-business-v2"
@@ -143,6 +156,7 @@ class SyncWorker:
                 if failure in {
                     "business_pipeline_unavailable",
                     "unsupported_transport",
+                    "pdf_extraction_unavailable",
                 }:
                     raise MappingFailure("business_pipeline_unavailable")
             if code in (408, 429, 500, 502, 503, 504):
@@ -265,9 +279,12 @@ class SyncWorker:
                 from src.business_policy import validate
                 from src.contracts.business_v2 import BusinessSubmissionV2
                 from src.contracts.business_v3 import BusinessSubmissionV3
+                from src.contracts.business_v4 import BusinessSubmissionV4
 
                 model = (
-                    BusinessSubmissionV3
+                    BusinessSubmissionV4
+                    if job["envelope"].get("transport_version") == "durable-business-v4"
+                    else BusinessSubmissionV3
                     if job["envelope"].get("transport_version") == "durable-business-v3"
                     else BusinessSubmissionV2
                 )
@@ -321,8 +338,50 @@ class SyncWorker:
             except TimeoutError:
                 pass
 
+    async def extraction_capability(self):
+        if not self.extraction_enabled:
+            return
+        while not self.stopping.is_set():
+            available = False
+            try:
+                async with asyncio.timeout(5):
+                    async with self.client.stream(
+                        "GET", "/internal/v1/business-capability"
+                    ) as response:
+                        data = bytearray()
+                        async for chunk in response.aiter_bytes():
+                            data.extend(chunk)
+                            if len(data) > 8192:
+                                raise ValueError("capability_capacity")
+                        if response.status_code == 200:
+                            from src.contracts.business_v4 import BusinessCapabilityV4
+
+                            capability = BusinessCapabilityV4.model_validate_json(data)
+                            available = capability.available
+            except (ValueError, httpx.HTTPError, TimeoutError):
+                pass
+            try:
+                await self.db(
+                    self.store.call,
+                    "pdf_capability_heartbeat",
+                    worker=self.worker_id,
+                    available=available,
+                )
+            except Exception:
+                print(
+                    "application_pdf_capability_unavailable",
+                    file=sys.stderr,
+                    flush=True,
+                )
+            try:
+                await asyncio.wait_for(self.stopping.wait(), 10)
+            except TimeoutError:
+                pass
+
     async def run(self):
-        await asyncio.gather(self.deliveries(), self.promotions())
+        await asyncio.gather(
+            self.deliveries(), self.promotions(), self.extraction_capability()
+        )
 
 
 def main():
@@ -345,7 +404,12 @@ def main():
                 follow_redirects=False,
                 trust_env=False,
             ) as client:
-                worker = SyncWorker(store, client, settings.intake_quarantine_root)
+                worker = SyncWorker(
+                    store,
+                    client,
+                    settings.intake_quarantine_root,
+                    extraction_enabled=settings.extraction_configuration is not None,
+                )
                 loop = asyncio.get_running_loop()
                 for sig in (signal.SIGINT, signal.SIGTERM):
                     loop.add_signal_handler(sig, worker.stopping.set)

@@ -52,11 +52,12 @@ def render():
     text = text[:start] + '## Scope totals\n\n' + table(['Delivery group', 'Items', 'Done'], [(label, len(items), sum(s['status'] == 'Done' for s in items)) for label, items in groups]) + '\n\n' + text[end:]
     start = text.index('## Story index')
     end = text.index('## Common definition of done', start)
-    index = table(['ID', 'Summary', 'Epic', 'Phase', 'Type', 'Priority', 'Demo focus', 'Scope', 'Status'], [[s[k] for k in ['id', 'summary', 'epic', 'phase', 'type', 'priority']] + [f"{s['demo_focus']} #{s['demo_order']}" if s.get('demo_focus') else '—'] + [s['scope'], s['status']] for s in stories])
+    index = table(['ID', 'Summary', 'Epic', 'Phase', 'Type', 'Priority', 'Demo focus', 'Labels', 'Scope', 'Status'], [[s[k] for k in ['id', 'summary', 'epic', 'phase', 'type', 'priority']] + [f"{s['demo_focus']} #{s['demo_order']}" if s.get('demo_focus') else '—'] + [', '.join(s.get('labels', [])) or '—'] + [s['scope'], s['status']] for s in stories])
     details = []
     for s in stories:
         demo_note = f"\n\n**Demo focus:** {s['demo_focus']} · suggested order #{s['demo_order']}." if s.get('demo_focus') else ''
-        details.append('### {id} — {summary}\n\n{type} · {phase} · {scope} · {priority} · {status}\n\n**Acceptance:** {acceptance_criteria}\n\n**Depends on:** {dependencies}\n\n**Owner:** {assignee}. **Estimate:** {estimate}.'.format(**s, dependencies=', '.join(s['depends_on']) or 'None') + demo_note)
+        label_note = '\n\n**Labels:** ' + ', '.join(s['labels']) + '.' if s.get('labels') else ''
+        details.append('### {id} — {summary}\n\n{type} · {phase} · {scope} · {priority} · {status}\n\n**Acceptance:** {acceptance_criteria}\n\n**Depends on:** {dependencies}\n\n**Owner:** {assignee}. **Estimate:** {estimate}.'.format(**s, dependencies=', '.join(s['depends_on']) or 'None') + demo_note + label_note)
     return text[:start] + '## Story index\n\n' + index + '\n\n## Story acceptance and dependencies\n\n' + '\n\n'.join(details) + '\n\n' + text[end:]
 
 

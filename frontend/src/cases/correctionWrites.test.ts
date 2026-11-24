@@ -78,6 +78,21 @@ it.each([base+'/history?limit=1','/api/v1/auth/csrf'])('keeps pre-dispatch netwo
 const sourceCell = {id:a,document_id:b,record_number:28,value:'10.0000',truncated:false}
 const sourceResponse = {context,field:'unit_price',line_id:b,has_more:false,items:[sourceCell]}
 
+it('accepts explicitly typed pending PDF references without inventing CSV rows',async()=>{
+ const pdf={...sourceCell,record_number:null,location_kind:'pdf',page:1,purpose:'document_anchor'}
+ vi.stubGlobal('fetch',vi.fn(async()=>json({...sourceResponse,items:[pdf]})))
+ const result=await readCorrectionSources(org,id,context,'unit_price',b,new AbortController().signal,vi.fn())
+ expect(result.items).toEqual([pdf])
+})
+
+it.each([
+ {record_number:2}, {page:2}, {page:true}, {purpose:'field_value'}, {purpose:'unknown'},
+])('rejects inconsistent PDF correction-reference metadata %j',async override=>{
+ const pdf={...sourceCell,record_number:null,location_kind:'pdf',page:1,purpose:'prepared_region',...override}
+ vi.stubGlobal('fetch',vi.fn(async()=>json({...sourceResponse,items:[pdf]})))
+ await expect(readCorrectionSources(org,id,context,'unit_price',b,new AbortController().signal,vi.fn())).rejects.toBeInstanceOf(Error)
+})
+
 it.each([
  ['case version', {context:{...context,case_version:'8'}}, 409],
  ['analysis', {context:{...context,analysis_current:false}}, 409],

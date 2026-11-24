@@ -2,22 +2,26 @@
 
 ## Agentic workflow completion — November 22, 2026
 
-Current working list: the eight previously identified unfinished stories plus four mock-refresh follow-ups, **12 stories total**. This combines workflow/backend, UI and verification work; it is a scope list, not a promised one-week delivery schedule or a change to existing priorities/demo tags. 058 is In Progress with Hao Huynh; the other 11 stories are To Do after reconciling the incoming branch. Story dependencies in the backlog determine implementation order; rows below are grouped by responsibility.
+Shared backlog labels: **`next-deliverable`** and **`agentic-workflow-completion`**. Filter JSON stories by `labels`, or search these words in the generated Markdown. These labels identify the current 12-story deliverable scope; older `demo_focus` tags refer to the previous demo. Priorities and dependencies still determine execution order.
 
-| Area | Story | Work |
-| --- | --- | --- |
-| Workflow and backend | [xSyncrAI-072](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-072--integrate-live-openai-invoice-field-extraction-into-the-owner-workflow) | Integrate live OpenAI invoice-field extraction into the owner workflow |
-| Workflow and backend | [xSyncrAI-040](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-040--implement-scoped-reviewer-decisions) | Implement scoped reviewer decisions |
-| Workflow and backend | [xSyncrAI-041](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-041--implement-reruns-and-case-history-apis) | Implement reruns and case history APIs |
-| Review experience and mock refresh | [xSyncrAI-073](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-073--apply-the-refreshed-blue-slate-and-indigo-application-theme) | Apply the refreshed blue-slate and indigo application theme |
-| Review experience and mock refresh | [xSyncrAI-074](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-074--show-durable-batch-progress-with-an-animated-stage-carousel) | Show durable batch progress with an animated stage carousel |
-| Review experience and mock refresh | [xSyncrAI-075](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-075--refresh-review-queue-cards,-row-navigation-and-pending-badges) | Refresh review queue cards, row navigation and pending badges |
-| Review experience and mock refresh | [xSyncrAI-076](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-076--present-reconciliation-checks-as-prioritized-outcome-cards) | Present reconciliation checks as prioritized outcome cards |
-| Review experience and mock refresh | [xSyncrAI-058](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-058--build-the-case-review-workspace) | Build the case review workspace |
-| Verification and evaluation | [xSyncrAI-063](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-063--test-workflow-recovery-and-stale-result-safety) | Test workflow recovery and stale-result safety |
-| Verification and evaluation | [xSyncrAI-069](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-069--automate-first-prototype-acceptance-verification) | Automate first-prototype acceptance verification |
-| Verification and evaluation | [xSyncrAI-059](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-059--build-the-evaluation-page) | Build the evaluation page |
-| Verification and evaluation | [xSyncrAI-064](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-064--run-held-out-reconciliation-and-ai-evaluation) | Run held-out reconciliation and AI evaluation |
+Current working list: the eight previously identified unfinished stories plus four mock-refresh follow-ups, **12 stories total**. This combines workflow/backend, UI and verification work; it is a scope list, not a promised one-week delivery schedule or a change to existing priorities/demo tags. 058 is In Progress with Hao Huynh; 072 is In Progress with its approved extraction plan; the other 10 stories are To Do after reconciling the incoming branch. Story dependencies in the backlog determine implementation order; rows below are grouped by responsibility.
+
+| Order | Area | Story | Work |
+| --- | --- | --- | --- |
+| 01 | Workflow and backend | [xSyncrAI-072](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-072--integrate-live-openai-invoice-field-extraction-into-the-owner-workflow) | Integrate live OpenAI invoice-field extraction into the owner workflow |
+| 02 | Workflow and backend | [xSyncrAI-040](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-040--implement-scoped-reviewer-decisions) | Implement scoped reviewer decisions |
+| 03 | Workflow and backend | [xSyncrAI-041](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-041--implement-reruns-and-case-history-apis) | Implement reruns and case history APIs |
+| 04 | Review experience and mock refresh | [xSyncrAI-073](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-073--apply-the-refreshed-blue-slate-and-indigo-application-theme) | Apply the refreshed blue-slate and indigo application theme |
+| 05 | Review experience and mock refresh | [xSyncrAI-074](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-074--show-durable-batch-progress-with-an-animated-stage-carousel) | Show durable batch progress with an animated stage carousel |
+| 06 | Review experience and mock refresh | [xSyncrAI-075](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-075--refresh-review-queue-cards-row-navigation-and-pending-badges) | Refresh review queue cards, row navigation and pending badges |
+| 07 | Review experience and mock refresh | [xSyncrAI-076](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-076--present-reconciliation-checks-as-prioritized-outcome-cards) | Present reconciliation checks as prioritized outcome cards |
+| 08 | Review experience and mock refresh | [xSyncrAI-058](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-058--build-the-case-review-workspace) | Build the case review workspace |
+| 09 | Verification and evaluation | [xSyncrAI-063](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-063--test-workflow-recovery-and-stale-result-safety) | Test workflow recovery and stale-result safety |
+| 10 | Verification and evaluation | [xSyncrAI-059](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-059--build-the-evaluation-page) | Build the evaluation page |
+| 11 | Verification and evaluation | [xSyncrAI-064](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-064--run-held-out-reconciliation-and-ai-evaluation) | Run held-out reconciliation and AI evaluation |
+| 12 | Verification and evaluation | [xSyncrAI-069](../docs/delivery/xSyncrAI-MVP1-Backlog.md#xsyncrai-069--automate-first-prototype-acceptance-verification) | Automate first-prototype acceptance verification |
+
+Order tags run from **`next-deliverable-order-01`** through **`next-deliverable-order-12`**, with a numeric `deliverable_order` in JSON for sorting. This is the recommended completion sequence and respects dependencies within the selected set; independent preparation can proceed in parallel. 058 remains In Progress; this ordering does not undo work already started. Story 069 is scheduled last as the integration checkpoint, but its current prototype acceptance must be revised before it can verify the entire new deliverable.
 
 073 supplies the shared theme; 076 supplies the refreshed checks presentation reused by 058, which retains full review actions. 074 must use real job telemetry, not the mock’s timing or designer controls. Existing 069 acceptance covers the earlier prototype and must be reviewed during planning before claiming it verifies every newly added feature.
 
@@ -125,7 +129,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-069](xSyncrAI-069.md) | Automate first-prototype acceptance verification | To Do | Unassigned |
 | [xSyncrAI-070](xSyncrAI-070.md) | Add an optional Anthropic extraction provider | Done | Hao Huynh |
 | [xSyncrAI-071](xSyncrAI-071.md) | [Integrate live agentic matching into the owner workflow](../openspec/changes/integrate-live-agentic-matching/proposal.md) | Done | Unassigned |
-| [xSyncrAI-072](xSyncrAI-072.md) | Integrate live OpenAI invoice-field extraction into the owner workflow | To Do | Unassigned |
+| [xSyncrAI-072](xSyncrAI-072.md) | [Integrate live OpenAI invoice-field extraction into the owner workflow](../openspec/changes/archive/2026-11-24-integrate-live-invoice-extraction/proposal.md) | Done | Unassigned |
 | [xSyncrAI-073](xSyncrAI-073.md) | Apply the refreshed blue-slate and indigo application theme | To Do | Unassigned |
 | [xSyncrAI-074](xSyncrAI-074.md) | Show durable batch progress with an animated stage carousel | To Do | Unassigned |
 | [xSyncrAI-075](xSyncrAI-075.md) | Refresh review queue cards, row navigation and pending badges | To Do | Unassigned |

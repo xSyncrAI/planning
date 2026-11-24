@@ -340,3 +340,49 @@ credentials remain in `.env.compose-demo/`. Limits printed by `status` are
 configured totals, not remaining usage. This launcher enables Alder's demo policy;
 use the Alder account for this run. Existing demo-account integrity checks still
 apply: setup refuses modified/foreign targets instead of overwriting them.
+
+
+## Opt-in PDF extraction (072)
+
+This integration passed offline and bounded live acceptance and is archived;
+see [072 status and evidence](../tasks/xSyncrAI-072.md).
+The existing manual OpenAI demo above demonstrates CSV matching, not PDF extraction.
+Ordinary Compose leaves PDF provider dispatch disabled. Preparation is credential
+free; unsupported, unfinished or unconfigured PDFs block Start with explicit feedback.
+
+Before activation, rebuild compatible API/sync/workflow images (including the shared
+parser build inputs), explicitly upgrade application history through app_0027 and
+workflow history through wf_0007 using the administrative commands above, and deploy
+contract release 18.0.0 readers. Startup never migrates. Provision the organization
+analysis policy explicitly as described in [ANALYSIS.md](../backend/ANALYSIS.md).
+Add `compose.extraction.yaml` only after approval of an explicit
+`SYNCRAI_EXTRACTION_CONFIGURATION` JSON, `SYNCRAI_WORKFLOW_EXTRACTION_ALLOWED_MODELS`
+JSON array and private `SYNCRAI_EXTRACTION_KEY_FILE`. The key mounts only into the
+workflow supervisor; frontend, parser and graph child receive none. A fresh capable
+PDF worker heartbeat is required before readiness can permit Start.
+
+From the root, with the backend virtual environment, locked frontend dependencies,
+Node 24, Playwright Chromium and Docker available:
+
+```sh
+PYTHONPATH=.:backend backend/.venv/bin/python scripts/verify_extraction_workspace.py --run-label offline-review
+```
+
+This creates and removes only its own isolated services/volumes. It uses the real
+browser, scanner, parser, database and workers with an SDK mock and no paid calls.
+Synthetic screenshots, replay and call/reservation audits are retained under
+`tasks/evidence/xSyncrAI-072/offline/offline-review/`. A failed run retains failure
+evidence and must not be reported as acceptance. The separately authorized live
+command additionally requires `--live-config <approved-json>` and
+`--key-file <private-key-file>`; old 046/071 authorization does not transfer.
+
+To disable new PDF processing, remove the extraction configuration/override and
+recreate API, sync and workflow services with extraction disabled. Existing PDF
+jobs remain retained and cannot be claimed by legacy workers. Re-enable only with
+compatible readers, the same durable budgets and a capable worker. Disabling is
+not cancellation of an already dispatched call. Preserve interpretations,
+reservations and private credentials; do not reset a run UUID to regain allowance.
+Populated histories must not be downgraded: repair forward. Ordinary stop/down
+retains volumes; never use volume deletion as recovery. Completed records replay
+without calls; known transient failures need an explicit owner rerun with remaining
+budget, and indeterminate calls remain held for explicit operational recovery.

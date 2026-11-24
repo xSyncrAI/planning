@@ -9,6 +9,7 @@ from langgraph.graph import END, START, StateGraph
 from src.contracts.business_transport import canonical, fingerprint, shared_check_id
 from src.contracts.business_v2 import BusinessResultV2
 from src.contracts.business_v3 import BusinessResultV3
+from src.contracts.business_v4 import BusinessResultV4, extraction_check_scope
 from src.contracts.explanation import ExplanationRequest
 from src.contracts.reconciliation import Entry, ReconciliationRequest
 from src.workflows.application_mapping import ApplicationMapping
@@ -27,27 +28,34 @@ class State(TypedDict):
     request: ReconciliationRequest
     explanation: object
     investigations: list
+    extractions: dict
     result: BusinessResultV2
 
 
-def project(mapping, explanation, investigations=None, provider_attempts=0):
+def project(
+    mapping, explanation, investigations=None, provider_attempts=0, extractions=None
+):
     env = mapping.envelope
     req = env.request
     result = explanation.reconciliation
-    lines = {row: line for line, row in mapping.lines.items()}
+    check_scope = (
+        extraction_check_scope(req.snapshot_id, extractions)
+        if extractions is not None
+        else req.snapshot_id
+    )
     checks, ids = [], {}
     rendered = []
     for check in result.checks:
         identifier = (
             shared_check_id(
-                req.snapshot_id,
+                check_scope,
                 req.configuration.rule_set_id,
                 check.check_type,
                 check.subject,
             )
             if check.scope == "po_line"
             else uuid5(
-                req.snapshot_id,
+                check_scope,
                 canonical(
                     {
                         "rule": str(req.configuration.rule_set_id),
@@ -62,8 +70,7 @@ def project(mapping, explanation, investigations=None, provider_attempts=0):
         participants = []
         normalized = []
         for p in check.participants:
-            row = p.line.removeprefix("records.") if p.line else None
-            line = lines.get(row) if row else None
+            line = mapping.line_id(p.case_id, p.line) if p.line else None
             if p.line and line is None:
                 raise ValueError("unmapped_check_participant")
             participants.append(dict(case_id=p.case_id, line_id=line, role=p.role))
@@ -97,6 +104,18 @@ def project(mapping, explanation, investigations=None, provider_attempts=0):
     provenance = []
     for node in result.provenance:
         data = node.model_dump(mode="json")
+        if node.kind == "source" and env.transport_version == "durable-business-v4":
+            source = next(
+                (
+                    d
+                    for d in env.documents
+                    if str(d.document_id) == data["citation"]["document_id"]
+                    and d.profile == "pdf"
+                ),
+                None,
+            )
+            if source is not None:
+                data["citation"]["source_record_id"] = source.source_records[0]["id"]
         if node.kind == "context":
             # The application checks this context binding independently.
             data["value"] = req.context_fingerprint
@@ -147,10 +166,25 @@ def project(mapping, explanation, investigations=None, provider_attempts=0):
         if assisted
         else {}
     )
-    return (BusinessResultV3 if assisted else BusinessResultV2).model_validate_json(
+    pdf = env.transport_version == "durable-business-v4"
+    if pdf:
+        extra = dict(
+            transport_version="durable-business-v4",
+            mapping_version="application-source-v4",
+            execution_kind="live-pdf-extraction",
+            extractions=[r.model_dump(mode="json") for r in extractions],
+            model_version=req.configuration.extraction.model,
+            prompt_version=req.configuration.extraction.prompt_version,
+            provider_attempts=provider_attempts,
+        )
+    return (
+        BusinessResultV4 if pdf else BusinessResultV3 if assisted else BusinessResultV2
+    ).model_validate_json(
         canonical(
             dict(
-                graph_version="business-pipeline-v2"
+                graph_version="business-pipeline-v3"
+                if pdf
+                else "business-pipeline-v2"
                 if assisted
                 else "business-pipeline-v1",
                 **{

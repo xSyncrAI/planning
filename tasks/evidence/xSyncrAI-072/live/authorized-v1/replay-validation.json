@@ -1,0 +1,40 @@
+{
+  "provider_calls": 0,
+  "records": [
+    {
+      "request_id": "008b0472-e65e-4ed4-9c47-1e9bdc2c9168",
+      "envelope_sha256": "b74f70e69e8065bbad7f78bd56cd53a98a7f2dd32439f1492919e9735b367507",
+      "result_sha256": "c3e941e4fd8f9fa76c3a8e457eb1a3ee2f31695805981224b4c5012263f11af3",
+      "workflow_replay_equal": true,
+      "independent_application_validation": true
+    },
+    {
+      "request_id": "10d97209-117d-4405-88c3-a0331769c5e1",
+      "envelope_sha256": "1f84fd68cb6162992efc3aa8dc98a5ce019392bd602fc9edf4e58e3724395c10",
+      "result_sha256": "5f980f429ca08a56fde6557568365f286ca247c4d4d3420c4910ae44817a37f4",
+      "workflow_replay_equal": true,
+      "independent_application_validation": true
+    },
+    {
+      "request_id": "74aa9e48-da3e-477d-954c-8daad199b3c4",
+      "envelope_sha256": "29c38b6ab0a7b4c11dd3b16f21d89cec470f050985a8151488a142b6ee3de253",
+      "result_sha256": "c0a54a07521d3b3aa4c61076cf3bc685a90665d0a2c8b3dddcde66726379b1f3",
+      "workflow_replay_equal": true,
+      "independent_application_validation": true
+    },
+    {
+      "request_id": "b4742058-12a8-4358-8ad7-9f82ffa774d4",
+      "envelope_sha256": "c293428f05938c310c0e234eac1d37307f6b3c96d7bc35824225aa10d758105c",
+      "result_sha256": "a5dfb2e75e81785a69cb53c989216a336578bf429d05da6bddcd50d882a437ab",
+      "workflow_replay_equal": true,
+      "independent_application_validation": true
+    },
+    {
+      "request_id": "b805dfc1-f740-45b9-b436-a2d727edd031",
+      "envelope_sha256": "934f082b4223674c6789665581633fd2413bf3183d0a0d819f4a6f1cde1cfcc4",
+      "result_sha256": "7fe119b4ade9e0eed513f2985e7c6f362cfff8ab4bbfe2e5e062fd942fc8f877",
+      "workflow_replay_equal": true,
+      "independent_application_validation": true
+    }
+  ]
+}

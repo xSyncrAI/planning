@@ -32,7 +32,9 @@ function Scoped(props:Props){
  useEffect(()=>{const controller=new AbortController();active.current=controller;return()=>controller.abort()},[scope])
  const original=line?line[field as keyof InvoiceLine] as string|number|null:scope.detail[field as 'po_number'|'invoice_total']
  const fields=line?lineFields:headerFields,fieldLabel=(fields as Record<string,string>)[field]
- const sourceLabel=(source:CorrectionSource)=>`${names[source.document_id]??'Source document · '+source.document_id.slice(0,8)} · CSV row ${source.record_number}`
+ const pdfSources=sources?.items.some(source=>source.location_kind==='pdf')??false
+ const sourceTextLabel=(source:CorrectionSource)=>source.location_kind==='pdf'?(source.purpose==='document_anchor'?'Document reference; no extracted field value':'Prepared text; not a validated extracted value'):'Source value'
+ const sourceLabel=(source:CorrectionSource)=>`${names[source.document_id]??'Source document · '+source.document_id.slice(0,8)} · ${source.location_kind==='pdf'?'PDF page '+source.page:'CSV row '+source.record_number}`
  function clear(){pending.current=null;setLines(null);setSources(null);setNames({});setLine(null);setRaw('');setRationale('');setCitation(null)}
  async function read(trigger:HTMLElement,action:(r:ReturnType<typeof sourceReader>)=>Promise<()=>void>){
   const c=active.current;if(lock.current||!c||c.signal.aborted)return
@@ -94,18 +96,18 @@ function Scoped(props:Props){
     <TextField label="Replacement value (raw text)" value={raw} disabled={missing} onChange={e=>setRaw(e.target.value)} helperText={fieldHelp[field]}/>
     <FormControlLabel control={<Checkbox checked={missing} onChange={e=>setMissing(e.target.checked)}/>} label="Clear value (record it as missing)"/>
     <TextField label="Reason for correction" multiline minRows={2} value={rationale} onChange={e=>setRationale(e.target.value)} helperText="Explain why you are changing the recorded value. At most 4,096 characters."/>
-    <Typography component="h4" variant="subtitle2">Original source cell</Typography>
-    <Typography variant="body2">Choose a cell from this invoice for the selected field. For a line field, only cells from that line are shown.</Typography>
-    <RadioGroup aria-label="Original source cell" value={citation?.id??''} onChange={(_,id)=>setCitation(sources?.items.find(item=>item.id===id)??null)}>
+    <Typography component="h4" variant="subtitle2">{pdfSources?'PDF source reference':'Original source cell'}</Typography>
+    <Typography variant="body2">{pdfSources?'Choose a prepared PDF reference for this target. It supports your correction history; it does not claim the replacement was printed in the PDF.':'Choose a cell from this invoice for the selected field. For a line field, only cells from that line are shown.'}</Typography>
+    <RadioGroup aria-label={pdfSources?'PDF source reference':'Original source cell'} value={citation?.id??''} onChange={(_,id)=>setCitation(sources?.items.find(item=>item.id===id)??null)}>
      {sources?.items.map(source=><FormControlLabel key={source.id} value={source.id} control={<Radio/>} sx={{m:0,alignItems:'flex-start'}} label={<Box>
       <Typography variant="body2">{sourceLabel(source)} · {fieldLabel}</Typography>
-      <Typography variant="body2" sx={{whiteSpace:'pre-wrap'}}>Source value: {source.value||'(Empty source value)'}{source.truncated?' (preview truncated)':''}</Typography>
+      <Typography variant="body2" sx={{whiteSpace:'pre-wrap'}}>{sourceTextLabel(source)}: {source.value||'(Empty source value)'}{source.truncated?' (preview truncated)':''}</Typography>
      </Box>}/>)}
     </RadioGroup>
     {sources?.items.length===0&&<Typography>No source cell was found for this field. Choose another field or inspect the original invoice.</Typography>}
     {sources?.has_more&&<Typography>Showing the first 100 matching cells in invoice order.</Typography>}
    </Stack></Box>}
-   {phase==='review'&&<><Typography>{line?`Invoice line ${line.line_number??'not numbered'} · ${line.item_code??'Unknown item'}`:'Invoice header'} · {fieldLabel}</Typography><Typography>Before: {label(original)}</Typography><Typography sx={{whiteSpace:'pre-wrap'}}>Proposed raw replacement: {missing?'No value (missing)':raw}</Typography><Typography sx={{whiteSpace:'pre-wrap'}}>Reason: {rationale}</Typography><Typography>Source: {citation&&sourceLabel(citation)}</Typography>{citation&&<Typography sx={{whiteSpace:'pre-wrap'}}>Original cell value: {citation.value||'(Empty source value)'}{citation.truncated?' (preview truncated)':''}</Typography>}</>}
+   {phase==='review'&&<><Typography>{line?`Invoice line ${line.line_number??'not numbered'} · ${line.item_code??'Unknown item'}`:'Invoice header'} · {fieldLabel}</Typography><Typography>Before: {label(original)}</Typography><Typography sx={{whiteSpace:'pre-wrap'}}>Proposed raw replacement: {missing?'No value (missing)':raw}</Typography><Typography sx={{whiteSpace:'pre-wrap'}}>Reason: {rationale}</Typography><Typography>Source: {citation&&sourceLabel(citation)}</Typography>{citation&&<Typography sx={{whiteSpace:'pre-wrap'}}>{citation.location_kind==='pdf'?sourceTextLabel(citation):'Original cell value'}: {citation.value||'(Empty source value)'}{citation.truncated?' (preview truncated)':''}</Typography>}</>}
    <Alert severity="info" role="status">A material correction makes previous analyses stale for this batch, including other invoices. It does not recalculate line amounts or invoice totals, confirm evidence links, or rerun checks. Refresh the case after saving; new analysis is a separate action.</Alert>
    <Stack direction="row" sx={{gap:1,flexWrap:'wrap'}}>{phase==='edit'?<Button variant="contained" aria-disabled={busy} onClick={e=>review(e.currentTarget)}>Review correction</Button>:<><Button variant="contained" aria-disabled={busy} onClick={e=>{if(!lock.current)void save(e.currentTarget)}}>Save correction</Button><Button aria-disabled={busy} onClick={()=>{if(!lock.current){pending.current=null;setPhase('edit')}}}>Back to edit</Button></>}<Button aria-disabled={busy} onClick={()=>{if(!lock.current){clear();setPhase('closed');setLineUrl('');setLineTrail([]);setField('po_number');setRaw(scope.detail.po_number??'');setMissing(false);setError('')}}}>Cancel correction</Button></Stack>
   </>}

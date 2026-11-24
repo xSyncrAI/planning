@@ -20,6 +20,7 @@ from src.case_models import (
     MatchingAssistancePage,
     Page,
     Participation,
+    PdfExtractionPage,
 )
 
 router = OwnerRouter(
@@ -38,8 +39,10 @@ MODELS = dict(
 )
 
 
-def response(model, value):
-    data = model.model_validate(value).model_dump(mode="json")
+def response(model, value, *, exclude_unset=False):
+    data = model.model_validate(value).model_dump(
+        mode="json", exclude_unset=exclude_unset
+    )
     encoded = JSONResponse(jsonable_encoder(data))
     if len(encoded.body) > 1024 * 1024:
         raise AccessDenied(503, "dependency_unavailable")
@@ -190,4 +193,74 @@ def matching_assistance(request, c, p):
     return response(
         MatchingAssistancePage,
         assistance(request, c, p, service.identifier(request.path_params["case_id"])),
+    )
+
+
+@router.operation("/{case_id}/extraction", **options(PdfExtractionPage))
+def pdf_extraction(request, c, p):
+    from src import pdf_inspection
+
+    return response(
+        PdfExtractionPage,
+        pdf_inspection.read(
+            request, c, p, service.identifier(request.path_params["case_id"])
+        ),
+    )
+
+
+pdf_fragment_options = options(Fragment)
+pdf_fragment_options["openapi_extra"]["parameters"] = [
+    x for x in pdf_fragment_options["openapi_extra"]["parameters"] if x["in"] == "path"
+] + [
+    dict(
+        name="field_path",
+        **{"in": "path"},
+        required=True,
+        schema=dict(
+            type="string", pattern=r"^(header\.[a-z_]+|lines\.[1-5]\.[a-z_]+)$"
+        ),
+    ),
+    dict(
+        name="version",
+        **{"in": "query"},
+        required=True,
+        schema=dict(type="string", pattern=r"^[1-9][0-9]{0,18}$"),
+    ),
+    dict(
+        name="record",
+        **{"in": "query"},
+        required=True,
+        schema=dict(
+            anyOf=[
+                dict(type="string", format="uuid"),
+                dict(type="string", const="pending"),
+            ]
+        ),
+    ),
+    dict(
+        name="region",
+        **{"in": "query"},
+        schema=dict(type="string", pattern=r"^r[1-9][0-9]{0,5}$"),
+    ),
+    dict(
+        name="offset",
+        **{"in": "query"},
+        schema=dict(type="integer", minimum=0, maximum=2147483647, default=0),
+    ),
+]
+
+
+@router.operation("/{case_id}/extraction/fields/{field_path}", **pdf_fragment_options)
+def pdf_extraction_field(request, c, p):
+    from src import pdf_inspection
+
+    return response(
+        Fragment,
+        pdf_inspection.fragment(
+            request,
+            c,
+            p,
+            service.identifier(request.path_params["case_id"]),
+            request.path_params["field_path"],
+        ),
     )

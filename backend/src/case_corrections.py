@@ -100,7 +100,9 @@ def citations(c, org, batch, identities):
     return docs
 
 
-def field_sources(c, org, case, revision, field, line, *, identities=None, limit=101):
+def csv_field_sources(
+    c, org, case, revision, field, line, *, identities=None, limit=101
+):
     """Original CSV cells for this invoice field and, when set, this stable line."""
     allowed = HEADER_FIELDS if line is None else LINE_FIELDS
     if field not in allowed:
@@ -138,6 +140,53 @@ def field_sources(c, org, case, revision, field, line, *, identities=None, limit
                   AND l.id=:line AND l.source_row_id=s.id AND v.case_revision_id=:revision
              ))
            ORDER BY s.record_number,p.id LIMIT :limit""",
+        org=org,
+        case=case,
+        revision=revision,
+        field=field,
+        line=line,
+        ids=identities,
+        limit=limit,
+    )
+
+
+def field_sources(c, org, case, revision, field, line, *, identities=None, limit=101):
+    original = csv_field_sources(
+        c, org, case, revision, field, line, identities=identities, limit=limit
+    )
+    if original or not scalar(
+        c,
+        "SELECT to_regprocedure('app.seed_pdf_case_provenance(uuid,uuid,uuid,uuid)') IS NOT NULL",
+    ):
+        return original
+    return rows(
+        c,
+        """SELECT p.id,p.document_id,NULL::integer AS record_number,
+                  left(p.text_raw,1024) AS value,length(p.text_raw)>1024 AS truncated,
+                  'pdf' AS location_kind,p.page,
+                  CASE p.method WHEN 'pdf_document_anchor' THEN 'document_anchor'
+                       ELSE 'prepared_region' END AS purpose
+           FROM app.cases x
+           JOIN app.pdf_preparations prep ON prep.organization_id=x.organization_id
+                AND prep.source_record_id=x.source_record_id
+           JOIN app.field_provenance p ON p.organization_id=x.organization_id
+                AND p.document_id=prep.document_id
+           JOIN app.case_revisions origin ON origin.organization_id=x.organization_id
+                AND origin.case_id=x.id AND origin.id=p.case_revision_id
+           LEFT JOIN app.case_line_revisions source_line
+                ON source_line.organization_id=p.organization_id
+                AND source_line.id=p.line_revision_id
+           WHERE x.organization_id=:org AND x.id=:case
+                AND p.method IN ('pdf_prepared_region','pdf_document_anchor')
+                AND p.location_kind='pdf' AND p.field_path=:field
+                AND (CAST(:ids AS uuid[]) IS NULL OR p.id=ANY(CAST(:ids AS uuid[])))
+                AND ((CAST(:line AS uuid) IS NULL AND p.line_revision_id IS NULL)
+                  OR (source_line.line_id=:line AND EXISTS(
+                    SELECT 1 FROM app.case_line_revisions current_line
+                    WHERE current_line.organization_id=x.organization_id
+                      AND current_line.case_id=x.id AND current_line.line_id=:line
+                      AND current_line.case_revision_id=:revision)))
+           ORDER BY p.id LIMIT :limit""",
         org=org,
         case=case,
         revision=revision,

@@ -1,0 +1,1003 @@
+{
+  "mode": "offline-sdk-mock",
+  "acceptance_complete": false,
+  "configuration": {
+    "mode": "openai",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "prompt_version": "invoice-extraction-v1",
+    "schema_version": "durable-extraction-v1",
+    "parser_version": "pdf-regions-v1/pdfplumber-0.11.10",
+    "limits": {
+      "pdf_documents": 3,
+      "document_requests": 2,
+      "batch_requests": 6,
+      "input_tokens": 12000,
+      "output_tokens": 8192,
+      "execution_requests": 6,
+      "execution_seconds": 180
+    },
+    "authorized_run_id": "0748ca93-11f2-448f-a159-54d9e2483efd",
+    "run_requests": 12,
+    "run_spend_usd": "0.50",
+    "batch_spend_usd": "0.25",
+    "input_usd_per_million": "1",
+    "output_usd_per_million": "2"
+  },
+  "calls": [
+    {
+      "extraction_id": "40771cd6-5eab-40d3-af4a-e655c4c04a11",
+      "ordinal": 1,
+      "reserved_usd": "0.028384000",
+      "record": {
+        "ordinal": 1,
+        "outcome": "completed",
+        "input_tokens": 200,
+        "reserved_usd": "0.028384000",
+        "output_tokens": 100,
+        "returned_model": "gpt-4.1-mini-2025-04-14",
+        "latency_seconds": 0.7511961249999786,
+        "requested_model": "gpt-4.1-mini-2025-04-14",
+        "timeout_seconds": 30.0
+      }
+    },
+    {
+      "extraction_id": "73df2a10-8fe7-4387-8dd7-ac924d7112cb",
+      "ordinal": 1,
+      "reserved_usd": "0.028384000",
+      "record": {
+        "ordinal": 1,
+        "outcome": "completed",
+        "input_tokens": 200,
+        "reserved_usd": "0.028384000",
+        "output_tokens": 100,
+        "returned_model": "gpt-4.1-mini-2025-04-14",
+        "latency_seconds": 0.6689383760000283,
+        "requested_model": "gpt-4.1-mini-2025-04-14",
+        "timeout_seconds": 30.0
+      }
+    },
+    {
+      "extraction_id": "81c3ac04-bda4-4b60-9f50-5aebd790879e",
+      "ordinal": 1,
+      "reserved_usd": "0.028384000",
+      "record": {
+        "ordinal": 1,
+        "outcome": "server",
+        "input_tokens": null,
+        "reserved_usd": "0.028384000",
+        "output_tokens": null,
+        "returned_model": null,
+        "latency_seconds": 0.013132292000022971,
+        "requested_model": "gpt-4.1-mini-2025-04-14",
+        "timeout_seconds": 30.0
+      }
+    },
+    {
+      "extraction_id": "81c3ac04-bda4-4b60-9f50-5aebd790879e",
+      "ordinal": 2,
+      "reserved_usd": "0.028384000",
+      "record": {
+        "ordinal": 2,
+        "outcome": "server",
+        "input_tokens": null,
+        "reserved_usd": "0.028384000",
+        "output_tokens": null,
+        "returned_model": null,
+        "latency_seconds": 0.002332167000076879,
+        "requested_model": "gpt-4.1-mini-2025-04-14",
+        "timeout_seconds": 30.0
+      }
+    },
+    {
+      "extraction_id": "98aec8d3-f1e3-4b16-923c-e287bf3a7a5a",
+      "ordinal": 1,
+      "reserved_usd": "0.028384000",
+      "record": {
+        "ordinal": 1,
+        "outcome": "completed",
+        "input_tokens": 200,
+        "reserved_usd": "0.028384000",
+        "output_tokens": 100,
+        "returned_model": "gpt-4.1-mini-2025-04-14",
+        "latency_seconds": 0.015983375000018896,
+        "requested_model": "gpt-4.1-mini-2025-04-14",
+        "timeout_seconds": 30.0
+      }
+    }
+  ],
+  "interpretations": [
+    {
+      "id": "40771cd6-5eab-40d3-af4a-e655c4c04a11",
+      "calls": [
+        {
+          "ordinal": 1,
+          "outcome": "completed",
+          "input_tokens": 200,
+          "reserved_usd": "0.028384000",
+          "output_tokens": 100,
+          "returned_model": "gpt-4.1-mini-2025-04-14",
+          "latency_seconds": 0.7511961249999786,
+          "requested_model": "gpt-4.1-mini-2025-04-14",
+          "timeout_seconds": 30.0
+        }
+      ],
+      "state": "completed",
+      "fields": [
+        {
+          "raw": "INV-1",
+          "spans": [
+            {
+              "end": 5,
+              "start": 0,
+              "region": "r1"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.invoice_number"
+        },
+        {
+          "raw": "SUP-1",
+          "spans": [
+            {
+              "end": 5,
+              "start": 0,
+              "region": "r4"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.supplier_id"
+        },
+        {
+          "raw": "Synthetic Supply",
+          "spans": [
+            {
+              "end": 9,
+              "start": 0,
+              "region": "r6"
+            },
+            {
+              "end": 6,
+              "start": 0,
+              "region": "r7"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.supplier_name"
+        },
+        {
+          "raw": "12 Test Way",
+          "spans": [
+            {
+              "end": 2,
+              "start": 0,
+              "region": "r8"
+            },
+            {
+              "end": 4,
+              "start": 0,
+              "region": "r9"
+            },
+            {
+              "end": 3,
+              "start": 0,
+              "region": "r10"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.remit_to_address"
+        },
+        {
+          "raw": "PO-1",
+          "spans": [
+            {
+              "end": 4,
+              "start": 0,
+              "region": "r3"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.po_number"
+        },
+        {
+          "raw": "2026-10-01",
+          "spans": [
+            {
+              "end": 10,
+              "start": 0,
+              "region": "r2"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.invoice_date"
+        },
+        {
+          "raw": "USD",
+          "spans": [
+            {
+              "end": 3,
+              "start": 0,
+              "region": "r5"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.currency"
+        },
+        {
+          "raw": "0.00",
+          "spans": [
+            {
+              "end": 4,
+              "start": 0,
+              "region": "r11"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.tax"
+        },
+        {
+          "raw": "0.00",
+          "spans": [
+            {
+              "end": 4,
+              "start": 0,
+              "region": "r12"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.shipping"
+        },
+        {
+          "raw": "0.00",
+          "spans": [
+            {
+              "end": 4,
+              "start": 0,
+              "region": "r13"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.discount"
+        },
+        {
+          "raw": "20.00",
+          "spans": [
+            {
+              "end": 5,
+              "start": 0,
+              "region": "r14"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.invoice_total"
+        },
+        {
+          "raw": "1",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r15"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.1.line_number"
+        },
+        {
+          "raw": "1",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r16"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.1.po_line_number"
+        },
+        {
+          "raw": "IT1",
+          "spans": [
+            {
+              "end": 3,
+              "start": 0,
+              "region": "r17"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.1.item_code"
+        },
+        {
+          "raw": "2",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r18"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.1.quantity"
+        },
+        {
+          "raw": "EA",
+          "spans": [
+            {
+              "end": 2,
+              "start": 0,
+              "region": "r19"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.1.unit"
+        },
+        {
+          "raw": "10.0000",
+          "spans": [
+            {
+              "end": 7,
+              "start": 0,
+              "region": "r20"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.1.unit_price"
+        },
+        {
+          "raw": "20.00",
+          "spans": [
+            {
+              "end": 5,
+              "start": 0,
+              "region": "r21"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.1.line_amount"
+        }
+      ],
+      "generation": "30e5e526-54dc-43f9-b7cb-b1ee365a4ecb",
+      "document_id": "dd0fb75a-d418-4bd6-99df-636d558cc68f",
+      "content_hash": "69fd428c534f7b36187a8b6cc231485c7cfe8131f1ec46022d5881afd8c0390e",
+      "failure_code": null,
+      "occurrence_id": "2fbbb21b-3967-4cd4-aa50-0e43996aacfc",
+      "schema_version": "durable-extraction-v1",
+      "organization_id": "188bf357-c575-4ea4-a213-93378764ce68",
+      "preparation_fingerprint": "ac64013334566dff0c851c4936435736654cf34b30d6ff5097b096804734b083",
+      "configuration_fingerprint": "ed07fc701fff9a32832fe186605ba7d176757ad846c8fa36ad837fdaf7774234"
+    },
+    {
+      "id": "73df2a10-8fe7-4387-8dd7-ac924d7112cb",
+      "calls": [
+        {
+          "ordinal": 1,
+          "outcome": "completed",
+          "input_tokens": 200,
+          "reserved_usd": "0.028384000",
+          "output_tokens": 100,
+          "returned_model": "gpt-4.1-mini-2025-04-14",
+          "latency_seconds": 0.6689383760000283,
+          "requested_model": "gpt-4.1-mini-2025-04-14",
+          "timeout_seconds": 30.0
+        }
+      ],
+      "state": "completed",
+      "fields": [
+        {
+          "raw": "INV-1",
+          "spans": [
+            {
+              "end": 5,
+              "start": 0,
+              "region": "r1"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.invoice_number"
+        },
+        {
+          "raw": "SUP-1",
+          "spans": [
+            {
+              "end": 5,
+              "start": 0,
+              "region": "r4"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.supplier_id"
+        },
+        {
+          "raw": "Synthetic Supply",
+          "spans": [
+            {
+              "end": 9,
+              "start": 0,
+              "region": "r6"
+            },
+            {
+              "end": 6,
+              "start": 0,
+              "region": "r7"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.supplier_name"
+        },
+        {
+          "raw": "12 Test Way",
+          "spans": [
+            {
+              "end": 2,
+              "start": 0,
+              "region": "r8"
+            },
+            {
+              "end": 4,
+              "start": 0,
+              "region": "r9"
+            },
+            {
+              "end": 3,
+              "start": 0,
+              "region": "r10"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.remit_to_address"
+        },
+        {
+          "raw": "PO-1",
+          "spans": [
+            {
+              "end": 4,
+              "start": 0,
+              "region": "r3"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.po_number"
+        },
+        {
+          "raw": "2026-10-01",
+          "spans": [
+            {
+              "end": 10,
+              "start": 0,
+              "region": "r2"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.invoice_date"
+        },
+        {
+          "raw": "USD",
+          "spans": [
+            {
+              "end": 3,
+              "start": 0,
+              "region": "r5"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.currency"
+        },
+        {
+          "raw": null,
+          "spans": [],
+          "uncertain": false,
+          "field_path": "header.tax"
+        },
+        {
+          "raw": "0.00",
+          "spans": [
+            {
+              "end": 4,
+              "start": 0,
+              "region": "r11"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.shipping"
+        },
+        {
+          "raw": "0.00",
+          "spans": [
+            {
+              "end": 4,
+              "start": 0,
+              "region": "r12"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.discount"
+        },
+        {
+          "raw": "100.00",
+          "spans": [
+            {
+              "end": 6,
+              "start": 0,
+              "region": "r13"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "header.invoice_total"
+        },
+        {
+          "raw": "1",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r14"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.1.line_number"
+        },
+        {
+          "raw": "1",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r19"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.1.po_line_number"
+        },
+        {
+          "raw": "IT1",
+          "spans": [
+            {
+              "end": 3,
+              "start": 0,
+              "region": "r15"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.1.item_code"
+        },
+        {
+          "raw": "2",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r16"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.1.quantity"
+        },
+        {
+          "raw": "EA",
+          "spans": [
+            {
+              "end": 2,
+              "start": 0,
+              "region": "r17"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.1.unit"
+        },
+        {
+          "raw": "10.0000",
+          "spans": [
+            {
+              "end": 7,
+              "start": 0,
+              "region": "r18"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.1.unit_price"
+        },
+        {
+          "raw": "20.00",
+          "spans": [
+            {
+              "end": 5,
+              "start": 0,
+              "region": "r20"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.1.line_amount"
+        },
+        {
+          "raw": "2",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r21"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.2.line_number"
+        },
+        {
+          "raw": "2",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r26"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.2.po_line_number"
+        },
+        {
+          "raw": "IT2",
+          "spans": [
+            {
+              "end": 3,
+              "start": 0,
+              "region": "r22"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.2.item_code"
+        },
+        {
+          "raw": "2",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r23"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.2.quantity"
+        },
+        {
+          "raw": "EA",
+          "spans": [
+            {
+              "end": 2,
+              "start": 0,
+              "region": "r24"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.2.unit"
+        },
+        {
+          "raw": "10.0000",
+          "spans": [
+            {
+              "end": 7,
+              "start": 0,
+              "region": "r25"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.2.unit_price"
+        },
+        {
+          "raw": "20.00",
+          "spans": [
+            {
+              "end": 5,
+              "start": 0,
+              "region": "r27"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.2.line_amount"
+        },
+        {
+          "raw": "3",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r28"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.3.line_number"
+        },
+        {
+          "raw": "3",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r33"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.3.po_line_number"
+        },
+        {
+          "raw": "IT3",
+          "spans": [
+            {
+              "end": 3,
+              "start": 0,
+              "region": "r29"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.3.item_code"
+        },
+        {
+          "raw": "2",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r30"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.3.quantity"
+        },
+        {
+          "raw": "EA",
+          "spans": [
+            {
+              "end": 2,
+              "start": 0,
+              "region": "r31"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.3.unit"
+        },
+        {
+          "raw": "10.0000",
+          "spans": [
+            {
+              "end": 7,
+              "start": 0,
+              "region": "r32"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.3.unit_price"
+        },
+        {
+          "raw": "20.00",
+          "spans": [
+            {
+              "end": 5,
+              "start": 0,
+              "region": "r34"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.3.line_amount"
+        },
+        {
+          "raw": "4",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r35"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.4.line_number"
+        },
+        {
+          "raw": "4",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r40"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.4.po_line_number"
+        },
+        {
+          "raw": "IT4",
+          "spans": [
+            {
+              "end": 3,
+              "start": 0,
+              "region": "r36"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.4.item_code"
+        },
+        {
+          "raw": "2",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r37"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.4.quantity"
+        },
+        {
+          "raw": "EA",
+          "spans": [
+            {
+              "end": 2,
+              "start": 0,
+              "region": "r38"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.4.unit"
+        },
+        {
+          "raw": "10.0000",
+          "spans": [
+            {
+              "end": 7,
+              "start": 0,
+              "region": "r39"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.4.unit_price"
+        },
+        {
+          "raw": "20.00",
+          "spans": [
+            {
+              "end": 5,
+              "start": 0,
+              "region": "r41"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.4.line_amount"
+        },
+        {
+          "raw": "5",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r42"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.5.line_number"
+        },
+        {
+          "raw": "5",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r47"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.5.po_line_number"
+        },
+        {
+          "raw": "IT5",
+          "spans": [
+            {
+              "end": 3,
+              "start": 0,
+              "region": "r43"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.5.item_code"
+        },
+        {
+          "raw": "2",
+          "spans": [
+            {
+              "end": 1,
+              "start": 0,
+              "region": "r44"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.5.quantity"
+        },
+        {
+          "raw": "EA",
+          "spans": [
+            {
+              "end": 2,
+              "start": 0,
+              "region": "r45"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.5.unit"
+        },
+        {
+          "raw": "10.0000",
+          "spans": [
+            {
+              "end": 7,
+              "start": 0,
+              "region": "r46"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.5.unit_price"
+        },
+        {
+          "raw": "20.00",
+          "spans": [
+            {
+              "end": 5,
+              "start": 0,
+              "region": "r48"
+            }
+          ],
+          "uncertain": false,
+          "field_path": "lines.5.line_amount"
+        }
+      ],
+      "generation": "4e407af3-9195-4fab-ad51-6f57f62e1013",
+      "document_id": "5e66d362-a967-4c49-9170-10c00ec212a8",
+      "content_hash": "38a7246465b4d38be5d4265f074d95679fdc170ce40a83384c43a5dae2a902e1",
+      "failure_code": null,
+      "occurrence_id": "fab9fee9-ff41-4bf1-ba88-d5480723c7fb",
+      "schema_version": "durable-extraction-v1",
+      "organization_id": "188bf357-c575-4ea4-a213-93378764ce68",
+      "preparation_fingerprint": "57a140b213184001a7578ea01f3c35266ecd81a194339c29f187d00cebf30bce",
+      "configuration_fingerprint": "ed07fc701fff9a32832fe186605ba7d176757ad846c8fa36ad837fdaf7774234"
+    },
+    {
+      "id": "81c3ac04-bda4-4b60-9f50-5aebd790879e",
+      "calls": [
+        {
+          "ordinal": 1,
+          "outcome": "server",
+          "input_tokens": null,
+          "reserved_usd": "0.028384000",
+          "output_tokens": null,
+          "returned_model": null,
+          "latency_seconds": 0.013132292000022971,
+          "requested_model": "gpt-4.1-mini-2025-04-14",
+          "timeout_seconds": 30.0
+        },
+        {
+          "ordinal": 2,
+          "outcome": "server",
+          "input_tokens": null,
+          "reserved_usd": "0.028384000",
+          "output_tokens": null,
+          "returned_model": null,
+          "latency_seconds": 0.002332167000076879,
+          "requested_model": "gpt-4.1-mini-2025-04-14",
+          "timeout_seconds": 30.0
+        }
+      ],
+      "state": "transient_failed",
+      "fields": [],
+      "generation": "be1f09d0-cdef-49bc-a0a7-f7d3dd1758f2",
+      "document_id": "fb5cec31-f7c1-4856-94c5-3d7ce9d7fb90",
+      "content_hash": "69fd428c534f7b36187a8b6cc231485c7cfe8131f1ec46022d5881afd8c0390e",
+      "failure_code": "extraction_transient_failed",
+      "occurrence_id": "9ab6b60b-c495-4dea-ae2d-8cd69d81ebaf",
+      "schema_version": "durable-extraction-v1",
+      "organization_id": "188bf357-c575-4ea4-a213-93378764ce68",
+      "preparation_fingerprint": "ac64013334566dff0c851c4936435736654cf34b30d6ff5097b096804734b083",
+      "configuration_fingerprint": "ed07fc701fff9a32832fe186605ba7d176757ad846c8fa36ad837fdaf7774234"
+    }
+  ],
+  "reservations": [
+    [
+      5,
+      "0.141920000",
+      "0.50"
+    ]
+  ]
+}

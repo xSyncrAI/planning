@@ -92,6 +92,7 @@ class DocumentState(BaseModel):
     ordinal: int
     validation: ValidationState | None = None
     normalization: "NormalizationState | None" = None
+    preparation: "PdfPreparationState | None" = None
     filename: str
     media_type: str | None
     content_hash: str | None
@@ -119,6 +120,13 @@ class NormalizationState(BaseModel):
     ) = None
     record_count: int | None = None
     finding_count: int | None = None
+
+
+class PdfPreparationState(BaseModel):
+    state: Literal["pending", "running", "retry_wait", "succeeded", "failed"]
+    reason: str | None = Field(default=None, max_length=80)
+    parser_version: str | None = Field(default=None, max_length=128)
+    line_count: int | None = Field(default=None, ge=1, le=5)
 
 
 class TransferState(BaseModel):

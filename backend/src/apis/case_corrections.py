@@ -12,7 +12,7 @@ from urllib.parse import urlencode
 from uuid import UUID
 
 from fastapi.encoders import jsonable_encoder
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from src import case_corrections as service
 from src.apis.accounts import single
@@ -155,9 +155,31 @@ class ValueFragment(BaseModel):
 class CorrectionSource(BaseModel):
     id: UUID
     document_id: UUID
-    record_number: int = Field(ge=2)
+    record_number: int | None = Field(ge=2)
     value: str = Field(max_length=1024)
     truncated: bool
+    location_kind: Literal["csv", "pdf"] = "csv"
+    page: Literal[1] | None = None
+    purpose: Literal["field_value", "prepared_region", "document_anchor"] = (
+        "field_value"
+    )
+
+    @model_validator(mode="after")
+    def source_shape(self):
+        if self.location_kind == "csv":
+            if (
+                self.record_number is None
+                or self.page is not None
+                or self.purpose != "field_value"
+            ):
+                raise ValueError("invalid_csv_correction_source")
+        elif (
+            self.record_number is not None
+            or self.page != 1
+            or self.purpose == "field_value"
+        ):
+            raise ValueError("invalid_pdf_correction_source")
+        return self
 
 
 class CorrectionSources(BaseModel):
@@ -426,6 +448,7 @@ def correction_sources(request, c, p):
             items=items[:100],
             has_more=len(items) > 100,
         ),
+        exclude_unset=True,
     )
 
 

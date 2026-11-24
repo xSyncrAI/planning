@@ -15,12 +15,12 @@ const rowStyle = { p: 2.5, gap: 2, alignItems: { xs: 'flex-start', sm: 'center' 
 const safe = (d: Document) => ['validated','finalized'].includes(d.state) && d.validation?.state === 'succeeded'
 const reason: Record<string,string> = {
   scanner_unavailable:'Scanner unavailable. Validation will retry when scanning recovers.', dependency_unavailable:'A validation dependency is unavailable.',
-  extraction_deferred:'PDF extraction is deferred.', unsupported_layout:'This layout is not supported by normalization.', invalid_mapping:'The structured fields could not be mapped.',
+  extraction_deferred:'PDF fields are extracted during analysis; inspect the case for results.', unsupported_layout:'This layout is not supported by normalization.', invalid_mapping:'The structured fields could not be mapped.',
   malware_detected:'Security scan rejected this file.', type_mismatch:'Detected content does not match its declared format.', unsupported_content:'This content is not supported.',
-  storage_integrity:'Stored evidence could not pass integrity checks.', normalization_resource_limit:'Normalization reached its resource limit.',
+  pdf_preparation_unavailable:'PDF preparation is temporarily unavailable. It will retry.',pdf_preparation_resource_limit:'PDF preparation reached its resource limit.',pdf_preparation_failed:'PDF preparation could not finish.',storage_integrity:'Stored evidence could not pass integrity checks.', normalization_resource_limit:'Normalization reached its resource limit.',
 }
 function finding(value?: string | null) { return value ? reason[value] ?? value.replaceAll('_',' ') : '' }
-function pending(data: Inspection) { return data.intakes.some(o => o.attempts.some(a => a.kind === 'initial' && a.state === 'receiving') || o.documents.some(d => [d.validation?.state,d.normalization?.state].some(v => v && ['pending','running','retry_wait'].includes(v)))) }
+function pending(data: Inspection) { return data.intakes.some(o => o.attempts.some(a => a.kind === 'initial' && a.state === 'receiving') || o.documents.some(d => [d.validation?.state,d.normalization?.state,d.preparation?.state].some(v => v && ['pending','running','retry_wait'].includes(v)) || d.validation?.detected_profile==='pdf'&&d.preparation===null)) }
 function disposition(data: Inspection, excluded: string[]) {
   const docs = data.intakes.flatMap(o => o.documents)
   const good = docs.filter(safe).map(d => d.id).sort()
@@ -30,7 +30,7 @@ function disposition(data: Inspection, excluded: string[]) {
 }
 function Status({doc}:{doc:Document}) {
   return <Stack spacing={.5} sx={{ mt: 1 }}><Typography variant="body2">Security: {doc.validation?.state ?? doc.state}{doc.validation?.reason ? ` · ${finding(doc.validation.reason)}` : ''}</Typography>
-    <Typography variant="body2" color="text.secondary">Normalization: {doc.normalization?.state ?? 'not started'}{doc.normalization?.reason ? ` · ${finding(doc.normalization.reason)}` : ''}</Typography>
+    {doc.validation?.detected_profile==='pdf'?<><Typography variant="body2" color="text.secondary">PDF preparation: {doc.preparation?.state==='succeeded'?'ready for analysis':doc.preparation?.state??'not started'}{doc.preparation?.reason?` · ${finding(doc.preparation.reason)}`:''}</Typography><Typography variant="body2" color="text.secondary">PDF fields are extracted during analysis; inspect the case for results.</Typography></>:<Typography variant="body2" color="text.secondary">Normalization: {doc.normalization?.state ?? 'not started'}{doc.normalization?.reason ? ` · ${finding(doc.normalization.reason)}` : ''}</Typography>}
     {doc.failure_code && <Typography variant="body2" color="error">{finding(doc.failure_code)}</Typography>}
     {doc.disposition && <Typography variant="caption">Intake membership: {doc.disposition}</Typography>}</Stack>
 }

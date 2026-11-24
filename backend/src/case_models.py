@@ -200,6 +200,7 @@ class Analysis(Public):
 
 
 class Detail(CaseRow):
+    extraction_url: Token | None = None
     revision_id: UUID
     invoice_date: date | None
     remit_to_address: Text | None
@@ -269,3 +270,63 @@ class MatchingAssistancePage(Public):
     items: list[MatchingAdvice] = Field(max_length=25)
     next_cursor: Token | None
     next_url: Token | None
+
+
+class PdfFieldCitation(Public):
+    region: str = Field(pattern=r"^r[1-9][0-9]{0,5}$")
+    page: Literal[1]
+    bbox: tuple[float, float, float, float]
+    start: int = Field(ge=0)
+    end: int = Field(ge=1)
+    text_preview: str = Field(max_length=1000)
+    text_complete: bool
+    text_url: Token
+    content_url: Token
+
+
+class PdfField(Public):
+    field_path: str = Field(max_length=80)
+    line_id: UUID | None
+    original_value: Text | int | None
+    value: Text | int | None
+    classification: Text
+    original_classification: Text
+    method: Literal["pending", "unavailable", "openai", "correction"]
+    correction_id: UUID | None
+    original_raw_preview: str | None = Field(max_length=1000)
+    original_raw_complete: bool
+    original_raw_url: Token
+    citations: list[PdfFieldCitation] = Field(max_length=16)
+    citations_complete: bool
+    citation_count: int = Field(ge=0, le=2048)
+
+
+class PdfExtractionMetadata(Public):
+    state: Literal[
+        "pending",
+        "unavailable",
+        "completed",
+        "transient_failed",
+        "permanent_failed",
+        "indeterminate",
+    ]
+    current: bool
+    document_id: UUID
+    preparation_id: UUID
+    extraction_id: UUID | None
+    requested_model: Text
+    returned_model: Text | None
+    prompt_version: Text
+    parser_version: Text
+    schema_version: Text
+    recorded_call_count: int = Field(ge=0, le=2)
+    input_tokens: int | None = Field(ge=0, le=24000)
+    output_tokens: int | None = Field(ge=0, le=16384)
+    failure_code: Text | None
+    content_url: Token
+
+
+class PdfExtractionPage(Page[PdfField]):
+    organization_id: UUID
+    case_id: UUID
+    metadata: PdfExtractionMetadata

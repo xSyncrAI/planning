@@ -1,0 +1,78 @@
+{
+  "mode": "live",
+  "checks": [
+    {
+      "case_id": "a8e1d2cb-8281-4d8f-944b-e8947a815532",
+      "input_revision": "1",
+      "status": "auto_cleared",
+      "metadata": {
+        "state": "completed",
+        "current": true,
+        "document_id": "3ce90129-fe6e-4d00-a60b-127552cae530",
+        "preparation_id": "fe598928-26f2-401e-aa0d-204577301746",
+        "extraction_id": "162b71e7-5f33-4892-a753-9ee9b3c5a94a",
+        "requested_model": "gpt-6-luna",
+        "returned_model": "gpt-6-luna",
+        "prompt_version": "invoice-extraction-v1",
+        "parser_version": "pdf-regions-v1/pdfplumber-0.11.10",
+        "schema_version": "durable-extraction-v1",
+        "recorded_call_count": 1,
+        "input_tokens": 794,
+        "output_tokens": 706,
+        "failure_code": null,
+        "content_url": "/api/v1/organizations/197a8edc-6afa-4c3c-bccb-97b3482f6d3d/documents/3ce90129-fe6e-4d00-a60b-127552cae530/content"
+      }
+    },
+    {
+      "control": "restart-cached-rerun",
+      "extraction_id": "162b71e7-5f33-4892-a753-9ee9b3c5a94a",
+      "analysis_id": "7b6617d7-a812-1ce6-6da5-757dc2f5452d"
+    },
+    {
+      "case_id": "421e53d9-2907-4dc7-9825-0e355b36f313",
+      "input_revision": "1",
+      "status": "awaiting_review",
+      "metadata": {
+        "state": "completed",
+        "current": true,
+        "document_id": "099e6e96-8cf7-4773-835e-cdd59fb1e3cb",
+        "preparation_id": "13d4b637-5b89-4895-ba03-919604694ecb",
+        "extraction_id": "4a73eada-4f27-4b0c-b52c-16a9f422e2d0",
+        "requested_model": "gpt-6-luna",
+        "returned_model": "gpt-6-luna",
+        "prompt_version": "invoice-extraction-v1",
+        "parser_version": "pdf-regions-v1/pdfplumber-0.11.10",
+        "schema_version": "durable-extraction-v1",
+        "recorded_call_count": 1,
+        "input_tokens": 1465,
+        "output_tokens": 1718,
+        "failure_code": null,
+        "content_url": "/api/v1/organizations/197a8edc-6afa-4c3c-bccb-97b3482f6d3d/documents/099e6e96-8cf7-4773-835e-cdd59fb1e3cb/content"
+      }
+    },
+    {
+      "case_id": "15047ee4-11e8-4e38-bed4-8c83dd2668cd",
+      "input_revision": "1",
+      "status": "awaiting_review",
+      "metadata": {
+        "state": "transient_failed",
+        "current": true,
+        "document_id": "86cf9dfd-0617-4630-8cf0-8d142f01a1f1",
+        "preparation_id": "d7a1462d-8e90-4448-a4f6-6fb543c86b33",
+        "extraction_id": "628b0c0d-1b39-4acc-9857-7f6940554036",
+        "requested_model": "gpt-6-luna",
+        "returned_model": null,
+        "prompt_version": "invoice-extraction-v1",
+        "parser_version": "pdf-regions-v1/pdfplumber-0.11.10",
+        "schema_version": "durable-extraction-v1",
+        "recorded_call_count": 2,
+        "input_tokens": null,
+        "output_tokens": null,
+        "failure_code": "extraction_transient_failed",
+        "content_url": "/api/v1/organizations/197a8edc-6afa-4c3c-bccb-97b3482f6d3d/documents/86cf9dfd-0617-4630-8cf0-8d142f01a1f1/content"
+      }
+    }
+  ],
+  "outage": "controlled provider DNS/connectivity failure; not a provider service incident",
+  "payment_authority": false
+}

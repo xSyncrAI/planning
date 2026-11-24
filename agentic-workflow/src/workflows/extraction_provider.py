@@ -35,6 +35,32 @@ MODEL_PROFILES = {
     "gpt-4.1-mini": {},
     "gpt-4.1-mini-2025-04-14": {},
 }
+# Only explicitly supported identities reach records; aliases may resolve to a
+# reviewed snapshot, never arbitrary provider-supplied model text.
+RETURNED_MODELS = {
+    "gpt-6-luna": {"gpt-6-luna"},
+    "gpt-4.1-mini": {"gpt-4.1-mini", "gpt-4.1-mini-2025-04-14"},
+    "gpt-4.1-mini-2025-04-14": {"gpt-4.1-mini-2025-04-14"},
+}
+
+
+class AttemptRecords(list):
+    """Retain unknown accounting when even a degraded record cannot be stored."""
+
+    def __init__(self):
+        super().__init__()
+        self.unrecorded = 0
+
+    def clear(self):
+        super().clear()
+        self.unrecorded = 0
+
+
+def usage_tokens(usage):
+    values = tuple(
+        getattr(usage, name, None) for name in ("input_tokens", "output_tokens")
+    )
+    return values if all(type(v) is int and v >= 0 for v in values) else None
 
 
 class Span(Closed):
@@ -105,7 +131,7 @@ class OpenAIExtractor:
             base_url="https://api.openai.com/v1",
             timeout=30,
         )
-        self.records = []
+        self.records = AttemptRecords()
 
     def payload(self, parsed):
         return json.dumps(
@@ -140,8 +166,9 @@ class OpenAIExtractor:
         input_bound = self.preflight(parsed)
         start = time.monotonic()
         returned = None
-        usage = None
+        tokens = None
         status = "failed"
+        recorded = False
         try:
             response = await self.client.responses.create(
                 model=self.settings.model,
@@ -162,25 +189,40 @@ class OpenAIExtractor:
                 service_tier="default",
                 **MODEL_PROFILES[self.settings.model],
             )
-            returned = response.model
-            usage = response.usage
-            status = response.status
-            if usage is not None and (
-                usage.input_tokens > input_bound
-                or usage.output_tokens > self.settings.output_tokens
+            tokens = usage_tokens(getattr(response, "usage", None))
+            if tokens is None:
+                status = "invalid_usage"
+                raise ValueError("invalid_provider_usage")
+            model = getattr(response, "model", None)
+            if (
+                not isinstance(model, str)
+                or model not in RETURNED_MODELS[self.settings.model]
             ):
+                status = "unexpected_returned_model"
+                raise ValueError("unexpected_returned_model")
+            returned = model
+            if tokens[0] > input_bound or tokens[1] > self.settings.output_tokens:
+                status = "accounting_limit"
                 raise ValueError("provider_accounting_limit")
-            if response.status != "completed":
+            response_status = getattr(response, "status", None)
+            if response_status != "completed":
+                status = (
+                    "incomplete_output"
+                    if response_status == "incomplete"
+                    else "unsupported_status"
+                )
                 raise ValueError("incomplete_provider_output")
+            status = "invalid_output"
             if any(
                 getattr(c, "type", None) == "refusal"
                 for o in response.output
                 for c in getattr(o, "content", ())
             ):
+                status = "refusal"
                 raise ValueError("provider_refusal")
             wire = WireResponse.model_validate_json(response.output_text)
             regions = {r["region"]: r for r in parsed["regions"]}
-            return Proposal(
+            proposal = Proposal(
                 fields=tuple(
                     ProposalField(
                         field_path=f.field_path,
@@ -194,6 +236,14 @@ class OpenAIExtractor:
                     for f in wire.fields
                 )
             )
+            status = "completed"
+            recorded = True
+            if (
+                not self._append(returned, tokens, status, start)
+                or self.records.unrecorded
+            ):
+                raise ValueError("provider_record_unavailable")
+            return proposal
         except APITimeoutError as e:
             status = "timeout"
             raise TransientError("timeout") from e
@@ -216,17 +266,34 @@ class OpenAIExtractor:
             status = "permanent_provider_error"
             raise ValueError("permanent_provider_error") from e
         finally:
-            self.records.append(
-                ProviderRecord(
-                    requested_model=self.settings.model,
-                    returned_model=returned,
-                    prompt_version=PROMPT_VERSION,
-                    input_tokens=getattr(usage, "input_tokens", None),
-                    output_tokens=getattr(usage, "output_tokens", None),
-                    status=status,
-                    latency_seconds=float(time.monotonic() - start),
-                )
-            )
+            if not recorded:
+                self._append(returned, tokens, status, start)
+
+    def _append(self, returned, tokens, status, start):
+        # Never let accounting failure replace the original provider failure or
+        # its retry classification. A successful extraction still requires a
+        # replayable record for every dispatched attempt.
+        values = dict(
+            requested_model=self.settings.model,
+            returned_model=returned,
+            prompt_version=PROMPT_VERSION,
+            status=status,
+        )
+        for usage in (
+            dict(
+                input_tokens=tokens[0] if tokens else None,
+                output_tokens=tokens[1] if tokens else None,
+                latency_seconds=max(0.0, float(time.monotonic() - start)),
+            ),
+            dict(input_tokens=None, output_tokens=None, latency_seconds=0.0),
+        ):
+            try:
+                self.records.append(ProviderRecord(**values, **usage))
+                return True
+            except Exception:
+                continue
+        self.records.unrecorded += 1
+        return False
 
     async def close(self):
         await self.client.close()

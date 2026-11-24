@@ -23,6 +23,11 @@ from src.contracts.business_v3 import (
     BusinessStatusV3,
     BusinessSubmissionV3,
 )
+from src.contracts.business_v4 import (
+    BusinessCapabilityV4,
+    BusinessStatusV4,
+    BusinessSubmissionV4,
+)
 from src.contracts.durable import DurableFailure
 from src.durable_store import Conflict
 
@@ -31,7 +36,10 @@ router = APIRouter(tags=["durable business workflow"])
 
 @router.get(
     "/internal/v1/business-capability",
-    response_model=Capability | BusinessCapabilityV2 | BusinessCapabilityV3,
+    response_model=Capability
+    | BusinessCapabilityV2
+    | BusinessCapabilityV3
+    | BusinessCapabilityV4,
     responses={401: {"model": DurableFailure}, 503: {"model": DurableFailure}},
 )
 async def capability(request: Request):
@@ -39,6 +47,12 @@ async def capability(request: Request):
     if denied is not None:
         return denied
     available = await business_ready(request)
+    if (
+        available
+        and request.app.state.settings.extraction_enabled
+        and await run_in_threadpool(request.app.state.durable_store.extraction_ready)
+    ):
+        return BusinessCapabilityV4(available=True, reason=None)
     if available and await run_in_threadpool(
         request.app.state.durable_store.matching_ready
     ):
@@ -60,7 +74,7 @@ async def business_ready(request):
 
 @router.post(
     "/internal/v1/business-runs",
-    response_model=Status | BusinessStatusV2 | BusinessStatusV3,
+    response_model=Status | BusinessStatusV2 | BusinessStatusV3 | BusinessStatusV4,
     status_code=202,
     responses={401: {"model": DurableFailure}, 503: {"model": DurableFailure}},
     openapi_extra={
@@ -93,11 +107,20 @@ async def submit(request: Request):
 
         kind = json.loads(body).get("transport_version")
         model = (
-            BusinessSubmissionV3
+            BusinessSubmissionV4
+            if kind == "durable-business-v4"
+            else BusinessSubmissionV3
             if kind == "durable-business-v3"
             else BusinessSubmissionV2
         )
         payload = model.model_validate_json(body)
+        if kind == "durable-business-v4" and (
+            not request.app.state.settings.extraction_enabled
+            or not await run_in_threadpool(
+                request.app.state.durable_store.extraction_ready
+            )
+        ):
+            return failure(request, "pdf_extraction_unavailable", 503)
         if kind == "durable-business-v3" and not await run_in_threadpool(
             request.app.state.durable_store.matching_ready
         ):
@@ -118,7 +141,7 @@ async def submit(request: Request):
 
 @router.get(
     "/internal/v1/business-runs/{request_id}",
-    response_model=Status | BusinessStatusV2 | BusinessStatusV3,
+    response_model=Status | BusinessStatusV2 | BusinessStatusV3 | BusinessStatusV4,
     responses={401: {"model": DurableFailure}, 503: {"model": DurableFailure}},
 )
 async def status(request_id: str, request: Request):

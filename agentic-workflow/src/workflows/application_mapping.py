@@ -8,6 +8,7 @@ from uuid import UUID, uuid5
 from src.contracts.business_transport import canonical
 from src.contracts.business_v2 import BusinessSubmissionV2
 from src.contracts.business_v3 import BusinessSubmissionV3
+from src.contracts.business_v4 import BusinessSubmissionV4
 from src.contracts.extraction import Correction, Document, ExtractionRequest, Identity
 from src.contracts.matching import Binding, Completeness, Confirmation, MatchingRequest
 from src.contracts.reconciliation import Rejection
@@ -37,7 +38,9 @@ def equal(name, a, b):
 class ApplicationMapping:
     def __init__(self, envelope):
         model = (
-            BusinessSubmissionV3
+            BusinessSubmissionV4
+            if envelope.transport_version == "durable-business-v4"
+            else BusinessSubmissionV3
             if envelope.transport_version == "durable-business-v3"
             else BusinessSubmissionV2
         )
@@ -74,9 +77,31 @@ class ApplicationMapping:
         ):
             raise ValueError("incomplete_application_line_mapping")
 
+    def source_documents(self):
+        return self.envelope.documents
+
+    def member_documents(self, doc):
+        return tuple(self.documents)
+
+    def line_path(self, member, line_id):
+        return "records." + self.lines[line_id]
+
+    def line_id(self, case_id, path):
+        member = next(
+            m for m in self.envelope.context.registry if m["case_id"] == case_id
+        )
+        return next(
+            (
+                line["line_id"]
+                for line in member["lines"]
+                if self.line_path(member, line["line_id"]) == path
+            ),
+            None,
+        )
+
     def _documents(self):
         req = self.envelope.request
-        for source in sorted(self.envelope.documents, key=lambda d: str(d.document_id)):
+        for source in sorted(self.source_documents(), key=lambda d: str(d.document_id)):
             rows = sorted(
                 source.source_rows, key=lambda r: (r["record_number"], r["id"])
             )
@@ -203,7 +228,7 @@ class ApplicationMapping:
             identity=identity,
             invoice_document_id=doc.document_id,
             invoice_group=next(iter(groups)),
-            documents=tuple(self.documents),
+            documents=self.member_documents(doc),
             corrections=corrections,
         )
 
@@ -269,7 +294,7 @@ class ApplicationMapping:
                 return True
         return False
 
-    def matching(self, member, request, extraction):
+    def validate_member(self, member, extraction):
         header = defaultdict(list)
         fields = {f.field_path: f for f in extraction.fields}
         for f in extraction.fields:
@@ -280,11 +305,13 @@ class ApplicationMapping:
             ):
                 raise ValueError("application_effective_header_mismatch")
         for line in member["lines"]:
-            row = self.lines[line["line_id"]]
             for name in LINE:
-                f = fields.get("records." + row + "." + name)
+                f = fields.get(self.line_path(member, line["line_id"]) + "." + name)
                 if f is None or not self.matches_snapshot(name, [f], line.get(name)):
                     raise ValueError("application_effective_line_mismatch")
+
+    def matching(self, member, request, extraction):
+        self.validate_member(member, extraction)
         confirmations = []
         for link in self.envelope.context.links:
             if link["case_id"] != member["case_id"] or link["state"] != "confirmed":
@@ -311,7 +338,7 @@ class ApplicationMapping:
                 raise ValueError("unattributable_application_confirmation")
             row = self.refs[target][0]
             source = (
-                "records." + self.lines[link["line_id"]]
+                self.line_path(member, link["line_id"])
                 if relation == "po_line"
                 else "invoice"
             )

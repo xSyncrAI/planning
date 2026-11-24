@@ -14,6 +14,8 @@ const blockerLabels: Record<string, string> = {
   evidence_not_ready: 'Included files need current security and preparation checks.',
   interpretation_not_ready: 'Some included files could not be prepared for analysis.',
   unmapped_source_rows: 'Some source rows could not be grouped for analysis.',
+  pdf_extraction_unavailable: 'PDF analysis is unavailable. Your file and request are retained.',
+  analysis_capacity_exceeded: 'The evidence exceeds the current analysis capacity.',
   no_supported_invoices: 'There are no supported invoices in the batch.',
   case_not_editable: 'This invoice can no longer be rerun.',
 }
@@ -79,7 +81,8 @@ export function CaseRerun({ org, detail, actorId, unauthorized, onRefresh, onQue
   const lock = useRef(false)
   const { target, start: focusAfter, complete: moveFocus, cancel: cancelFocus } = usePaginationFocus()
   const running = ['queued', 'running'].includes(detail.state.processing)
-  const available = !running && (detail.state.analysis_freshness === 'stale' || detail.state.processing === 'failed')
+  const available = !running && (detail.state.analysis_freshness === 'stale' || detail.state.processing === 'failed' ||
+    (Boolean(detail.extraction_url) && detail.state.processing === 'completed'))
 
   useEffect(() => {
     const controller = new AbortController()

@@ -61,3 +61,48 @@ Responses are whitelisted and capped at 1 MiB serialized; consumers can request 
 ## Verification and rollout
 
 Run `backend/.venv/bin/python -m database.verify_cases` from the root. It creates/removes a harness-owned PostgreSQL container, seeds synthetic evidence/cases and exercises real restricted-role HTTP access, state, pagination, fragments and concurrent detail reads. It accepts no caller-supplied reset target. Normal backend `make check POETRY=.venv/bin/poetry` includes focused case/contract tests. Existing table grants and organization indexes support these reads; no new migration is required. Deploy the additive API/contract candidate together. Rolling back the API leaves case/evidence data intact; diagnostics remain database-independent.
+
+
+## Pending PDF correction references (072)
+
+Explicit `app_0024` publishes immutable references to prepared PDF regions for
+known header/technical-line targets when cases are created. These references do
+not adopt extracted business values. If a target has no prepared field text,
+its `document_anchor` quotes a real region of the same invoice and is explicitly
+labeled as a document reference, not as the missing field's value. Existing
+owner rationale, exact replacement validation, expected-version and field/line
+citation guards remain enforced. CSV source semantics and response values stay
+unchanged.
+
+Correction-source reads use `location_kind=pdf`, `page=1`, null `record_number`
+and `purpose=prepared_region|document_anchor` for PDFs. Clients must use those
+labels instead of inventing a CSV row or showing a reference as an extracted
+value. The current form implements this distinction in edit and review. Corrected
+values retain owner authority separately from original prepared text; they
+advance input/context versions and leave frozen older requests unchanged.
+
+The 15.0.0 contract candidate records this response extension and migration
+sequence. Existing pending PDF cases from app_0023 receive explicit source-anchor
+adoption with an affected batch-context advance; historical requests remain
+immutable. Guarded result import is implemented below; offline and bounded live
+acceptance are recorded in [072](../tasks/xSyncrAI-072.md).
+
+## Persisted PDF interpretation (072)
+
+After explicit app_0027 upgrade, PDF case detail supplies extraction_url. Header
+and line reads and queue filters use the accepted interpretation overlaid with
+current owner corrections. Original input revisions remain unknown except for
+owner edits. The extraction collection separately exposes original extracted and
+current values, classifications, correction authority and model/parser/prompt/
+schema/recorded-usage metadata. Failed or indeterminate extraction leaves original
+fields unknown; a completed missing field is missing, never an invented zero.
+Cached call counts describe retained history, not new provider dispatches.
+
+The collection uses existing bounded page sizes and binds continuation to case
+version, preparation, retained record, freshness and processing state. Exact PDF
+citations include page 1, region, bounding box and code-point span. Long excerpts
+are explicitly incomplete and have bounded text fragment URLs. Those URLs bind
+both record and case version and cannot silently rebind after a new acceptance
+or correction. The ordinary original-content endpoint independently rechecks
+admission, security identity and current caller authority. Historical/stale
+interpretations remain labeled while current corrections stay attributable.

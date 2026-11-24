@@ -326,7 +326,9 @@ The application owns this consumer and its restricted database helpers. It
 uses sealed validated snapshots, bounded isolated parsing and atomic fenced
 publication. Batch inspection exposes safe progress/counts separately from the
 security result, with independent normalization readiness. TXT reports an
-unsupported layout and PDF remains deferred to extraction. Normalization does
+unsupported layout. Story 072 adds separate structural preparation for supported
+PDFs; semantic extraction still requires explicit Start analysis and approved
+configuration. Normalization does
 not finalize evidence, create cases, confirm business relationships or ready a
 batch. Later finalization/case and full provenance workflows consume the retained
 interpretations and source references; matching and workflow analysis remain
@@ -365,7 +367,7 @@ integration remains 054; client submission finalization remains a separate flow.
 
 ### Case inspection and initial case publication (036/038)
 
-The application API implements organization-explicit case reads under `/api/v1/organizations/{organization_id}/cases`; the unscoped case routes above are illustrative. See the [case inspection guide](../../backend/CASES.md) for bounded collections, state and source access. Reads do not create business records. Normalization and intake finalization remain pre-case; 038's explicit Start analysis action owns initial case/line/revision publication from finalized included invoice evidence alongside its snapshot and dispatch state. [038 now implements the owner-only producer](../../backend/ANALYSIS.md), with protected origin proof, explicit policy setup and browser Start analysis. Cases stay absent until that action commits; client-origin inputs and deferred PDF interpretation are denied. Dispatch/import remains 039, with business outcome authority in 050.
+The application API implements organization-explicit case reads under `/api/v1/organizations/{organization_id}/cases`; the unscoped case routes above are illustrative. See the [case inspection guide](../../backend/CASES.md) for bounded collections, state and source access. Reads do not create business records. Normalization and intake finalization remain pre-case; 038's explicit Start analysis action owns initial case/line/revision publication from finalized included invoice evidence alongside its snapshot and dispatch state. [038 now implements the owner-only producer](../../backend/ANALYSIS.md), with protected origin proof, explicit policy setup and browser Start analysis. Cases stay absent until that action commits; client-origin inputs and PDFs without supported preparation/configuration are denied. Dispatch/import remains 039, with business outcome authority in 050.
 
 ### Durable skeleton execution delivery (045)
 
@@ -405,3 +407,28 @@ without changing deterministic outcomes or payment authority. See
 [workflow setup and limits](../../agentic-workflow/PIPELINE.md#live-matching-integration-071-in-progress),
 [application import](../../backend/SYNC.md) and [071 acceptance status](../../tasks/xSyncrAI-071.md).
 Field extraction integration is separately tracked in 072.
+
+
+### Integrated PDF extraction (072)
+
+Supported P1/P2 PDFs receive credential-free structural preparation after security
+validation. Finalization freezes membership; the existing Start analysis action
+atomically publishes pending cases with unknown fields and queues the v4 pipeline.
+A supervisor owns provider credentials and durable document/batch/run reservations.
+Every target resolves the complete frozen extraction set before deterministic
+matching and reconciliation. Workers replay recorded output locally; application
+import independently checks source support, current authority, corrections and
+clearance, then adopts interpretation and outcome in one transaction. Original
+revisions remain immutable. Inspection separates original fields, corrections,
+unknowns and failed/indeterminate calls, with version-bound page/text citations.
+
+Deployment requires explicit application migrations app_0022–app_0027, workflow
+wf_0006–wf_0007 and compatible contract release 18.0.0 readers. Default Compose
+leaves paid extraction disabled. The opt-in override requires approved model,
+prices, request/spend caps and a worker-only key. Successful extraction is reused;
+known transient failures permit bounded retries, while unrecorded dispatched calls
+retain reservations and require explicit recovery. Increased batch capacity,
+OCR/general layouts and large-batch performance remain outside this change.
+See [setup and rollback guidance](../../localdev/README.md#opt-in-pdf-extraction-072),
+[execution and accounting](../../agentic-workflow/README.md#pdf-supervisor-protocol-and-deployment)
+and [acceptance evidence](../../tasks/xSyncrAI-072.md).

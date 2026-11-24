@@ -87,7 +87,7 @@ it('clears rendered private metadata on session-ending response',async()=>{
 it('shows scanner delay independently of deferred normalization and blocks finalization',async()=>{
   validation='pending';outage=true;open(`/batches/${batch}`)
   expect(await screen.findByText(/Scanner unavailable. Validation will retry/)).toBeVisible()
-  expect(screen.getAllByText(/PDF extraction is deferred/).length).toBeGreaterThan(0)
+  expect(screen.getAllByText(/PDF fields are extracted during analysis/).length).toBeGreaterThan(0)
   expect(screen.getByRole('button',{name:'Finalize intake'})).toBeDisabled()
 })
 

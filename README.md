@@ -18,8 +18,9 @@ The [application API](backend/README.md), [React/Material UI navigation shell](f
 for normalized CSV/EML and supported text-layer PDF invoices, with verified citations,
 field blockers, supplied correction lineage and explicit OpenAI mode. See the
 [workflow setup](agentic-workflow/README.md#source-aware-extraction-046). The intake
-application and extraction command remain separately demonstrated; there is no
-application result import or production clearance integration yet.
+application now has an opt-in integrated PDF path with [072 integration and acceptance](tasks/xSyncrAI-072.md),
+with guarded import, durable accounting and original-source inspection. Paid mode
+remains disabled by default; see [setup](localdev/README.md#opt-in-pdf-extraction-072).
 
 [Exact-first matching](tasks/xSyncrAI-047.md) now has a separate credential-free
 command that verifies recorded extraction evidence, resolves supplier/PO/PO-line

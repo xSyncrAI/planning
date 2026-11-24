@@ -5,6 +5,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends libseccomp2 && 
 WORKDIR /app
 COPY backend/pyproject.toml backend/poetry.lock backend/README.md ./
 RUN poetry install --only main --no-root --no-interaction
+# A narrow common build input, not a copy of the workflow service or provider
+# adapters. Both services execute exactly these 046 parser sources.
+COPY agentic-workflow/src/extraction_child.py /opt/syncrai-pdf/src/extraction_child.py
+COPY agentic-workflow/src/workflows/extraction_pdf.py agentic-workflow/src/workflows/extraction_values.py /opt/syncrai-pdf/src/workflows/
 
 FROM dependencies AS runtime
 RUN useradd --uid 10001 --create-home app && mkdir -p /data/quarantine /data/evidence && chown -R app:app /data

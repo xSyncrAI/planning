@@ -127,6 +127,28 @@ def inspect(c, p, bid):
                 .first()
             )
             document["normalization"] = dict(normalization) if normalization else None
+            document["preparation"] = None
+            if (
+                document["validation"]
+                and document["validation"].get("detected_profile") == "pdf"
+            ):
+                preparation = (
+                    c.execute(
+                        text(
+                            "SELECT w.state,w.reason,p.parser_version,"
+                            "(p.payload->>'line_count')::integer AS line_count "
+                            "FROM app.pdf_preparation_work w LEFT JOIN "
+                            "app.pdf_preparations p ON "
+                            "p.organization_id=w.organization_id "
+                            "AND p.id=w.id WHERE w.organization_id=:org "
+                            "AND w.document_id=:doc"
+                        ),
+                        dict(org=p.organization_id, doc=document["id"]),
+                    )
+                    .mappings()
+                    .first()
+                )
+                document["preparation"] = dict(preparation) if preparation else None
         result["intakes"].append(entry)
     return result
 

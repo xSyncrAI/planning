@@ -184,3 +184,38 @@ that mapping independently. Prompt-v1 keeps its existing renderer and decoder.
 Install app_0021 and compatible contract candidate 13.0.0 before selecting v2.
 Private reasoning is still excluded from audit and browser responses. Unknown or
 duplicate labels fail permanently, with no fuzzy substitution or model repair.
+
+## Durable PDF variant (072)
+
+`PdfPipeline` uses the same LangGraph stage sequence and deterministic
+matching/reconciliation/explanation rules over v4 frozen input. `PdfMapping`
+keeps technical PDF rows separate from normalized CSV business records. It
+builds the complete shared extraction set, sorted by immutable document identity,
+before matching any registry member. Failed/indeterminate siblings remain in the
+registry with unknown fields and blockers. Shared receipt demand and duplicate
+checks therefore see both CSV and PDF invoices. An authoritative frozen rejection
+removes demand while preserving duplicate evidence. Shared check identity remains
+bound to snapshot/rule/key and the complete immutable extraction set, rather
+than target request. A successful cached rerun keeps check IDs; a known-transient
+recovery with a new record receives a distinct scope so earlier unknown checks
+remain historical instead of conflicting with recovered evidence.
+
+Durable proposals quote exact complete prepared regions. Local 046 value checks
+compute typed values, classifications and findings; frozen owner corrections are
+overlaid with explicit operation authority. Pending original revisions stay
+unknown and immutable. PDF line paths use technical ordinals internally and are
+mapped to stable application line UUIDs per case, including multiple PDFs whose
+printed/technical line numbers coincide. Projected citations translate the
+standalone PDF source identity to the real immutable application source anchor.
+
+The child obtains records over bounded supervisor IPC; it receives no SDK key or
+DB capability. The supervisor compares the complete returned extraction set with
+its saved broker records and independently reruns the v4 graph with
+`RecordedExtractor`. Replay checks document/occurrence/hash, preparation/parser,
+semantic configuration, exact field/span support, corrections and every derived
+check/blocker. A provider is never invoked during replay. The durable top-level
+extraction audit is authoritative; v4 does not invent standalone legacy
+`ExtractionAttempt` timings or pretend cached calls are new dispatches. Historical
+call metadata stays in the immutable record; `provider_attempts` counts only new
+SDK dispatches in the current execution. Existing standalone and v2/v3 replay
+paths retain their original attribution rules.
