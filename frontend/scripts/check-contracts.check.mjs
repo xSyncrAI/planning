@@ -75,3 +75,28 @@ test('summary examples remain required and schema checked', () => {
     fs.rmSync(temp, { recursive: true, force: true })
   }
 })
+
+test('history examples remain required and enforce closed bounded wire schemas', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'xsyncrai-history-'))
+  try {
+    const version = fs.readFileSync('contracts/CURRENT', 'utf8').trim()
+    fs.cpSync(`contracts/releases/${version}`, temp, { recursive: true })
+    const manifestPath = path.join(temp, 'manifest.json')
+    const manifest = JSON.parse(fs.readFileSync(manifestPath))
+    const name = 'examples/history.json'
+    const record = manifest.artifacts[name]
+    delete manifest.artifacts[name]
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest))
+    assert.throws(() => checkRelease(temp), /Missing history examples/)
+    manifest.artifacts[name] = record
+    const examples = JSON.parse(fs.readFileSync(path.join(temp, name)))
+    examples.find(x => x.component === 'HistoryFragment' && x.schema_valid).value.storage_key = 'must-not-leak'
+    const data = JSON.stringify(examples)
+    fs.writeFileSync(path.join(temp, name), data)
+    manifest.artifacts[name].sha256 = crypto.createHash('sha256').update(data).digest('hex')
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest))
+    assert.throws(() => checkRelease(temp), /History wire example mismatch/)
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true })
+  }
+})

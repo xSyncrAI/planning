@@ -70,3 +70,9 @@ PYTHONPATH=.:backend backend/.venv/bin/python -m database.verify_decisions
 The second command creates and cleans up its own disposable PostgreSQL and local
 workflow processes. It never accepts a retained target or uses paid providers.
 See [040 evidence](../tasks/xSyncrAI-040.md) for executed checks and remaining work.
+
+## Recorded run applicability (041)
+
+Explicit app_0029 adds immutable acceptance observations through an AFTER INSERT trigger on the canonical `analysis_accepted` event. The trigger runs inside existing fenced promotion, after normalized observations and effective outcome calculation. Any observation write failure rolls back acceptance, result effects and the event together. Exact promotion retries retain the original observation. Both partial and complete retained resolutions use 040's canonical semantic basis and eligibility; input/unsupported blockers and rejection guards remain unchanged.
+
+Run history reports acceptance-time applicability separately from current applicability and original committed decision receipts. Multiple matching decisions retain their own identities. Missing legacy acceptance observations remain unknown and GET never backfills from today's decisions. Populated observation history requires forward repair; disable new routes for rollback and retain records. The [041 history API](CASES.md#revision-and-run-history-041) gives bounded inspection and deployment details.

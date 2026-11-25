@@ -64,6 +64,15 @@ export function checkRelease(release) {
       if (ajv.compile(schema)(example.value) !== example.schema_valid) throw new Error(`Matching inspection example mismatch: ${example.name}`)
     }
   }
+  if (major > 18 || (major === 18 && minor >= 2)) {
+    if (!Object.hasOwn(manifest.artifacts, 'examples/history.json')) throw new Error('Missing history examples')
+    const application = read('application.openapi.json')
+    for (const example of read('examples/history.json')) {
+      const schema = { $ref: `#/components/schemas/${example.component}`, components: application.components }
+      if (ajv.compile(schema)(example.value) !== example.schema_valid) throw new Error(`History wire example mismatch: ${example.name}`)
+    }
+  }
+
 }
 
 if (path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

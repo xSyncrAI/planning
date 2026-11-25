@@ -40,6 +40,12 @@ def relabel(tmp_path, version):
     if tuple(map(int, version.split("."))) < (10, 0, 0):
         manifest["artifacts"].pop("examples/matching.json", None)
         (target / "examples/matching.json").unlink(missing_ok=True)
+    if tuple(map(int, version.split("."))) < (18, 2, 0):
+        manifest["artifacts"].pop("examples/history.json", None)
+        (target / "examples/history.json").unlink(missing_ok=True)
+    if tuple(map(int, version.split("."))) < (18, 1, 0):
+        manifest["artifacts"].pop("examples/case-decisions.json", None)
+        (target / "examples/case-decisions.json").unlink(missing_ok=True)
     return target, manifest
 
 

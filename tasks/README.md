@@ -111,6 +111,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-037](xSyncrAI-037.md) | Implement validated corrections and evidence links | Done | Unassigned |
 | [xSyncrAI-038](xSyncrAI-038.md) | Submit immutable analysis requests | Done | Unassigned |
 | [xSyncrAI-040](xSyncrAI-040.md) | Implement scoped reviewer decisions | In Review | Unassigned |
+| [xSyncrAI-041](xSyncrAI-041.md) | Implement reruns and case history APIs | In Review | Unassigned |
 | [xSyncrAI-042](xSyncrAI-042.md) | Implement summary and evaluation read APIs | Done | Unassigned |
 | [xSyncrAI-043](xSyncrAI-043.md) | Design the bounded LangGraph pipeline | Done | Unassigned |
 | [xSyncrAI-044](xSyncrAI-044.md) | Build a simple end-to-end graph | Done | Unassigned |

@@ -158,7 +158,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-038 | Submit immutable analysis requests | Application API and decisions | Phase 2 | Story | P0 | Top #16 | — | Core | Done |
 | xSyncrAI-039 | Implement sync dispatch and result import | Application API and decisions | Phase 2 | Story | P0 | Top #17 | — | Core | Done |
 | xSyncrAI-040 | Implement scoped reviewer decisions | Application API and decisions | Phase 2 | Story | P0 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-02 | Core | In Review |
-| xSyncrAI-041 | Implement reruns and case history APIs | Application API and decisions | Phase 2 | Story | P0 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-03 | Core | To Do |
+| xSyncrAI-041 | Implement reruns and case history APIs | Application API and decisions | Phase 2 | Story | P0 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-03 | Core | In Review |
 | xSyncrAI-042 | Implement summary and evaluation read APIs | Application API and decisions | Phase 2 | Story | P0 | Top #19 | — | Core | Done |
 | xSyncrAI-043 | Design the bounded LangGraph pipeline | Agentic workflow | Phase 1 | Spike | P0 | Top #7 | — | Core | Done |
 | xSyncrAI-044 | Build a simple end-to-end graph | Agentic workflow | Phase 1 | Story | P0 | Top #8 | — | Core | Done |
@@ -606,7 +606,7 @@ Story · Phase 2 · Core · P0 · In Review
 
 ### xSyncrAI-041 — Implement reruns and case history APIs
 
-Story · Phase 2 · Core · P0 · To Do
+Story · Phase 2 · Core · P0 · In Review
 
 **Acceptance:** New evidence/corrections create a new revision/run; affected resolutions require renewed review; prior values, decisions, and runs remain inspectable.
 

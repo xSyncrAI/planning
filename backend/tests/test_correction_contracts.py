@@ -18,7 +18,7 @@ def test_correction_openapi_bounds_and_path_parameters():
         for p, v in schema["paths"].items()
         if p.startswith(base) and ("/corrections" in p or "/revisions" in p)
     }
-    assert len(paths) == 7
+    assert len(paths) == 8
     for path, methods in paths.items():
         for operation in methods.values():
             declared = {p["name"] for p in operation["parameters"] if p["in"] == "path"}

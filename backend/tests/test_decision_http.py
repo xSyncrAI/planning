@@ -113,7 +113,11 @@ def test_invalid_body_does_not_publish(raw, status):
 def test_openapi_exposes_bounded_protected_decisions():
     app, *_ = setup()
     schema = app.openapi()
-    paths = {p: v for p, v in schema["paths"].items() if "/decision" in p}
+    paths = {
+        p: v
+        for p, v in schema["paths"].items()
+        if "/decision" in p and "/runs/" not in p
+    }
     assert len(paths) == 3
     post = next(v["post"] for v in paths.values() if "post" in v)
     body = post["requestBody"]["content"]["application/json"]["schema"]

@@ -106,3 +106,21 @@ both record and case version and cannot silently rebind after a new acceptance
 or correction. The ordinary original-content endpoint independently rechecks
 admission, security identity and current caller authority. Historical/stale
 interpretations remain labeled while current corrections stay attributable.
+
+## Revision and run history (041)
+
+Deploy app_0029 explicitly before using history routes. Under the existing case prefix:
+
+- `GET /revisions` discovers initial and corrected revisions and links to the existing immutable revision detail, line and evidence reads.
+- `GET /runs` and `/runs/{request_id}` discover every retained logical application request, including failed and superseded requests. Worker retries do not add runs. Active request, accepted result, processing and accepted-analysis freshness are independent markers.
+- `/runs/{request_id}/inputs` and `/inputs/lines`, `/inputs/evidence` inspect submitted values and pinned relationships. Supported PDF results additionally expose the selected run's original extraction and effective correction overlay; unknown submitted values remain distinct.
+- `/runs/{request_id}/checks`, `/explanation`, `/citations` and `/participations` inspect that run's retained findings. Supported unpromoted/historical output uses a pure validated projection, with no provider, promotion or business rerun. Availability is `available`, `not_produced`, `unsupported` or `invalid`; required missing/corrupt storage fails safely.
+- `/runs/{request_id}/decisions` links immutable receipts and distinguishes applicability recorded at acceptance from applicability to the current accepted analysis. Before app_0029, missing acceptance proof remains unknown. A later decision cannot rewrite the recorded acceptance observation. Stale current analysis and rejection confer no closure authority.
+
+History pages default to 25, maximum 100. Use returned `next_url`; discovery uses numeric revision/UUID or timestamp/UUID order with a high-water boundary and current-case-version binding. Run pages/fragments bind organization, case, request, result/fingerprint, availability and case version. State changes can return `409 version_conflict`; refresh the selected run rather than rebinding to today's accepted result. Every page reauthorizes current owner/reviewer/viewer read membership.
+
+Collection items expose a labeled preview, `incomplete` and `value_url` for exact JSON. Follow `/runs/{request_id}/values/{kind}/{value_id}` URLs and concatenate `text` fragments before parsing JSON. Fragments contain at most 4096 Unicode code points, preserve exact decimal strings/nulls, and carry context. The cursor is required and grants no authority. Never treat truncated previews as complete source text. Unknown/duplicate queries or cross-scope cursors return 422; resource identity drift returns 409; required corrupt/oversized projections return safe 503. Responses are capped at 1 MiB and no-store. Source-content URLs still independently check current security, membership and integrity.
+
+Material corrections and links to eligible already-included same-batch evidence append revisions and mark non-rejected batch peers stale. The owner explicitly reruns each desired case through the existing analysis command; reads do not create work or silently rerun peers. No-ops/exact retries add no duplicate revisions/runs. Finalized membership stays closed; later uploads/batch amendments and browser viewers remain separate work. See [041 plan](../openspec/changes/archive/2026-11-24-implement-case-run-history/design.md) and [task evidence](../tasks/xSyncrAI-041.md).
+
+Run `PYTHONPATH=.:backend backend/.venv/bin/python -m database.verify_history` from the root for harness-owned PostgreSQL/real HTTP deterministic workflow acceptance. This never targets a retained database or calls paid providers.

@@ -259,3 +259,6 @@ by the server and bound into the immutable configuration fingerprint.
 ## Scoped owner decisions (040)
 
 Application head app_0028 adds immutable decision receipts, request-more targets and semantic resolution bases, with restricted owner publication and retained-resolution evaluation during result acceptance. Apply explicitly before deploying the decision API; startup never migrates. Retained history requires forward repair; populated receipts prevent downgrade. See [deployment and verification](../backend/DECISIONS.md). `backend/.venv/bin/python -m database.verify_decisions` uses only harness-owned PostgreSQL and local workflow processes to verify migration, authorization, atomicity, retry, outcome and rerun behavior.
+
+
+Application head app_0029 adds immutable run acceptance applicability observations and narrowly authorized history read helpers. It preserves app_0028 decision semantics and records new acceptance observations atomically with the canonical acceptance event; absent legacy proof remains unknown. Schema deployment is explicit, startup never migrates, and populated run history requires forward repair. See [history API/deployment](../backend/CASES.md#revision-and-run-history-041) and `PYTHONPATH=.:backend backend/.venv/bin/python -m database.verify_history` for disposable migration, tenant/role and real workflow acceptance.

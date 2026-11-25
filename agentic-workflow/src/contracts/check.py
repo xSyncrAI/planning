@@ -31,6 +31,10 @@ def main():
         required.add("examples/case-corrections.json")
     if tuple(map(int, version.split("."))) >= (9, 2, 0):
         required.add("examples/summary.json")
+    if tuple(map(int, version.split("."))) >= (18, 1, 0):
+        required.add("examples/case-decisions.json")
+    if tuple(map(int, version.split("."))) >= (18, 2, 0):
+        required.add("examples/history.json")
     if tuple(map(int, version.split("."))) >= (10, 0, 0):
         required.add("examples/matching.json")
     if set(manifest["artifacts"]) != required or manifest["version"] != version:
@@ -126,6 +130,17 @@ def main():
             ).is_valid(example["value"])
             if valid != example["schema_valid"]:
                 raise ValueError("Summary wire example mismatch: " + example["name"])
+    if "examples/history.json" in required:
+        for example in json.loads((path / "examples/history.json").read_text()):
+            schema = {
+                "$ref": "#/components/schemas/" + example["component"],
+                "components": application["components"],
+            }
+            valid = Draft202012Validator(
+                schema, format_checker=FormatChecker()
+            ).is_valid(example["value"])
+            if valid != example["schema_valid"]:
+                raise ValueError("History wire example mismatch: " + example["name"])
     mine = export()["components"]["schemas"]
     theirs = application["components"]["schemas"]
     for name in ("DemoRequest", "DemoResult"):
