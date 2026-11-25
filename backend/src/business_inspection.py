@@ -38,7 +38,9 @@ def explanation(request, c, p, case):
       SELECT f->>'check_id' AS id,left(f->>'sentence',4096) AS sentence,
       length(f->>'sentence')>4096 AS incomplete,
       ck.check_type AS check_type,ck.result AS result,
-      (SELECT i.category FROM app.issue_observations io JOIN app.issues i
+      (SELECT CASE WHEN io.scope_content->>'issue_category'
+      IN ('business','input','unsupported') THEN io.scope_content->>'issue_category'
+      ELSE i.category END FROM app.issue_observations io JOIN app.issues i
       ON i.id=io.issue_id AND i.organization_id=io.organization_id
       WHERE io.check_result_id=ck.id AND io.organization_id=ck.organization_id
       LIMIT 1) AS issue_category,

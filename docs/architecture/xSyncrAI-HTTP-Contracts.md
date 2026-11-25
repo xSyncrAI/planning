@@ -280,3 +280,7 @@ uses constrained case-local citation labels and retains a replay-verifiable
 binding to immutable hashes. Browser source/citation authority is unchanged;
 raw provider/tool audit is not exposed. app_0021 and compatible readers must be
 installed before selecting v2. Published earlier releases remain unchanged.
+
+## Scoped owner decisions (040)
+
+The [18.1.0 candidate](../../backend/contracts/releases/18.1.0/migration-plan.md) adds organization/case-scoped decision context, POST/list decisions and immutable receipt reads. Owners alone can submit decisions; general reviewer write permission does not confer this authority. Exact retries retain the original commit snapshot; readers obtain current case state separately. Request-more is local tracking and sends no message. See the [API and migration guide](../../backend/DECISIONS.md) for bounds, stale-version/scope errors and explicit app_0028 deployment. This API delivery does not enable the 058 decision controls or authorize payment.

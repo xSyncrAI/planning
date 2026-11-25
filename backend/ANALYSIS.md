@@ -157,3 +157,16 @@ boundary through real authenticated owner HTTP APIs and owned disposable
 PostgreSQL, with a controlled capability peer and no provider calls. It also
 verifies independent interpretation adoption, rollback, current projection and
 clearance guards. This evidence is separate from browser/provider acceptance.
+
+## Owner decisions and accepted results (040)
+
+[Owner decisions](DECISIONS.md) share the analysis/correction publication lock order:
+batch first, then case rows in UUID order. Version-bound resolve/reject/request-more
+commands publish their receipt, scoped effects and event in one transaction.
+A later correction or rejection fences a previously queued result into history;
+old results cannot overwrite current owner state or reopen rejection. An unchanged
+accepted rerun applies only matching certain semantic resolutions and records the
+same effective outcome in the case, acceptance event and internal promotion result.
+The disposable 040 harness verifies concurrent retries, competing commands,
+injected rollback, correction/rejection during queued work and renewed review of
+changed price evidence. It leaves input and unsupported findings unresolved.

@@ -106,6 +106,7 @@ def test_openapi_case_contract():
         and "/corrections" not in p
         and "/revisions" not in p
         and "/analysis" not in p
+        and "/decision" not in p
     }
     assert case_paths == {
         "",

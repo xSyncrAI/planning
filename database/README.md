@@ -255,3 +255,7 @@ no evidence/authority validation is weakened. See the 071 task/evidence status.
 hard-coded v1 literal. New v2 jobs require compatible 13.0.0 consumers; old v1
 jobs keep their original decoding and limits. Prompt identity is still selected
 by the server and bound into the immutable configuration fingerprint.
+
+## Scoped owner decisions (040)
+
+Application head app_0028 adds immutable decision receipts, request-more targets and semantic resolution bases, with restricted owner publication and retained-resolution evaluation during result acceptance. Apply explicitly before deploying the decision API; startup never migrates. Retained history requires forward repair; populated receipts prevent downgrade. See [deployment and verification](../backend/DECISIONS.md). `backend/.venv/bin/python -m database.verify_decisions` uses only harness-owned PostgreSQL and local workflow processes to verify migration, authorization, atomicity, retry, outcome and rerun behavior.

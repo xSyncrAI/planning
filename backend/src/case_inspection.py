@@ -97,7 +97,7 @@ c.last_accepted_outcome END"""
 # A shared check participates only in the accepted request's snapshot analysis.
 CHECKS = """SELECT x.id,x.line_id,false AS
 shared,x.check_type,x.execution_state,x.result,x.reason_code,  (SELECT
-i.category FROM app.issue_observations o JOIN app.issues i ON
+CASE WHEN o.scope_content->>'issue_category' IN ('business','input','unsupported') THEN o.scope_content->>'issue_category' ELSE i.category END FROM app.issue_observations o JOIN app.issues i ON
 i.organization_id=o.organization_id AND i.id=o.issue_id  WHERE
 o.organization_id=x.organization_id AND o.check_result_id=x.id ORDER BY i.id
 LIMIT 1) AS issue_category  FROM app.check_results x WHERE

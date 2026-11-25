@@ -169,3 +169,7 @@ Owner-only validated corrections, immutable evidence membership, history and sha
 See [summary APIs and counting rules](SUMMARY.md) for authorized organization/batch aggregates, exact per-currency review amounts and explicit evaluation unavailability. Overview delivery remains story 053.
 
 042 is [reviewed and archived](../tasks/xSyncrAI-042.md); the maintained [reconciliation-summary specification](../openspec/specs/reconciliation-summary/spec.md) records the delivered operational-summary and evaluation-unavailability contract.
+
+## Owner decisions (040)
+
+The [decision API guide](DECISIONS.md) covers owner-only scoped resolve/reject/request-more commands, version-bound context, durable commit receipts and deployment through app_0028. Decision UI remains in 058. Runtime and migration acceptance are tracked in [040](../tasks/xSyncrAI-040.md). The [archived plan](../openspec/changes/archive/2026-11-24-implement-scoped-reviewer-decisions/proposal.md) retains the approved decision scope and design.

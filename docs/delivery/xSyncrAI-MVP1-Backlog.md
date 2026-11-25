@@ -157,7 +157,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-037 | Implement validated corrections and evidence links | Application API and decisions | Phase 2 | Story | P0 | Stretch #15 | — | Core | Done |
 | xSyncrAI-038 | Submit immutable analysis requests | Application API and decisions | Phase 2 | Story | P0 | Top #16 | — | Core | Done |
 | xSyncrAI-039 | Implement sync dispatch and result import | Application API and decisions | Phase 2 | Story | P0 | Top #17 | — | Core | Done |
-| xSyncrAI-040 | Implement scoped reviewer decisions | Application API and decisions | Phase 2 | Story | P0 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-02 | Core | To Do |
+| xSyncrAI-040 | Implement scoped reviewer decisions | Application API and decisions | Phase 2 | Story | P0 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-02 | Core | In Review |
 | xSyncrAI-041 | Implement reruns and case history APIs | Application API and decisions | Phase 2 | Story | P0 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-03 | Core | To Do |
 | xSyncrAI-042 | Implement summary and evaluation read APIs | Application API and decisions | Phase 2 | Story | P0 | Top #19 | — | Core | Done |
 | xSyncrAI-043 | Design the bounded LangGraph pipeline | Agentic workflow | Phase 1 | Spike | P0 | Top #7 | — | Core | Done |
@@ -594,7 +594,7 @@ Story · Phase 2 · Core · P0 · Done
 
 ### xSyncrAI-040 — Implement scoped reviewer decisions
 
-Story · Phase 2 · Core · P0 · To Do
+Story · Phase 2 · Core · P0 · In Review
 
 **Acceptance:** Resolve/reject/request-more records rationale, actor, issue scope, status, and history in one transaction; unresolved blockers and stale versions prevent closure.
 

@@ -10,6 +10,7 @@ from src.apis.accounts import AccountRuntime
 from src.apis.accounts import router as account_router
 from src.apis.analysis import router as analysis_router
 from src.apis.case_corrections import router as correction_router
+from src.apis.case_decisions import router as decision_router
 from src.apis.cases import router as case_router
 from src.apis.demo import router as demo_router
 from src.apis.evidence_content import router as content_router
@@ -86,6 +87,7 @@ def create_app(
     app.include_router(case_router)
     app.include_router(summary_router)
     app.include_router(correction_router)
+    app.include_router(decision_router)
     app.include_router(upload_request_router)
     app.include_router(health_router)
     app.include_router(demo_router)

@@ -15,7 +15,7 @@ from database.manage import ROOT, initialize
 from database.verify_analysis_requests import run
 
 
-def probe(cluster, client, principal, fixture, source_bytes):
+def probe(cluster, client, principal, fixture, source_bytes, *, reject_peer=None):
     from src.analysis_models import Command
     from src.analysis_requests import submit
     from src.config import Settings
@@ -67,19 +67,22 @@ def probe(cluster, client, principal, fixture, source_bytes):
                 "SELECT composition::text FROM app.batch_snapshots WHERE batch_id=%s",
                 (batch,),
             ).fetchone()[0]
-            decision = uuid4()
-            c.execute(
-                "INSERT INTO app.case_decisions(id,organization_id,case_id,actor_id,kind,authority_basis,rationale,expected_version,idempotency_key,payload_fingerprint) SELECT %s,organization_id,id,%s,'reject','owner review','Synthetic duplicate rejection',version,'reject050',repeat('a',64) FROM app.cases WHERE id=%s",
-                (decision, principal.user_id, cases[1]),
-            )
-            c.execute(
-                "UPDATE app.cases SET rejected_at=clock_timestamp(),version=version+1 WHERE id=%s",
-                (cases[1],),
-            )
-            c.execute(
-                "UPDATE app.batches SET context_generation=context_generation+1 WHERE id=%s",
-                (batch,),
-            )
+            if reject_peer is not None:
+                decision = reject_peer(cases[1], cases[0])
+            else:
+                decision = uuid4()
+                c.execute(
+                    "INSERT INTO app.case_decisions(id,organization_id,case_id,actor_id,kind,authority_basis,rationale,expected_version,idempotency_key,payload_fingerprint) SELECT %s,organization_id,id,%s,'reject','owner review','Synthetic duplicate rejection',version,'reject050',repeat('a',64) FROM app.cases WHERE id=%s",
+                    (decision, principal.user_id, cases[1]),
+                )
+                c.execute(
+                    "UPDATE app.cases SET rejected_at=clock_timestamp(),version=version+1 WHERE id=%s",
+                    (cases[1],),
+                )
+                c.execute(
+                    "UPDATE app.batches SET context_generation=context_generation+1 WHERE id=%s",
+                    (batch,),
+                )
         command(batch, cases[0], "rerun050")
         with cluster.admin() as c:
             contexts = c.execute(
