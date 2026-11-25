@@ -1,0 +1,122 @@
+[
+  {
+    "role": "Primary action text",
+    "foreground": "#ffffff",
+    "background": "#5154b8",
+    "ratio": 6.34,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "role": "Primary hover text",
+    "foreground": "#ffffff",
+    "background": "#3c3f91",
+    "ratio": 9.08,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "role": "Body text",
+    "foreground": "#20313b",
+    "background": "#e9eff5",
+    "ratio": 11.59,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "role": "Secondary text",
+    "foreground": "#596970",
+    "background": "#e9eff5",
+    "ratio": 4.93,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "role": "Explanation text",
+    "foreground": "#405970",
+    "background": "#eef4fa",
+    "ratio": 6.58,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "role": "Focus on canvas",
+    "foreground": "#6467bf",
+    "background": "#e9eff5",
+    "ratio": 4.28,
+    "minimum": 3,
+    "pass": true
+  },
+  {
+    "role": "Focus on header",
+    "foreground": "#6467bf",
+    "background": "#f7faff",
+    "ratio": 4.74,
+    "minimum": 3,
+    "pass": true
+  },
+  {
+    "role": "Focus on white",
+    "foreground": "#6467bf",
+    "background": "#ffffff",
+    "ratio": 4.96,
+    "minimum": 3,
+    "pass": true
+  },
+  {
+    "role": "Navigation focus",
+    "foreground": "#b8baff",
+    "background": "#152934",
+    "ratio": 8.23,
+    "minimum": 3,
+    "pass": true
+  },
+  {
+    "role": "Navigation text",
+    "foreground": "#c6d2d5",
+    "background": "#152934",
+    "ratio": 9.71,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "role": "Field boundary",
+    "foreground": "#7c8c9b",
+    "background": "#ffffff",
+    "ratio": 3.45,
+    "minimum": 3,
+    "pass": true
+  },
+  {
+    "role": "Warning chip",
+    "foreground": "#ffffff",
+    "background": "#956521",
+    "ratio": 5.05,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "role": "Success chip",
+    "foreground": "#ffffff",
+    "background": "#26715e",
+    "ratio": 5.82,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "role": "Error chip",
+    "foreground": "#ffffff",
+    "background": "#ad4c43",
+    "ratio": 5.4,
+    "minimum": 4.5,
+    "pass": true
+  },
+  {
+    "role": "Info chip",
+    "foreground": "#ffffff",
+    "background": "#4a6e90",
+    "ratio": 5.35,
+    "minimum": 4.5,
+    "pass": true
+  }
+]

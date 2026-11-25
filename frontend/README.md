@@ -351,3 +351,23 @@ persisted. Reviewers/viewers have no write controls; the server still enforces a
 This is an offline-tested review candidate. Actual-service/browser validation remains
 pending. See the [correction design](../openspec/changes/correct-case-fields-in-workspace/design.md)
 and [evidence](../tasks/evidence/xSyncrAI-058/field-correction-review.md).
+
+## Shared application palette (073)
+
+`src/theme/theme.ts` exports `surfaces` for role-specific styling alongside the
+MUI theme. Use `background.paper`, `primary.main`, `text.secondary` and `divider`
+for ordinary components; use `surfaces.explanation`, `surfaces.source`,
+`surfaces.header` and `surfaces.navy` for specialized reading/navigation areas.
+Keep semantic alerts and outcome colors separate from branding. Evidence paper
+stays white. `surfaces.processing`, `processingInfo` and `guidance` are reusable
+processing-dialog roles; they do not implement job progress or stage animation.
+The navigation breakpoint remains 800px. Decorative button ripples are disabled;
+keyboard focus remains explicit through indigo outlines. Focus uses a darker indigo than the
+mock reference to retain contrast against cool surfaces.
+
+For the isolated component preview, run
+`./node_modules/.bin/vite build --config acceptance/theme-preview.config.mjs`
+after the product build. For synthetic production-build visual review, start `npm run preview -- --port
+5192 --strictPort`, then run `node acceptance/theme-review.mjs`. The harness
+intercepts API requests with synthetic fixtures and writes screenshots under
+`tasks/evidence/xSyncrAI-073/`; it does not verify live backend integration.

@@ -1,3 +1,4 @@
+import { surfaces } from '../theme/theme'
 import {useEffect,useState} from 'react'
 import {Alert,Button,Dialog,DialogActions,DialogContent,DialogTitle,Table,TableBody,TableCell,TableContainer,TableRow,Typography} from '@mui/material'
 import {createIntakeClient} from '../intake/api'
@@ -77,7 +78,7 @@ export function SourceQuickLook({org,citation,unauthorized,onClose}:{org:string;
  },[org,citation,unauthorized])
  return <Dialog open onClose={onClose} fullWidth maxWidth="sm" aria-labelledby="source-quick-look-title">
   <DialogTitle id="source-quick-look-title" sx={{overflowWrap:'anywhere'}}>{citation.filename}</DialogTitle>
-  <DialogContent dividers>
+  <DialogContent dividers sx={{bgcolor:surfaces.paper}}>
    <Typography variant="subtitle2" color="text.secondary" sx={{mb:1}}>CSV row {citation.record}</Typography>
    {!row&&!unavailable&&<Typography role="status">Loading cited row…</Typography>}
    {unavailable&&<>

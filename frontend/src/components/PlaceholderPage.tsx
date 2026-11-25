@@ -1,3 +1,4 @@
+import { surfaces } from '../theme/theme'
 import { Box, Chip, Paper, Stack, Typography } from '@mui/material'
 import ConstructionOutlined from '@mui/icons-material/ConstructionOutlined'
 import type { workspaceRoutes } from '../app/routes'
@@ -17,9 +18,9 @@ export function PlaceholderPage({ route }: { route: WorkspaceRoute }) {
       <Typography color="text.secondary" sx={{ maxWidth: 620, lineHeight: 1.8 }}>
         {route.description}
       </Typography>
-      <Paper variant="outlined" sx={{ mt: 4, p: { xs: 3, md: 5 }, borderColor: '#e0e6e2' }}>
+      <Paper variant="outlined" sx={{ mt: 4, p: { xs: 3, md: 5 }, borderColor: surfaces.border }}>
         <Stack spacing={3} sx={{ alignItems: 'flex-start' }}>
-          <Box sx={{ p: 2, bgcolor: '#f0f4f1', borderRadius: 2, color: '#536c60' }}>
+          <Box sx={{ p: 2, bgcolor: surfaces.header, borderRadius: 2, color: surfaces.explanationText }}>
             <Icon fontSize="large" />
           </Box>
           <Chip icon={<ConstructionOutlined />} label="Not implemented" size="small" variant="outlined" />

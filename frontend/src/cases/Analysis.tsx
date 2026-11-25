@@ -1,3 +1,4 @@
+import { surfaces } from '../theme/theme'
 import {useEffect,useState,type ReactNode} from 'react'
 import {Accordion,AccordionDetails,AccordionSummary,Alert,Button,Paper,Stack,Typography} from '@mui/material'
 import ExpandMore from '@mui/icons-material/ExpandMore'
@@ -68,9 +69,9 @@ export function Analysis({org,caseId,analysisId,batchId,currency,invoice,canCorr
   <Stack direction="row" sx={{gap:1,flexWrap:'wrap'}}>{trail.length>0&&<Button onClick={event=>{pagination.start(event.currentTarget);setUrl(trail.at(-1)!);setTrail(trail.slice(0,-1))}}>Previous checks</Button>}{page?.next_url&&<Button onClick={event=>{pagination.start(event.currentTarget);setTrail([...trail,url]);setUrl(page.next_url!)}}>More checks</Button>}<Button component={Link} to={`/batches/${batchId}`}>View source evidence</Button></Stack>
   <Typography variant="body2" color="text.secondary">Reconciliation clearance does not authorize payment.</Typography>
  </Stack>
- if(!invoice)return <Paper variant="outlined" sx={{p:{xs:2,sm:3},my:2,overflowWrap:'anywhere'}}>{details}</Paper>
+ if(!invoice)return <Paper variant="outlined" sx={{p:{xs:2,sm:3},my:2,bgcolor:surfaces.explanation,color:surfaces.explanationText,overflowWrap:'anywhere'}}>{details}</Paper>
  return <>
-  <Paper component="section" aria-label="Review next" variant="outlined" sx={{p:{xs:2,sm:3},my:2,overflowWrap:'anywhere'}}>
+  <Paper component="section" aria-label="Review next" variant="outlined" sx={{p:{xs:2,sm:3},my:2,bgcolor:surfaces.explanation,color:surfaces.explanationText,overflowWrap:'anywhere'}}>
    <Stack spacing={1.25}>
     <Typography component="h2" variant="h2">Review next</Typography>
     {priority?<CheckCard key={priority.id} finding={priority} currency={currency} onDenied={denied} duplicateContext={{invoice,unauthorized}}/>
@@ -88,7 +89,7 @@ export function Analysis({org,caseId,analysisId,batchId,currency,invoice,canCorr
    </Stack>
   </Paper>
   {suggestedMatches}
-  <Accordion variant="outlined" disableGutters slots={{heading:'h2'}} sx={{my:2,overflowWrap:'anywhere'}}>
+  <Accordion variant="outlined" disableGutters slots={{heading:'h2'}} sx={{my:2,bgcolor:surfaces.explanation,color:surfaces.explanationText,overflowWrap:'anywhere'}}>
    <AccordionSummary aria-label="Reconciliation checks" expandIcon={<ExpandMore/>}>
     <Stack>
      <Typography component="span" variant="subtitle1" sx={{fontWeight:600}}>Reconciliation checks</Typography>

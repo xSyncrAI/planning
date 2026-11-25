@@ -1,3 +1,4 @@
+import { surfaces } from '../theme/theme'
 import { useEffect, useState } from 'react'
 import { AppBar, Avatar, Box, Divider, Drawer, IconButton, List, ListItemButton,
   ListItemIcon, ListItemText, Skeleton, CircularProgress, Stack, Toolbar, Typography, useMediaQuery, useTheme } from '@mui/material'
@@ -42,7 +43,7 @@ export function WorkspaceLayout() {
   const navigation = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 2 }}>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', px: 1.5, py: 2.5 }}>
-        <SyncAltOutlined sx={{ color: '#edab8c', border: '1px solid #70838b', borderRadius: 1, p: .5, fontSize: 36 }} />
+        <SyncAltOutlined sx={{ color: surfaces.brand, border: '1px solid #70838b', borderRadius: 1, p: .5, fontSize: 36 }} />
         <Typography component="span" sx={{ color: '#fff', fontWeight: 700, fontSize: 25, letterSpacing: '-1px' }}>xSyncrAI</Typography>
         {!desktop && <IconButton aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} sx={{ color: '#c6d2d5', position: 'absolute', top: 0, right: 0 }}><CloseOutlined /></IconButton>}
       </Stack>
@@ -53,7 +54,7 @@ export function WorkspaceLayout() {
           <ListItemButton key={path} component={NavLink} to={path} onClick={() => setMenuOpen(false)}
             sx={{ ...navigationRowSx,
               '&:hover': { bgcolor: '#ffffff0c' },
-              '&[aria-current="page"]': { bgcolor: '#ffffff12', color: '#fff', boxShadow: 'inset 3px 0 #e5a184' } }}>
+              '&[aria-current="page"]': { bgcolor: '#ffffff12', color: '#fff', boxShadow: `inset 3px 0 ${surfaces.navigationEdge}` } }}>
             <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}><Icon fontSize="small" /></ListItemIcon>
             <NavigationLabel label={label}/>
           </ListItemButton>
@@ -65,7 +66,7 @@ export function WorkspaceLayout() {
       <Box sx={{ mt: 'auto', px: 2, pb: 2, pt: 5 }}>
         <Divider sx={{ borderColor: '#ffffff25', mb: 2 }} />
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minWidth: 0 }}>
-          <Avatar sx={{ bgcolor: '#a9442d', width: 32, height: 32, fontSize: 13 }}>{initials}</Avatar>
+          <Avatar sx={{ bgcolor: surfaces.primary, width: 32, height: 32, fontSize: 13 }}>{initials}</Avatar>
           <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>{allowed&&profile?<><Typography variant="body2" sx={{ color: '#fff' }}>{profile.user.display_name}</Typography><Typography variant="caption" sx={{ color: '#c6d2d5' }}>{profile.user.email}</Typography></>:<Box aria-hidden="true"><Skeleton animation={false} width={100} sx={{bgcolor:'#ffffff20'}}/><Skeleton animation={false} width={112} sx={{bgcolor:'#ffffff20'}}/></Box>}</Box>
         </Stack>
         {allowed?<SignOutButton />:<Box aria-hidden="true" sx={{height:36}}/>}
@@ -77,7 +78,7 @@ export function WorkspaceLayout() {
     <Box sx={{ minHeight: '100vh' }}>
       <Box component="a" href="#main-content" sx={{ position: 'fixed', left: 12, top: -100, zIndex: 2000,
         bgcolor: 'background.paper', p: 2, '&:focus': { top: 12 } }}>Skip to content</Box>
-      <AppBar position="fixed" elevation={0} sx={{ bgcolor: '#fff', color: 'text.primary', borderBottom: '1px solid #e1e7e3',
+      <AppBar position="fixed" elevation={0} sx={{ bgcolor: surfaces.topbar, color: 'text.primary', borderBottom: `1px solid ${surfaces.border}`,
         ml: desktop ? `${drawerWidth}px` : 0, width: desktop ? `calc(100% - ${drawerWidth}px)` : '100%' }}>
         <Toolbar sx={{ gap: 1.5, minHeight: { xs: 64, md: 76 } }}>
           {!desktop && <IconButton edge="start" aria-label="Open navigation menu" aria-expanded={menuOpen}
@@ -87,7 +88,7 @@ export function WorkspaceLayout() {
         </Toolbar>
       </AppBar>
       <Drawer variant={desktop ? 'permanent' : 'temporary'} open={desktop || menuOpen} onClose={() => setMenuOpen(false)} slotProps={{ paper: { 'aria-label': 'Workspace menu' } }}
-        sx={{ '& .MuiDrawer-paper': { width: drawerWidth, maxWidth: '100vw', bgcolor: '#152934', color: '#fff', border: 0 } }}>
+        sx={{ '& .MuiDrawer-paper': { width: drawerWidth, maxWidth: '100vw', bgcolor: surfaces.navy, color: '#fff', border: 0, '& :focus-visible': { outlineColor: surfaces.brand } } }}>
         {navigation}
       </Drawer>
       <Box component="main" id="main-content" tabIndex={-1} aria-busy={!allowed} sx={{ ml: desktop ? `${drawerWidth}px` : 0,
@@ -95,7 +96,7 @@ export function WorkspaceLayout() {
         <Box sx={{ maxWidth: 1160, mx: 'auto' }}>
           <Box aria-live="polite" sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}>{workspaceRoutes.find(r => (r.path === location.pathname || location.pathname.startsWith(r.path + '/')))?.label}</Box>
           {allowed?<Outlet />:<Box role="status" sx={{minHeight:360}}><Stack direction="row" spacing={1.5} sx={{alignItems:'center',mb:4}}><CircularProgress size={20} aria-label="Checking account access"/><Typography color="text.secondary">Checking account access…</Typography></Stack><Box aria-hidden="true"><Skeleton animation={false} width="45%" height={48}/><Skeleton animation={false} width="70%"/><Skeleton animation={false} variant="rounded" height={220} sx={{mt:3}}/></Box></Box>}
-          <Box component="footer" sx={{ borderTop: '1px solid #dfe6e2', mt: 5, pt: 2 }}>
+          <Box component="footer" sx={{ borderTop: `1px solid ${surfaces.border}`, mt: 5, pt: 2 }}>
             <Typography variant="caption" color="text.secondary">Intake readiness means evidence is finalized. Owners can start analysis from supported finalized batches. Case browsing is read-only. Clearance never authorizes payment.</Typography>
           </Box>
         </Box>

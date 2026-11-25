@@ -1,0 +1,998 @@
+[
+  {
+    "name": "login-focus",
+    "width": 1440,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "Show",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Sign in",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(81, 84, 184)",
+          "outline": "rgb(100, 103, 191)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "account-feedback",
+    "width": 1440,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": []
+    }
+  },
+  {
+    "name": "overview",
+    "width": 1440,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "Sign out",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "Refresh",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "New batch",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(81, 84, 184)",
+          "outline": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "Retry",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "evaluation",
+    "width": 1440,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "Sign out",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(255, 255, 255)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "evidence",
+    "width": 1440,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "Sign out",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "Apply filter",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Refresh",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Download CSV",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "queue",
+    "width": 1440,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "Sign out",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "Apply identifiers",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Open",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Previous",
+          "color": "rgba(0, 0, 0, 0.26)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.26)"
+        },
+        {
+          "label": "Next",
+          "color": "rgba(0, 0, 0, 0.26)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.26)"
+        },
+        {
+          "label": "Refresh",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "batch",
+    "width": 1440,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "Sign out",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "Refresh status",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Choose files",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Upload files",
+          "color": "rgba(0, 0, 0, 0.26)",
+          "background": "rgba(0, 0, 0, 0.12)",
+          "outline": "rgba(0, 0, 0, 0.26)"
+        },
+        {
+          "label": "Download CSV",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Finalize intake",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(81, 84, 184)",
+          "outline": "rgb(255, 255, 255)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "case",
+    "width": 1440,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "Sign out",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "Technical details",
+          "color": "rgb(32, 49, 59)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(32, 49, 59)"
+        },
+        {
+          "label": "Reconciliation checks",
+          "color": "rgb(64, 89, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(64, 89, 112)"
+        },
+        {
+          "label": "Prepare a correction",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "View cited source values",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Activity",
+          "color": "rgb(89, 105, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(89, 105, 112)"
+        },
+        {
+          "label": "Corrections",
+          "color": "rgb(89, 105, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(89, 105, 112)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "case-explanation",
+    "width": 1440,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "Sign out",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "Technical details",
+          "color": "rgb(32, 49, 59)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(32, 49, 59)"
+        },
+        {
+          "label": "Reconciliation checks",
+          "color": "rgb(64, 89, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(64, 89, 112)"
+        },
+        {
+          "label": "Prepare a correction",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "View cited source values",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Activity",
+          "color": "rgb(89, 105, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(89, 105, 112)"
+        },
+        {
+          "label": "Corrections",
+          "color": "rgb(89, 105, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(89, 105, 112)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "case-correction",
+    "width": 1440,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "Sign out",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "Technical details",
+          "color": "rgb(32, 49, 59)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(32, 49, 59)"
+        },
+        {
+          "label": "Reconciliation checks",
+          "color": "rgb(64, 89, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(64, 89, 112)"
+        },
+        {
+          "label": "Refresh case",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "View cited source values",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Activity",
+          "color": "rgb(89, 105, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(89, 105, 112)"
+        },
+        {
+          "label": "Corrections",
+          "color": "rgb(89, 105, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(89, 105, 112)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "create-dialog",
+    "width": 1440,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "Sign out",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "New batch",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(81, 84, 184)",
+          "outline": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "Refresh",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Cancel",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Create batch",
+          "color": "rgba(0, 0, 0, 0.26)",
+          "background": "rgba(0, 0, 0, 0.12)",
+          "outline": "rgba(0, 0, 0, 0.26)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "overview-error",
+    "width": 1440,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "Sign out",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "Refresh",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "New batch",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(81, 84, 184)",
+          "outline": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "Retry",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Retry",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "processing-component-preview",
+    "width": 1440,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "Unavailable",
+          "color": "rgba(0, 0, 0, 0.26)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.26)"
+        },
+        {
+          "label": "Preview action",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(81, 84, 184)",
+          "outline": "rgb(100, 103, 191)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "source-component-preview",
+    "width": 1440,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "Close",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(100, 103, 191)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "login-focus",
+    "width": 390,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "Show",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Sign in",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(81, 84, 184)",
+          "outline": "rgb(100, 103, 191)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "account-feedback",
+    "width": 390,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": []
+    }
+  },
+  {
+    "name": "overview",
+    "width": 390,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "",
+          "color": "rgba(0, 0, 0, 0.54)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.54)"
+        },
+        {
+          "label": "Refresh",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "New batch",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(81, 84, 184)",
+          "outline": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "Retry",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "evaluation",
+    "width": 390,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "",
+          "color": "rgba(0, 0, 0, 0.54)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.54)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "evidence",
+    "width": 390,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "",
+          "color": "rgba(0, 0, 0, 0.54)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.54)"
+        },
+        {
+          "label": "Apply filter",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Refresh",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Download CSV",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "queue",
+    "width": 390,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "",
+          "color": "rgba(0, 0, 0, 0.54)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.54)"
+        },
+        {
+          "label": "Apply identifiers",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Previous",
+          "color": "rgba(0, 0, 0, 0.26)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.26)"
+        },
+        {
+          "label": "Next",
+          "color": "rgba(0, 0, 0, 0.26)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.26)"
+        },
+        {
+          "label": "Refresh",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "batch",
+    "width": 390,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "",
+          "color": "rgba(0, 0, 0, 0.54)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.54)"
+        },
+        {
+          "label": "Refresh status",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Choose files",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Upload files",
+          "color": "rgba(0, 0, 0, 0.26)",
+          "background": "rgba(0, 0, 0, 0.12)",
+          "outline": "rgba(0, 0, 0, 0.26)"
+        },
+        {
+          "label": "Download CSV",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Finalize intake",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(81, 84, 184)",
+          "outline": "rgb(255, 255, 255)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "case",
+    "width": 390,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "",
+          "color": "rgba(0, 0, 0, 0.54)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.54)"
+        },
+        {
+          "label": "Technical details",
+          "color": "rgb(32, 49, 59)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(32, 49, 59)"
+        },
+        {
+          "label": "Reconciliation checks",
+          "color": "rgb(64, 89, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(64, 89, 112)"
+        },
+        {
+          "label": "Prepare a correction",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "View cited source values",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Activity",
+          "color": "rgb(89, 105, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(89, 105, 112)"
+        },
+        {
+          "label": "Corrections",
+          "color": "rgb(89, 105, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(89, 105, 112)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "case-explanation",
+    "width": 390,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "",
+          "color": "rgba(0, 0, 0, 0.54)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.54)"
+        },
+        {
+          "label": "Technical details",
+          "color": "rgb(32, 49, 59)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(32, 49, 59)"
+        },
+        {
+          "label": "Reconciliation checks",
+          "color": "rgb(64, 89, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(64, 89, 112)"
+        },
+        {
+          "label": "Prepare a correction",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "View cited source values",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Activity",
+          "color": "rgb(89, 105, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(89, 105, 112)"
+        },
+        {
+          "label": "Corrections",
+          "color": "rgb(89, 105, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(89, 105, 112)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "case-correction",
+    "width": 390,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "",
+          "color": "rgba(0, 0, 0, 0.54)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.54)"
+        },
+        {
+          "label": "Technical details",
+          "color": "rgb(32, 49, 59)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(32, 49, 59)"
+        },
+        {
+          "label": "Reconciliation checks",
+          "color": "rgb(64, 89, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(64, 89, 112)"
+        },
+        {
+          "label": "Refresh case",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "View cited source values",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Activity",
+          "color": "rgb(89, 105, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(89, 105, 112)"
+        },
+        {
+          "label": "Corrections",
+          "color": "rgb(89, 105, 112)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(89, 105, 112)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "create-dialog",
+    "width": 390,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "",
+          "color": "rgba(0, 0, 0, 0.54)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.54)"
+        },
+        {
+          "label": "New batch",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(81, 84, 184)",
+          "outline": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "Refresh",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Cancel",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Create batch",
+          "color": "rgba(0, 0, 0, 0.26)",
+          "background": "rgba(0, 0, 0, 0.12)",
+          "outline": "rgba(0, 0, 0, 0.26)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "navigation-focus",
+    "width": 390,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "",
+          "color": "rgba(0, 0, 0, 0.54)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.54)"
+        },
+        {
+          "label": "New batch",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(81, 84, 184)",
+          "outline": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "Refresh",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "",
+          "color": "rgb(198, 210, 213)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(198, 210, 213)"
+        },
+        {
+          "label": "Sign out",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(255, 255, 255)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "overview-error",
+    "width": 390,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "",
+          "color": "rgba(0, 0, 0, 0.54)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.54)"
+        },
+        {
+          "label": "Refresh",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "New batch",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(81, 84, 184)",
+          "outline": "rgb(255, 255, 255)"
+        },
+        {
+          "label": "Retry",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        },
+        {
+          "label": "Retry",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(81, 84, 184)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "processing-component-preview",
+    "width": 390,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "Unavailable",
+          "color": "rgba(0, 0, 0, 0.26)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgba(0, 0, 0, 0.26)"
+        },
+        {
+          "label": "Preview action",
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(81, 84, 184)",
+          "outline": "rgb(100, 103, 191)"
+        }
+      ]
+    }
+  },
+  {
+    "name": "source-component-preview",
+    "width": 390,
+    "noPageOverflow": true,
+    "computed": {
+      "canvas": "rgb(233, 239, 245)",
+      "controls": [
+        {
+          "label": "Close",
+          "color": "rgb(81, 84, 184)",
+          "background": "rgba(0, 0, 0, 0)",
+          "outline": "rgb(100, 103, 191)"
+        }
+      ]
+    }
+  }
+]

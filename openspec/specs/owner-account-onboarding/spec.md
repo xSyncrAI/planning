@@ -11,7 +11,7 @@ The application SHALL provide public sign-in, registration, verification request
 
 #### Scenario: Inspect account pages
 - **WHEN** a user opens `/login`, `/register`, `/verify-email/request`, `/verify-email`, `/forgot-password` or `/reset-password`
-- **THEN** the relevant real account flow uses the mock's navy evidence panel, warm form surface and terracotta actions; the illustration reduces to a compact brand header on narrow screens without horizontal overflow
+- **THEN** the relevant real account flow uses the mock's navy evidence panel, light blue-slate form canvas, white content surfaces and indigo actions/focus; the illustration reduces to a compact brand header on narrow screens without horizontal overflow
 
 #### Scenario: Keyboard and password interactions
 - **WHEN** the user navigates by keyboard, submits with Enter, pastes a password or toggles its visibility
