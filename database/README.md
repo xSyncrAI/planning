@@ -262,3 +262,19 @@ Application head app_0028 adds immutable decision receipts, request-more targets
 
 
 Application head app_0029 adds immutable run acceptance applicability observations and narrowly authorized history read helpers. It preserves app_0028 decision semantics and records new acceptance observations atomically with the canonical acceptance event; absent legacy proof remains unknown. Schema deployment is explicit, startup never migrates, and populated run history requires forward repair. See [history API/deployment](../backend/CASES.md#revision-and-run-history-041) and `PYTHONPATH=.:backend backend/.venv/bin/python -m database.verify_history` for disposable migration, tenant/role and real workflow acceptance.
+
+## Durable stage progress (074)
+
+Explicit revisions `app_0030` and `wf_0008` add bounded application projections and
+workflow per-attempt stage snapshots. Deploy compatible readers/writers before
+using the carousel; ordinary startup never migrates. Existing frozen envelopes,
+results and skeleton status are unchanged. The separate `stage-observation-v1`
+endpoint negotiates stage support; 404 means no stage snapshot is available.
+Legacy execution totals remain useful without invented stage detail. Roll back
+readers/writers independently and retain these additive tables; downgrade refuses
+to discard progress history. Catalog expectations were captured in an isolated
+reference database.
+
+Run `backend/.venv/bin/python -m database.verify_progress` from the checkout root
+for harness-owned migration, role, lease/lock-wait, sequencing and scoped API
+acceptance. It accepts no external reset target and makes no paid provider calls.

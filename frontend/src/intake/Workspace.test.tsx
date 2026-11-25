@@ -67,6 +67,8 @@ it('puts each next action in the same bar and starts analysis only on explicit r
   expect(within(bar).queryByRole('button',{name:'Finalize intake'})).not.toBeInTheDocument()
   expect(submitted).toBe(false)
   await user.click(start)
+  const progress=await screen.findByRole('dialog',{name:'Batch processing'})
+  await user.click(within(progress).getByRole('button',{name:'Continue browsing'}))
   expect(await within(bar).findByRole('link',{name:'View cases'})).toHaveAttribute('href',`/review?batch_id=${batch}`)
   expect(submitted).toBe(true)
 })

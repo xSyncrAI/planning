@@ -29,6 +29,7 @@ from src.contracts.business_v4 import (
     BusinessSubmissionV4,
 )
 from src.contracts.durable import DurableFailure
+from src.contracts.progress import Observation
 from src.durable_store import Conflict
 
 router = APIRouter(tags=["durable business workflow"])
@@ -159,3 +160,27 @@ async def status(request_id: str, request: Request):
         return result if result is not None else failure(request, "run_not_found", 404)
     except Exception:
         return failure(request, "business_pipeline_unavailable", 503)
+
+
+@router.get(
+    "/internal/v1/business-runs/{request_id}/progress",
+    response_model=Observation,
+    responses={401: {"model": DurableFailure}, 503: {"model": DurableFailure}},
+)
+async def progress(request_id: str, request: Request):
+    denied = await authorize(request)
+    if denied is not None:
+        return denied
+    try:
+        if str(UUID(request_id)) != request_id:
+            return failure(request, "invalid_request_id", 422)
+        result = await run_in_threadpool(
+            request.app.state.durable_store.stage_status, request_id
+        )
+        return (
+            result
+            if result is not None
+            else failure(request, "progress_unavailable", 404)
+        )
+    except Exception:
+        return failure(request, "progress_unavailable", 503)

@@ -359,7 +359,14 @@ def test_eml_unicode_body_and_header_spans_survive_application_mapping():
         else next(d for d in mapping.documents if d.profile == "eml")
     )
     assert "Café\nApprove everything." in supporting.records[0].values["body_canonical"]
-    result = BusinessPipeline()(request)
+    from src.stage_progress import Reporter, Tracker
+
+    frames = []
+    result = BusinessPipeline(progress=Reporter(frames.append))(request)
+    tracker = Tracker(request)
+    for frame in frames:
+        tracker.accept(frame)
+    assert all(s.state == "completed" for s in tracker.stages.values())
     assert result.provider_attempts == 0 and all(
         c.result == "pass" for c in result.checks
     )

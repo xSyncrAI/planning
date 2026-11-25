@@ -170,3 +170,31 @@ same effective outcome in the case, acceptance event and internal promotion resu
 The disposable 040 harness verifies concurrent retries, competing commands,
 injected rollback, correction/rejection during queued work and renewed review of
 changed price evidence. It leaves input and unsupported findings unresolved.
+
+## Durable stage progress (074)
+
+After explicit `app_0030`/`wf_0008` deployment, authorized readers use
+`GET /api/v1/organizations/{organization_id}/analysis-progress` for bounded active
+initial-submission discovery (20 summaries per page), or the existing batch
+submission resource followed by `/progress` and `/progress/requests` (up to 100
+requests per page). The closed read model is `batch-progress-v1`; internal
+`stage-observation-v1` snapshots are projected only after request, job, tenant,
+case and envelope fingerprint verification. Existing execution endpoints remain
+compatible. Older jobs without telemetry expose unavailable detail.
+
+The five stages represent readiness, extraction, matching, reconciliation and
+outcome preparation. Readiness can predate Start analysis. Stage counts label
+files, target requests or repeated registry-member work; do not sum member work
+into unique file totals. Included, excluded, pending and failed file cohorts stay
+separate. Outcome preparation ends only at application disposition; review-needed
+results are successful processing, and historical/invalid/superseded results stay
+explicit. Progress never grants business or payment authority.
+
+The workspace polls with one request in flight, a 2.5-second normal interval,
+15-second request timeout and reconnect backoff capped at 30 seconds. Hidden tabs
+pause and refresh on return. Sixty seconds without actual advancement while
+running produces a no-recent-progress warning, independently of successful status
+observation/heartbeat; it never triggers a retry or terminal failure. Successful workflow observations are scheduled two seconds apart by sync; error
+backoff remains unchanged. The dialog holds observed stages for at least one second
+and visits confirmed completed stages in order without delaying execution or result access. Progress
+revision guards late responses; retry command identity remains unchanged.

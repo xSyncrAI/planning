@@ -219,3 +219,23 @@ extraction audit is authoritative; v4 does not invent standalone legacy
 call metadata stays in the immutable record; `provider_attempts` counts only new
 SDK dispatches in the current execution. Existing standalone and v2/v3 replay
 paths retain their original attribution rules.
+
+## Observational stage telemetry (074)
+
+`wf_0008` adds lease-fenced per-job/per-attempt snapshots (bounded by the existing
+three-attempt limit). Business children invoked with `--progress` stream closed
+allowlisted frames alongside their single terminal result. The supervisor checks
+stage order, member/cohort identities, monotonic sequence/counters and size; it
+persists stage transitions and throttles same-stage counter flushes to one per
+second. Renewal remains independent and cannot fabricate stage advancement.
+Skeleton one-shot output and immutable business envelopes/results are unchanged.
+
+The credential-owning supervisor observes PDF extraction/replay from validated
+broker records. Failed extractions remain failed observations; replay is not a
+new provider call. Pipeline replay validation supplies no new extraction events.
+Authenticated `GET /internal/v1/business-runs/{request_id}/progress` returns a
+closed `stage-observation-v1` snapshot with job/request/tenant/case/fingerprint,
+attempt generation, sequence and actual progress timestamp, or 404 without stage
+support/data. Application sync can continue using legacy business status while
+stage detail is unavailable. Progress is never proof of correct business output.
+Deploy explicitly and retain additive snapshots when rolling back workers.

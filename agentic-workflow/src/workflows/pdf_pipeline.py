@@ -53,9 +53,9 @@ class FrozenReconciler(ReconciliationRunner):
 
 
 class PdfPipeline(BusinessPipeline):
-    def __init__(self, extractor, budget_factory=Budget):
+    def __init__(self, extractor, budget_factory=Budget, progress=None):
         self.extractor = extractor
-        super().__init__(budget_factory=budget_factory)
+        super().__init__(budget_factory=budget_factory, progress=progress)
 
     async def map_inputs(self, state):
         state["budget"].remaining("pdf_map_inputs")
@@ -136,6 +136,13 @@ class PdfPipeline(BusinessPipeline):
                     attempts=(),
                     steps=STEPS,
                 )
+            self.progress(
+                "matching",
+                "running",
+                len(entries),
+                len(mapping.envelope.context.registry),
+                member["case_id"],
+            )
             matching = mapping.matching(member, req, extracted)
             matched = computed_result(
                 matching, extracted.fields, extracted.supporting_records
@@ -146,6 +153,14 @@ class PdfPipeline(BusinessPipeline):
                     matching_result=matched,
                     rejection=mapping.rejection(member),
                 )
+            )
+            count, total = len(entries), len(mapping.envelope.context.registry)
+            self.progress(
+                "matching",
+                "completed" if count == total else "running",
+                count,
+                total,
+                member["case_id"],
             )
         env = mapping.envelope
         return dict(
@@ -162,7 +177,10 @@ class PdfPipeline(BusinessPipeline):
     async def reconcile_explain(self, state):
         req, budget = state["request"], state["budget"]
         reconciler = FrozenReconciler(req)
+        self.progress("reconciliation", "running", 0, 1)
         result = await reconciler.run(req, budget=budget)
+        self.progress("reconciliation", "completed", 1, 1)
+        self.progress("outcomes", "running", 0, 1)
         explanation = await ExplanationRunner(reconciliation=reconciler).run(
             ExplanationRequest(
                 reconciliation_request=req, reconciliation_result=result
@@ -179,6 +197,7 @@ class PdfPipeline(BusinessPipeline):
             extractions=list(state["extractions"].values()),
         )
         state["budget"].remaining("pdf_validate_output")
+        self.progress("outcomes", "completed", 1, 1)
         return dict(result=result)
 
     async def run(self, envelope, *, budget=None):

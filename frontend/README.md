@@ -371,3 +371,30 @@ after the product build. For synthetic production-build visual review, start `np
 5192 --strictPort`, then run `node acceptance/theme-review.mjs`. The harness
 intercepts API requests with synthetic fixtures and writes screenshots under
 `tasks/evidence/xSyncrAI-073/`; it does not verify live backend integration.
+
+### Durable batch processing (074)
+
+Start analysis opens a five-stage progress dialog backed by application telemetry.
+Continue browsing closes the dialog without stopping processing; the workspace
+View progress banner reopens the durable submission. Active batches are discovered
+after reload on any authorized workspace route and selected separately when more
+than one is running. Batch details can reopen completed submissions. The earliest
+unfinished batch stage, including queued peers, is centered; concurrent request counts remain explicit.
+Stages already completed before opening appear in an ordered completion recap.
+
+Normal progress polling uses 2.5 seconds. Each observed stage remains visible for
+the 1.4-second transition plus one settled second before changing to the newest reported snapshot; presentation
+timing never delays the job; confirmed completed stages are visited in order. Transitions use approximately
+1.4 seconds and respect reduced motion. Unchanged
+polls do not repeat stage announcements or move keyboard focus. Queued, failed,
+stalled and unavailable observations never imply passing checks. File/request
+cohorts and accepted/historical/invalid outcomes stay separate; processing does
+not finish human review or authorize payment. Polling pauses in hidden tabs and
+reconnects without submitting another analysis command.
+
+The main processing dialog follows the mock: carousel, concise explanation and
+actions. Counts, timestamps and the clearance/payment clarification are available
+under the collapsed **Processing details** disclosure. Outages and stalled progress
+remain visible without opening details.
+
+Recording regression follow-up: the progress presentation starts at readiness and visits each intermediate card for 2.4 seconds even if telemetry skips a stage. Missing stage details remain explicitly unobserved rather than completed. Observation outages freeze the presentation cursor; execution and result access remain independent.

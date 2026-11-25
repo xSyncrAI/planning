@@ -197,8 +197,14 @@ class Worker:
             for k, v in os.environ.items()
             if k in {"PATH", "LANG", "LC_ALL", "SYSTEMROOT"}
         }
+        telemetry = (
+            business
+            and hasattr(self.store, "progress_ready")
+            and await self.db(self.store.progress_ready)
+        )
         child = await asyncio.create_subprocess_exec(
             *self.command,
+            *(["--progress"] if telemetry else []),
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
@@ -215,15 +221,61 @@ class Worker:
                     raise ValueError("child_output_limit")
             return bytes(data)
 
+        from src.stage_progress import Tracker
+
+        tracker = Tracker(request) if business else None
+
+        last_flush = 0.0
+        last_stage = None
+        child_sequence = 0
+
+        async def record_progress(message):
+            nonlocal last_flush, last_stage
+            stages = tracker.accept(message)
+            key = (message["stage"], message["state"])
+            current = time.monotonic()
+            if key == last_stage and current - last_flush < 1:
+                return
+            last_stage, last_flush = key, current
+            if not await self.db(
+                self.store.record_progress, job, tracker.sequence, stages
+            ):
+                raise ValueError("progress_lease_lost")
+
         async def exchange():
+            nonlocal child_sequence
             child.stdin.write(raw + (b"\n" if assisted else b""))
             await child.stdin.drain()
             if not assisted:
                 child.stdin.close()
-                stdout, stderr = await asyncio.gather(
-                    bounded(child.stdout, output_limit + 1024),
-                    bounded(child.stderr, 16384),
-                )
+                if not business:
+                    stdout, stderr = await asyncio.gather(
+                        bounded(child.stdout, output_limit + 1024),
+                        bounded(child.stderr, 16384),
+                    )
+                else:
+                    errors = asyncio.create_task(bounded(child.stderr, 16384))
+                    try:
+                        while True:
+                            line = await child.stdout.readline()
+                            if not line or len(line) > output_limit:
+                                raise ValueError("business_child_output_capacity")
+                            message = json.loads(line)
+                            if message.get("kind") == "progress":
+                                if len(line) > 4096:
+                                    raise ValueError("progress_frame_capacity")
+                                await record_progress(message)
+                                continue
+                            if message.get("kind") not in {"completed", "failed"}:
+                                raise ValueError("invalid_business_child_frame")
+                            stdout = line
+                            if await child.stdout.read(1):
+                                raise ValueError("business_extra_child_output")
+                            break
+                        stderr = await errors
+                    finally:
+                        errors.cancel()
+                        await asyncio.gather(errors, return_exceptions=True)
             else:
                 if pdf:
                     from src.extraction_broker import MAX_FRAME, ExtractionBroker
@@ -285,7 +337,59 @@ class Worker:
                             break
                         if len(line) > MAX_FRAME:
                             raise ValueError("matching_protocol_capacity")
+                        if message.get("kind") == "progress":
+                            if (
+                                len(line) > 4096
+                                or pdf
+                                and message.get("stage") == "extraction"
+                            ):
+                                raise ValueError("invalid_progress_frame")
+                            # PDF and child frames share an ordered sequence.
+                            if pdf:
+                                from src.contracts.progress import StageFrame
+
+                                parsed_frame = StageFrame.model_validate(message)
+                                if parsed_frame.sequence <= child_sequence:
+                                    raise ValueError("out_of_order_child_progress")
+                                child_sequence = parsed_frame.sequence
+                                message["sequence"] = tracker.sequence + 1
+                            await record_progress(message)
+                            continue
+                        if pdf and telemetry:
+                            from src.contracts.progress import StageFrame
+
+                            total = len(tracker.documents)
+                            failed = sum(
+                                r.state != "completed" for r in broker.finished.values()
+                            )
+                            await record_progress(
+                                StageFrame(
+                                    sequence=tracker.sequence + 1,
+                                    stage="extraction",
+                                    state="running",
+                                    completed=len(broker.finished) - failed,
+                                    failed=failed,
+                                    total=total,
+                                ).model_dump(mode="json")
+                            )
                         response = await broker.handle(message)
+                        if pdf and telemetry:
+                            count = len(broker.finished)
+                            failed = sum(
+                                r.state != "completed" for r in broker.finished.values()
+                            )
+                            await record_progress(
+                                StageFrame(
+                                    sequence=tracker.sequence + 1,
+                                    stage="extraction",
+                                    state=("failed" if failed else "completed")
+                                    if count == total
+                                    else "running",
+                                    completed=count - failed,
+                                    failed=failed,
+                                    total=total,
+                                ).model_dump(mode="json")
+                            )
                         encoded = canonical(response).encode()
                         if len(encoded) > MAX_FRAME:
                             raise ValueError("matching_protocol_response_capacity")

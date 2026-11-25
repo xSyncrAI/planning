@@ -365,6 +365,35 @@ def connected(
                     ).fetchone()[0]
                     > 0
                 )
+            with cluster.admin() as c:
+                association = c.execute(
+                    "SELECT submission_id FROM app.analysis_submission_requests WHERE request_id=%s",
+                    (request,),
+                ).fetchone()[0]
+                assert (
+                    c.execute(
+                        "SELECT count(*) FROM workflow.stage_snapshots WHERE job_id=(SELECT workflow_job_id FROM app.sync_jobs WHERE request_id=%s)",
+                        (request,),
+                    ).fetchone()[0]
+                    > 0
+                )
+                assert (
+                    c.execute(
+                        "SELECT count(*) FROM app.stage_projections WHERE request_id=%s",
+                        (request,),
+                    ).fetchone()[0]
+                    == 1
+                )
+            progress_path = f"/api/v1/organizations/{principal.organization_id}/batches/{batch}/analysis-submissions/{association}/progress"
+            progress = client.get(progress_path)
+            assert progress.status_code == 200, progress.text
+            assert progress.json()["processing"] == "completed", progress.json()
+            assert progress.json()["execution"]["accepted"] == 1
+            assert progress.json()["stages"][-1]["state"] == "completed"
+            print(
+                "PASS real worker stage snapshots through authenticated HTTP, sync projection and accepted-outcome progress",
+                flush=True,
+            )
             detail = client.get(
                 f"/api/v1/organizations/{principal.organization_id}/cases/{case}"
             )
@@ -472,7 +501,14 @@ def promotion_races(
                             break
                     await asyncio.sleep(0.2)
                 else:
-                    raise AssertionError("delivery did not reach stored result")
+                    with cluster.admin() as c:
+                        diagnostic = c.execute(
+                            "SELECT j.state,j.last_error,w.state,w.terminal_error,s.stages FROM app.sync_jobs j LEFT JOIN workflow.jobs w ON w.id=j.workflow_job_id LEFT JOIN workflow.stage_snapshots s ON s.job_id=w.id AND s.generation=w.lease_generation WHERE j.request_id=%s",
+                            (request,),
+                        ).fetchone()
+                    raise AssertionError(
+                        "delivery did not reach stored result: " + str(diagnostic)
+                    )
         finally:
             store.close()
 

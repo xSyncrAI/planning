@@ -1,3 +1,5 @@
+import { ProgressProvider } from '../progress/ProgressContext'
+import { ProgressWorkspace } from '../progress/ProgressWorkspace'
 import { surfaces } from '../theme/theme'
 import { useEffect, useState } from 'react'
 import { AppBar, Avatar, Box, Divider, Drawer, IconButton, List, ListItemButton,
@@ -75,6 +77,7 @@ export function WorkspaceLayout() {
   )
 
   return (
+    <ProgressProvider key={`${session.profile?.user.id??"none"}:${selected??"none"}`} org={selected} enabled={allowed}>
     <Box sx={{ minHeight: '100vh' }}>
       <Box component="a" href="#main-content" sx={{ position: 'fixed', left: 12, top: -100, zIndex: 2000,
         bgcolor: 'background.paper', p: 2, '&:focus': { top: 12 } }}>Skip to content</Box>
@@ -95,6 +98,7 @@ export function WorkspaceLayout() {
         pt: { xs: '96px', md: '112px' }, px: { xs: 3, md: 5 }, pb: 4, minWidth: 0 }}>
         <Box sx={{ maxWidth: 1160, mx: 'auto' }}>
           <Box aria-live="polite" sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}>{workspaceRoutes.find(r => (r.path === location.pathname || location.pathname.startsWith(r.path + '/')))?.label}</Box>
+          {allowed&&<ProgressWorkspace/>}
           {allowed?<Outlet />:<Box role="status" sx={{minHeight:360}}><Stack direction="row" spacing={1.5} sx={{alignItems:'center',mb:4}}><CircularProgress size={20} aria-label="Checking account access"/><Typography color="text.secondary">Checking account access…</Typography></Stack><Box aria-hidden="true"><Skeleton animation={false} width="45%" height={48}/><Skeleton animation={false} width="70%"/><Skeleton animation={false} variant="rounded" height={220} sx={{mt:3}}/></Box></Box>}
           <Box component="footer" sx={{ borderTop: `1px solid ${surfaces.border}`, mt: 5, pt: 2 }}>
             <Typography variant="caption" color="text.secondary">Intake readiness means evidence is finalized. Owners can start analysis from supported finalized batches. Case browsing is read-only. Clearance never authorizes payment.</Typography>
@@ -102,5 +106,6 @@ export function WorkspaceLayout() {
         </Box>
       </Box>
     </Box>
+    </ProgressProvider>
   )
 }

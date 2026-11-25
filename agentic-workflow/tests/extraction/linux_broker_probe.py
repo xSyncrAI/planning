@@ -85,17 +85,24 @@ async def main():
         await process.wait()
 
 
-async def worker_probe():
+async def worker_probe(outage=False):
     from src.durable_worker import Worker
 
     envelope, _, store, client, broker = setup()
     terminal = {}
+    if outage:
+        client.responses.create.side_effect = ValueError("synthetic offline outage")
 
     def fenced(function, job, **params):
         if function in {"finish", "fail"}:
             terminal.update(kind=function, **params)
         return True
 
+    progress = []
+    store.progress_ready = lambda: True
+    store.record_progress = lambda job, seq, stages: (
+        progress.append((seq, stages)) or True
+    )
     store.fenced = fenced
     store.extraction_heartbeat = lambda *args, **kwargs: None
     worker = Worker(
@@ -116,6 +123,26 @@ async def worker_probe():
     result = json.loads(terminal["result"])
     assert result["provider_attempts"] == 1 and len(result["case_findings"]) == 3
     assert client.responses.create.await_count == store.reservations == 1
+    assert progress and {s["stage"] for s in progress[-1][1]} == {
+        "extraction",
+        "matching",
+        "reconciliation",
+        "outcomes",
+    }
+    assert next(s for s in progress[-1][1] if s["stage"] == "extraction")["state"] == (
+        "failed" if outage else "completed"
+    )
+    assert all(
+        s["state"] == "completed" for s in progress[-1][1] if s["stage"] != "extraction"
+    )
+    if not outage:
+        terminal.clear()
+        progress.clear()
+        await worker.execute(job)
+        assert terminal.get("kind") == "finish", terminal
+        assert client.responses.create.await_count == store.reservations == 1
+        assert json.loads(terminal["result"])["provider_attempts"] == 0
+        assert progress
     print(
         "PASS real Linux v4 worker/isolated child, mixed pipeline and "
         "independent supervisor replay"
@@ -125,3 +152,4 @@ async def worker_probe():
 if __name__ == "__main__":
     asyncio.run(main())
     asyncio.run(worker_probe())
+    asyncio.run(worker_probe(outage=True))

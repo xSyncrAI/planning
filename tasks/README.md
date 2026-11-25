@@ -133,7 +133,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-071](xSyncrAI-071.md) | [Integrate live agentic matching into the owner workflow](../openspec/changes/integrate-live-agentic-matching/proposal.md) | Done | Unassigned |
 | [xSyncrAI-072](xSyncrAI-072.md) | [Integrate live OpenAI invoice-field extraction into the owner workflow](../openspec/changes/archive/2026-11-24-integrate-live-invoice-extraction/proposal.md) | Done | Unassigned |
 | [xSyncrAI-073](xSyncrAI-073.md) | Apply the refreshed blue-slate and indigo application theme — [archived](../openspec/changes/archive/2026-11-25-apply-blue-slate-indigo-theme/proposal.md) | Done | Unassigned |
-| [xSyncrAI-074](xSyncrAI-074.md) | Show durable batch progress with an animated stage carousel | To Do | Unassigned |
+| [xSyncrAI-074](xSyncrAI-074.md) | [Show durable batch progress with an animated stage carousel](../openspec/changes/archive/2026-11-25-show-durable-batch-progress/proposal.md) | Done | Unassigned |
 | [xSyncrAI-075](xSyncrAI-075.md) | Refresh review queue cards, row navigation and pending badges | To Do | Unassigned |
 | [xSyncrAI-076](xSyncrAI-076.md) | Present reconciliation checks as prioritized outcome cards | To Do | Unassigned |
 

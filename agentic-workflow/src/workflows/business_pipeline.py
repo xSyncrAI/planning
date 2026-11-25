@@ -227,7 +227,8 @@ def project(
 
 
 class BusinessPipeline:
-    def __init__(self, budget_factory=Budget, investigator=None):
+    def __init__(self, budget_factory=Budget, investigator=None, progress=None):
+        self.progress = progress or (lambda *args: None)
         self.budget_factory = budget_factory
         self.investigator = investigator
         graph = StateGraph(State)
@@ -256,10 +257,26 @@ class BusinessPipeline:
         for member in sorted(
             mapping.envelope.context.registry, key=lambda m: m["case_id"]
         ):
+            self.progress(
+                "extraction",
+                "running",
+                len(entries),
+                len(mapping.envelope.context.registry),
+                member["case_id"],
+            )
             request = mapping.member(member)
             extracted = await ExtractionRunner(budget_factory=lambda: budget).run(
                 request
             )
+            count, total = len(entries) + 1, len(mapping.envelope.context.registry)
+            self.progress(
+                "extraction",
+                "completed" if count == total else "running",
+                count,
+                total,
+                member["case_id"],
+            )
+            self.progress("matching", "running", len(entries), total, member["case_id"])
             matching = mapping.matching(member, request, extracted)
             matched = await MatchingRunner().run(matching, budget=budget)
             if mapping.envelope.transport_version == "durable-business-v3":
@@ -280,6 +297,13 @@ class BusinessPipeline:
                     rejection=mapping.rejection(member),
                 )
             )
+            self.progress(
+                "matching",
+                "completed" if len(entries) == total else "running",
+                len(entries),
+                total,
+                member["case_id"],
+            )
         env = mapping.envelope
         return dict(
             investigations=investigations,
@@ -295,7 +319,10 @@ class BusinessPipeline:
 
     async def reconcile_explain(self, state):
         request, budget = state["request"], state["budget"]
+        self.progress("reconciliation", "running", 0, 1)
         reconciled = await ReconciliationRunner().run(request, budget=budget)
+        self.progress("reconciliation", "completed", 1, 1)
+        self.progress("outcomes", "running", 0, 1)
         explained = await ExplanationRunner().run(
             ExplanationRequest(
                 reconciliation_request=request,
@@ -313,6 +340,7 @@ class BusinessPipeline:
             getattr(self.investigator, "dispatches", state["budget"].live_attempts),
         )
         state["budget"].remaining("validate_output")
+        self.progress("outcomes", "completed", 1, 1)
         return dict(result=result)
 
     async def run(self, envelope, *, budget=None):

@@ -5,6 +5,7 @@ import { useAppSelector } from '../session/store'
 import { useSessionRuntime } from '../session/context'
 import { forget, recoveryKey, restore, retain, type Attempt } from './analysisRecovery'
 import { uuid } from './api'
+import { useProgress } from '../progress/context'
 
 interface Execution { total:number;pending:number;running:number;failed:number;completed:number;superseded:number;outcome_pending:number;accepted?:number;historical?:number;invalid?:number;sync_available:boolean;reason_codes:string[] }
 interface Receipt { id:string;batch_id:string;request_count:number }
@@ -24,7 +25,10 @@ export function AnalysisStart({batchId,signal}:{batchId:string;signal:AbortSigna
   const owner=profile.memberships.find(m=>m.organization_id===org)?.role==='owner'
   const runtime=useSessionRuntime(),base=`/api/v1/organizations/${org}/batches/${batchId}`,key=recoveryKey(profile.user.id,org,batchId)
   const [ready,setReady]=useState<Readiness|null>(null),[accepted,setAccepted]=useState<Receipt|null>(null),[attempt,setAttempt]=useState<Attempt|null>(()=>restore(key)),[busy,setBusy]=useState(false),[message,setMessage]=useState('')
-  const [execution,setExecution]=useState<Execution|null>(null),[executionError,setExecutionError]=useState(false)
+  const progress=useProgress()
+  const shared=accepted?progress?.entries[accepted.id]:undefined
+  const execution:Execution|null=shared?.execution??null,executionError=shared?.error??false
+  const selectProgress=progress?.select
   const lock=useRef(false)
   const request=useCallback(async(path:string,method='GET',body?:unknown,headers:Record<string,string>={}):Promise<unknown>=>{
     const r=await fetch(path,{method,credentials:'same-origin',cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(15_000)]),headers:{'X-Correlation-ID':crypto.randomUUID(),...(body?{'Content-Type':'application/json'}:{}),...headers},...(body?{body:JSON.stringify(body)}:{})})
@@ -41,21 +45,8 @@ export function AnalysisStart({batchId,signal}:{batchId:string;signal:AbortSigna
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(()=>{void load()},[load])
   useEffect(()=>{
-    if(!accepted)return
-    let active=true
-    const controller=new AbortController()
-    const refresh=async()=>{
-      try {
-        const r=await fetch(`${base}/analysis-submissions/${accepted.id}/execution`,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.any([signal,controller.signal,AbortSignal.timeout(15_000)])})
-        if(r.status===401)runtime.endSession()
-        const v:unknown=await r.json()
-        if(!r.ok||!object(v)||!['total','pending','running','failed','completed','superseded','outcome_pending'].every(k=>Number.isInteger(v[k])&&(v[k] as number)>=0)||typeof v.sync_available!=='boolean'||v.total!==accepted.request_count||(v.pending as number)+(v.running as number)+(v.failed as number)+(v.completed as number)!==v.total)throw new Error('Invalid execution metadata')
-        if(active&&!signal.aborted){setExecution(v as unknown as Execution);setExecutionError(false)}
-      }catch{if(active&&!signal.aborted)setExecutionError(true)}
-    }
-    void refresh();const timer=setInterval(()=>void refresh(),5000)
-    return()=>{active=false;controller.abort();clearInterval(timer)}
-  },[accepted,base,signal,runtime])
+    if(accepted)selectProgress?.({batch_id:batchId,submission_id:accepted.id,request_count:accepted.request_count})
+  },[accepted,batchId,selectProgress])
   async function start(){
     if(lock.current||!owner||(!attempt&&!ready?.allowed))return
     const pending=attempt??{key:crypto.randomUUID(),command:{...ready!.configuration!,expected_context_generation:ready!.expected_context_generation}}
@@ -66,7 +57,7 @@ export function AnalysisStart({batchId,signal}:{batchId:string;signal:AbortSigna
       if(!object(proof)||typeof proof.csrf_token!=='string'||!(/^[A-Za-z0-9_-]{43}$/).test(proof.csrf_token))throw new Error('Invalid proof')
       const value=await request(base+'/analysis','POST',pending.command,{'X-CSRF-Token':proof.csrf_token,'Idempotency-Key':pending.key})
       if(!receipt(value,batchId))throw new Error('Invalid receipt')
-      setAccepted(value);setAttempt(null);forget(key)
+      setAccepted(value);setAttempt(null);forget(key);selectProgress?.({batch_id:batchId,submission_id:value.id,request_count:value.request_count},true)
     }catch(e){if(!signal.aborted){const terminal=e instanceof Failure&&[403,404,409,413,415,422].includes(e.status);if(terminal){setAttempt(null);forget(key)}setMessage(terminal?'Analysis was not accepted for this command. Refresh readiness and review access or changed inputs before starting again.':'The response was not confirmed. Inspect persisted state or retry the identical command; it may already have committed.');await load()}}
     finally{lock.current=false;if(!signal.aborted)setBusy(false)}
   }
@@ -85,7 +76,7 @@ export function AnalysisStart({batchId,signal}:{batchId:string;signal:AbortSigna
       </Box>
       <Stack direction="row" sx={{gap:.5,flexWrap:'wrap',alignItems:'center'}}>
         {!accepted&&<Button size="small" disabled={busy} onClick={()=>void load()}>Refresh analysis readiness</Button>}
-        {accepted?<Button variant="contained" component={Link} to={`/review?batch_id=${batchId}`}>View cases</Button>
+        {accepted?<><Button onClick={()=>selectProgress?.({batch_id:batchId,submission_id:accepted.id,request_count:accepted.request_count},true)}>View progress</Button><Button variant="contained" component={Link} to={`/review?batch_id=${batchId}`}>View cases</Button></>
           : owner&&<Button variant="contained" aria-describedby="batch-action-hint" disabled={busy||(!attempt&&!ready?.allowed)} onClick={()=>void start()}>
             {busy?'Submitting analysis…':attempt?'Retry identical analysis request':'Start analysis'}
           </Button>}

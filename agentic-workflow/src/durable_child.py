@@ -19,6 +19,9 @@ from src.workflows.business_pipeline import BusinessPipeline
 
 
 def main(runner=None):
+    from src.stage_progress import Reporter
+
+    reporter = Reporter() if "--progress" in sys.argv else None
     try:
         raw = sys.stdin.buffer.readline(BUSINESS_MAX_INPUT + 1)
         if len(raw) > BUSINESS_MAX_INPUT:
@@ -53,9 +56,11 @@ def main(runner=None):
                 from src.workflows.matching_tools import EvidenceTools  # noqa: F401
 
                 pipeline = (
-                    PdfPipeline(ExtractionProxy())
+                    PdfPipeline(ExtractionProxy(), progress=reporter)
                     if pdf
-                    else BusinessPipeline(investigator=MatchingProxy())
+                    else BusinessPipeline(
+                        investigator=MatchingProxy(), progress=reporter
+                    )
                 )
 
                 async def isolated():
@@ -78,7 +83,7 @@ def main(runner=None):
             return 0
         if json.loads(raw).get("transport_version") == "durable-business-v2":
             request = BusinessSubmissionV2.model_validate_json(raw)
-            result = (runner or BusinessPipeline())(request)
+            result = (runner or BusinessPipeline(progress=reporter))(request)
             output = BusinessChildSuccessV2(result=result)
         else:
             if len(raw) > MAX_INPUT:
@@ -87,6 +92,8 @@ def main(runner=None):
             result = (runner or BusinessRunner())(request.input)
             output = ChildSuccess(kind="completed", result=result)
     except Exception as exc:
+        if reporter:
+            reporter.fail()
         code = "business_execution_failed"
         retryable = False
         observations = Observations()

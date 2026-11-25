@@ -28,6 +28,13 @@ links and receipt associations, and preserves conservative candidate sets and
 reference conflicts. Optional suggestions are tested offline; reconciliation
 rules, live matching AI and application import remain outside this slice.
 
+[Durable batch progress](tasks/xSyncrAI-074.md) now connects real worker observations
+to a five-stage processing carousel and reopenable workspace banner. Closing the
+dialog or browsing leaves processing running; reload recovers active submissions.
+Explicit `app_0030`/`wf_0008` deployment enables detailed telemetry; older jobs keep
+honest execution totals with unavailable stage detail. See the
+[progress contract and limits](backend/ANALYSIS.md#durable-stage-progress-074).
+
 [Deterministic reconciliation](tasks/xSyncrAI-048.md) now has a separate
 credential-free batch command over verified extraction and matching evidence.
 It computes fixture-policy price/arithmetic checks, shared cumulative receipt/PO

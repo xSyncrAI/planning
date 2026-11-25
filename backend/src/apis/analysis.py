@@ -7,6 +7,7 @@ from pydantic import ValidationError
 from starlette.responses import JSONResponse
 
 from src import analysis_requests as service
+from src import batch_progress
 from src.analysis_models import (
     AnalysisErrorEnvelope,
     Command,
@@ -23,6 +24,7 @@ from src.apis.intake_provenance import contract
 from src.authorization import AccessDenied, OwnerRouter
 from src.case_corrections import owner
 from src.case_inspection import identifier
+from src.contracts.progress import BatchProgress, ProgressPage, RequestProgressPage
 from src.correction_models import unique_object
 
 router = OwnerRouter(
@@ -365,3 +367,84 @@ def execution_requests(request, c, p):
             identifier(request.path_params["submission_id"]),
         ),
     )
+
+
+@router.operation(
+    "/batches/{batch_id}/analysis-submissions/{submission_id}/progress",
+    permission="read",
+    methods=["GET"],
+    read_snapshot=True,
+    response_model=BatchProgress,
+    responses=ERRORS,
+    openapi_extra=metadata("batch_id", "submission_id"),
+)
+def progress(request, c, p):
+    return response(
+        BatchProgress,
+        batch_progress.progress(
+            c,
+            p,
+            identifier(request.path_params["batch_id"]),
+            identifier(request.path_params["submission_id"]),
+        ),
+    )
+
+
+@router.operation(
+    "/batches/{batch_id}/analysis-submissions/{submission_id}/progress/requests",
+    permission="read",
+    methods=["GET"],
+    read_snapshot=True,
+    response_model=RequestProgressPage,
+    responses=ERRORS,
+    openapi_extra=metadata("batch_id", "submission_id", collection=True),
+)
+def request_progress(request, c, p):
+    return response(
+        RequestProgressPage,
+        batch_progress.request_progress(
+            request,
+            c,
+            p,
+            identifier(request.path_params["batch_id"]),
+            identifier(request.path_params["submission_id"]),
+        ),
+    )
+
+
+@router.operation(
+    "/analysis-progress",
+    permission="read",
+    methods=["GET"],
+    read_snapshot=True,
+    response_model=ProgressPage,
+    responses=ERRORS,
+    openapi_extra={
+        "security": [{"OwnerCookie": []}],
+        "parameters": [
+            {
+                "name": "organization_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string", "format": "uuid"},
+            },
+            {
+                "name": "limit",
+                "in": "query",
+                "schema": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20,
+                    "default": 20,
+                },
+            },
+            {
+                "name": "cursor",
+                "in": "query",
+                "schema": {"type": "string", "maxLength": 4096},
+            },
+        ],
+    },
+)
+def progress_discovery(request, c, p):
+    return response(ProgressPage, batch_progress.discover(request, c, p))

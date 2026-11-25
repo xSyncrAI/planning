@@ -17,6 +17,7 @@ beforeEach(()=>{
  vi.stubGlobal('scrollTo',vi.fn())
  fetcher=vi.fn(async(path:string)=>{
   if(path.endsWith('/auth/me'))return new Response(JSON.stringify(profile))
+  if(path.includes('/analysis-progress'))return new Response(JSON.stringify({items:[],next_cursor:null}))
   count++;if(status!==200)return new Response('{}',{status})
   if(path.endsWith('/'+id))return new Response(JSON.stringify({...row(),accepted_analysis:null}))
   const u=new URL(path,'http://local');const next=new URLSearchParams(u.search);next.set('cursor','second')

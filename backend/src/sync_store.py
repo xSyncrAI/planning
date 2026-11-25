@@ -25,6 +25,7 @@ class SyncStore:
         allowed = {
             "sync_dispatch",
             "sync_observe",
+            "sync_progress",
             "sync_claim",
             "sync_sources",
             "sync_freeze",

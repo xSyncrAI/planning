@@ -185,7 +185,7 @@ class DurableStore:
         with self.tx() as c:
             if c.scalar(
                 text("SELECT version_num FROM workflow.alembic_version")
-            ) not in {"wf_0003", "wf_0004", "wf_0005", "wf_0006", "wf_0007"}:
+            ) not in {"wf_0003", "wf_0004", "wf_0005", "wf_0006", "wf_0007", "wf_0008"}:
                 return False
             return bool(
                 c.scalar(
@@ -286,7 +286,15 @@ class DurableStore:
         with self.tx() as c:
             if c.scalar(
                 text("SELECT version_num FROM workflow.alembic_version")
-            ) not in {"wf_0002", "wf_0003", "wf_0004", "wf_0005", "wf_0006", "wf_0007"}:
+            ) not in {
+                "wf_0002",
+                "wf_0003",
+                "wf_0004",
+                "wf_0005",
+                "wf_0006",
+                "wf_0007",
+                "wf_0008",
+            }:
                 return False
             c.execute(text("SELECT * FROM workflow.jobs LIMIT 0"))
             return bool(
@@ -333,7 +341,7 @@ class DurableStore:
         with self.tx() as c:
             if c.scalar(
                 text("SELECT version_num FROM workflow.alembic_version")
-            ) not in {"wf_0004", "wf_0005", "wf_0006", "wf_0007"}:
+            ) not in {"wf_0004", "wf_0005", "wf_0006", "wf_0007", "wf_0008"}:
                 return False
             return bool(
                 c.scalar(
@@ -384,10 +392,9 @@ class DurableStore:
 
     def extraction_ready(self):
         with self.tx() as c:
-            if (
-                c.scalar(text("SELECT version_num FROM workflow.alembic_version"))
-                != "wf_0007"
-            ):
+            if c.scalar(
+                text("SELECT version_num FROM workflow.alembic_version")
+            ) not in {"wf_0007", "wf_0008"}:
                 return False
             return bool(
                 c.scalar(
@@ -397,4 +404,55 @@ class DurableStore:
                         "AND extraction_version='business-pipeline-v3')"
                     )
                 )
+            )
+
+    def progress_ready(self):
+        with self.tx() as c:
+            return (
+                c.scalar(text("SELECT version_num FROM workflow.alembic_version"))
+                == "wf_0008"
+            )
+
+    def record_progress(self, job, sequence, stages):
+        return self.operation(
+            "SELECT workflow.record_progress(:job,:token,:generation,"
+            ":sequence,CAST(:stages AS jsonb))",
+            job=job["id"],
+            token=job["lease_token"],
+            generation=job["lease_generation"],
+            sequence=sequence,
+            stages=json.dumps(stages),
+        )
+
+    def stage_status(self, request_id):
+        from src.contracts.progress import Observation
+
+        if not self.progress_ready():
+            return None
+        with self.tx() as c:
+            row = (
+                c.execute(
+                    text("""SELECT j.id,j.request_id,j.organization_id,j.case_id,
+                j.input_fingerprint,
+                s.generation,s.sequence,s.stages,s.last_progress_at
+                FROM workflow.jobs j JOIN workflow.stage_snapshots s
+                ON s.job_id=j.id AND s.generation=j.lease_generation
+                WHERE j.request_id=:id AND j.job_kind<>'skeleton' """),
+                    dict(id=request_id),
+                )
+                .mappings()
+                .first()
+            )
+            if row is None:
+                return None
+            return Observation(
+                request_id=row["request_id"],
+                job_id=row["id"],
+                organization_id=row["organization_id"],
+                case_id=row["case_id"],
+                envelope_fingerprint=str(row["input_fingerprint"]),
+                attempt_generation=row["generation"],
+                sequence=row["sequence"],
+                last_progress_at=row["last_progress_at"],
+                stages=row["stages"],
             )

@@ -1,0 +1,74 @@
+{
+  "kind": "synthetic API browser acceptance",
+  "paidProviderCalls": 0,
+  "results": [
+    {
+      "width": 1440,
+      "stages": 5,
+      "reloadDiscovery": true,
+      "backgroundNavigation": true,
+      "keyboardDismissAndFocus": true,
+      "disconnectReconnect": true,
+      "reducedMotion": true,
+      "partialFailure": true,
+      "noPageOverflow": true,
+      "completedRecap": [
+        {
+          "stage": "readiness",
+          "at": 1795639362070
+        },
+        {
+          "stage": "extraction",
+          "at": 1795639364876
+        },
+        {
+          "stage": "matching",
+          "at": 1795639367248
+        },
+        {
+          "stage": "reconciliation",
+          "at": 1795639369549
+        },
+        {
+          "stage": "outcomes",
+          "at": 1795639371852
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "width": 390,
+      "stages": 5,
+      "reloadDiscovery": true,
+      "backgroundNavigation": true,
+      "keyboardDismissAndFocus": true,
+      "disconnectReconnect": true,
+      "reducedMotion": true,
+      "partialFailure": true,
+      "noPageOverflow": true,
+      "completedRecap": [
+        {
+          "stage": "readiness",
+          "at": 1795639399105
+        },
+        {
+          "stage": "extraction",
+          "at": 1795639401913
+        },
+        {
+          "stage": "matching",
+          "at": 1795639404284
+        },
+        {
+          "stage": "reconciliation",
+          "at": 1795639406584
+        },
+        {
+          "stage": "outcomes",
+          "at": 1795639408885
+        }
+      ],
+      "pageErrors": []
+    }
+  ]
+}

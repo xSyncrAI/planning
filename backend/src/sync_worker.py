@@ -121,6 +121,7 @@ class SyncWorker:
                     self.store.owned, "sync_observe", job, workflow_job=status.job_id
                 ):
                     return
+                await self.observe_progress(job, status, envelope)
                 if status.state == "completed":
                     result = validate_result(
                         status.result.model_dump(mode="json"), envelope
@@ -140,6 +141,7 @@ class SyncWorker:
                         job,
                         "running" if status.state == "running" else "pending",
                         "poll",
+                        delay=2,
                         count=False,
                     )
                 return
@@ -176,6 +178,43 @@ class SyncWorker:
                 BACKOFF[min(attempt, 4)],
                 False,
             )
+
+    async def observe_progress(self, job, status, envelope):
+        # Optional separate versioned endpoint: legacy workers return 404.
+        from src.contracts.progress import Observation
+
+        try:
+            async with self.client.stream(
+                "GET", "/internal/v1/business-runs/" + job["request_id"] + "/progress"
+            ) as response:
+                body = bytearray()
+                async for chunk in response.aiter_bytes():
+                    body.extend(chunk)
+                    if len(body) > 16384:
+                        raise MappingFailure("invalid_progress_response")
+                if response.status_code in {404, 503}:
+                    return
+                if response.status_code != 200:
+                    raise MappingFailure("invalid_progress_response")
+            value = Observation.model_validate_json(body)
+            req = envelope.request
+            if (
+                value.request_id != status.request_id
+                or value.job_id != status.job_id
+                or value.organization_id != req.organization_id
+                or value.case_id != req.case_id
+                or value.envelope_fingerprint != fingerprint(envelope)
+            ):
+                raise MappingFailure("progress_identity_mismatch")
+            await self.db(
+                self.store.owned,
+                "sync_progress",
+                job,
+                payload=value.model_dump(mode="json"),
+            )
+        except (httpx.TransportError, ValueError):
+            # Observation cannot convert a genuine terminal business result to failure.
+            return
 
     async def execute(self, job):
         lost = asyncio.Event()

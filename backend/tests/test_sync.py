@@ -285,3 +285,47 @@ def test_response_bounds_reject_before_reading_untrusted_stream(headers):
 
     asyncio.run(run())
     assert not consumed
+
+
+def test_successful_observation_polls_workflow_again_after_two_seconds():
+    from pathlib import Path
+
+    from src.contracts.business_v2 import BusinessSubmissionV2
+
+    envelope = BusinessSubmissionV2.model_validate_json(
+        (
+            Path(__file__).resolve().parents[2]
+            / "agentic-workflow/tests/integration/application-envelope.json"
+        ).read_text()
+    )
+    store = Store()
+    j = job("poll")
+    j["request_id"] = str(envelope.request.request_id)
+    status = dict(
+        transport_version="durable-business-v2",
+        request_id=j["request_id"],
+        job_id=str(uuid4()),
+        organization_id=str(envelope.request.organization_id),
+        case_id=str(envelope.request.case_id),
+        envelope_fingerprint=fingerprint(envelope),
+        state="running",
+        result=None,
+        terminal_error=None,
+    )
+
+    async def run():
+        async with httpx.AsyncClient(
+            base_url="http://peer.test",
+            transport=httpx.MockTransport(
+                lambda r: (
+                    httpx.Response(404)
+                    if r.url.path.endswith("/progress")
+                    else httpx.Response(200, json=status)
+                )
+            ),
+        ) as client:
+            await SyncWorker(store, client, "unused").exchange(j, envelope)
+
+    asyncio.run(run())
+    fn, transition = store.transitions[-1]
+    assert fn == "sync_transition" and transition["delay"] == 2
