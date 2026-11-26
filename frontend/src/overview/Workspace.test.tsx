@@ -18,11 +18,11 @@ beforeEach(()=>{
  fetcher=vi.fn(async(path:string,init?:RequestInit)=>{
   if(path.endsWith('/auth/me'))return response(profile())
   if(path.endsWith('/summary')){const v=structuredClone(summary);v.scope.organization_id=path.includes(other)?other:org;return response(v,code)}
-  if(path.includes('/cases?'))return response({items,next_cursor:null,next_url:null},candidateCode)
+  if(path.includes('/cases?'))return response({total_count:String(items.length),items,next_cursor:null,next_url:null},candidateCode)
   if(path.endsWith('/cases/'+id))return response({...row(),accepted_analysis:null})
   if(path.endsWith('/batches')&&init?.method==='POST')return response({id,organization_id:org,name:'Synthetic batch',state:'staging'})
   if(path.endsWith('/batches/'+id))return response({id,organization_id:org,name:'Synthetic batch',state:'staging',intakes:[],finalization:null})
-  return response({items:[],next_cursor:null})
+  return response({total_count:'5',items:[],next_cursor:null})
  });vi.stubGlobal('fetch',fetcher)
 })
 afterEach(()=>vi.unstubAllGlobals())

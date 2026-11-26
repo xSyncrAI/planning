@@ -173,3 +173,7 @@ See [summary APIs and counting rules](SUMMARY.md) for authorized organization/ba
 ## Owner decisions (040)
 
 The [decision API guide](DECISIONS.md) covers owner-only scoped resolve/reject/request-more commands, version-bound context, durable commit receipts and deployment through app_0028. Decision UI remains in 058. Runtime and migration acceptance are tracked in [040](../tasks/xSyncrAI-040.md). The [archived plan](../openspec/changes/archive/2026-11-24-implement-scoped-reviewer-decisions/proposal.md) retains the approved decision scope and design.
+
+### Review collection counts (075)
+
+Case list reads support `cohort=review_required` (awaiting review plus awaiting information), mutually exclusive with a single `status`. `total_count` is an exact integer string for all authorized matches before the cursor. Count and page use the existing repeatable-read snapshot; filters, cursor binding and current organization authority apply to both. See the [HTTP contract guide](../docs/architecture/xSyncrAI-HTTP-Contracts.md#review-queue-cohorts-and-counts-075). Run `PYTHONPATH=backend backend/.venv/bin/python -m database.verify_cases` from the root for disposable database collection verification.

@@ -86,6 +86,10 @@ class Page(Public, Generic[T]):
     next_url: Token | None
 
 
+class CaseCollection(Page[CaseRow]):
+    total_count: str = Field(pattern=r"^(0|[1-9][0-9]{0,19})$")
+
+
 class Line(Public):
     id: UUID
     line_id: UUID

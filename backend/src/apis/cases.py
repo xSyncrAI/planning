@@ -7,8 +7,8 @@ from src import case_inspection as service
 from src.apis.intake_provenance import contract
 from src.authorization import AccessDenied, OwnerRouter
 from src.case_models import (
+    CaseCollection,
     CaseErrorEnvelope,
-    CaseRow,
     Check,
     Citation,
     Detail,
@@ -66,14 +66,19 @@ def options(model, resource="case_id"):
     )
 
 
-list_options = options(Page[CaseRow], "organization_id")
+list_options = options(CaseCollection, "organization_id")
 list_options["openapi_extra"]["parameters"] = [
     p for i, p in enumerate(list_options["openapi_extra"]["parameters"]) if i != 1
 ]
-for name in ("status", "type", "supplier_id", "batch_id", "q"):
+for name in ("status", "cohort", "type", "supplier_id", "batch_id", "q"):
     schema = {"type": "string"}
     if name == "status":
         schema["enum"] = list(service.Status.__args__)
+    elif name == "cohort":
+        schema["enum"] = ["review_required"]
+        schema["description"] = (
+            "Combined review cohort; mutually exclusive with status."
+        )
     elif name == "type":
         schema["enum"] = list(service.IssueType.__args__)
     elif name == "batch_id":
@@ -87,7 +92,7 @@ for name in ("status", "type", "supplier_id", "batch_id", "q"):
 
 @router.operation("", **list_options)
 def case_list(request, c, p):
-    return response(Page[CaseRow], service.list_cases(request, c, p))
+    return response(CaseCollection, service.list_cases(request, c, p))
 
 
 detail_options = options(Detail)

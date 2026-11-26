@@ -1,0 +1,18 @@
+Backend: 724 passed, 10 skipped in 18.88s
+Frontend: 28 files, 495 tests passed; focused workspace rerun: 20 tests passed.
+Production build: passed (existing bundle-size advisory).
+app: upgraded to head
+workflow: upgraded to head
+evaluation: upgraded to head
+PASS 036: real HTTP owner/reviewer/viewer, tenant denial, filters, literal search, keyset pages, exact values, accepted/shared checks, evidence, Unicode fragments, revision conflicts, state and read-only business tables
+PASS aggregate contracts: independent exporters, releases and consumer provenance
+STAGE build disposable real-session environment
+PASS real empty queue before fixture seeding
+PASS persistent all/review totals, both review statuses, multi-page ordering, batch/type/supplier search and currency coverage agree with summaries
+PASS 1440px keyboard cards, supplier round trip/focus, text selection, row opening and contained overflow
+PASS 390px keyboard cards, supplier round trip/focus, text selection, row opening and contained overflow
+PASS 2.4-second halo/dot, reduced motion, static waiting badge and readable badge contrast
+PASS card reset preserves batch and cancels pending search
+PASS summary outage leaves independently successful table usable; retry recovers
+PASS 075 browser acceptance and business read-only fingerprint
+PASS removed exclusively harness-owned containers/volumes

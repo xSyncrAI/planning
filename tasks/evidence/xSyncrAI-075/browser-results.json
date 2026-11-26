@@ -1,0 +1,12 @@
+{
+  "results": [
+    "persistent all/review totals, both review statuses, multi-page ordering, batch/type/supplier search and currency coverage agree with summaries",
+    "1440px keyboard cards, supplier round trip/focus, text selection, row opening and contained overflow",
+    "390px keyboard cards, supplier round trip/focus, text selection, row opening and contained overflow",
+    "2.4-second halo/dot, reduced motion, static waiting badge and readable badge contrast",
+    "card reset preserves batch and cancels pending search",
+    "summary outage leaves independently successful table usable; retry recovers"
+  ],
+  "syntheticPersistentData": true,
+  "providerCalls": 0
+}

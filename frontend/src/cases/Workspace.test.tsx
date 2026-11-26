@@ -6,6 +6,7 @@ import {afterEach,beforeEach,expect,it,vi} from 'vitest'
 import {App} from '../app/App'
 import {createSessionRuntime} from '../session/runtime'
 import {safeReturnTarget} from '../session/context'
+import {populatedSummary} from '../overview/fixtures.test-support'
 import {org,id,row} from './fixtures.test-support'
 configure({asyncUtilTimeout:5000})
 const other='20000000-0000-4000-8000-000000000002'
@@ -18,10 +19,11 @@ beforeEach(()=>{
  fetcher=vi.fn(async(path:string)=>{
   if(path.endsWith('/auth/me'))return new Response(JSON.stringify(profile))
   if(path.includes('/analysis-progress'))return new Response(JSON.stringify({items:[],next_cursor:null}))
+  if(path.includes('/summary')){const v=populatedSummary();const u=new URL(path,'http://local');v.scope.organization_id=u.pathname.includes(other)?other:org;v.scope.batch_id=u.searchParams.get('batch_id');for(const item of v.attention.items)for(const f of item.filters)f.batch_id=v.scope.batch_id;return new Response(JSON.stringify(v))}
   count++;if(status!==200)return new Response('{}',{status})
   if(path.endsWith('/'+id))return new Response(JSON.stringify({...row(),accepted_analysis:null}))
   const u=new URL(path,'http://local');const next=new URLSearchParams(u.search);next.set('cursor','second')
-  return new Response(JSON.stringify({items:items.map(v=>({...v as object,organization_id:u.pathname.includes(other)?other:org})),next_cursor:u.searchParams.has('cursor')?null:'second',next_url:u.searchParams.has('cursor')?null:u.pathname+'?'+next}))
+  return new Response(JSON.stringify({total_count:String(items.length),items:items.map(v=>({...v as object,organization_id:u.pathname.includes(other)?other:org})),next_cursor:u.searchParams.has('cursor')?null:'second',next_url:u.searchParams.has('cursor')?null:u.pathname+'?'+next}))
  });vi.stubGlobal('fetch',fetcher)
 })
 afterEach(()=>vi.unstubAllGlobals())
@@ -30,7 +32,7 @@ function open(path='/review',runtime=createSessionRuntime()){return render(<Stri
 it('uses the real Community grid with explicit states and exact decimals',async()=>{
  open();expect(await screen.findByRole('grid',{}, {timeout:5000})).toBeVisible()
  expect(await screen.findByText('9007199254740993.012345 USD')).toBeVisible();expect(screen.getByText('Not evaluated')).toBeVisible()
- expect(screen.getByText('Processing: not started')).toBeVisible();expect(screen.getByText(/Total count unavailable/)).toBeVisible()
+ expect(screen.getByText('Processing: not started')).toBeVisible();expect(screen.getByText(/matching cases/)).toBeVisible()
  expect(screen.queryByRole('button',{name:/sort/i})).not.toBeInTheDocument()
  expect(fetcher.mock.calls.filter(([p])=>String(p).includes('/cases')).every(([,init])=>!init?.method||init.method==='GET')).toBe(true)
 })
@@ -55,14 +57,14 @@ it('opens current detail and restores query through explicit return and browser 
 })
 it('recovers invalid URLs without issuing case reads',async()=>{
  open('/review?status=bad');await screen.findByText(/This queue URL has invalid filters/);expect(count).toBe(0)
- await userEvent.click(screen.getByRole('button',{name:'Reset filters'}));await screen.findByRole('grid');expect(screen.getByTestId('url')).toHaveTextContent('status=awaiting_review')
+ await userEvent.click(screen.getByRole('button',{name:'Reset filters'}));await screen.findByRole('grid');expect(screen.getByTestId('url')).toHaveTextContent('/review?limit=25')
 })
 it.each([403,409,422,503])('distinguishes %s from empty data and supports recovery',async code=>{
  status=code;open();await screen.findByRole('alert');expect(screen.queryByText(/No cases/)).not.toBeInTheDocument();status=200
  await userEvent.click(screen.getByRole('button',{name:code===409||code===422?'Restart queue':'Retry'}));await screen.findByRole('grid')
 })
 it('shows an honest empty queue before production and generic missing detail',async()=>{
- items=[];const r=open('/review?limit=25');await screen.findByText(/No cases yet/);r.unmount();status=404;open('/review/'+id);await screen.findByText('This case is unavailable.');expect(screen.getByRole('link',{name:'Back to queue'})).toHaveAttribute('href','/review?status=awaiting_review&limit=25')
+ items=[];const r=open('/review?limit=25');await screen.findByText(/No cases yet/);r.unmount();status=404;open('/review/'+id);await screen.findByText('This case is unavailable.');expect(screen.getByRole('link',{name:'Back to queue'})).toHaveAttribute('href','/review?limit=25')
 })
 it('renders stale outcomes as history and failed processing independently',async()=>{
  items=[row({status:'stale',currency:null,state:{processing:'failed',analysis_freshness:'stale',current_outcome:null,last_accepted_outcome:'auto_cleared',can_close:false}})];open();await screen.findByText('Historical: Auto-cleared');expect(screen.getByText('Processing: failed')).toBeVisible();expect(screen.getByText(/Unknown currency/)).toBeVisible()
@@ -101,8 +103,8 @@ it('discards late organization data and clears private content on 401',async()=>
  let release!:(r:Response)=>void
  fetcher.mockImplementation((path:string)=>path.endsWith('/auth/me')?Promise.resolve(new Response(JSON.stringify(profile))):new Promise(r=>{release=r}))
  await userEvent.click(screen.getByRole('button',{name:'Refresh'}));await waitFor(()=>expect(release).toBeDefined())
- fetcher.mockImplementation(async(path:string)=>path.endsWith('/auth/me')?new Response(JSON.stringify(profile)):new Response(JSON.stringify({items:[row({organization_id:other,supplier_name:'Other tenant'})],next_cursor:null,next_url:null})))
- await act(async()=>runtime.selectOrganization(other));await act(async()=>release(new Response(JSON.stringify({items:[row()],next_cursor:null,next_url:null}))))
+ fetcher.mockImplementation(async(path:string)=>path.endsWith('/auth/me')?new Response(JSON.stringify(profile)):new Response(JSON.stringify({total_count:'5',items:[row({organization_id:other,supplier_name:'Other tenant'})],next_cursor:null,next_url:null})))
+ await act(async()=>runtime.selectOrganization(other));await act(async()=>release(new Response(JSON.stringify({total_count:'5',items:[row()],next_cursor:null,next_url:null}))))
  await screen.findByText('Other tenant');expect(screen.queryByText('Synthetic supplier')).not.toBeInTheDocument()
  fetcher.mockImplementation(async()=>new Response('{}',{status:401}));await userEvent.click(screen.getByRole('button',{name:'Refresh'}))
  await screen.findByRole('heading',{name:'Welcome back.'});expect(screen.queryByText('Other tenant')).not.toBeInTheDocument()
@@ -113,7 +115,7 @@ it('allowlists only exact internal case paths for account return',()=>{
 })
 
 it('keeps current clearance when unchanged processing failed and renders missing identity honestly',async()=>{
- items=[row({status:'auto_cleared',supplier_name:null,invoice_total:null,state:{processing:'failed',analysis_freshness:'current',current_outcome:'auto_cleared',last_accepted_outcome:'auto_cleared',can_close:true}})];open();await screen.findByText('Unknown supplier');expect(screen.getByText('Unknown amount')).toBeVisible();expect(screen.getByText('Auto-cleared')).toBeVisible();expect(screen.getByText('Processing: failed')).toBeVisible()
+ items=[row({status:'auto_cleared',supplier_name:null,invoice_total:null,state:{processing:'failed',analysis_freshness:'current',current_outcome:'auto_cleared',last_accepted_outcome:'auto_cleared',can_close:true}})];open();await screen.findByText('Unknown supplier');expect(screen.getByText('Unknown amount')).toBeVisible();expect(screen.getAllByText('Auto-cleared').length).toBeGreaterThan(0);expect(screen.getByText('Processing: failed')).toBeVisible()
 })
 it('announces when the initiating case disappears on return',async()=>{
  open();await screen.findByRole('grid');await userEvent.click(screen.getByRole('button',{name:/Open INV-1/}));await screen.findByRole('heading',{name:'Case inspection'});items=[]
@@ -144,4 +146,44 @@ it('wires accepted analysis, revision and batch identity from the real case rout
  expect(screen.getByRole('link',{name:'View source evidence'})).toHaveAttribute('href','/batches/'+batch)
  expect(fetcher.mock.calls.some(([p])=>String(p).startsWith(`/api/v1/organizations/${org}/documents?`)&&new URL(String(p),'http://local').searchParams.get('batch_id')===batch)).toBe(true)
  expect(screen.queryByText(/This case changed/)).not.toBeInTheDocument()
+})
+it('uses paired review cards and atomically clears refinements while retaining batch and size',async()=>{
+ open('/review?status=awaiting_review&type=price&supplier_id=SUP-1&batch_id='+id+'&limit=50&cursor=second')
+ await screen.findByRole('grid')
+ const cards=()=>within(screen.getByRole('region',{name:'Queue summary'}))
+ expect(cards().getByRole('button',{name:/^Review required/})).toHaveAttribute('aria-pressed','false')
+ await userEvent.type(screen.getByLabelText('Search invoice, supplier or PO'),'new')
+ await userEvent.click(cards().getByRole('button',{name:/^Amount under review/}))
+ await waitFor(()=>expect(screen.getByTestId('url')).toHaveTextContent('cohort=review_required'))
+ await new Promise(r=>setTimeout(r,350))
+ const url=screen.getByTestId('url').textContent!
+ expect(url).toContain('batch_id='+id);expect(url).toContain('limit=50')
+ for(const key of ['q=','type=','supplier_id=','cursor=','status='])expect(url).not.toContain(key)
+ expect(cards().getByRole('button',{name:/^Review required/})).toHaveAttribute('aria-pressed','true')
+ expect(cards().getByRole('button',{name:/^Amount under review/})).toHaveAttribute('aria-pressed','true')
+ expect(screen.getByLabelText('Supplier identifier')).toHaveValue('')
+ await userEvent.click(cards().getByRole('button',{name:/^Invoices processed/}))
+ expect(screen.getByTestId('url')).not.toHaveTextContent('cohort=')
+ expect(screen.queryByLabelText('Case status')).not.toBeInTheDocument()
+})
+it('opens noninteractive row content once but protects text selection',async()=>{
+ open();await screen.findByRole('grid')
+ const selection=vi.spyOn(window,'getSelection').mockReturnValue({toString:()=> 'selected'} as Selection)
+ await userEvent.click(screen.getByText('Not evaluated'));expect(screen.getByRole('heading',{name:'Review queue'})).toBeVisible()
+ selection.mockRestore()
+ await userEvent.click(screen.getByText('Not evaluated'));await screen.findByRole('heading',{name:'Case inspection'})
+ await userEvent.click(screen.getByRole('button',{name:'History back'}));await screen.findByRole('grid')
+ expect(screen.getByRole('heading',{name:'Review queue'})).toBeVisible()
+})
+it('keeps table reads usable through a summary outage and clears them on summary denial',async()=>{
+ const base=fetcher.getMockImplementation() as (path:string)=>Promise<Response>
+ let summaryCode=503
+ fetcher.mockImplementation(async(path:string)=>path.includes('/summary')&&summaryCode!==200?new Response('{}',{status:summaryCode}):base(path))
+ open();await screen.findByRole('grid');await screen.findByText(/Summary unavailable/)
+ expect(screen.getByText('Synthetic supplier')).toBeVisible()
+ summaryCode=200;await userEvent.click(screen.getByRole('button',{name:'Retry summary'}))
+ await waitFor(()=>expect(screen.queryByText(/Summary unavailable/)).not.toBeInTheDocument())
+ summaryCode=403;await userEvent.click(screen.getByRole('button',{name:'Refresh'}))
+ await screen.findByText('You no longer have access to these cases.')
+ expect(screen.queryByRole('grid')).not.toBeInTheDocument();expect(screen.queryByRole('region',{name:'Queue summary'})).not.toBeInTheDocument()
 })

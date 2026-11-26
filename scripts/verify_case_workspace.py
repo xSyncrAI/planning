@@ -56,7 +56,7 @@ def populate(project, org, doc):
                 (request, org, f["case"], batch, f["revision"], analysis, "b" * 64),
             )
             c.execute(
-                "INSERT INTO app.analysis_results(id,organization_id,case_id,request_id,payload,result_fingerprint,disposition) VALUES(%s,%s,%s,%s,'{}',%s,'accepted')",
+                "INSERT INTO app.analysis_results(id,organization_id,case_id,request_id,payload,result_fingerprint,disposition) VALUES(%s,%s,%s,%s,'{\"transport_version\":\"synthetic-legacy\"}',%s,'accepted')",
                 (result, org, f["case"], request, "c" * 64),
             )
             outcome = (

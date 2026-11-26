@@ -133,7 +133,7 @@ def query(request, *, filters=False, fragment=False):
     q = dict(request.query_params)
     allowed = {"offset"} if fragment else {"limit", "cursor"}
     if filters:
-        allowed |= {"status", "type", "supplier_id", "batch_id", "q"}
+        allowed |= {"status", "cohort", "type", "supplier_id", "batch_id", "q"}
     try:
         if set(q) - allowed or len(request.query_params.multi_items()) != len(q):
             raise ValueError()
@@ -152,6 +152,8 @@ def query(request, *, filters=False, fragment=False):
         if any("\x00" in v for v in q.values()):
             raise ValueError()
         if filters:
+            if "cohort" in q and (q["cohort"] != "review_required" or "status" in q):
+                raise ValueError()
             if "status" in q and q["status"] not in Status.__args__:
                 raise ValueError()
             if "type" in q and q["type"] not in IssueType.__args__:
@@ -319,6 +321,8 @@ def list_cases(request, c, p):
         if key in filters:
             where += f" AND ({expr})=:{key}"
             params[key] = UUID(q[key]) if key == "batch_id" else q[key]
+    if "cohort" in filters:
+        where += f" AND ({OUTCOME}) IN ('awaiting_review','awaiting_information')"
     if "q" in filters:
         params["q"] = (
             "%"
@@ -335,6 +339,7 @@ def list_cases(request, c, p):
         )
     if "type" in filters:
         where += " AND " + type_predicate(q["type"], params)
+    count_where = where
     if after is not None:
         try:
             if len(after) != 2:
@@ -347,6 +352,9 @@ def list_cases(request, c, p):
             raise AccessDenied(422, "invalid_case_query") from None
         params.update(date=dt, ident=ident)
         where += " AND (c.created_at,c.id)<(:date,:ident)"
+    total_count = str(
+        c.execute(text("SELECT count(*) " + BASE + count_where), params).scalar_one()
+    )
     rows = [
         dict(r)
         for r in c.execute(
@@ -368,6 +376,7 @@ def list_cases(request, c, p):
             [1, binding, None, [last["created_at"].isoformat(), str(last["id"])]]
         )
     return dict(
+        total_count=total_count,
         items=[project(r) for r in rows[:limit]],
         next_cursor=token,
         next_url=url(p.organization_id)

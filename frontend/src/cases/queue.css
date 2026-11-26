@@ -1,0 +1,9 @@
+.invoice-queue .MuiDataGrid-row:nth-of-type(even) { background: #f5f8f7; }
+.invoice-queue .MuiDataGrid-row { cursor: pointer; border-left: 3px solid transparent; }
+.invoice-queue .MuiDataGrid-row:hover,.invoice-queue .MuiDataGrid-row:focus-within { background: #d9f3e8 !important; border-left-color: #147567; }
+.queue-review-badge { position: relative; border-radius: 999px !important; background: #fff0d5 !important; color: #784807 !important; animation: queue-halo 2.4s ease-in-out infinite; }
+.queue-review-badge::before { content: ''; width: 6px; height: 6px; margin-left: 10px; flex-shrink: 0; border-radius: 50%; background: #92560a; animation: queue-dot 2.4s ease-in-out infinite; }
+.queue-waiting-badge { border-radius: 999px !important; background: #e4efff !important; color: #204e82 !important; }
+@keyframes queue-halo { 0%,100% { box-shadow: 0 0 0 0 #bd790040; } 50% { box-shadow: 0 0 0 5px #bd790022; } }
+@keyframes queue-dot { 0%,100% { opacity: 1; box-shadow: 0 0 0 0 #bd790050; } 50% { opacity: .65; box-shadow: 0 0 0 4px #bd790025; } }
+@media (prefers-reduced-motion: reduce) { .queue-review-badge,.queue-review-badge::before { animation: none; } }

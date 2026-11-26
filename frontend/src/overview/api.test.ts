@@ -1,6 +1,6 @@
 import {describe,it,expect,vi} from 'vitest'
 import examples from '../../contracts/releases/9.2.1/examples/summary.json'
-import {org,row} from '../cases/fixtures.test-support'
+import {org,id,row} from '../cases/fixtures.test-support'
 import {summaryFixture,populatedSummary} from './fixtures.test-support'
 import {createSummaryClient,validateSummary,exactMoney,reviewCandidate,queueUrl,reviewStatuses} from './api'
 import {parseQuery} from '../cases/query'
@@ -32,7 +32,15 @@ describe('summary consumer',()=>{
  it('builds supported single-status URLs',()=>{for(const s of statuses)for(const t of [undefined,...types]){const url=queueUrl(s,t);expect(parseQuery(url.slice(8)).valid).toBe(true);expect(new URLSearchParams(url.slice(8)).getAll('status')).toEqual([s])}})
 })
 describe('bounded candidate discovery',()=>{
- it('uses first server item and never follows continuation',async()=>{const f=vi.fn().mockResolvedValue(new Response(JSON.stringify({items:[row({status:'awaiting_review'})],next_cursor:null,next_url:null})));expect((await reviewCandidate(org,new AbortController().signal,vi.fn(),f))?.invoice_number).toBe('INV-1');expect(f).toHaveBeenCalledTimes(1)})
- it('falls back only after empty success',async()=>{const f=vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({items:[],next_cursor:null,next_url:null}))).mockResolvedValueOnce(new Response(JSON.stringify({items:[row({status:'awaiting_information'})],next_cursor:null,next_url:null})));expect((await reviewCandidate(org,new AbortController().signal,vi.fn(),f))?.status).toBe('awaiting_information');expect(f.mock.calls.map(c=>new URL(c[0],'http://local').searchParams.get('status'))).toEqual([...reviewStatuses])})
- it('distinguishes both empty from failure without fallback',async()=>{const f=vi.fn().mockImplementation(()=>Promise.resolve(new Response(JSON.stringify({items:[],next_cursor:null,next_url:null}))));expect(await reviewCandidate(org,new AbortController().signal,vi.fn(),f)).toBeNull();expect(f).toHaveBeenCalledTimes(2);const bad=vi.fn().mockResolvedValue(new Response('{}',{status:503}));await expect(reviewCandidate(org,new AbortController().signal,vi.fn(),bad)).rejects.toThrow();expect(bad).toHaveBeenCalledTimes(1)})
+ it('uses first server item and never follows continuation',async()=>{const f=vi.fn().mockResolvedValue(new Response(JSON.stringify({total_count:'5',items:[row({status:'awaiting_review'})],next_cursor:null,next_url:null})));expect((await reviewCandidate(org,new AbortController().signal,vi.fn(),f))?.invoice_number).toBe('INV-1');expect(f).toHaveBeenCalledTimes(1)})
+ it('falls back only after empty success',async()=>{const f=vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({total_count:'5',items:[],next_cursor:null,next_url:null}))).mockResolvedValueOnce(new Response(JSON.stringify({total_count:'5',items:[row({status:'awaiting_information'})],next_cursor:null,next_url:null})));expect((await reviewCandidate(org,new AbortController().signal,vi.fn(),f))?.status).toBe('awaiting_information');expect(f.mock.calls.map(c=>new URL(c[0],'http://local').searchParams.get('status'))).toEqual([...reviewStatuses])})
+ it('distinguishes both empty from failure without fallback',async()=>{const f=vi.fn().mockImplementation(()=>Promise.resolve(new Response(JSON.stringify({total_count:'5',items:[],next_cursor:null,next_url:null}))));expect(await reviewCandidate(org,new AbortController().signal,vi.fn(),f)).toBeNull();expect(f).toHaveBeenCalledTimes(2);const bad=vi.fn().mockResolvedValue(new Response('{}',{status:503}));await expect(reviewCandidate(org,new AbortController().signal,vi.fn(),bad)).rejects.toThrow();expect(bad).toHaveBeenCalledTimes(1)})
+})
+it('validates optional batch scope and matching attention descriptors',()=>{
+ const v=populatedSummary();v.scope.batch_id=id
+ for(const item of v.attention.items)for(const f of item.filters)f.batch_id=id
+ expect(validateSummary(v,org,id).scope.batch_id).toBe(id)
+ expect(()=>validateSummary(v,org)).toThrow()
+ v.attention.items[0].filters[0].batch_id=null
+ expect(()=>validateSummary(v,org,id)).toThrow()
 })

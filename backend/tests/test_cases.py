@@ -27,6 +27,9 @@ def request(value=""):
         "cursor=",
         "type=unknown",
         "status=clear",
+        "cohort=unknown",
+        "cohort=review_required&status=awaiting_review",
+        "cohort=review_required&cohort=review_required",
         "batch_id=bad",
         "offset=2",
     ],
@@ -130,7 +133,7 @@ def test_openapi_case_contract():
     assert source_path["get"]["security"] == [{"OwnerCookie": []}]
     assert paths[base]["get"]["security"] == [{"OwnerCookie": []}]
     assert (
-        schema["components"]["schemas"]["Page_CaseRow_"]["properties"]["items"][
+        schema["components"]["schemas"]["CaseCollection"]["properties"]["items"][
             "maxItems"
         ]
         == 100
@@ -207,3 +210,33 @@ def test_matching_assistance_is_authenticated_and_fails_closed_without_database(
         response = client.get(path)
         assert response.status_code == 503
         assert response.headers["cache-control"] == "no-store"
+
+
+def test_review_cohort_query_and_cursor_binding():
+    _, filters = query(request("cohort=review_required&type=price"), filters=True)
+    assert filters == {"cohort": "review_required", "type": "price"}
+    binding = ["org", "cases", filters]
+    token = encode([1, binding, None, ["2026-11-25T00:00:00Z", str(uuid4())]])
+    assert cursor(token, binding)
+    with pytest.raises(AccessDenied):
+        cursor(token, ["org", "cases", {"status": "awaiting_review", "type": "price"}])
+
+
+@pytest.mark.parametrize("value", ["0", "42", "9007199254740993"])
+def test_collection_count_examples(value):
+    from src.case_models import CaseCollection
+
+    example = dict(total_count=value, items=[], next_cursor=None, next_url=None)
+    assert CaseCollection.model_validate(example).model_dump()["total_count"] == value
+
+
+@pytest.mark.parametrize("value", [None, -1, "-1", "01", "1.5", ""])
+def test_collection_count_rejects_invalid(value):
+    from pydantic import ValidationError
+
+    from src.case_models import CaseCollection
+
+    with pytest.raises(ValidationError):
+        CaseCollection.model_validate(
+            dict(total_count=value, items=[], next_cursor=None, next_url=None)
+        )

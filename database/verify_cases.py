@@ -121,7 +121,7 @@ def accepted(
             (request, org, f["case"], batch, f["revision"], analysis, "b" * 64),
         )
         c.execute(
-            "INSERT INTO app.analysis_results(id,organization_id,case_id,request_id,payload,result_fingerprint,disposition,model_version,prompt_version,graph_version) VALUES(%s,%s,%s,%s,'{}',%s,'accepted','stub','1','1')",
+            "INSERT INTO app.analysis_results(id,organization_id,case_id,request_id,payload,result_fingerprint,disposition,model_version,prompt_version,graph_version) VALUES(%s,%s,%s,%s,'{\"transport_version\":\"synthetic-legacy\"}',%s,'accepted','stub','1','1')",
             (result, org, f["case"], request, "c" * 64),
         )
         c.execute(
@@ -360,6 +360,9 @@ def run(cluster):
             perf_base = f"/api/v1/organizations/{ready_org}/cases"
             perf = get(perf_base + "?limit=100")
             assert len(perf["items"]) == 100 and perf["next_url"]
+            assert perf["total_count"] == "1000"
+            assert get(perf["next_url"])["total_count"] == "1000"
+            assert get(perf_base + "?q=no-match")["total_count"] == "0"
             from src.case_inspection import BASE, FIELDS
 
             engine = create_engine(target.url("app"), hide_parameters=True)
@@ -383,6 +386,15 @@ def run(cluster):
                         dict(org=ready_org),
                     ).all()
                     assert any("Limit" in x[0] for x in plan)
+                    count_plan = c.execute(
+                        text(
+                            "EXPLAIN SELECT count(*) "
+                            + BASE
+                            + " WHERE c.organization_id=:org"
+                        ),
+                        dict(org=ready_org),
+                    ).all()
+                    assert any("Aggregate" in x[0] for x in count_plan)
             finally:
                 engine.dispose()
             before = counts()
@@ -392,6 +404,69 @@ def run(cluster):
             while page["next_url"]:
                 page = get(page["next_url"])
                 items += page["items"]
+            assert page["total_count"] == "5"
+            cohort = get(base + "?cohort=review_required&limit=1")
+            assert cohort["total_count"] == "1", cohort
+            assert cohort["items"][0]["status"] == "awaiting_review"
+            assert (
+                get(
+                    base
+                    + "?cohort=review_required&type=price&supplier_id=SUP-1&batch_id="
+                    + str(batch)
+                )["total_count"]
+                == "1"
+            )
+            get(base + "?cohort=review_required&status=awaiting_review", 422)
+            get(base + "?cohort=review_required&cursor=" + token, 422)
+            # Change an outcome between count and row statements: the endpoint's
+            # repeatable-read contract must retain one authorized view.
+            from types import SimpleNamespace
+
+            from src.case_inspection import list_cases
+            from starlette.datastructures import QueryParams
+
+            engine = create_engine(target.url("app"), hide_parameters=True)
+            try:
+                with engine.begin() as connection:
+                    connection.exec_driver_sql(
+                        "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ"
+                    )
+                    connection.exec_driver_sql("SET LOCAL ROLE xs_app")
+                    connection.execute(
+                        text(
+                            "SELECT set_config('xsyncrai.organization_id',:org,true),set_config('xsyncrai.user_id',:uid,true)"
+                        ),
+                        dict(org=str(org), uid=str(user)),
+                    )
+
+                    class ConcurrentChange:
+                        def execute(self, statement, params):
+                            result_set = connection.execute(statement, params)
+                            if str(statement).startswith("SELECT count(*)"):
+                                with cluster.admin() as writer:
+                                    writer.execute(
+                                        "UPDATE app.cases SET rejected_at=now() WHERE id=%s",
+                                        (f["case"],),
+                                    )
+                            return result_set
+
+                    consistent = list_cases(
+                        SimpleNamespace(
+                            query_params=QueryParams("cohort=review_required")
+                        ),
+                        ConcurrentChange(),
+                        SimpleNamespace(organization_id=org),
+                    )
+                    assert consistent["total_count"] == "1"
+                    assert consistent["items"][0]["status"] == "awaiting_review"
+                assert get(base + "?cohort=review_required")["total_count"] == "0"
+            finally:
+                engine.dispose()
+                with cluster.admin() as writer:
+                    writer.execute(
+                        "UPDATE app.cases SET rejected_at=NULL WHERE id=%s",
+                        (f["case"],),
+                    )
             assert len(items) == 5 and len({x["id"] for x in items}) == 5
             assert [x["id"] for x in items] == sorted(
                 [str(x["case"]) for x in fs], reverse=True

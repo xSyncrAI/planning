@@ -2,7 +2,7 @@
 
 Story data is maintained in [the JSON source](xSyncrAI-MVP1-Backlog.json). The story index, details, progress, and totals below are generated; edit JSON and run `python3 scripts/render_backlog.py` from the repository root. Milestone guidance outside generated sections remains editable here. The PowerPoint is a presentation snapshot. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
 
-Current progress: **52 of 76 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
+Current progress: **53 of 76 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
 
 ## Tracking conventions
 
@@ -32,11 +32,11 @@ Mock data, fixed sample outcomes, browser-only authentication, refresh resets an
 | Delivery group | Items | Done |
 | --- | --- | --- |
 | Phase 1 | 42 | 31 |
-| Phase 2 | 29 | 21 |
+| Phase 2 | 29 | 22 |
 | Phase 3 | 2 | 0 |
 | After core | 3 | 0 |
-| Total core | 72 | 51 |
-| Total including stretch | 76 | 52 |
+| Total core | 72 | 52 |
+| Total including stretch | 76 | 53 |
 
 ## Phase 1 — Foundations and Secure Intake
 
@@ -193,7 +193,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-072 | Integrate live OpenAI invoice-field extraction into the owner workflow | Agentic workflow | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-01 | Core | Done |
 | xSyncrAI-073 | Apply the refreshed blue-slate and indigo application theme | React UI pages | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-04 | Core | Done |
 | xSyncrAI-074 | Show durable batch progress with an animated stage carousel | Agentic workflow | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-05 | Core | Done |
-| xSyncrAI-075 | Refresh review queue cards, row navigation and pending badges | React UI pages | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-06 | Core | To Do |
+| xSyncrAI-075 | Refresh review queue cards, row navigation and pending badges | React UI pages | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-06 | Core | Done |
 | xSyncrAI-076 | Present reconciliation checks as prioritized outcome cards | React UI pages | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-07 | Core | To Do |
 
 ## Story acceptance and dependencies
@@ -1004,7 +1004,7 @@ Story · Phase 2 · Core · P1 · Done
 
 ### xSyncrAI-075 — Refresh review queue cards, row navigation and pending badges
 
-Story · Phase 2 · Core · P1 · To Do
+Story · Phase 2 · Core · P1 · Done
 
 **Acceptance:** Match the refreshed invoice queue: remove repeated table status tabs and use keyboard-accessible summary cards as API-backed table filters. Invoices processed selects all; Auto-cleared selects cleared cases; Review required and Amount under review select the same pending cohort including awaiting information and highlight together. Preserve invoice-value versus discrepancy semantics and honest unavailable aggregates. Show selected/pressed states and the effective filter in the table heading; card changes reset search/exception filters and pagination intentionally, and returning from a case preserves queue context. Support scalable server search/filter/pagination with accurate scoped counts, not just filtering the current page. Remove the arrow column; clicking a noninteractive row area opens its case, with a native keyboard-accessible supplier action and no duplicate activation or interference with text selection/embedded controls. Add alternating row surfaces, pronounced mint hover/focus and teal edge highlights, rounded amber Review required badges with a visible 2.4-second halo/dot pulse, and a separate static awaiting-information badge. Completed states do not pulse; reduced motion disables animation. Verify card/table/overview consistency, all and pending cohorts, pagination, navigation, keyboard, contrast, reduced motion and desktop/narrow layouts.
 

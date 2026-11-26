@@ -1,10 +1,11 @@
 import {object,statuses,types,uuid} from './api'
-export const defaultQuery='status=awaiting_review&limit=25'
-const allowed=['q','status','type','supplier_id','batch_id','limit','cursor']
+export const defaultQuery='limit=25'
+const allowed=['q','status','cohort','type','supplier_id','batch_id','limit','cursor']
 export function parseQuery(search:string){
  const q=new URLSearchParams(search);let valid=true
  for(const [k,v] of q){if(!allowed.includes(k)||q.getAll(k).length!==1||!v||v.includes('\0'))valid=false}
  if(q.has('q')&&[...q.get('q')!].length>200)valid=false
+ if(q.has('cohort')&&(q.get('cohort')!=='review_required'||q.has('status')))valid=false
  if(q.has('status')&&!(statuses as readonly string[]).includes(q.get('status')!))valid=false
  if(q.has('type')&&!(types as readonly string[]).includes(q.get('type')!))valid=false
  if(q.has('batch_id')&&!uuid.test(q.get('batch_id')!))valid=false

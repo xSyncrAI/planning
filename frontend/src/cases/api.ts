@@ -14,7 +14,7 @@ export interface CaseRow {
  state:{processing:string;analysis_freshness:string|null;current_outcome:string|null;last_accepted_outcome:string|null;can_close:boolean}
 }
 export interface CaseDetail extends CaseRow { extraction_url?:string|null; accepted_analysis:{id:string;current:boolean;graph_version?:string|null}|null }
-export interface CasePage {items:CaseRow[];next_cursor:string|null;next_url:string|null}
+export interface CasePage {total_count:string;items:CaseRow[];next_cursor:string|null;next_url:string|null}
 export class CaseError extends Error {
  status:number;correlation:string
  constructor(status=0,correlation=''){super(status===403?'You no longer have access to these cases.':status===404?'This case is unavailable.':status===409||status===422?'This queue position is no longer available. Restart with the current filters.':'The case service is unavailable. Please retry.');this.status=status;this.correlation=correlation}
@@ -47,7 +47,7 @@ export function createCaseClient(org:string,signal:AbortSignal,unauthorized:()=>
   if(typeof value!=='string'||value.length>4096||!value.startsWith(base+'?'))return false
   const u=new URL(value,'http://case.local');if(u.pathname!==base||u.hash)return false
   const expected=new URLSearchParams(query);expected.delete('cursor')
-  for(const [k] of u.searchParams){if(u.searchParams.getAll(k).length!==1||!['q','status','type','supplier_id','batch_id','limit','cursor'].includes(k))return false}
+  for(const [k] of u.searchParams){if(u.searchParams.getAll(k).length!==1||!['q','status','cohort','type','supplier_id','batch_id','limit','cursor'].includes(k))return false}
   const cursor=u.searchParams.get('cursor');if(!cursor||cursor.length>4096)return false
   const actual=new URLSearchParams(u.searchParams);actual.delete('cursor');actual.sort();expected.sort()
   return actual.toString()===expected.toString()
@@ -55,8 +55,8 @@ export function createCaseClient(org:string,signal:AbortSignal,unauthorized:()=>
  return {
   async list(query:URLSearchParams):Promise<CasePage>{
    const {body,correlation}=await request(`${base}?${query}`)
-   if(!object(body)||!Array.isArray(body.items)||body.items.length>Number(query.get('limit')??25)||!body.items.every(v=>row(v,org))||new Set(body.items.map(v=>v.id)).size!==body.items.length||!(body.next_cursor===null||typeof body.next_cursor==='string'&&body.next_cursor.length>0&&body.next_cursor.length<=4096)||!(body.next_url===null||continuation(body.next_url,query))||(body.next_cursor===null)!==(body.next_url===null)||typeof body.next_url==='string'&&new URL(body.next_url,'http://case.local').searchParams.get('cursor')!==body.next_cursor)throw new CaseError(0,correlation)
-   return {items:body.items.map(project),next_cursor:body.next_cursor as string|null,next_url:body.next_url as string|null}
+   if(!object(body)||typeof body.total_count!=='string'||!/^(0|[1-9][0-9]{0,19})$/.test(body.total_count)||!Array.isArray(body.items)||body.items.length>Number(query.get('limit')??25)||!body.items.every(v=>row(v,org))||new Set(body.items.map(v=>v.id)).size!==body.items.length||!(body.next_cursor===null||typeof body.next_cursor==='string'&&body.next_cursor.length>0&&body.next_cursor.length<=4096)||!(body.next_url===null||continuation(body.next_url,query))||(body.next_cursor===null)!==(body.next_url===null)||typeof body.next_url==='string'&&new URL(body.next_url,'http://case.local').searchParams.get('cursor')!==body.next_cursor)throw new CaseError(0,correlation)
+   return {total_count:body.total_count,items:body.items.map(project),next_cursor:body.next_cursor as string|null,next_url:body.next_url as string|null}
   },
   async detail(caseId:string):Promise<CaseDetail>{
    if(!uuid.test(caseId))throw new CaseError(404)

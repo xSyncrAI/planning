@@ -284,3 +284,11 @@ installed before selecting v2. Published earlier releases remain unchanged.
 ## Scoped owner decisions (040)
 
 The [18.1.0 candidate](../../backend/contracts/releases/18.1.0/migration-plan.md) adds organization/case-scoped decision context, POST/list decisions and immutable receipt reads. Owners alone can submit decisions; general reviewer write permission does not confer this authority. Exact retries retain the original commit snapshot; readers obtain current case state separately. Request-more is local tracking and sends no message. See the [API and migration guide](../../backend/DECISIONS.md) for bounds, stale-version/scope errors and explicit app_0028 deployment. This API delivery does not enable the 058 decision controls or authorize payment.
+
+## Review queue cohorts and counts (075)
+
+The case collection accepts optional `cohort=review_required`, mutually exclusive with `status`, selecting effective `awaiting_review` and `awaiting_information` cases. Search, type, supplier and batch compose with that cohort; all filters bind the cursor. Unsupported/duplicate/conflicting selectors return 422. Existing single-status and unfiltered reads keep their semantics.
+
+`CaseCollection.total_count` is a nonnegative exact integer string counting all matches before cursor pagination, including on later or empty pages. Count and rows share the existing authorized repeatable-read transaction; dependency/time-budget failures return safe unavailability. Separate summary reads are live observations, not an atomic snapshot with the table. Counts introduce no provider calls or business writes.
+
+Contract candidate 20.0.0 introduces `CaseCollection` and the required count field; its retained migration plan specifies backend-first rollout and frontend-first rollback. Existing tolerant readers can ignore the additive field. The updated client reports unavailable against older servers.

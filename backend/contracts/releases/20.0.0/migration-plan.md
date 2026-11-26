@@ -1,0 +1,3 @@
+# Queue collection contract transition
+
+Deploy the server before the refreshed frontend. CaseCollection adds required total_count and the optional cohort query selector; existing single-status calls retain their meaning and bounded pagination. Response schema identity changes from Page_CaseRow_ to CaseCollection. Publish as a major contract version because the generic schema reference changes and the field is required, although old tolerant readers can ignore the added response field. No database migration. Roll back frontend before backend; restart incompatible cursors with retained filters. The new client reports unavailable against an old server rather than guessing counts.
