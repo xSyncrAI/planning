@@ -1,0 +1,148 @@
+app: upgraded to head
+workflow: upgraded to head
+evaluation: upgraded to head
+PASS 076 real database: global priority, 109 checks, exact totals, shared deduplication, unknown coverage, stale/conflict/authorization and read-only fingerprints
+PASS unchanged rerun preserves explicitly seeded accepted current outcome/freshness
+PASS rerun identities, snapshot reuse, provenance, stale-version fencing, role/CSRF/tenant denial, immutable origin and atomic capacity rollback
+PASS 102 separate source records with identical business IDs and bounded immutable request pagination
+PASS client-origin, mixed and unclassified finalized membership fail closed without publication
+PASS injected post-request failure rolls back cases, requests, snapshots, receipts and deliveries; retry commits once
+PASS independent equal-start transactions and correction/rerun race with one version-conflict loser
+PASS owner-origin admission, normalization, finalization, immutable start, replay, conflict, request metadata and case reads
+PASS real worker stage snapshots through authenticated HTTP, sync projection and accepted-outcome progress
+PASS 042: connected 038/039/050 summary and queue outcome parity
+040 current scope checks [('duplicate_detection', True), ('unit_price_vs_po', True), ('receipt_coverage', True)]
+PASS 040 SQL/Python semantic evidence parity, run/node identity independence and material/rule/missing-lineage fences
+040 publication diagnostic injected040
+CONTEXT:  PL/pgSQL function verify_decision_fault() line 1 at RAISE
+SQL statement "INSERT INTO app.case_events(id,organization_id,case_id,event_type,actor_id,decision_id) VALUES(gen_random_uuid(),p_org,p_case,'reviewer_decision',actor,did)"
+PL/pgSQL function publish_owner_decision(uuid,uuid,jsonb,text) line 63 at SQL statement
+040 scoped resolution {'processing': 'completed', 'analysis_freshness': 'current', 'current_outcome': 'awaiting_review', 'last_accepted_outcome': 'awaiting_review', 'can_close': False}
+PASS 042: connected 038/039/050 summary and queue outcome parity
+PASS 040 real workflow rerun disposition accepted
+PASS 040 real workflow rerun disposition historical
+PASS 040 real workflow rerun disposition accepted
+00 OK
+INFO:     HTTP correlation_id=032f903b-8976-489d-896c-96ea874a8133 status=202
+INFO:     127.0.0.1:64931 - "POST /internal/v1/business-runs HTTP/1.1" 202 Accepted
+INFO:     HTTP correlation_id=0979798c-fc9b-42ab-b902-23b16da56481 status=404
+INFO:     127.0.0.1:64931 - "GET /internal/v1/business-runs/9a32b60c-c649-4950-83d3-4bc0a0c13343/progress HTTP/1.1" 404 Not Found
+INFO:     HTTP correlation_id=a4b38054-8926-456b-8c47-bb50afc8a7ae status=200
+INFO:     127.0.0.1:64931 - "GET /internal/v1/business-runs/9a32b60c-c649-4950-83d3-4bc0a0c13343 HTTP/1.1" 200 OK
+INFO:     HTTP correlation_id=6af0d1f7-af91-4335-969a-dc55c1793029 status=200
+INFO:     127.0.0.1:64931 - "GET /internal/v1/business-runs/9a32b60c-c649-4950-83d3-4bc0a0c13343/progress HTTP/1.1" 200 OK
+INFO:     HTTP correlation_id=61fc9ea1-015d-4493-952f-575d004bc492 status=200
+INFO:     127.0.0.1:64931 - "GET /internal/v1/business-runs/9a32b60c-c649-4950-83d3-4bc0a0c13343 HTTP/1.1" 200 OK
+INFO:     HTTP correlation_id=36af0d9b-458d-4759-a37e-998589f5f630 status=200
+INFO:     127.0.0.1:64931 - "GET /internal/v1/business-runs/9a32b60c-c649-4950-83d3-4bc0a0c13343/progress HTTP/1.1" 200 OK
+INFO:     HTTP correlation_id=a8d680b8-5cb4-4ba3-8a54-12e93fbfec5a status=200
+INFO:     127.0.0.1:64931 - "GET /internal/v1/business-runs/9a32b60c-c649-4950-83d3-4bc0a0c13343 HTTP/1.1" 200 OK
+INFO:     HTTP correlation_id=925297c8-2b45-4594-a29f-eb1b3b9c8e11 status=200
+INFO:     127.0.0.1:64931 - "GET /internal/v1/business-runs/9a32b60c-c649-4950-83d3-4bc0a0c13343/progress HTTP/1.1" 200 OK
+INFO:     HTTP correlation_id=95a46651-998c-4a19-9c5b-debd7102a0c7 status=202
+INFO:     127.0.0.1:64987 - "POST /internal/v1/business-runs HTTP/1.1" 202 Accepted
+INFO:     HTTP correlation_id=387ed7d7-cdf1-4eab-bc1b-312ded0c72d0 status=404
+INFO:     127.0.0.1:64987 - "GET /internal/v1/business-runs/234af0c4-e666-48be-bff6-b49d8a216889/progress HTTP/1.1" 404 Not Found
+INFO:     HTTP correlation_id=f8ddc878-1be9-402b-9be2-a7db0d68ab2d status=200
+INFO:     127.0.0.1:64987 - "GET /internal/v1/business-runs/234af0c4-e666-48be-bff6-b49d8a216889 HTTP/1.1" 200 OK
+INFO:     HTTP correlation_id=29baa69d-7230-4c55-9b40-f28fda60db7e status=200
+INFO:     127.0.0.1:64987 - "GET /internal/v1/business-runs/234af0c4-e666-48be-bff6-b49d8a216889/progress HTTP/1.1" 200 OK
+INFO:     HTTP correlation_id=ff8da5d3-e6c2-4f47-be8b-bcbbc7a04a21 status=202
+INFO:     127.0.0.1:65012 - "POST /internal/v1/business-runs HTTP/1.1" 202 Accepted
+INFO:     HTTP correlation_id=1f33b90b-723e-4b5d-ab88-3a202982197b status=404
+INFO:     127.0.0.1:65012 - "GET /internal/v1/business-runs/b50ed2b6-0546-4a3a-b2d9-b77dc5f8064d/progress HTTP/1.1" 404 Not Found
+INFO:     HTTP correlation_id=247fa904-513c-4b99-9e88-e09530f8b828 status=200
+INFO:     127.0.0.1:65012 - "GET /internal/v1/business-runs/b50ed2b6-0546-4a3a-b2d9-b77dc5f8064d HTTP/1.1" 200 OK
+INFO:     HTTP correlation_id=902fbea9-885a-4fa6-8822-631583447d58 status=200
+INFO:     127.0.0.1:65012 - "GET /internal/v1/business-runs/b50ed2b6-0546-4a3a-b2d9-b77dc5f8064d/progress HTTP/1.1" 200 OK
+INFO:     HTTP correlation_id=9ff43359-a145-4a45-8a2f-9d78c854f03e status=202
+INFO:     127.0.0.1:65039 - "POST /internal/v1/business-runs HTTP/1.1" 202 Accepted
+INFO:     HTTP correlation_id=53673037-7130-4433-9825-97acd150722c status=404
+INFO:     127.0.0.1:65039 - "GET /internal/v1/business-runs/ca587066-c5e7-4e1b-9be6-6dbe3aeeeaf5/progress HTTP/1.1" 404 Not Found
+INFO:     HTTP correlation_id=1df854c5-a24c-4a01-8bb6-cbf24d58a544 status=200
+INFO:     127.0.0.1:65039 - "GET /internal/v1/business-runs/ca587066-c5e7-4e1b-9be6-6dbe3aeeeaf5 HTTP/1.1" 200 OK
+INFO:     HTTP correlation_id=5dc8aa8f-100a-4c1b-bbf6-a78a55acd68c status=200
+INFO:     127.0.0.1:65039 - "GET /internal/v1/business-runs/ca587066-c5e7-4e1b-9be6-6dbe3aeeeaf5/progress HTTP/1.1" 200 OK
+INFO:     HTTP correlation_id=8d456c83-bc23-4eb2-95b3-c15836fb9862 status=200
+INFO:     127.0.0.1:65039 - "GET /internal/v1/business-runs/ca587066-c5e7-4e1b-9be6-6dbe3aeeeaf5 HTTP/1.1" 200 OK
+INFO:     HTTP correlation_id=6aaf4543-a450-4083-819a-46b3d25f9c2b status=200
+INFO:     127.0.0.1:65039 - "GET /internal/v1/business-runs/ca587066-c5e7-4e1b-9be6-6dbe3aeeeaf5/progress HTTP/1.1" 200 OK
+INFO:     HTTP correlation_id=65595a81-8cdc-4318-8ecc-8db0e72f2374 status=202
+INFO:     127.0.0.1:65140 - "POST /internal/v1/business-runs HTTP/1.1" 202 Accepted
+INFO:     HTTP correlation_id=3fbc00e2-b034-4cf7-9af2-33269ec1f74c status=404
+INFO:     127.0.0.1:65140 - "GET /internal/v1/business-runs/bb94b1f8-a1ad-4a30-a78f-6b8da589c897/progress HTTP/1.1" 404 Not Found
+INFO:     HTTP correlation_id=ae07ec03-a93f-43ad-9d3e-df95e7445f3b status=200
+INFO:     127.0.0.1:65140 - "GET /internal/v1/business-runs/bb94b1f8-a1ad-4a30-a78f-6b8da589c897 HTTP/1.1" 200 OK
+INFO:     HTTP correlation_id=9b0f07b6-1657-42fa-9504-daa5e5e00360 status=200
+INFO:     127.0.0.1:65140 - "GET /internal/v1/business-runs/bb94b1f8-a1ad-4a30-a78f-6b8da589c897/progress HTTP/1.1" 200 OK
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/michaellasso/Documents/UCONN/2026-3-semester/opim5515-business-AI/SyncrAI/database/verify_check_outcomes.py", line 298, in <module>
+    main()
+    ~~~~^^
+  File "/Users/michaellasso/Documents/UCONN/2026-3-semester/opim5515-business-AI/SyncrAI/database/verify_check_outcomes.py", line 292, in main
+    requests(cluster, sync_check=connected)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/michaellasso/Documents/UCONN/2026-3-semester/opim5515-business-AI/SyncrAI/database/verify_analysis_requests.py", line 819, in run
+    sync_check(cluster, client, principal, fixture, source_bytes)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/michaellasso/Documents/UCONN/2026-3-semester/opim5515-business-AI/SyncrAI/database/verify_check_outcomes.py", line 277, in connected
+    verify_decisions.connected(cluster, client, principal, fixture, source_bytes)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/michaellasso/Documents/UCONN/2026-3-semester/opim5515-business-AI/SyncrAI/database/verify_decisions.py", line 450, in connected
+    probe(
+    ~~~~~^
+        cluster,
+        ^^^^^^^^
+    ...<4 lines>...
+        reject_peer=reject_peer,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/michaellasso/Documents/UCONN/2026-3-semester/opim5515-business-AI/SyncrAI/database/verify_business_pipeline.py", line 147, in probe
+    connected(
+    ~~~~~~~~~^
+        cluster,
+        ^^^^^^^^
+    ...<7 lines>...
+        batch=batch,
+        ^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/michaellasso/Documents/UCONN/2026-3-semester/opim5515-business-AI/SyncrAI/database/verify_business_pipeline.py", line 417, in connected
+    promotion_races(
+    ~~~~~~~~~~~~~~~^
+        cluster,
+        ^^^^^^^^
+    ...<7 lines>...
+        case=case,
+        ^^^^^^^^^^
+    )
+    ^
+  File "/Users/michaellasso/Documents/UCONN/2026-3-semester/opim5515-business-AI/SyncrAI/database/verify_decisions.py", line 333, in decisions
+    rerun(
+    ~~~~~^
+        cluster,
+        ^^^^^^^^
+    ...<4 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "/Users/michaellasso/Documents/UCONN/2026-3-semester/opim5515-business-AI/SyncrAI/database/verify_decisions.py", line 509, in rerun
+    asyncio.run(execute())
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.18/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.18/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.18/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/michaellasso/Documents/UCONN/2026-3-semester/opim5515-business-AI/SyncrAI/database/verify_decisions.py", line 503, in execute
+    raise AssertionError("040 unchanged rerun did not promote")
+AssertionError: 040 unchanged rerun did not promote

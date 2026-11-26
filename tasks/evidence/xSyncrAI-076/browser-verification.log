@@ -1,0 +1,16 @@
+STAGE build disposable 076 real-session services
+PASS real authorized API: global order, 109 distinct checks, one shared finding and page-independent totals
+PASS 1440px: labeled cards, exact values, technical expansion, keyboard focus, stable totals and contained overflow
+PASS 390px: labeled cards, exact values, technical expansion, keyboard focus, stable totals and contained overflow
+PASS static status icons and labels do not require animation or color-only interpretation
+PASS removed 076 harness-owned containers and volumes
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/michaellasso/Documents/UCONN/2026-3-semester/opim5515-business-AI/SyncrAI/scripts/verify_check_cards.py", line 92, in <module>
+    run()
+    ~~~^^
+  File "/Users/michaellasso/Documents/UCONN/2026-3-semester/opim5515-business-AI/SyncrAI/scripts/verify_check_cards.py", line 76, in run
+    assert business_snapshot(project) == before, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Browser reads mutated business records

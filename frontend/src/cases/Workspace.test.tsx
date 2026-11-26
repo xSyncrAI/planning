@@ -1,3 +1,4 @@
+import {outcomes} from './fixtures.test-support'
 import {StrictMode} from 'react'
 import {configure,render,screen,waitFor,act,within} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -131,7 +132,7 @@ it('wires accepted analysis, revision and batch identity from the real case rout
   if(path.endsWith('/auth/me'))return new Response(JSON.stringify(profile))
   if(path===base)return new Response(JSON.stringify(row({batch_id:batch,input_revision:'7',version:'12',accepted_analysis:{id:analysis,current:true,graph_version:'business-pipeline-v1'}})))
   if(path===base+'/lines')return new Response(JSON.stringify({context:binding,items:[{id:check,line_id:check,line_number:1,po_line_number:1,item_code:'ROUTE-LINE',quantity:'30',unit:'EA',unit_price:'50',line_amount:'1500'}],next_cursor:null,next_url:null}))
-  if(path.startsWith(base+'/explanation'))return new Response(JSON.stringify({organization_id:org,case_id:id,analysis_id:analysis,current:true,items:[{id:check,check_type:'input_validation',scope:'field',result:'fail',compared:{},incomplete:false,sentence:`Input validation failed for ${id}.po_number. Findings: required_field_blocked.`,sentence_url:base+'/values/explanations/'+check}],next_url:null}))
+  if(path.startsWith(base+'/check-outcomes'))return new Response(JSON.stringify(outcomes([{id:check,check_type:'input_validation',scope:'field',result:'fail',compared:{},incomplete:false,sentence:`Input validation failed for ${id}.po_number. Findings: required_field_blocked.`,sentence_url:base+'/values/explanations/'+check}],{input_revision:'7',case_version:'12'})))
   if(path.startsWith(base+'/citations'))return new Response(JSON.stringify({context:binding,items:[{id:check,document_id:id,field_path:'invoice.quantity',location_kind:'csv',record_number:2,column_name:'quantity',page:null,header_name:null,char_start:null,char_end:null,method:'normalized',text_url:base+'/values/citations/'+check,document_provenance_url:`/api/v1/organizations/${org}/documents/${id}/provenance`}],next_cursor:null,next_url:null}))
   if(path.startsWith(`/api/v1/organizations/${org}/documents?`))return new Response(JSON.stringify({items:[{id,filename:'route-invoice.csv',organization_id:org,batch_id:batch,batch_name:'Route batch',created_at:'2026-11-20T00:00:00Z',disposition:'included',byte_count:100,ordinal:0,state:'validated',failure_code:null,validation:{state:'succeeded'},normalization:{state:'succeeded'}}],next_cursor:null}))
   return new Response('{}',{status:404})
@@ -139,10 +140,10 @@ it('wires accepted analysis, revision and batch identity from the real case rout
  open('/review/'+id)
  expect(await screen.findByText('ROUTE-LINE',{}, {timeout:2000})).toBeVisible()
  expect(screen.queryByRole('button',{name:'Jump to suggested matches'})).not.toBeInTheDocument()
+ await userEvent.click(await screen.findByRole('button',{name:'Reconciliation checks'}))
  expect(await screen.findByText('Reason: Required value missing or not validated')).toBeVisible()
  await userEvent.click(screen.getByRole('button',{name:'View cited source values'}))
  expect(await screen.findByText('route-invoice.csv · '+id.slice(0,8))).toBeVisible()
- await userEvent.click(screen.getByRole('button',{name:'Reconciliation checks'}))
  expect(screen.getByRole('link',{name:'View source evidence'})).toHaveAttribute('href','/batches/'+batch)
  expect(fetcher.mock.calls.some(([p])=>String(p).startsWith(`/api/v1/organizations/${org}/documents?`)&&new URL(String(p),'http://local').searchParams.get('batch_id')===batch)).toBe(true)
  expect(screen.queryByText(/This case changed/)).not.toBeInTheDocument()

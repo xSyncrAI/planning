@@ -1,0 +1,41 @@
+app: upgraded to head
+workflow: upgraded to head
+evaluation: upgraded to head
+PASS 076 real database: global priority, 109 checks, exact totals, shared deduplication, unknown coverage, stale/conflict/authorization and read-only fingerprints
+PASS unchanged rerun preserves explicitly seeded accepted current outcome/freshness
+PASS rerun identities, snapshot reuse, provenance, stale-version fencing, role/CSRF/tenant denial, immutable origin and atomic capacity rollback
+PASS 102 separate source records with identical business IDs and bounded immutable request pagination
+PASS client-origin, mixed and unclassified finalized membership fail closed without publication
+PASS injected post-request failure rolls back cases, requests, snapshots, receipts and deliveries; retry commits once
+PASS independent equal-start transactions and correction/rerun race with one version-conflict loser
+PASS owner-origin admission, normalization, finalization, immutable start, replay, conflict, request metadata and case reads
+PASS real worker stage snapshots through authenticated HTTP, sync projection and accepted-outcome progress
+PASS 042: connected 038/039/050 summary and queue outcome parity
+040 current scope checks [('receipt_coverage', True), ('duplicate_detection', True), ('unit_price_vs_po', True)]
+PASS 040 SQL/Python semantic evidence parity, run/node identity independence and material/rule/missing-lineage fences
+040 publication diagnostic injected040
+CONTEXT:  PL/pgSQL function verify_decision_fault() line 1 at RAISE
+SQL statement "INSERT INTO app.case_events(id,organization_id,case_id,event_type,actor_id,decision_id) VALUES(gen_random_uuid(),p_org,p_case,'reviewer_decision',actor,did)"
+PL/pgSQL function publish_owner_decision(uuid,uuid,jsonb,text) line 63 at SQL statement
+040 scoped resolution {'processing': 'completed', 'analysis_freshness': 'current', 'current_outcome': 'awaiting_review', 'last_accepted_outcome': 'awaiting_review', 'can_close': False}
+PASS 042: connected 038/039/050 summary and queue outcome parity
+PASS 040 real workflow rerun disposition accepted
+PASS 040 real workflow rerun disposition historical
+PASS 040 real workflow rerun disposition accepted
+PASS 040 real workflow rerun disposition historical
+PASS 040 real accepted-analysis context, paging, request-more, scope validation, stale resolve, rejection, exact/concurrent retries, history, CSRF and role/tenant gates
+PASS actual HTTP durable 046–049 execution, independent sync validation, atomic outcome and normalized case/provenance reads
+PASS actual 038 initial/rerun rejection authority, immutable history, missing-authority denial and real 039 hydration
+PASS real worker stage snapshots through authenticated HTTP, sync projection and accepted-outcome progress
+PASS 042: connected 038/039/050 summary and queue outcome parity
+040 current scope checks [('unit_price_vs_po', False), ('supplier_identity', False), ('required_fields', False), ('unit_compatibility', False), ('input_validation', False), ('duplicate_detection', False), ('po_quantity_ceiling', False), ('po_link', False), ('po_line_link', False), ('input_validation', False), ('invoice_total_arithmetic', False), ('input_validation', False), ('receipt_coverage', False)]
+PASS 040 SQL/Python semantic evidence parity, run/node identity independence and material/rule/missing-lineage fences
+040 publication diagnostic injected040
+CONTEXT:  PL/pgSQL function verify_decision_fault() line 1 at RAISE
+SQL statement "INSERT INTO app.case_events(id,organization_id,case_id,event_type,actor_id,decision_id) VALUES(gen_random_uuid(),p_org,p_case,'reviewer_decision',actor,did)"
+PL/pgSQL function publish_owner_decision(uuid,uuid,jsonb,text) line 63 at SQL statement
+PASS 040 real workflow rerun disposition historical
+PASS 040 real accepted-analysis context, paging, request-more, scope validation, stale resolve, rejection, exact/concurrent retries, history, CSRF and role/tenant gates
+PASS actual HTTP durable 046–049 execution, independent sync validation, atomic outcome and normalized case/provenance reads
+PASS actual 038 initial/rerun rejection authority, immutable history, missing-authority denial and real 039 hydration
+PASS 076 real scoped decisions: partial/multiple human resolutions, immutable pass counts, receipt authority and correction/rerun recovery

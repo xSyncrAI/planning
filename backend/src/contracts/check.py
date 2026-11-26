@@ -293,6 +293,21 @@ def check_release(path, *, semantic=True, require_workflow=True):
         check_matching_examples(path)
     if "examples/history.json" in manifest["artifacts"]:
         check_history_examples(path)
+    if "examples/check-outcomes.json" in manifest["artifacts"]:
+        from src.case_models import CheckOutcomesPage
+
+        for example in json.loads((path / "examples/check-outcomes.json").read_text()):
+            if semantic:
+                CheckOutcomesPage.model_validate(example["value"])
+            document = json.loads((path / "application.openapi.json").read_text())
+            schema = {
+                "$ref": "#/components/schemas/CheckOutcomesPage",
+                "components": document["components"],
+            }
+            Draft202012Validator(schema, format_checker=FormatChecker()).validate(
+                example["value"]
+            )
+
     return manifest
 
 

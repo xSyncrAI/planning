@@ -135,7 +135,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-073](xSyncrAI-073.md) | Apply the refreshed blue-slate and indigo application theme — [archived](../openspec/changes/archive/2026-11-25-apply-blue-slate-indigo-theme/proposal.md) | Done | Unassigned |
 | [xSyncrAI-074](xSyncrAI-074.md) | [Show durable batch progress with an animated stage carousel](../openspec/changes/archive/2026-11-25-show-durable-batch-progress/proposal.md) | Done | Unassigned |
 | [xSyncrAI-075](xSyncrAI-075.md) | [Refresh review queue cards, row navigation and pending badges](../openspec/changes/archive/2026-11-25-refresh-review-queue/proposal.md) | Done | Unassigned |
-| [xSyncrAI-076](xSyncrAI-076.md) | Present reconciliation checks as prioritized outcome cards | To Do | Unassigned |
+| [xSyncrAI-076](xSyncrAI-076.md) | Present reconciliation checks as prioritized outcome cards — [archive](../openspec/changes/archive/2026-11-25-present-prioritized-check-outcomes/proposal.md) | Done | Unassigned |
 
 For work planned through OpenSpec, link the corresponding change from the task file. OpenSpec proposals, specifications, designs, and implementation checklists remain under `openspec/`; link to those artifacts rather than duplicating their checklists here.
 

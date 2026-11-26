@@ -1,0 +1,47 @@
+{
+  "method": "WCAG relative-luminance calculation of delivered theme/state colors; native screen readers not tested",
+  "checks": [
+    {
+      "element": "review badge",
+      "foreground": "#ffffff",
+      "background": "#956521",
+      "contrast": 5.05
+    },
+    {
+      "element": "pass badge",
+      "foreground": "#ffffff",
+      "background": "#26715e",
+      "contrast": 5.82
+    },
+    {
+      "element": "resolution badge",
+      "foreground": "#ffffff",
+      "background": "#4a6e90",
+      "contrast": 5.35
+    },
+    {
+      "element": "neutral badge",
+      "foreground": "#20313b",
+      "background": "#eeedfc",
+      "contrast": 11.61
+    },
+    {
+      "element": "body on paper",
+      "foreground": "#405970",
+      "background": "#ffffff",
+      "contrast": 7.29
+    },
+    {
+      "element": "body on explanation",
+      "foreground": "#405970",
+      "background": "#eef4fa",
+      "contrast": 6.58
+    },
+    {
+      "element": "primary links",
+      "foreground": "#5154b8",
+      "background": "#ffffff",
+      "contrast": 6.34
+    }
+  ]
+}

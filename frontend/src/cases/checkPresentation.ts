@@ -5,7 +5,12 @@ export interface Finding {
   incomplete: boolean
   sentence_url: string
   check_type: string
-  result: 'pass' | 'fail' | 'unable_to_evaluate'
+  result: 'pass' | 'fail' | 'unable_to_evaluate' | 'not_applicable' | null
+  display_state?: 'review_needed' | 'not_evaluated' | 'human_resolved' | 'passed' | 'not_applicable'
+  execution_state?: string
+  receipt_url?: string | null
+  decision_id?: string | null
+  canonical_check_id?: string | null
   compared: Record<string, string | null>
   scope?: string
   issue_category?: string | null
@@ -64,6 +69,11 @@ export function comparisonRows(finding: Finding) {
     .map(([key, value]) => ({key, label: comparisonLabel(finding.check_type, key, finding.scope), value: value ?? 'Not available'}))
 }
 export function checkSummary(finding: Finding) {
+  if(finding.display_state==='human_resolved') return 'Recorded result: failed; human resolution recorded. The deterministic result is unchanged.'
+  if(finding.display_state==='not_applicable') return 'This reported check is not applicable and is excluded from the pass-count denominator.'
+  if(finding.execution_state && finding.execution_state!=='completed') return 'Not evaluated: '+humanLabel(finding.execution_state).toLowerCase()+'. No completed business result is available.'
+  if(finding.display_state==='not_evaluated'&&finding.issue_category==='unsupported') return 'This check cannot be evaluated under the supported rules. Review the available evidence.'
+  if(finding.result===null) return 'No completed business result is available.'
   if (finding.check_type === 'input_validation' && finding.result !== 'pass') return checkField(finding) ? `The ${humanLabel(checkField(finding)!).toLowerCase().replace(/\bpo\b/g, 'PO')} is missing or could not be validated.` : 'A required input field is missing or could not be validated.'
   if (finding.result === 'unable_to_evaluate') {
     if (finding.issue_category === 'unsupported') return 'This check cannot be evaluated under the supported rules. Review the available evidence.'

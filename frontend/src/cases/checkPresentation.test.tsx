@@ -4,11 +4,11 @@ import userEvent from '@testing-library/user-event'
 import {MemoryRouter} from 'react-router'
 import {Analysis} from './Analysis'
 import {checkTitle,comparisonRows,type Finding} from './checkPresentation'
-import {org,id} from './fixtures.test-support'
+import {org,id,outcomes} from './fixtures.test-support'
 const a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const prefix=`/api/v1/organizations/${org}/cases/${id}`
 const make=(overrides:Partial<Finding>={}):Finding=>({id:a,sentence:`Technical evidence for ${id}.`,sentence_url:`${prefix}/values/explanations/${a}`,incomplete:false,check_type:'unit_price_vs_po',result:'fail',scope:'line',compared:{invoice_price:'105',po_price:'100',price_variance:'200'},...overrides})
-function open(items:Finding[],current=true,next_url:string|null=null){vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({organization_id:org,case_id:id,analysis_id:a,current,items,next_url}))));return render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} currency="USD" unauthorized={vi.fn()}/></MemoryRouter>)}
+function open(items:Finding[],current=true,next_url:string|null=null){vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(outcomes(items,{current,next_url})))));return render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} currency="USD" unauthorized={vi.fn()}/></MemoryRouter>)}
 afterEach(()=>vi.unstubAllGlobals())
 it('uses readable titles and source-specific comparison names',()=>{
  expect(checkTitle(make())).toBe('Invoice price vs. PO price')
@@ -18,11 +18,10 @@ it('uses readable titles and source-specific comparison names',()=>{
 })
 it('puts attention first, collapses passes and retains exact decimal strings',async()=>{
  open([make({id:b,sentence_url:`${prefix}/values/explanations/${b}`,result:'pass',check_type:'supplier_identity'}),make({compared:{invoice_price:'9007199254740993.012345',po_price:'100',price_variance:'200'}})])
- expect(await screen.findByRole('heading',{name:'Needs attention'})).toBeVisible()
+ expect(await screen.findByText('1 of 2 reported checks passed')).toBeVisible()
  expect(screen.getByRole('row',{name:'Invoice unit price 9007199254740993.012345 USD'})).toBeVisible()
- expect(screen.queryByRole('heading',{name:'Supplier match'})).not.toBeInTheDocument()
+ expect(screen.getByRole('heading',{name:'Supplier match'})).toBeVisible()
  expect(screen.queryByText(`Technical evidence for ${id}.`)).not.toBeInTheDocument()
- await userEvent.click(screen.getByRole('button',{name:'Passed checks (1 on this page)'}))
  expect(await screen.findByRole('heading',{name:'Supplier match'})).toBeVisible()
 })
 it('keeps raw explanation available only under explicit technical details',async()=>{
@@ -52,10 +51,10 @@ it('distinguishes invoice and shared PO scope for checks with the same title',as
  expect(within(cards[1]).getByText('Shared PO line',{exact:true})).toBeVisible()
 })
 it('sorts checks consistently within a page without implying later pages passed',async()=>{
- open([make({id:b,sentence_url:`${prefix}/values/explanations/${b}`,check_type:'receipt_coverage'}),make()],true,prefix+'/explanation?cursor=next&limit=25')
- await screen.findByRole('heading',{name:'Needs attention'})
- expect(screen.getAllByRole('article').map(x=>x.getAttribute('aria-label'))).toEqual(['Invoice price vs. PO price','Goods received check'])
- expect(screen.getByText(/More checks may need attention/)).toBeVisible()
+ open([make({id:b,sentence_url:`${prefix}/values/explanations/${b}`,check_type:'receipt_coverage'}),make()],true,prefix+'/check-outcomes?cursor=next&limit=25')
+ await screen.findByRole('heading',{name:'Invoice price vs. PO price'})
+ expect(screen.getAllByRole('article').map(x=>x.getAttribute('aria-label'))).toEqual(['Goods received check','Invoice price vs. PO price'])
+ expect(screen.getByText(/More reported checks are available/)).toBeVisible()
 })
 it('does not apply current-invoice currency to a historical result',async()=>{
  open([make()],false);await screen.findByText(/Historical analysis/)
@@ -68,7 +67,7 @@ it('refuses a cross-case or external continuation before it can be followed',asy
  expect(screen.queryByRole('button',{name:'More checks'})).not.toBeInTheDocument()
 })
 it('clears accepted checks when technical-fragment access is revoked',async()=>{
- const fetcher=vi.fn(async(path:string)=>new Response(JSON.stringify(path.includes('/values/')?{}:{organization_id:org,case_id:id,analysis_id:a,current:true,items:[make({incomplete:true})],next_url:null}),{status:path.includes('/values/')?403:200}));vi.stubGlobal('fetch',fetcher)
+ const fetcher=vi.fn(async(path:string)=>new Response(JSON.stringify(path.includes('/values/')?{}:outcomes([make({incomplete:true})])),{status:path.includes('/values/')?403:200}));vi.stubGlobal('fetch',fetcher)
  render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} unauthorized={vi.fn()}/></MemoryRouter>)
  await userEvent.click(await screen.findByRole('button',{name:'Technical details: Invoice price vs. PO price'}))
  await userEvent.click(await screen.findByRole('button',{name:'Read full explanation'}))

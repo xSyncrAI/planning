@@ -9,7 +9,7 @@ import {TechnicalExplanation} from './TechnicalExplanation'
 import {checkSummary,checkTitle,comparisonRows,type Finding} from './checkPresentation'
 import {sourceReader,type ReadContext,type SourceCitation} from './sourceReads'
 import {citationGroups} from './sourcePresentation'
-import {org,id,row} from './fixtures.test-support'
+import {org,id,row,outcomes} from './fixtures.test-support'
 import type {CaseDetail} from './api'
 
 const a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
@@ -20,7 +20,7 @@ const finding=(extra:Partial<Finding>={}):Finding=>({id:a,sentence:'Technical te
 const line={id:a,line_id:a,line_number:1,po_line_number:1,item_code:'OWN-LINE',quantity:'30',unit:'EA',unit_price:'50',line_amount:'1500'}
 const citation=(key=a,document=id,extra={}):SourceCitation=>({id:key,document_id:document,field_path:'invoice.unit_price',location_kind:'csv',record_number:2,column_name:'unit_price',page:null,header_name:null,char_start:null,char_end:null,method:'normalized',text_url:base+'/values/citations/'+key,document_provenance_url:`/api/v1/organizations/${org}/documents/${document}/provenance`,...extra})
 const document=(key:string,filename:string)=>({id:key,filename,organization_id:org,batch_id:id,batch_name:'Synthetic batch',created_at:'2026-11-20T00:00:00Z',disposition:'included',byte_count:100,ordinal:0,state:'validated',failure_code:null,validation:{state:'succeeded'},normalization:{state:'succeeded'}})
-const explanation=(items:Finding[],next_url:string|null=null)=>({organization_id:org,case_id:id,analysis_id:a,current:true,items,next_url})
+const explanation=(items:Finding[],next_url:string|null=null)=>outcomes(items,{next_url})
 const props={org,caseId:id,context,currency:'USD',unauthorized:()=>{}}
 const reviewInvoice:CaseDetail={...row(),status:'awaiting_review',state:{
  processing:'completed',analysis_freshness:'current',current_outcome:'awaiting_review',last_accepted_outcome:'awaiting_review',can_close:false,
@@ -56,15 +56,13 @@ it.each(['po_number','po_line_number'])('shows %s as a visible validation reason
 it('has one heading per accordion and no heading element inside its summary button',async()=>{
  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(explanation([finding(),finding({id:b,sentence_url:base+'/values/explanations/'+b,result:'pass',check_type:'supplier_identity',compared:{}})])))))
  render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} unauthorized={()=>{}}/></MemoryRouter>)
- const attention=await screen.findByRole('heading',{name:'Needs attention'})
- expect(attention).toHaveStyle({fontSize:'18px'})
- expect(screen.getAllByRole('heading',{name:'Passed checks (1 on this page)'})).toHaveLength(1)
+ await screen.findByText('1 of 2 reported checks passed')
+ expect(screen.getByRole('article',{name:'Supplier match'})).toBeVisible()
  for(const button of screen.getAllByRole('button'))expect(button.querySelector('h1,h2,h3,h4,h5,h6')).toBeNull()
- expect(screen.getByRole('button',{name:'Passed checks (1 on this page)'})).toHaveTextContent('Passed checks')
 })
 
 it('can revisit check pages and warns that passing later pages do not clear earlier exceptions',async()=>{
- const next=base+'/explanation?cursor=second&limit=25'
+ const next=base+'/check-outcomes?cursor=second&limit=25'
  vi.stubGlobal('fetch',vi.fn(async(path:string)=>new Response(JSON.stringify(path===next?explanation([finding({check_type:'supplier_identity',result:'pass',compared:{}})]):explanation([finding()],next)))))
  render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} unauthorized={()=>{}}/></MemoryRouter>)
  await userEvent.click(await screen.findByRole('button',{name:'More checks'}))
@@ -89,20 +87,19 @@ it('puts the duplicate comparison before detailed checks and uses current scoped
  const duplicate=finding({check_type:'duplicate_detection',scope:'invoice',compared:{candidate_case_ids:b}})
  const shortfall=finding({id:b,sentence_url:base+'/values/explanations/'+b})
  const fetcher=vi.fn(async(path:string)=>new Response(JSON.stringify(
-  path===base+'/explanation'?explanation([shortfall,duplicate]):candidate)))
+  path===base+'/check-outcomes'?explanation([shortfall,duplicate]):candidate)))
  vi.stubGlobal('fetch',fetcher)
  render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} invoice={invoice} unauthorized={()=>{}}/></MemoryRouter>)
  const next=within(screen.getByRole('region',{name:'Review next'}))
- expect(await next.findByText(/same invoice number and confirmed supplier/)).toBeVisible()
- const compare=within(next.getByRole('table',{name:'Possible duplicate invoices'}))
+ await userEvent.click(await next.findByRole('button',{name:'Inspect Duplicate invoice check'}))
+ const compare=within(await screen.findByRole('table',{name:'Possible duplicate invoices'}))
  expect(await compare.findByRole('row',{name:'Invoice number INV-704 INV-704'})).toBeVisible()
  expect(compare.getByRole('row',{name:'Invoice amount 40.00 USD 60.00 USD'})).toBeVisible()
  expect(compare.getByRole('link',{name:'View possible duplicate 1'})).toHaveAttribute('href','/review/'+b)
  expect(fetcher).toHaveBeenCalledWith(`/api/v1/organizations/${org}/cases/${b}`,expect.objectContaining({credentials:'same-origin'}))
  const checks=screen.getByRole('button',{name:'Reconciliation checks'})
- expect(checks).toHaveAttribute('aria-expanded','false')
- expect(checks).toHaveTextContent('1 more check needs attention')
- await userEvent.click(checks)
+ expect(checks).toHaveAttribute('aria-expanded','true')
+ expect(checks).toHaveTextContent('0 of 2 reported checks passed')
  expect(await screen.findByRole('row',{name:'Quantity shortfall 30'})).toBeVisible()
  expect(screen.getAllByRole('table',{name:'Possible duplicate invoices'})).toHaveLength(1)
 })
@@ -116,7 +113,7 @@ it.each([
  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(explanation([check])))))
  render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} invoice={reviewInvoice} unauthorized={()=>{}}/></MemoryRouter>)
  const next=within(screen.getByRole('region',{name:'Review next'}))
- expect(await next.findByRole('heading',{name:title})).toBeVisible()
+ expect(await next.findByRole('button',{name:'Inspect '+title})).toBeVisible()
  expect(screen.getByRole('button',{name:'Reconciliation checks'})).toHaveAttribute('aria-expanded','false')
 })
 
@@ -124,7 +121,7 @@ it('gives a clean case a short result without opening all passed checks',async()
  const passed=finding({check_type:'supplier_identity',result:'pass'})
  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(explanation([passed])))))
  render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} invoice={{...reviewInvoice,status:'auto_cleared'}} unauthorized={()=>{}}/></MemoryRouter>)
- expect(await screen.findByText('No checks need attention.')).toBeVisible()
+ expect(await screen.findByText('No reported checks need attention.')).toBeVisible()
  expect(screen.getByRole('button',{name:'Reconciliation checks'})).toHaveAttribute('aria-expanded','false')
  expect(screen.queryByRole('article',{name:'Supplier match'})).not.toBeInTheDocument()
 })
@@ -325,7 +322,7 @@ it('labels an empty quoted cell explicitly instead of treating it as missing or 
 })
 
 it('walks forward twice and back twice through check pages without skipping a page',async()=>{
- const urls=[base+'/explanation',base+'/explanation?cursor=one',base+'/explanation?cursor=two']
+ const urls=[base+'/check-outcomes',base+'/check-outcomes?cursor=one&limit=25',base+'/check-outcomes?cursor=two&limit=25']
  vi.stubGlobal('fetch',vi.fn(async(path:string)=>{const n=urls.indexOf(path);return new Response(JSON.stringify(explanation([finding({compared:{shortfall:String(n+1)}})],urls[n+1]??null)))}))
  render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} unauthorized={()=>{}}/></MemoryRouter>)
  await screen.findByRole('row',{name:'Quantity shortfall 1'})
@@ -388,7 +385,7 @@ it('moves focus to the source heading when the final block controls disappear',a
 })
 
 it('moves focus to the checks heading after forward and backward page loads',async()=>{
- const urls=[base+'/explanation',base+'/explanation?cursor=one',base+'/explanation?cursor=two']
+ const urls=[base+'/check-outcomes',base+'/check-outcomes?cursor=one&limit=25',base+'/check-outcomes?cursor=two&limit=25']
  vi.stubGlobal('fetch',vi.fn(async(path:string)=>{const n=urls.indexOf(path);return new Response(JSON.stringify(explanation([finding({compared:{shortfall:String(n+1)}})],urls[n+1]??null)))}))
  render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} unauthorized={()=>{}}/></MemoryRouter>)
  await screen.findByRole('row',{name:'Quantity shortfall 1'})
@@ -403,7 +400,7 @@ it('moves focus to the checks heading after forward and backward page loads',asy
 it('moves focus to the line heading when line-page controls disappear',async()=>{
  vi.stubGlobal('fetch',vi.fn(async(path:string)=>{
   const n=new URL(path,'http://local').searchParams.has('cursor')?1:0
-  return new Response(JSON.stringify(page([{...line,item_code:'LINE-'+n}],{next_cursor:n===0?'one':null,next_url:n===0?base+'/lines?cursor=one':null})))
+  return new Response(JSON.stringify(page([{...line,item_code:'LINE-'+n}],{next_cursor:n===0?'one':null,next_url:n===0?base+'/lines?cursor=one&limit=25':null})))
  }))
  render(<CaseSources {...props}/>)
  await screen.findByText('LINE-0')
@@ -420,7 +417,7 @@ it.each(['checks','sources'])('does not steal focus after the reader tabs away d
  vi.stubGlobal('fetch',vi.fn((path:string)=>{
   if(hold)return new Promise<Response>(r=>{release=r})
   const n=Number(new URL(path,'http://local').searchParams.get('cursor')??0)
-  const body=path.includes('/explanation')?explanation([finding()],base+'/explanation?cursor=1'):path.includes('/lines')?page([line]):page([citation('aaaaaaaa-aaaa-4aaa-8aaa-'+String(n).padStart(12,'0'),id,{record_number:n+2})],{next_cursor:String(n+1),next_url:base+'/citations?cursor='+(n+1)})
+  const body=path.includes('/check-outcomes')?explanation([finding()],base+'/check-outcomes?cursor=1&limit=25'):path.includes('/lines')?page([line]):page([citation('aaaaaaaa-aaaa-4aaa-8aaa-'+String(n).padStart(12,'0'),id,{record_number:n+2})],{next_cursor:String(n+1),next_url:base+'/citations?cursor='+(n+1)})
   return Promise.resolve(new Response(JSON.stringify(body)))
  }))
  render(<MemoryRouter>{kind==='checks'?<Analysis org={org} caseId={id} analysisId={a} batchId={id} unauthorized={()=>{}}/>:<CaseSources {...props}/>}<button>Elsewhere</button></MemoryRouter>)

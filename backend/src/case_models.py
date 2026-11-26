@@ -334,3 +334,60 @@ class PdfExtractionPage(Page[PdfField]):
     organization_id: UUID
     case_id: UUID
     metadata: PdfExtractionMetadata
+
+
+Count = Annotated[str, Field(pattern=r"^(0|[1-9][0-9]{0,19})$")]
+
+
+class CheckOutcome(Public):
+    id: UUID
+    storage_check_id: UUID
+    canonical_check_id: UUID | None
+    line_id: UUID | None
+    shared: bool
+    scope: Literal["invoice", "line", "field", "reference", "po_line"]
+    check_type: Text
+    execution_state: Literal["not_run", "pending", "processing_failed", "completed"]
+    result: Literal["pass", "fail", "unable_to_evaluate", "not_applicable"] | None
+    reason_code: Text | None
+    issue_category: Literal["business", "input", "unsupported", "processing"] | None
+    display_state: Literal[
+        "review_needed", "not_evaluated", "human_resolved", "passed", "not_applicable"
+    ]
+    compared: dict[str, Text | None]
+    sentence: Text | None
+    incomplete: bool
+    sentence_url: Token | None
+    citations_url: Token
+    decision_id: UUID | None
+    receipt_url: Token | None
+
+
+class CheckTotals(Public):
+    reported: Count | None
+    applicable: Count | None
+    passed: Count | None
+    review_needed: Count | None
+    not_evaluated: Count | None
+    human_resolved: Count | None
+    not_applicable: Count | None
+
+
+class CheckOutcomesPage(Public):
+    projection_version: Literal["check-outcomes-v1"]
+    organization_id: UUID
+    case_id: UUID
+    analysis_id: UUID | None
+    input_revision: Annotated[str, Field(pattern=r"^[1-9][0-9]{0,18}$")]
+    case_version: Annotated[str, Field(pattern=r"^[1-9][0-9]{0,18}$")]
+    current: bool
+    resolution_observation: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    coverage_available: bool
+    coverage_reason: (
+        Literal["no_accepted_analysis", "identity_unavailable", "no_reported_checks"]
+        | None
+    )
+    totals: CheckTotals
+    items: list[CheckOutcome] = Field(max_length=100)
+    next_cursor: Token | None
+    next_url: Token | None

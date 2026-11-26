@@ -1,2 +1,11 @@
 export const org='20000000-0000-4000-8000-000000000001',id='30000000-0000-4000-8000-000000000001'
 export const row=(overrides={})=>({id,organization_id:org,batch_id:id,source_record_id:id,document_id:id,created_at:'2026-11-12T00:00:00Z',business_pack_id:'procure_to_pay',pack_version:'1',input_revision:'1',version:'1',status:'pending',invoice_number:'INV-1',supplier_id:'SUP-1',supplier_name:'Synthetic supplier',po_number:'PO-1',invoice_total:'9007199254740993.012345',currency:'USD',discrepancy:null,state:{processing:'not_started',analysis_freshness:null,current_outcome:'pending',last_accepted_outcome:null,can_close:false},...overrides})
+
+// Full public 076 wire fixture; tests can override fields to exercise rejection.
+export function outcomes(items:import('./checkPresentation').Finding[],extra:Record<string,unknown>={}) {
+ const states=['review_needed','not_evaluated','human_resolved','passed','not_applicable']
+ const prepared=items.map(f=>({storage_check_id:f.id,canonical_check_id:f.id,line_id:null,shared:f.scope==='po_line',scope:'invoice',issue_category:null,execution_state:'completed',reason_code:null,decision_id:null,receipt_url:null,citations_url:`/api/v1/organizations/${org}/cases/${id}/citations`,...f,display_state:f.display_state??(f.result==='pass'?'passed':f.result==='fail'?'review_needed':f.result==='not_applicable'?'not_applicable':'not_evaluated')})).sort((a,b)=>states.indexOf(a.display_state)-states.indexOf(b.display_state)||a.check_type.localeCompare(b.check_type)||a.id.localeCompare(b.id))
+ const counts=Object.fromEntries(states.map(state=>[state,String(prepared.filter(f=>f.display_state===state).length)]))
+ const next=extra.next_url as string|null|undefined
+ return {projection_version:'check-outcomes-v1',organization_id:org,case_id:id,analysis_id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',input_revision:'1',case_version:'1',current:true,resolution_observation:'a'.repeat(64),coverage_available:true,coverage_reason:null,totals:{reported:String(prepared.length),applicable:String(prepared.filter(f=>f.display_state!=='not_applicable').length),...counts},items:prepared,next_cursor:next?new URL(next,'http://local').searchParams.get('cursor'):null,next_url:null,...extra}
+}

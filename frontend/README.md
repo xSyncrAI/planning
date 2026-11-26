@@ -408,3 +408,19 @@ Summary and table are independent live observations with independent retry; Refr
 Run `PYTHONPATH=backend backend/.venv/bin/python -m scripts.verify_queue_refresh` from the root with Docker and installed Chromium for exclusively owned persistent synthetic acceptance. It records desktop/390-pixel evidence under `tasks/evidence/xSyncrAI-075/`, compares scoped API counts, and checks read-only business fingerprints before cleanup. No model/provider calls are made.
 
 075 delivery plan: [archived refresh-review-queue](../openspec/changes/archive/2026-11-25-refresh-review-queue/proposal.md); [acceptance record](../tasks/xSyncrAI-075.md).
+
+## Prioritized reconciliation cards (076)
+
+The case workspace consumes the additive `check-outcomes-v1` application projection.
+The summary counts deterministic passes over all applicable **reported** checks across
+the case, excluding explicitly not-applicable results. It is independent of the loaded
+page and never claims every possible rule ran. Review-needed checks precede not evaluated,
+human-resolved and passed checks globally; not-applicable checks are separately labeled.
+Human resolution preserves the recorded failed result and offers the server-proven receipt.
+Unknown coverage and stale analysis remain explicit. Review next opens the existing card;
+correction/rerun/history flows retain their existing components and authority.
+
+Run `npm run check` and `npm run build` under Node 24. The 076 disposable browser
+harness and evidence are linked from [the story](../tasks/xSyncrAI-076.md).
+
+076 is archived: [design and decisions](../openspec/changes/archive/2026-11-25-present-prioritized-check-outcomes/design.md); maintained requirements live in [case-inspection](../openspec/specs/case-inspection/spec.md). Verification evidence and known limits remain in the [task record](../tasks/xSyncrAI-076.md).

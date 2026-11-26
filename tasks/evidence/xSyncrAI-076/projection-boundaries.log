@@ -1,0 +1,4 @@
+app: upgraded to head
+workflow: upgraded to head
+evaluation: upgraded to head
+PASS 076 real database: global priority, 109 checks, exact totals, shared deduplication, unknown coverage, stale/conflict/authorization and read-only fingerprints

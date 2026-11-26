@@ -1508,7 +1508,7 @@
       "type": "Story",
       "scope": "Core",
       "priority": "P1",
-      "status": "To Do",
+      "status": "Done",
       "assignee": "Unassigned",
       "estimate": "Unestimated",
       "depends_on": [

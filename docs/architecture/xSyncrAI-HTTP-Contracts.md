@@ -292,3 +292,33 @@ The case collection accepts optional `cohort=review_required`, mutually exclusiv
 `CaseCollection.total_count` is a nonnegative exact integer string counting all matches before cursor pagination, including on later or empty pages. Count and rows share the existing authorized repeatable-read transaction; dependency/time-budget failures return safe unavailability. Separate summary reads are live observations, not an atomic snapshot with the table. Counts introduce no provider calls or business writes.
 
 Contract candidate 20.0.0 introduces `CaseCollection` and the required count field; its retained migration plan specifies backend-first rollout and frontend-first rollback. Existing tolerant readers can ignore the additive field. The updated client reports unavailable against older servers.
+
+### Prioritized case check outcomes (076)
+
+`GET /api/v1/organizations/{organization_id}/cases/{case_id}/check-outcomes`
+is an additive, read-only `check-outcomes-v1` projection. Existing `/checks`,
+`/explanation` and history contracts retain their behavior. Pages accept `limit`
+(1–100, default 25) and an observation-bound cursor. Every read reauthorizes current
+membership and uses one database snapshot; changed case/result/revision or resolution
+observations reject a continuation with 409. Responses are no-store and bounded to 1 MiB.
+
+`totals` contains exact integer strings for reported/applicable/passed/review_needed/
+not_evaluated/human_resolved/not_applicable. The applicable denominator includes all
+reported checks except explicit not-applicable results. Shared checks count once in
+this case, not once per participating line. This does not establish that every possible
+rule executed. Unknown legacy identities, absent analysis or an empty reported cohort
+leave totals null with an explicit coverage reason; dependency failure returns 503.
+
+Items are globally ordered by review-needed, not evaluated, human-resolved, passed,
+then not applicable before pagination. Public item IDs are scoped deterministic
+identities; `storage_check_id`, `shared` and `canonical_check_id` retain their separate
+namespaces. Explanations join only through persisted canonical identities. Missing
+explanations remain explicit. Citation links identify the existing case-level collection,
+not invented per-check evidence associations.
+
+Only completed deterministic passes increase `passed`. An applicable explicit resolution
+of an individual completed failed business check supplies a human-resolved badge and
+scoped receipt link while retaining `result=fail`; case status, rejection and requests
+for information cannot establish that badge. Stale results retain historical comparisons
+and totals without current resolution authority. Reads never run models or change
+business decisions; reconciliation clearance does not authorize payment.

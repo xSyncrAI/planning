@@ -177,3 +177,17 @@ The [decision API guide](DECISIONS.md) covers owner-only scoped resolve/reject/r
 ### Review collection counts (075)
 
 Case list reads support `cohort=review_required` (awaiting review plus awaiting information), mutually exclusive with a single `status`. `total_count` is an exact integer string for all authorized matches before the cursor. Count and page use the existing repeatable-read snapshot; filters, cursor binding and current organization authority apply to both. See the [HTTP contract guide](../docs/architecture/xSyncrAI-HTTP-Contracts.md#review-queue-cohorts-and-counts-075). Run `PYTHONPATH=backend backend/.venv/bin/python -m database.verify_cases` from the root for disposable database collection verification.
+
+## Prioritized check outcomes (076)
+
+Case readers can use the additive `check-outcomes` projection for complete reported
+cohort totals and globally prioritized bounded pages. See the [HTTP contract](../docs/architecture/xSyncrAI-HTTP-Contracts.md#prioritized-case-check-outcomes-076).
+Existing checks/explanation endpoints remain compatible. Deploy the existing app_0029
+history applicability capability before using this projection; no new migration is needed.
+Run `PYTHONPATH=.:backend backend/.venv/bin/python -m database.verify_check_outcomes`
+from the checkout root for exclusively disposable PostgreSQL and real deterministic
+workflow/decision acceptance; Docker is required and the harness cleans up its resources.
+It makes no paid provider calls. Unit contracts: from `backend/`, run
+`.venv/bin/python -m pytest tests/test_check_outcomes.py tests/test_cases.py -q`.
+
+076 is archived: [design and decisions](../openspec/changes/archive/2026-11-25-present-prioritized-check-outcomes/design.md); maintained requirements live in [case-inspection](../openspec/specs/case-inspection/spec.md). Verification evidence and known limits remain in the [task record](../tasks/xSyncrAI-076.md).

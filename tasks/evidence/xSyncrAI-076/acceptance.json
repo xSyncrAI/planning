@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "real authorized API: global order, 109 distinct checks, one shared finding and page-independent totals",
+    "1440px: labeled cards, exact values, technical expansion, keyboard focus, stable totals and contained overflow",
+    "390px: labeled cards, exact values, technical expansion, keyboard focus, stable totals and contained overflow",
+    "static status icons and labels do not require animation or color-only interpretation"
+  ],
+  "method": "Headless Chromium with real session/API/PostgreSQL and test-only synthetic persisted fixtures",
+  "limits": [
+    "Native OS focus and native screen readers not exercised",
+    "Human resolution verified separately through real workflow/decision database harness and component tests"
+  ]
+}

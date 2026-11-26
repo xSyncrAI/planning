@@ -158,8 +158,8 @@ it.each(['owner','reviewer','viewer','rejected'])('wires role %s through the rea
  }))
  render(<MemoryRouter initialEntries={['/review/'+id]}><App runtime={createSessionRuntime()}/></MemoryRouter>);await screen.findByText('PO-1')
  if(role!=='owner'){expect(screen.queryByRole('region',{name:'Correct invoice fields'})).not.toBeInTheDocument();expect(screen.queryByRole('button',{name:'Prepare a correction'})).not.toBeInTheDocument();if(role==='rejected')expect(screen.getByText(/Rejected cases cannot be corrected/)).toBeVisible();return}
- expect(screen.getByRole('heading',{name:'Reconciliation checks'})).toBeVisible()
- await fill();await userEvent.click(screen.getByRole('button',{name:'Save correction'}));expect(await screen.findByRole('heading',{name:'Correction recorded'})).toHaveFocus();expect(screen.queryByText('PO-1')).not.toBeInTheDocument();expect(screen.queryByRole('heading',{name:'Case history'})).not.toBeInTheDocument();expect(screen.queryByRole('heading',{name:'Reconciliation checks'})).not.toBeInTheDocument()
+ expect(screen.getByRole('button',{name:'Reconciliation checks'})).toBeVisible()
+ await fill();await userEvent.click(screen.getByRole('button',{name:'Save correction'}));expect(await screen.findByRole('heading',{name:'Correction recorded'})).toHaveFocus();expect(screen.queryByText('PO-1')).not.toBeInTheDocument();expect(screen.queryByRole('heading',{name:'Case history'})).not.toBeInTheDocument();expect(screen.queryByRole('button',{name:'Reconciliation checks'})).not.toBeInTheDocument()
  expect(screen.getByRole('alert')).toHaveTextContent('No checks were rerun');await userEvent.click(within(screen.getByRole('alert')).getByRole('button',{name:'Refresh case'}));expect(await screen.findByText('PO-1045')).toBeVisible();expect(screen.getByRole('heading',{name:'Case inspection'})).toHaveFocus()
 })
 

@@ -10,6 +10,7 @@ from src.case_models import (
     CaseCollection,
     CaseErrorEnvelope,
     Check,
+    CheckOutcomesPage,
     Citation,
     Detail,
     Event,
@@ -268,4 +269,14 @@ def pdf_extraction_field(request, c, p):
             service.identifier(request.path_params["case_id"]),
             request.path_params["field_path"],
         ),
+    )
+
+
+@router.operation("/{case_id}/check-outcomes", **options(CheckOutcomesPage))
+def check_outcomes(request, c, p):
+    from src.check_outcomes import read
+
+    return response(
+        CheckOutcomesPage,
+        read(request, c, p, service.identifier(request.path_params["case_id"])),
     )

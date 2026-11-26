@@ -1,0 +1,243 @@
+[
+  {
+    "name": "mixed reported checks",
+    "component": "CheckOutcomesPage",
+    "value": {
+      "projection_version": "check-outcomes-v1",
+      "organization_id": "20000000-0000-4000-8000-000000000001",
+      "case_id": "30000000-0000-4000-8000-000000000001",
+      "analysis_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "input_revision": "1",
+      "case_version": "2",
+      "current": true,
+      "resolution_observation": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "coverage_available": true,
+      "coverage_reason": null,
+      "totals": {
+        "reported": "8",
+        "applicable": "7",
+        "passed": "1",
+        "review_needed": "1",
+        "not_evaluated": "4",
+        "human_resolved": "1",
+        "not_applicable": "1"
+      },
+      "items": [
+        {
+          "id": "bbbbbbbb-bbbb-4bbb-8bbb-000000000000",
+          "canonical_check_id": "bbbbbbbb-bbbb-4bbb-8bbb-000000000000",
+          "line_id": null,
+          "shared": false,
+          "scope": "invoice",
+          "check_type": "invoice_total_arithmetic",
+          "execution_state": "completed",
+          "result": "fail",
+          "reason_code": null,
+          "issue_category": "business",
+          "display_state": "review_needed",
+          "compared": {
+            "stated_total": "105.00",
+            "expected_total": "100.00"
+          },
+          "sentence": null,
+          "incomplete": false,
+          "sentence_url": null,
+          "citations_url": "/api/v1/organizations/20000000-0000-4000-8000-000000000001/cases/30000000-0000-4000-8000-000000000001/citations",
+          "decision_id": null,
+          "receipt_url": null
+        },
+        {
+          "id": "bbbbbbbb-bbbb-4bbb-8bbb-000000000001",
+          "canonical_check_id": "bbbbbbbb-bbbb-4bbb-8bbb-000000000001",
+          "line_id": null,
+          "shared": false,
+          "scope": "invoice",
+          "check_type": "invoice_total_arithmetic",
+          "execution_state": "pending",
+          "result": null,
+          "reason_code": null,
+          "issue_category": null,
+          "display_state": "not_evaluated",
+          "compared": {
+            "stated_total": "105.00",
+            "expected_total": "100.00"
+          },
+          "sentence": null,
+          "incomplete": false,
+          "sentence_url": null,
+          "citations_url": "/api/v1/organizations/20000000-0000-4000-8000-000000000001/cases/30000000-0000-4000-8000-000000000001/citations",
+          "decision_id": null,
+          "receipt_url": null
+        },
+        {
+          "id": "bbbbbbbb-bbbb-4bbb-8bbb-000000000002",
+          "canonical_check_id": "bbbbbbbb-bbbb-4bbb-8bbb-000000000002",
+          "line_id": null,
+          "shared": false,
+          "scope": "invoice",
+          "check_type": "invoice_total_arithmetic",
+          "execution_state": "not_run",
+          "result": null,
+          "reason_code": null,
+          "issue_category": null,
+          "display_state": "not_evaluated",
+          "compared": {
+            "stated_total": "105.00",
+            "expected_total": "100.00"
+          },
+          "sentence": null,
+          "incomplete": false,
+          "sentence_url": null,
+          "citations_url": "/api/v1/organizations/20000000-0000-4000-8000-000000000001/cases/30000000-0000-4000-8000-000000000001/citations",
+          "decision_id": null,
+          "receipt_url": null
+        },
+        {
+          "id": "bbbbbbbb-bbbb-4bbb-8bbb-000000000003",
+          "canonical_check_id": "bbbbbbbb-bbbb-4bbb-8bbb-000000000003",
+          "line_id": null,
+          "shared": false,
+          "scope": "invoice",
+          "check_type": "invoice_total_arithmetic",
+          "execution_state": "processing_failed",
+          "result": null,
+          "reason_code": null,
+          "issue_category": null,
+          "display_state": "not_evaluated",
+          "compared": {
+            "stated_total": "105.00",
+            "expected_total": "100.00"
+          },
+          "sentence": null,
+          "incomplete": false,
+          "sentence_url": null,
+          "citations_url": "/api/v1/organizations/20000000-0000-4000-8000-000000000001/cases/30000000-0000-4000-8000-000000000001/citations",
+          "decision_id": null,
+          "receipt_url": null
+        },
+        {
+          "id": "bbbbbbbb-bbbb-4bbb-8bbb-000000000004",
+          "canonical_check_id": "bbbbbbbb-bbbb-4bbb-8bbb-000000000004",
+          "line_id": null,
+          "shared": false,
+          "scope": "invoice",
+          "check_type": "invoice_total_arithmetic",
+          "execution_state": "completed",
+          "result": "unable_to_evaluate",
+          "reason_code": null,
+          "issue_category": null,
+          "display_state": "not_evaluated",
+          "compared": {
+            "stated_total": "105.00",
+            "expected_total": "100.00"
+          },
+          "sentence": null,
+          "incomplete": false,
+          "sentence_url": null,
+          "citations_url": "/api/v1/organizations/20000000-0000-4000-8000-000000000001/cases/30000000-0000-4000-8000-000000000001/citations",
+          "decision_id": null,
+          "receipt_url": null
+        },
+        {
+          "id": "bbbbbbbb-bbbb-4bbb-8bbb-000000000005",
+          "canonical_check_id": "bbbbbbbb-bbbb-4bbb-8bbb-000000000005",
+          "line_id": null,
+          "shared": false,
+          "scope": "invoice",
+          "check_type": "invoice_total_arithmetic",
+          "execution_state": "completed",
+          "result": "fail",
+          "reason_code": null,
+          "issue_category": "business",
+          "display_state": "human_resolved",
+          "compared": {
+            "stated_total": "105.00",
+            "expected_total": "100.00"
+          },
+          "sentence": null,
+          "incomplete": false,
+          "sentence_url": null,
+          "citations_url": "/api/v1/organizations/20000000-0000-4000-8000-000000000001/cases/30000000-0000-4000-8000-000000000001/citations",
+          "decision_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          "receipt_url": "/api/v1/organizations/20000000-0000-4000-8000-000000000001/cases/30000000-0000-4000-8000-000000000001/decisions/cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+        },
+        {
+          "id": "bbbbbbbb-bbbb-4bbb-8bbb-000000000006",
+          "canonical_check_id": "bbbbbbbb-bbbb-4bbb-8bbb-000000000006",
+          "line_id": null,
+          "shared": false,
+          "scope": "invoice",
+          "check_type": "invoice_total_arithmetic",
+          "execution_state": "completed",
+          "result": "pass",
+          "reason_code": null,
+          "issue_category": null,
+          "display_state": "passed",
+          "compared": {
+            "stated_total": "105.00",
+            "expected_total": "100.00"
+          },
+          "sentence": null,
+          "incomplete": false,
+          "sentence_url": null,
+          "citations_url": "/api/v1/organizations/20000000-0000-4000-8000-000000000001/cases/30000000-0000-4000-8000-000000000001/citations",
+          "decision_id": null,
+          "receipt_url": null
+        },
+        {
+          "id": "bbbbbbbb-bbbb-4bbb-8bbb-000000000007",
+          "canonical_check_id": "bbbbbbbb-bbbb-4bbb-8bbb-000000000007",
+          "line_id": null,
+          "shared": false,
+          "scope": "invoice",
+          "check_type": "invoice_total_arithmetic",
+          "execution_state": "completed",
+          "result": "not_applicable",
+          "reason_code": null,
+          "issue_category": null,
+          "display_state": "not_applicable",
+          "compared": {
+            "stated_total": "105.00",
+            "expected_total": "100.00"
+          },
+          "sentence": null,
+          "incomplete": false,
+          "sentence_url": null,
+          "citations_url": "/api/v1/organizations/20000000-0000-4000-8000-000000000001/cases/30000000-0000-4000-8000-000000000001/citations",
+          "decision_id": null,
+          "receipt_url": null
+        }
+      ],
+      "next_cursor": null,
+      "next_url": null
+    }
+  },
+  {
+    "name": "no accepted analysis",
+    "component": "CheckOutcomesPage",
+    "value": {
+      "projection_version": "check-outcomes-v1",
+      "organization_id": "20000000-0000-4000-8000-000000000001",
+      "case_id": "30000000-0000-4000-8000-000000000001",
+      "analysis_id": null,
+      "input_revision": "1",
+      "case_version": "2",
+      "current": false,
+      "resolution_observation": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "coverage_available": false,
+      "coverage_reason": "no_accepted_analysis",
+      "totals": {
+        "reported": null,
+        "applicable": null,
+        "passed": null,
+        "review_needed": null,
+        "not_evaluated": null,
+        "human_resolved": null,
+        "not_applicable": null
+      },
+      "items": [],
+      "next_cursor": null,
+      "next_url": null
+    }
+  }
+]
