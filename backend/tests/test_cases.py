@@ -7,7 +7,16 @@ from starlette.datastructures import QueryParams
 
 from src.apis import create_app
 from src.authorization import AccessDenied
-from src.case_inspection import cursor, encode, query, state
+from src.case_inspection import (
+    BASE,
+    FIELDS,
+    OUTCOME,
+    cursor,
+    encode,
+    project,
+    query,
+    state,
+)
 from src.config import Settings
 
 
@@ -76,6 +85,66 @@ def test_shared_state(accepted, stale, rejected, processing, expected):
     )
     assert value["current_outcome"] == expected
     assert value["can_close"] == (expected == "auto_cleared")
+
+
+@pytest.mark.parametrize(
+    "accepted,stale,rejected,requested,decision,expected",
+    [
+        # A request that still applies to the current accepted revision waits.
+        ("awaiting_review", False, False, True, "request_more", "awaiting_information"),
+        # A request from an earlier input revision stays history only: the
+        # latest decision kind alone no longer determines the live status.
+        ("awaiting_review", False, False, False, "request_more", "awaiting_review"),
+        ("auto_cleared", False, False, True, "request_more", "auto_cleared"),
+        ("human_resolved", False, False, False, "request_more", "human_resolved"),
+        # Freshness and rejection keep their precedence over a waiting request.
+        ("awaiting_review", True, False, True, "request_more", "stale"),
+        ("awaiting_review", False, True, True, "request_more", "rejected"),
+        ("awaiting_review", False, False, False, "resolve", "awaiting_review"),
+    ],
+)
+def test_information_request_status(
+    accepted, stale, rejected, requested, decision, expected
+):
+    row = dict(
+        id=uuid4(),
+        version=4,
+        input_revision=2,
+        accepted_result_id=uuid4(),
+        last_accepted_outcome=accepted,
+        accepted_is_stale=stale,
+        rejected_at="2026-11-27T00:00:00Z" if rejected else None,
+        processing="completed",
+        last_decision=decision,
+        information_requested=requested,
+    )
+    assert project(row)["status"] == expected
+
+
+def test_information_request_status_uses_revision_and_target_markers():
+    # Queue filters/cohort/summary (SQL) and rows (Python) share one marker.
+    assert "d.information_requested THEN 'awaiting_information'" in OUTCOME
+    assert "d.kind='request_more' THEN" not in OUTCOME
+    assert "information_requested" in FIELDS
+    lateral = BASE[BASE.index("LEFT JOIN LATERAL (SELECT d.kind") :]
+    # Revision: the decision's committed case version against the version
+    # produced by the correction that created the current input revision.
+    assert "d.expected_version<coalesce(" in lateral
+    assert "cc.revision_id=r.id" in lateral and "cc.changed" in lateral
+    # Targets: stable issue identity observed in the accepted result, never
+    # display text or run-local check identifiers.
+    assert "o.issue_id=t.issue_id" in lateral
+    assert "ck.result_id=c.accepted_result_id" in lateral
+    # A present target discharged by an applicable resolution needs no action.
+    assert "app.current_run_resolutions(c.organization_id,c.id)" in lateral
+    assert "x.issue_id=t.issue_id AND x.applicable" in lateral
+    # Ordered: revision before targets before the resolution read.
+    assert (
+        lateral.index("d.expected_version<")
+        < lateral.index("NOT EXISTS(SELECT 1 FROM\napp.decision_request_targets")
+        < lateral.index("current_run_resolutions")
+    )
+    assert "sentence" not in lateral and "reason_code" not in lateral
 
 
 @pytest.mark.parametrize(
