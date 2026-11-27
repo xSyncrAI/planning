@@ -260,7 +260,9 @@ def migration_checks(cluster):
 
     org, doc = seed(cluster)
     cases, _, _ = fixtures(cluster, org, doc, 1)
-    migrate(cluster.target, "app")
+    # Test the 041 empty roundtrip at its own revision before later
+    # forward-only progress migrations make every downgrade intentionally fail.
+    migrate(cluster.target, "app", "app_0029")
     command.downgrade(configuration(cluster.target, "app"), "app_0028")
     migrate(cluster.target, "app")
     with cluster.admin() as c:

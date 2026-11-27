@@ -1,0 +1,34 @@
+{
+  "resolve": {
+    "kind": "resolve",
+    "expected_case_version": "7",
+    "idempotency_key": "owner-review-040",
+    "rationale": "Synthetic owner authorized this price discrepancy.",
+    "authority_basis": "Owner review of supplier pricing notice",
+    "scopes": [
+      {
+        "issue_id": "00000000-0000-0000-0000-000000000040",
+        "observation_id": "00000000-0000-0000-0000-000000000041"
+      }
+    ],
+    "provenance_ids": []
+  },
+  "reject": {
+    "kind": "reject",
+    "expected_case_version": "7",
+    "idempotency_key": "reject-040",
+    "rationale": "Synthetic owner authorized this price discrepancy.",
+    "authority_basis": "Owner review of supplier pricing notice",
+    "scopes": [],
+    "provenance_ids": []
+  },
+  "request_more": {
+    "kind": "request_more",
+    "expected_case_version": "7",
+    "idempotency_key": "request-040",
+    "rationale": "Synthetic owner authorized this price discrepancy.",
+    "authority_basis": "Owner review of supplier pricing notice",
+    "scopes": [],
+    "provenance_ids": []
+  }
+}

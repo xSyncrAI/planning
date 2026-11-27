@@ -125,6 +125,8 @@ def test_openapi_case_contract():
         "/{case_id}/extraction/fields/{field_path}",
         "/{case_id}/history",
         "/{case_id}/lines",
+        "/{case_id}/link-targets",
+        "/{case_id}/link-targets/{relation}/{target_id}/citations",
         "/{case_id}/matching-assistance",
         "/{case_id}/participations",
         "/{case_id}/values/{kind}/{value_id}",

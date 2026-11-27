@@ -1,3 +1,4 @@
+import {clearReviewRecovery} from './reviewRecovery'
 import {object,uuid} from './api'
 import type {ReadContext} from './sourceReads'
 
@@ -30,7 +31,7 @@ export function historyReader(org:string,caseId:string,context:ReadContext,signa
   signal.throwIfAborted()
   const r=await fetch(path,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])})
   signal.throwIfAborted()
-  if(r.status===401)unauthorized()
+  if([401,403].includes(r.status))clearReviewRecovery();if(r.status===401)unauthorized()
   if(!r.ok)throw new HistoryReadError(r.status)
   const value:unknown=await r.json();signal.throwIfAborted();return value
  }

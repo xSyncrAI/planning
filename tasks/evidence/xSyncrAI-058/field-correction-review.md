@@ -7,7 +7,7 @@ The source snapshot is separate from retained Mac demos and frozen worktrees.
 
 ## Scope
 
-The [design](../../../openspec/changes/correct-case-fields-in-workspace/design.md)
+The [design](../../../openspec/changes/archive/2026-11-27-correct-case-fields-in-workspace/design.md)
 connects existing owner-only 037 corrections to 058. One field per command, one
 selected existing direct citation, exact raw text or null, a rationale and review
 before explicit save. Supported fields: PO number, invoice total, and line PO number,

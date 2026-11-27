@@ -19,7 +19,7 @@ from database.verify_cases import accepted, fixtures
 from database.verify_validation import seed
 
 
-def run(cluster):
+def run(cluster, discovery_probe=None):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
     from fastapi.testclient import TestClient
     from src.accounts import digest
@@ -517,6 +517,26 @@ def run(cluster):
                     (email_target, org, email_source),
                 )
 
+            discovery_finish = (
+                discovery_probe(
+                    cluster,
+                    client,
+                    base,
+                    f,
+                    dict(
+                        supplier=supplier,
+                        po=po,
+                        po_line=good_line,
+                        receipt=receipt_target,
+                        email=email_target,
+                    ),
+                    states,
+                    fingerprint,
+                )
+                if discovery_probe
+                else None
+            )
+
             def link(relation, target_id, line=False):
                 value = dict(
                     action="confirm",
@@ -561,6 +581,8 @@ def run(cluster):
             ]
             related = post(joined)
             assert related["case_version"] == "9"
+            if discovery_finish:
+                discovery_finish()
             current = client.get(base).json()
             assert (
                 len(
@@ -706,6 +728,20 @@ def run(cluster):
                 saved = states()
                 post(prohibited, 422)
                 assert states() == saved
+                if discovery_probe:
+                    hidden = client.get(
+                        base + "/link-targets?relation=supplier&q=SUP-BLOCKED"
+                    )
+                    assert hidden.status_code == 200 and hidden.json()["items"] == []
+                    assert (
+                        client.get(
+                            base
+                            + "/link-targets/supplier/"
+                            + str(blocked_target)
+                            + "/citations"
+                        ).status_code
+                        == 404
+                    )
             # Traverse bounded correction history and reject a stale continuation after an edit.
             first_page = client.get(base + "/corrections?limit=1")
             assert first_page.status_code == 200, first_page.text

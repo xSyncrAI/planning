@@ -64,3 +64,7 @@ Archived [apply-blue-slate-indigo-theme](../openspec/changes/archive/2026-11-25-
 Pre-archive strict change validation, `openspec validate --archived --json` (50/50 archives, including this one) and standard validation of all 35 maintained specs passed; the three pre-existing requirement-length warnings documented in the sync record remain. Archive links, active inventory, backlog consistency and scoped whitespace checks passed. Story 073 is Done based on implementation evidence and user acceptance, with owner/dependencies unchanged. No commit, push or deployment was performed. This workflow is complete; no follow-on story was started.
 
 Validation note: the normal named-change validator does not resolve an archived change by its dated name and reported no deltas; the archive-specific validator above passed, and both archived delta files plus metadata were independently verified.
+
+## Visual parity correction — November 26, 2026
+
+The user's app/mock comparison identified remaining composition, density, typography and interaction-presentation gaps. This story's retained evidence verifies its delivered behavior and bounded styling scope; it does **not** establish complete visual parity of the review experience. Status and archived history remain unchanged. [xSyncrAI-077](xSyncrAI-077.md) now owns the explicit cross-cutting gap audit/correction and matched visual acceptance, coordinated with ongoing 058. Earlier broad mock-alignment wording must be read with this limitation; passing functional checks is not sufficient proof of parity.

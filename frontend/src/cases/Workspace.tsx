@@ -7,8 +7,12 @@ import {Analysis} from './Analysis'
 import {PdfExtraction} from './PdfExtraction'
 import {CaseSources} from './CaseSources'
 import {CaseHistory} from './CaseHistory'
+import {CaseRunHistory} from './CaseRunHistory'
+import {restoreReviewPosition,clearReviewRecovery} from './reviewRecovery'
 import {CaseCorrection} from './CaseCorrection'
+import {CaseRelationships} from './CaseRelationships'
 import {CaseRerun} from './CaseRerun'
+import {CaseDecisions} from './CaseDecisions'
 import type {Receipt as CorrectionReceipt} from './historyReads'
 import {usePaginationFocus} from './paginationFocus'
 import {MatchingAssistance} from './MatchingAssistance'
@@ -97,9 +101,10 @@ function Scoped({org,scope,actorId,owner,writable,unauthorized}:{org:string;scop
  const saved=useMemo(()=>context(location.state,scope,caseId?undefined:currentUrl),[location.state,scope,caseId,currentUrl])
  const [page,setPage]=useState<CasePage|null>(null);const [detail,setDetail]=useState<CaseDetail|null>(null)
  const [correction,setCorrection]=useState<CorrectionReceipt|null>(null);const correctionFocus=usePaginationFocus()
+ const [decisionCommitted,setDecisionCommitted]=useState(false)
  const [rerunQueued,setRerunQueued]=useState(false);const {target:rerunHeading,start:rerunFocus,complete:showRerunNotice}=usePaginationFocus()
  const [denied,setDenied]=useState(false)
- const deny=useCallback(()=>{setDenied(true);setPage(null);setDetail(null)},[])
+ const deny=useCallback(()=>{clearReviewRecovery();setDenied(true);setPage(null);setDetail(null)},[])
  const [error,setError]=useState<CaseError|null>(null);const [loading,setLoading]=useState(true);const [refresh,setRefresh]=useState(0)
  const [search,setSearch]=useState(query.get('q')??'');const [supplier,setSupplier]=useState(query.get('supplier_id')??'');const [batch,setBatch]=useState(query.get('batch_id')??'')
  const [validation,setValidation]=useState('');const [announcement,setAnnouncement]=useState('')
@@ -107,6 +112,7 @@ function Scoped({org,scope,actorId,owner,writable,unauthorized}:{org:string;scop
  // Keep auth callback out of request dependencies; the scope owns its lifetime.
  const [end]=useState(()=>unauthorized)
  const pageHeading=useRef<HTMLHeadingElement>(null)
+ useEffect(()=>{if(detail)restoreReviewPosition()},[detail])
  useEffect(()=>{
   if(!caseId&&parsed.valid&&(foreignContext||!location.state)){const q=new URLSearchParams(query);if(foreignContext)q.delete('cursor');const url='/review?'+q;navigate(url,{replace:true,state:{scope,url,starts:[]}})}
  },[caseId,foreignContext,location.state,query,navigate,scope,parsed.valid])
@@ -116,7 +122,7 @@ function Scoped({org,scope,actorId,owner,writable,unauthorized}:{org:string;scop
   setLoading(true);setError(null);setPage(null);setDetail(null)
   if(denied||!caseId&&(!parsed.valid||foreignContext||!location.state)){setLoading(false);return()=>controller.abort()}
   const client=createCaseClient(org,controller.signal,end)
-  void (caseId?client.detail(caseId).then(v=>{if(!controller.signal.aborted)setDetail(v)}):client.list(query).then(v=>{if(!controller.signal.aborted)setPage(v)})).catch(e=>{if(!controller.signal.aborted){if(e instanceof CaseError&&e.status===403)deny();setError(e instanceof CaseError?e:new CaseError())}}).finally(()=>{if(!controller.signal.aborted)setLoading(false)})
+  void (caseId?client.detail(caseId).then(v=>{if(!controller.signal.aborted)setDetail(v)}):client.list(query).then(v=>{if(!controller.signal.aborted)setPage(v)})).catch(e=>{if(!controller.signal.aborted){if(e instanceof CaseError&&[403,404].includes(e.status))clearReviewRecovery();if(e instanceof CaseError&&e.status===403)deny();setError(e instanceof CaseError?e:new CaseError())}}).finally(()=>{if(!controller.signal.aborted)setLoading(false)})
   return()=>controller.abort()
  // Each mounted scope has an immutable query/case identity.
  },[org,caseId,refresh,query,parsed.valid,end,foreignContext,location.state,denied,deny])
@@ -177,15 +183,20 @@ function Scoped({org,scope,actorId,owner,writable,unauthorized}:{org:string;scop
  {loading&&<Box role="status"><LinearProgress aria-label="Loading cases"/><Typography sx={{my:2}}>Loading {caseId?'case':'queue'}…</Typography></Box>}
  {correction&&<Alert severity="success"><Typography component="h2" variant="subtitle1" ref={correctionFocus.target} tabIndex={-1}>{correction.changed?'Correction recorded':'No input change recorded'}</Typography><Typography>{correction.changed?'Previous analyses for this batch are now stale. No checks were rerun.':'The server recorded an identical value; no new input revision or analysis was created.'} Input revision: {correction.input_revision}. Refresh to inspect the current case and history.</Typography><Button onClick={()=>{pageHeading.current?.focus();setCorrection(null);setRefresh(v=>v+1)}}>Refresh case</Button></Alert>}
  {rerunQueued&&<Alert severity="info"><Typography component="h2" variant="subtitle1" ref={rerunHeading} tabIndex={-1}>Rerun queued</Typography><Typography>Analysis has been queued for this invoice. Refresh the case to check its progress and any new findings.</Typography><Button onClick={()=>{pageHeading.current?.focus();setRerunQueued(false);setRefresh(v=>v+1)}}>Refresh case</Button></Alert>}
- {caseId&&detail&&<CaseSummary detail={detail} owner={owner} hasSuggestedMatches={!!matchingAnalysis}/>}
- {caseId&&detail?.extraction_url&&<PdfExtraction org={org} detail={detail} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)}/>}
- {caseId&&detail?.accepted_analysis&&<Analysis key={org+caseId+detail.accepted_analysis.id} org={org} caseId={caseId} analysisId={detail.accepted_analysis.id} batchId={detail.batch_id} currency={detail.currency} invoice={detail} canCorrect={owner&&detail.status!=='rejected'} unauthorized={end}
+ {caseId&&detail&&!decisionCommitted&&<CaseSummary detail={detail} owner={owner} hasSuggestedMatches={!!matchingAnalysis}/>}
+ {caseId&&!decisionCommitted&&detail?.extraction_url&&<PdfExtraction org={org} detail={detail} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)}/>}
+ {caseId&&!decisionCommitted&&detail?.accepted_analysis&&<Analysis key={org+caseId+detail.version+detail.accepted_analysis.id} org={org} caseId={caseId} analysisId={detail.accepted_analysis.id} batchId={detail.batch_id} currency={detail.currency} invoice={detail} canCorrect={owner&&detail.status!=='rejected'} unauthorized={end}
   suggestedMatches={matchingAnalysis&&<MatchingAssistance key={'matching'+org+caseId+matchingAnalysis.id} org={org} caseId={caseId} batchId={detail.batch_id} analysisId={matchingAnalysis.id} unauthorized={end}/>}/>}
- {caseId&&detail&&owner&&detail.status!=='rejected'&&<CaseCorrection org={org} detail={detail} actorId={actorId} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)} onSaved={(receipt,trigger)=>{correctionFocus.start(trigger);setCorrection(receipt);setDetail(null);correctionFocus.complete()}}/>}
- {caseId&&detail&&['queued','running'].includes(detail.state.processing)&&<Button onClick={()=>{pageHeading.current?.focus();setRefresh(v=>v+1)}}>Check analysis progress</Button>}
- {caseId&&detail&&owner&&detail.status!=='rejected'&&<CaseRerun key={detail.version} org={org} detail={detail} actorId={actorId} unauthorized={end} onRefresh={()=>{pageHeading.current?.focus();setRefresh(v=>v+1)}} onQueued={trigger=>{rerunFocus(trigger);setRerunQueued(true);setDetail(null);showRerunNotice()}}/>}
- {caseId&&detail&&<CaseSources key={org+caseId+detail.version} org={org} caseId={caseId} batchId={detail.batch_id} context={{input_revision:detail.input_revision,case_version:detail.version,accepted_result_id:detail.accepted_analysis?.id??null,analysis_current:detail.accepted_analysis?.current??false}} currency={detail.currency} unauthorized={end}/>}
- {caseId&&detail&&<CaseHistory org={org} caseId={caseId} actorId={actorId} context={{input_revision:detail.input_revision,case_version:detail.version,accepted_result_id:detail.accepted_analysis?.id??null,analysis_current:detail.accepted_analysis?.current??false}} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)}/>}
+ {caseId&&detail&&!decisionCommitted&&owner&&detail.status!=='rejected'&&<CaseCorrection org={org} detail={detail} actorId={actorId} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)} onSaved={(receipt,trigger)=>{correctionFocus.start(trigger);setCorrection(receipt);setDetail(null);correctionFocus.complete()}}/>}
+ {caseId&&detail&&!decisionCommitted&&owner&&detail.status!=='rejected'&&<CaseRelationships org={org} detail={detail} actorId={actorId} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)} onSaved={(receipt,trigger)=>{correctionFocus.start(trigger);setCorrection(receipt);setDetail(null);correctionFocus.complete()}}/>}
+ {caseId&&detail&&!decisionCommitted&&['queued','running'].includes(detail.state.processing)&&<Button onClick={()=>{pageHeading.current?.focus();setRefresh(v=>v+1)}}>Check analysis progress</Button>}
+ {caseId&&detail&&!decisionCommitted&&owner&&detail.status!=='rejected'&&<CaseRerun key={detail.version} org={org} detail={detail} actorId={actorId} unauthorized={end} onRefresh={()=>{pageHeading.current?.focus();setRefresh(v=>v+1)}} onQueued={trigger=>{rerunFocus(trigger);setRerunQueued(true);setDetail(null);showRerunNotice()}}/>}
+ {caseId&&detail&&!decisionCommitted&&<CaseSources key={org+caseId+detail.version} org={org} caseId={caseId} batchId={detail.batch_id} context={{input_revision:detail.input_revision,case_version:detail.version,accepted_result_id:detail.accepted_analysis?.id??null,analysis_current:detail.accepted_analysis?.current??false}} currency={detail.currency} unauthorized={end}/>}
+ {caseId&&detail&&!decisionCommitted&&<CaseHistory org={org} caseId={caseId} actorId={actorId} context={{input_revision:detail.input_revision,case_version:detail.version,accepted_result_id:detail.accepted_analysis?.id??null,analysis_current:detail.accepted_analysis?.current??false}} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)}/>}
+ {caseId&&detail&&!decisionCommitted&&<CaseRunHistory org={org} caseId={caseId} unauthorized={end} onDenied={deny} onRefresh={()=>setRefresh(v=>v+1)}/>}
+ {caseId&&detail&&!denied&&<CaseDecisions key={org+caseId+actorId+String(owner)} org={org} detail={detail} actorId={actorId} owner={owner} queueQuery={saved?.url.slice(8)??defaultQuery} unauthorized={end} onDenied={deny} onCommitted={()=>setDecisionCommitted(true)} onCurrent={d=>{setDetail(d);setDecisionCommitted(false)}} onNext={(next,query)=>{const q=new URLSearchParams(query);q.delete('cursor');const url='/review?'+q;navigate('/review/'+next,{state:{scope,url,starts:[]}})}} onQueue={()=>{const q=new URLSearchParams(saved?.url.slice(8)??defaultQuery);q.delete('cursor');const url='/review?'+q;navigate(url,{state:{scope,url,starts:[],decisionSaved:true}})}}/>}
+ {caseId&&decisionCommitted&&<Alert severity="info">Decision recorded. Earlier case views are hidden while current state is refreshed.</Alert>}
+ {!caseId&&object(location.state)&&location.state.decisionSaved===true&&<Alert severity="success">Decision saved. No other actionable case was found, or you returned to the filtered queue. Queue results are current server observations.</Alert>}
  {denied&&<Alert severity="error" action={<Button onClick={()=>{setDenied(false);setRefresh(n=>n+1)}}>Retry</Button>}>You no longer have access to these cases.</Alert>}
  {!caseId&&parsed.valid&&!denied&&<QueueCards key={org+(query.get('batch_id')??'')} org={org} batch={query.get('batch_id')} query={query} refresh={refresh} unauthorized={end} denied={deny} onSelect={selectCard}/>}
  {!caseId&&parsed.valid&&!denied&&<Paper variant="outlined" sx={{overflow:'hidden',minWidth:0}}><Box sx={{p:2.5}}><Typography variant="h2">Invoice review queue</Typography><Typography component="h3" sx={{mt:1}}>{cohort}{refinements?` · ${refinements}`:''}</Typography><Typography variant="body2" color="text.secondary" sx={{mt:1}}>Evidence ready. Your judgment where it matters.</Typography>

@@ -2,13 +2,14 @@ import { createSessionClient, SessionError } from '../api/session'
 import { createAppStore, sessionActions as s, workspaceActions as w } from './store'
 import type { AppStore } from './store'
 import { clearAnalysisRecovery, pruneAnalysisRecovery } from '../intake/analysisRecovery'
+import {captureReviewRecovery,clearReviewRecovery,verifyReviewAuthority} from '../cases/reviewRecovery'
 type SessionTransport = Pick<ReturnType<typeof createSessionClient>, 'me' | 'logout' | 'clear'>
 export function createSessionRuntime(store: AppStore = createAppStore(), client: SessionTransport = createSessionClient()) {
   let previousOrganization=store.getState().workspace.selectedOrganization
   // A page teardown (reload, bfcache) discards private memory but is not an authority change.
   // Keep scoped retry commands then; the next verified profile prunes them before routes mount.
   let tearingDown=false
-  store.subscribe(()=>{const state=store.getState();const current=state.workspace.selectedOrganization;if(!tearingDown&&(previousOrganization&&previousOrganization!==current||state.session.status==='signingOut'||state.session.status==='anonymous'))clearAnalysisRecovery();previousOrganization=current})
+  store.subscribe(()=>{const state=store.getState();const current=state.workspace.selectedOrganization;if(!tearingDown&&(previousOrganization&&previousOrganization!==current||state.session.status==='signingOut'||state.session.status==='anonymous')){clearAnalysisRecovery();clearReviewRecovery()}previousOrganization=current})
   let operation: AbortController | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   let foregroundTimer: ReturnType<typeof setTimeout> | undefined
@@ -18,13 +19,14 @@ export function createSessionRuntime(store: AppStore = createAppStore(), client:
   let signingOut = false
   let sequence = 0
   function invalidate() { sequence++; operation?.abort(); client.clear(); clearTimeout(timer) }
-  function clear(ended: boolean) { invalidate(); store.dispatch(w.reset()); store.dispatch(s.cleared(ended)) }
+  function clear(ended: boolean) { clearReviewRecovery(); invalidate(); store.dispatch(w.reset()); store.dispatch(s.cleared(ended)) }
   function broadcast() {
     if (channel) channel.postMessage('invalidate')
     else if (typeof BroadcastChannel !== 'undefined') { const notifier = new BroadcastChannel('xsyncrai-session'); notifier.postMessage('invalidate'); notifier.close() }
   }
   async function check(path = lastPath) {
     if (signingOut) return
+    captureReviewRecovery()
     lastPath = path
     invalidate()
     const serial = sequence
@@ -37,11 +39,12 @@ export function createSessionRuntime(store: AppStore = createAppStore(), client:
       const previous = store.getState().session.profile
       const selection = store.getState().workspace
       const replaced = previous && (previous.user.id !== profile.user.id || previous.expires_at !== profile.expires_at)
-      if (replaced) { clearAnalysisRecovery(); client.clear(); store.dispatch(w.reset()) }
+      if (replaced) { clearReviewRecovery(); clearAnalysisRecovery(); client.clear(); store.dispatch(w.reset()) }
       pruneAnalysisRecovery(profile.user.id, profile.memberships.filter(m => m.role === 'owner').map(m => m.organization_id))
       const selected = replaced ? null : selection.selectedOrganization
       if (selected && !profile.memberships.some(m => m.organization_id === selected)) store.dispatch(w.revoke())
       else if (!selected && !store.getState().workspace.requiresSelection) store.dispatch(w.select([...profile.memberships].sort((a,b) => a.organization_id.localeCompare(b.organization_id))[0]?.organization_id ?? null))
+      verifyReviewAuthority(profile,store.getState().workspace.selectedOrganization,path,deadline)
       store.dispatch(s.accepted({ profile, deadline }))
       timer = setTimeout(() => clear(true), Math.max(0, deadline - Date.now()))
     } catch (error) {
@@ -52,7 +55,7 @@ export function createSessionRuntime(store: AppStore = createAppStore(), client:
   }
   async function logout() {
     if (signingOut) return
-    signingOut = true; invalidate(); store.dispatch(s.signingOut())
+    signingOut = true; clearReviewRecovery(); invalidate(); store.dispatch(s.signingOut())
     const serial = sequence; const controller = new AbortController(); operation = controller
     try {
       await client.logout(controller.signal)
@@ -83,7 +86,7 @@ export function createSessionRuntime(store: AppStore = createAppStore(), client:
         window.addEventListener('pagehide', hide); window.addEventListener('pageshow', foreground); window.addEventListener('focus', foreground); document.addEventListener('visibilitychange', foreground)
         if (typeof BroadcastChannel !== 'undefined') { channel = new BroadcastChannel('xsyncrai-session'); channel.onmessage = e => { if (e.data === 'invalidate') void check() } }
       }
-      return () => { if (--listeners === 0) { window.removeEventListener('pagehide', hide); window.removeEventListener('pageshow', foreground); window.removeEventListener('focus', foreground); document.removeEventListener('visibilitychange', foreground); channel?.close(); channel = undefined; clearTimeout(foregroundTimer); invalidate() } }
+      return () => { if (--listeners === 0) { window.removeEventListener('pagehide', hide); window.removeEventListener('pageshow', foreground); window.removeEventListener('focus', foreground); document.removeEventListener('visibilitychange', foreground); channel?.close(); channel = undefined; clearTimeout(foregroundTimer); clearReviewRecovery(); invalidate() } }
     },
   }
 }

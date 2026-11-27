@@ -4,6 +4,7 @@ import {render,screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {CaseSources} from './CaseSources'
 import {sourceReader,type ReadContext} from './sourceReads'
+import {clearReviewRecovery,saveSourceIntent,verifyReviewAuthority} from './reviewRecovery'
 import {org,id} from './fixtures.test-support'
 const a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const base=`/api/v1/organizations/${org}/cases/${id}`
@@ -12,7 +13,7 @@ const line={id:a,line_id:a,line_number:1,po_line_number:1,item_code:'ITM-1',quan
 const citation={id:a,document_id:id,field_path:'invoice.unit_price',location_kind:'csv',record_number:2,column_name:'unit_price',page:null,header_name:null,char_start:null,char_end:null,method:'normalized',text_url:base+'/values/citations/'+a,document_provenance_url:`/api/v1/organizations/${org}/documents/${id}/provenance`}
 const page=(items:unknown[],overrides={})=>({context,items,next_cursor:null,next_url:null,...overrides})
 function reader(end=vi.fn(),signal=new AbortController().signal){return sourceReader(org,id,context,signal,end)}
-afterEach(()=>vi.unstubAllGlobals())
+afterEach(()=>{clearReviewRecovery();vi.unstubAllGlobals()})
 it('preserves current line decimals exactly and uses only scoped GETs',async()=>{
  const fetcher=vi.fn<typeof fetch>(async()=>new Response(JSON.stringify(page([line]))));vi.stubGlobal('fetch',fetcher)
  const result=await reader().lines();expect(result.items[0].unit_price).toBe('9007199254740993.012345')
@@ -68,4 +69,14 @@ it('clears loaded lines and quotations after a denied evidence read',async()=>{
  await screen.findByText('ITM-1');fetcher.mockImplementation(async()=>new Response('{}',{status:403}))
  await userEvent.click(screen.getByRole('button',{name:'View cited source values'}))
  expect(await screen.findByRole('alert')).toHaveTextContent('no longer available');expect(screen.queryByText('ITM-1')).not.toBeInTheDocument()
+})
+
+it('reads a complete current classification JSON only between matching context checks',async()=>{const f=vi.fn<typeof fetch>(async url=>new Response(JSON.stringify(String(url).includes('/values/')?{encoding:'json',offset:0,text:'{"tax":"missing","invoice_total":"valid"}',next_offset:null,next_url:null}:page([]))));vi.stubGlobal('fetch',f);expect(await reader().classifications('revisions',a)).toEqual({tax:'missing',invoice_total:'valid'});expect(f.mock.calls.map(([url])=>url)).toEqual([base+'/citations?limit=1',base+'/values/revisions/'+a,base+'/citations?limit=1'])})
+it('does not parse incomplete interpretation JSON or accept drift after its read',async()=>{let read=0;vi.stubGlobal('fetch',vi.fn<typeof fetch>(async()=>new Response(JSON.stringify(++read===2?{encoding:'json',offset:0,text:'{"tax":',next_offset:7,next_url:base+'/values/revisions/'+a+'?offset=7'}:page([])))));expect(await reader().classifications('revisions',a)).toBeNull();read=0;vi.stubGlobal('fetch',vi.fn<typeof fetch>(async()=>new Response(JSON.stringify(++read===2?{encoding:'json',offset:0,text:'{"tax":"valid"}',next_offset:null,next_url:null}:page([],{context:read===3?{...context,case_version:'3'}:context})))));await expect(reader().classifications('revisions',a)).rejects.toMatchObject({status:409})})
+
+it('restores authorized source references with document-ID fallback when filename lookup alone is unavailable',async()=>{
+ verifyReviewAuthority({user:{id:a,email:'synthetic@example.test',display_name:'Synthetic'},expires_at:'2099-01-01T00:00:00Z',memberships:[{organization_id:org,organization_name:'Synthetic',role:'owner'}]},org,'/review/'+id)
+ saveSourceIntent(id,{lineUrl:'',lineTrail:[],blockUrl:'',blockTrail:[],sourcePage:0,document:'',query:'',derived:false,showCitations:true,quoteId:null})
+ vi.stubGlobal('fetch',vi.fn<typeof fetch>(async url=>{const path=String(url);if(path.includes('/batches/'))return new Response('{}',{status:503});return new Response(JSON.stringify(page(path.includes('/citations')?[citation]:[line])))}))
+ render(<CaseSources org={org} caseId={id} batchId={a} context={context} currency="USD" unauthorized={vi.fn()}/>);expect(await screen.findByText('Document names could not be loaded. Sources are identified by document ID.')).toBeVisible();expect(screen.getByRole('heading',{name:'Current invoice lines'})).toBeVisible();expect(screen.getByRole('button',{name:'Show quoted value'})).toBeVisible()
 })

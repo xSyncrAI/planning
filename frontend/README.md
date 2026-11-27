@@ -300,7 +300,7 @@ Historical comparisons do not borrow the current invoice's currency.
 This is a read-only portion of 058, not the full decision workspace. Corrections,
 review decisions, reruns/history and document highlighting remain later work.
 See the [task record](../tasks/xSyncrAI-058.md) and
-[design](../openspec/changes/improve-read-only-case-review/design.md). No Mac demo
+[design](../openspec/changes/archive/2026-11-27-improve-read-only-case-review/design.md). No Mac demo
 update or browser visual acceptance is implied by local frontend checks.
 
 Source-field search matches actual columns/terminal fields, not internal check names.
@@ -320,7 +320,7 @@ without implying current quote access.
 
 This panel uses authorized GETs only. Revision drift or denial clears the history panel
 and offers Refresh case. Decisions and reruns remain later 058 work. See the
-[history design](../openspec/changes/inspect-case-activity-and-corrections/design.md).
+[history design](../openspec/changes/archive/2026-11-27-inspect-case-activity-and-corrections/design.md).
 
 ## Owner field corrections — 058 review candidate
 
@@ -349,7 +349,7 @@ retry command; inspect the current case/history before another edit. Drafts are 
 persisted. Reviewers/viewers have no write controls; the server still enforces authority.
 
 This is an offline-tested review candidate. Actual-service/browser validation remains
-pending. See the [correction design](../openspec/changes/correct-case-fields-in-workspace/design.md)
+pending. See the [correction design](../openspec/changes/archive/2026-11-27-correct-case-fields-in-workspace/design.md)
 and [evidence](../tasks/evidence/xSyncrAI-058/field-correction-review.md).
 
 ## Shared application palette (073)
@@ -424,3 +424,81 @@ Run `npm run check` and `npm run build` under Node 24. The 076 disposable browse
 harness and evidence are linked from [the story](../tasks/xSyncrAI-076.md).
 
 076 is archived: [design and decisions](../openspec/changes/archive/2026-11-25-present-prioritized-check-outcomes/design.md); maintained requirements live in [case-inspection](../openspec/specs/case-inspection/spec.md). Verification evidence and known limits remain in the [task record](../tasks/xSyncrAI-076.md).
+
+## Scoped case decisions — 058
+
+Case decisions offers owners fresh eligibility, explicit issue selection, rationale
+and authority basis, followed by Review decision and an explicit Save decision or
+Save & next. Eligibility and whole-analysis blockers come from the server, including
+observations on other pages. Resolving price alone leaves quantity issues open.
+Human resolution remains distinct from automatic clearance. Rejection preserves
+evidence and makes non-rejected batch peers stale; their reruns and decisions stay
+explicit. Information requests are local records and send no email. No decision
+authorizes payment or dispatches analysis.
+
+Inspect recorded decisions is available to authorized readers. It shows immutable
+receipts, actor IDs, recorded rationale/basis, selected issue/observation and evidence
+IDs, and state at commit. These are historical records, not current applicability.
+Legacy receipt unavailability remains explicit, with authorized, bounded inline rationale fragments and explicit continuation.
+Pages use bounded server cursors; conflicts require a fresh read. Full revision/run
+viewers remain separate work.
+
+A lost response locks the original command/key for Retry same decision with fresh
+CSRF. Retry is never automatic. The command is held in memory only: leaving or
+reloading loses that local retry, so inspect recorded decisions before preparing
+another. Abandon local retry warns that the original may already have committed.
+A validated receipt remains saved even if current-state refresh fails; old case
+views are hidden until a fresh read succeeds.
+
+Save & next refreshes the case, then searches from the first server page within
+the initiating filters and page size. It skips the saved case, waiting cases and
+other nonactionable states and confirms candidate detail. This selects the first
+other actionable result in server order, not necessarily the former row's successor.
+Search pauses after ten pages and offers Continue search, restart, cancel or queue
+return. Search failure is not exhaustion; read retries never repeat the decision.
+Direct case links use the default queue. Desktop/390px keyboard and actual-service
+verification are tracked in the scoped decision evidence under xSyncrAI-058.
+
+Delivery and review results: [058 scoped decision evidence](../tasks/evidence/xSyncrAI-058/scoped-decisions-review.md).
+For disposable real-service browser acceptance under Node 24, run
+`PYTHONPATH=.:backend backend/.venv/bin/python -m scripts.verify_decision_workspace`
+from the repository root. It requires Docker and installed Playwright Chromium,
+creates its own synthetic scanner/workflow/database environment, records screenshots
+under `tasks/evidence/xSyncrAI-058/decisions/`, and removes only owned resources.
+It accepts no retained target and uses no paid providers.
+
+### Remaining case-review functionality (058)
+
+The owner workspace now offers bounded relationship target/citation discovery for
+supplier, PO, PO line, receipt and email evidence. Each candidate, confirm, reject
+or remove command is reviewed separately and uses the existing correction receipt
+and frozen retry path. Rejection applies only to a current candidate; removal uses
+its actual current link identity. Discovery never grants document access, and
+source text never supplies business authority. A material edit stales batch analysis;
+rerunning one case and recording a decision are explicit separate actions.
+
+Field selection covers all published eleven header and seven line fields. Existing
+stable lines are edited; no line insertion/deletion or master-data edit is offered.
+Extended current detail values/immutable revisions retain exact decimal text and
+explicit missing values. Optional interpretation reads recheck current context on
+both sides of the bounded classification fragment.
+
+Revisions and Analysis runs are separate paged read views. Selected runs pin their
+own inputs, checks, explanations, citations, participants, configuration and versions.
+No accepted current findings substitute for unavailable older content. Previews are
+labeled; exact JSON uses explicit Unicode-code-point fragments, displays incomplete
+raw text until complete, and stops at a 1 MiB aggregate browser limit. Committed
+receipt outcome, applicability at acceptance and current applicability are separate
+meanings. Legacy missing proof remains unknown. Receipts reuse validated presentation.
+
+Foreground account checks still unmount private content. A single bounded 256 KiB
+in-memory tab snapshot stores reading intent, draft text/IDs and uncertain command
+bytes, outside Redux/devtools and browser storage. Same verified user/session expiry,
+organization and role are required before recovery. Reads are fresh; drafts require
+review; uncertain commands require explicit exact retry with fresh CSRF and block
+fresh preparation. No command is submitted automatically. The verified effective
+deadline has an independent purge timer, including account-service outages. Logout,
+page teardown, access/session/organization/role change discard this private recovery;
+the existing analysis retry mechanism retains its separately documented lifetime.
+Native OS focus and screen-reader coverage are reported separately from Chromium
+keyboard tests. Full visual parity remains task 077.

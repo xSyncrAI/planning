@@ -101,7 +101,7 @@ export function WorkspaceLayout() {
           {allowed&&<ProgressWorkspace/>}
           {allowed?<Outlet />:<Box role="status" sx={{minHeight:360}}><Stack direction="row" spacing={1.5} sx={{alignItems:'center',mb:4}}><CircularProgress size={20} aria-label="Checking account access"/><Typography color="text.secondary">Checking account access…</Typography></Stack><Box aria-hidden="true"><Skeleton animation={false} width="45%" height={48}/><Skeleton animation={false} width="70%"/><Skeleton animation={false} variant="rounded" height={220} sx={{mt:3}}/></Box></Box>}
           <Box component="footer" sx={{ borderTop: `1px solid ${surfaces.border}`, mt: 5, pt: 2 }}>
-            <Typography variant="caption" color="text.secondary">Intake readiness means evidence is finalized. Owners can start analysis from supported finalized batches. Case browsing is read-only. Clearance never authorizes payment.</Typography>
+            <Typography variant="caption" color="text.secondary">Intake readiness means evidence is finalized. Owners can start analysis from supported finalized batches. Owner review actions require explicit confirmation. Clearance never authorizes payment.</Typography>
           </Box>
         </Box>
       </Box>

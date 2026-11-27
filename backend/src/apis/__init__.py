@@ -19,6 +19,7 @@ from src.apis.health import router as health_router
 from src.apis.intake import router as intake_router
 from src.apis.intake_collections import router as collection_router
 from src.apis.intake_provenance import router as provenance_router
+from src.apis.link_discovery import router as link_router
 from src.apis.summary import router as summary_router
 from src.apis.upload_requests import router as upload_request_router
 from src.authorization import BusinessRuntime
@@ -90,6 +91,7 @@ def create_app(
     app.include_router(correction_router)
     app.include_router(decision_router)
     app.include_router(history_router)
+    app.include_router(link_router)
     app.include_router(upload_request_router)
     app.include_router(health_router)
     app.include_router(demo_router)

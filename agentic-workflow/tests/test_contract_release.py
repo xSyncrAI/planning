@@ -46,6 +46,10 @@ def relabel(tmp_path, version):
     if tuple(map(int, version.split("."))) < (18, 1, 0):
         manifest["artifacts"].pop("examples/case-decisions.json", None)
         (target / "examples/case-decisions.json").unlink(missing_ok=True)
+    for since, name in [((21, 0, 0), "check-outcomes"), ((21, 1, 0), "link-discovery")]:
+        if tuple(map(int, version.split("."))) < since:
+            manifest["artifacts"].pop(f"examples/{name}.json", None)
+            (target / f"examples/{name}.json").unlink(missing_ok=True)
     return target, manifest
 
 
@@ -139,4 +143,21 @@ def test_matching_examples_required_and_checked(tmp_path, monkeypatch):
     add_artifact(target, manifest, name, json.dumps(examples))
     save(target, manifest)
     with pytest.raises(ValueError, match="Matching consumer wire example mismatch"):
+        check.main()
+
+
+def test_discovery_examples_required_and_closed(tmp_path, monkeypatch):
+    monkeypatch.setattr(check, "SERVICE", tmp_path)
+    target, manifest = relabel(tmp_path, "21.1.1")
+    name = "examples/link-discovery.json"
+    record = manifest["artifacts"].pop(name)
+    save(target, manifest)
+    with pytest.raises(ValueError, match="Incomplete workflow release manifest"):
+        check.main()
+    manifest["artifacts"][name] = record
+    examples = json.loads((target / name).read_text())
+    examples[0]["value"]["items"][0]["body_raw"] = "must not enter discovery"
+    add_artifact(target, manifest, name, json.dumps(examples))
+    save(target, manifest)
+    with pytest.raises(ValueError, match="Discovery wire example mismatch"):
         check.main()

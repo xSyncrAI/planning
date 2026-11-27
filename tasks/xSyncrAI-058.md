@@ -2,11 +2,11 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In Progress |
+| Status | In Review |
 | Owner | Hao Huynh |
-| Scope delivered for review | Checks, sources, history, and field corrections merged; owner case rerun in review |
+| Scope delivered for review | Remaining functional review work independently verified; maintainer acceptance pending; 077 visual parity separate |
 | Full-story dependencies | 025, 037, 040, 041, 049, 057; existing statuses are unchanged |
-| OpenSpec change | [improve-read-only-case-review](../openspec/changes/improve-read-only-case-review/proposal.md) |
+| Archived OpenSpec change | [complete-case-review-functionality](../openspec/changes/archive/2026-11-27-complete-case-review-functionality/proposal.md) — functional completion verified; delivered slices linked below |
 
 ## Previous read-only slice — merged in PR #14
 
@@ -25,7 +25,7 @@ the five-scenario synthetic owner demo: readable and capitalized English labels,
 attention checks before collapsed passes, human-readable comparisons, invoice lines
 and source references. This slice follows the [case workspace mock](../mocks/index.html)
 and its [walkthrough](../mocks/README.md), with the data limitations recorded in the
-[design](../openspec/changes/improve-read-only-case-review/design.md).
+[design](../openspec/changes/archive/2026-11-27-improve-read-only-case-review/design.md).
 
 Known technical check/comparison codes have business labels. Original sentences stay
 under Technical details. Exact decimal strings, missing values, accepted-result status,
@@ -137,8 +137,8 @@ Main `10da8b5` includes merged PR #14. Hao's instruction to keep working continu
 To Do; no decision, rerun or correction-submission controls are added. Status stays
 **In Progress**, owner Hao.
 
-Current change: [inspect-case-activity-and-corrections](../openspec/changes/inspect-case-activity-and-corrections/proposal.md).
-The [design](../openspec/changes/inspect-case-activity-and-corrections/design.md) records
+Current change: [inspect-case-activity-and-corrections](../openspec/changes/archive/2026-11-27-inspect-case-activity-and-corrections/proposal.md).
+The [design](../openspec/changes/archive/2026-11-27-inspect-case-activity-and-corrections/design.md) records
 the mock's Case history/Harbor Packaging references, current API shapes and scope.
 Readers explicitly inspect activity, correction/no-op receipts, historical before/after
 values, actor identifiers and rationale, with bounded pages and retained lineage IDs.
@@ -198,7 +198,7 @@ save, unchanged-body idempotent retry after an uncertain outcome, and fresh case
 inspection after a receipt. No automatic recalculation, rerun, link confirmation or
 review decision. Main's Overview/matching work is preserved.
 
-Plan: [correct-case-fields-in-workspace](../openspec/changes/correct-case-fields-in-workspace/proposal.md).
+Plan: [correct-case-fields-in-workspace](../openspec/changes/archive/2026-11-27-correct-case-fields-in-workspace/proposal.md).
 Author checks and limitations: [field-correction evidence](evidence/xSyncrAI-058/field-correction-review.md).
 The follow-up stays draft for independent actual-service/browser review. Full 058
 remains In Progress; backlog scope/ownership/dependencies are unchanged. No providers
@@ -217,7 +217,7 @@ Keep the PR draft pending re-review of the backend/frontend combination.
 
 PR #16 merged as [b0db730](https://github.com/xSyncrAI/planning/commit/b0db730eb2204fe78213a6396816d219c1aca022)
 following exact-head independent Chrome and API review. The
-[rerun change](../openspec/changes/rerun-case-in-workspace/proposal.md) exposes
+[rerun change](../openspec/changes/archive/2026-11-27-rerun-case-in-workspace/proposal.md) exposes
 explicit single-case reruns over the existing owner analysis API. A fresh case
 read and readiness check precede confirmation. A matching receipt indicates
 queueing, and current outcomes come from the case API. Retry preserves the
@@ -236,6 +236,54 @@ remains In Progress.
 
 A same-tab reload discarded the saved Start analysis or Rerun checks retry: the runtime's
 `pagehide` reset triggered the recovery cleanup meant for sign-out and organization changes.
-The [fix](../openspec/changes/preserve-analysis-retry-on-reload/proposal.md) keeps scoped
+The [fix](../openspec/changes/archive/2026-11-27-preserve-analysis-retry-on-reload/proposal.md) keeps scoped
 commands through a page teardown and prunes them to the verified owner scope after the next
 session check. Reload never submits; a retry still needs an explicit click and fresh CSRF proof.
+
+## Scoped decision proposal — November 26, 2026
+
+Current planning change: [record-case-decisions-in-workspace](../openspec/changes/archive/2026-11-27-record-case-decisions-in-workspace/proposal.md), with [design](../openspec/changes/archive/2026-11-27-record-case-decisions-in-workspace/design.md), [workspace delta](../openspec/changes/archive/2026-11-27-record-case-decisions-in-workspace/specs/exception-queue-workspace/spec.md) and [implementation tasks](../openspec/changes/archive/2026-11-27-record-case-decisions-in-workspace/tasks.md).
+
+The requested proposal covers owner resolve/reject/local request-information, explicit scope/rationale/authority basis, immutable receipt inspection, exact in-memory retries and filtered Save & next. It follows the mock's decision, duplicate, waiting-state and history flows using the current [040 contract](../backend/DECISIONS.md). Current 040/041 are **In Review**, superseding earlier To Do references in this historical record; independent review/deployment is not established by this plan.
+
+Full 041 revision/run viewers and evidence-link editing remain later slices. Existing correction/rerun work and its remaining acceptance gates are preserved. No blocking product questions remain within this proposal; design defaults and limitations are recorded in its owning artifact. Full 058 remains **In Progress**, owner Hao Huynh.
+
+Planning verification: all four required artifacts exist, strict selected-change validation and backlog consistency passed. Local-link/containment and whitespace checks passed. Implementation, actual-service and desktop/390px browser checks are pending in the change checklist. No runtime code, contract, backlog JSON, retained service/database, provider or dependency was changed. Next workflow: `$xsyncrai-apply record-case-decisions-in-workspace` after plan review; implementation was not started.
+
+## Scoped decision delivery — November 26, 2026
+
+Implemented [record-case-decisions-in-workspace](../openspec/changes/archive/2026-11-27-record-case-decisions-in-workspace/proposal.md): owner eligibility/scope, reviewed resolve/reject/local information requests, exact retry, bounded immutable receipts/legacy rationale and filtered Save & next. The [delivery evidence](evidence/xSyncrAI-058/scoped-decisions-review.md) owns commands, results, screenshots and limitations. All 13 slice tasks are checked; strict validation, frontend checks, real synthetic scan/normalize/deterministic-workflow browser acceptance and independent code/visual review passed, with no remaining blocking implementation defect. The final full frontend suite passed **546 tests**; the added abandonment test also passed independently.
+
+Full 058 remains **In Progress**, owner Hao Huynh: full 041 revision/run viewers, evidence-link editing and existing separately recorded gates remain outside this delivered slice. No retained deployment, paid provider, commit, push, merge or archive occurred. Next appropriate step is maintainer review of this slice; any further proposal, apply, sync or archive is a separate workflow.
+
+## Linked visual parity follow-up — November 26, 2026
+
+At the user's request, [xSyncrAI-077](xSyncrAI-077.md) now tracks shared-shell/queue/case composition gaps against the final mock. Its G10–G14 groups cover the case header/metadata, comparisons, source/explanation/check/decision layout and history/interaction completeness. Preserve the delivered scoped-decision slice and its evidence. 058 remains **In Progress**, Hao Huynh, with its remaining functional slices and independent gates intact; 077 provides coordinated presentation correction, not a completion shortcut. Missing functional interactions must be explicitly mapped to owning work and acceptance consequences during 077 planning.
+
+## Remaining functional proposal — November 26, 2026
+
+Using xsyncrai-propose after the user's instruction to proceed with the remaining 058 work, created [complete-case-review-functionality](../openspec/changes/archive/2026-11-27-complete-case-review-functionality/proposal.md), with [design](../openspec/changes/archive/2026-11-27-complete-case-review-functionality/design.md), [three capability deltas](../openspec/changes/archive/2026-11-27-complete-case-review-functionality/specs/) and [20 implementation/verification tasks](../openspec/changes/archive/2026-11-27-complete-case-review-functionality/tasks.md). This is planning only; the delivered scoped-decision slice remains complete and preserved.
+
+Confirmed remaining scope: 041 revision/run viewers and three-way decision applicability; the rest of the already-published eleven header/seven line correction fields; current evidence relationships and owner candidate/confirm/reject/remove with bounded server target/citation discovery; secure same-authority foreground reading/draft recovery; replaced-content/error-pagination focus fixes; independently verified rerun flow; and evidence-based reconciliation of stale review/merge boxes. Detailed scenarios, privacy boundaries, contract dependencies and tests live in OpenSpec. No new business policy, source-access authority, batch amendment or master/structural editing is authorized.
+
+Planning checks: four artifacts complete; strict selected-change validation, backlog consistency, local links/containment and whitespace passed. Runtime/source checks, additive contract verification, real-service and independent acceptance remain pending in the new checklist. No application code, existing checkbox history, backlog status/owner, retained environment or provider changed by this proposal. No blocking product question remains within this published functional boundary; concrete implementation conflicts must be surfaced.
+
+Full 058 stays **In Progress**, Hao Huynh. [077](xSyncrAI-077.md) remains **To Do** and owns complete visual mock parity; functional delivery does not waive its acceptance consequences. No user-only manual validation is invented as a prerequisite to implementation. Independent real-service/browser verification belongs in apply; native OS/screen-reader limits and final product acceptance remain explicit. Next workflow: `$xsyncrai-apply complete-case-review-functionality`, after plan review. No implementation, merge, sync or archive started automatically.
+
+## Remaining functional implementation in progress (2026-11-26)
+
+Applying `complete-case-review-functionality`. The [working acceptance matrix and verification record](evidence/xSyncrAI-058/functional-completion-review.md) distinguishes implemented, executed, independently reviewed and still-unproven gates. Discovery passed real disposable database policy verification; browser history, wider fields, relationship commands, tab-memory recovery and focus fixes are under final verification. Full 058 remains **In Progress**, Hao Huynh; 077 remains **To Do**. No merge, commit, push, archive or retained deployment is implied.
+
+## Functional completion ready for maintainer acceptance (2026-11-27)
+
+Completed all **20/20** tasks in `complete-case-review-functionality`. [Final acceptance matrix](evidence/xSyncrAI-058/functional-completion-review.md) and [independent review](evidence/xSyncrAI-058/functional-independent-review.md) link the executed checks and actual-service artifacts. Backend **754 passed, 10 skipped**; frontend **613 passed**; database discovery/correction/history and contract consumers passed. Independent current-source real-session/browser verification passed all owner, viewer and revocation scenarios, including the previously outstanding rerun/reload/exact-replay/worker gate and repaired foreground focus race. Owned resources were removed.
+
+058 is **In Review**, Hao Huynh, for maintainer product acceptance; it is not automatically Done. [077](xSyncrAI-077.md) stays **To Do** for full mock parity. History/PDF exact bodies were checked through browser assertions; screenshots mainly frame their run lists. Native OS focus/screen readers and live paid-provider behavior were not exercised, and are not invented as prerequisites to this functional delivery. No paid provider, retained deployment, commit, push, merge, spec sync or archive occurred. Next: maintainer acceptance of this functional change, with 077 remaining a separately requested implementation.
+
+## Specification sync and archival (2026-11-27)
+
+At the user's explicit `$xsyncrai-sync` / `$xsyncrai-archive xSyncrAI-058` request, semantically synced and archived all seven linked, independently verified 058 changes under `openspec/changes/archive/2026-11-27-*`. CLI completion counts total **92/92**; the duplicate PR14 merge checkbox was reconciled using the already recorded two-parent merge and closure evidence, without performing a new merge. Existing spec purposes and scenarios were preserved. Older slice-only field/action/count restrictions were reconciled with the delivered cumulative functionality.
+
+Maintained capabilities: [review workspace](../openspec/specs/exception-queue-workspace/spec.md), [corrections/discovery](../openspec/specs/case-corrections/spec.md), [foreground navigation/recovery](../openspec/specs/workspace-navigation/spec.md), and [analysis reload retry](../openspec/specs/owner-intake-workspace/spec.md). The archived changes are the read-only workspace, activity/corrections, field correction, case rerun, reload retry, scoped decisions, and [functional completion](../openspec/changes/archive/2026-11-27-complete-case-review-functionality/proposal.md). Evidence and current callers remain linked.
+
+Validation: all **35 maintained specs pass** normal validation and all **60 archived changes pass** task-completion validation. Strict spec validation still flags pre-existing long-requirement warnings in `analysis-persistence` and two existing `workspace-navigation` requirements; no newly synced requirement carries that warning. Local links, active-change inventory, backlog consistency and whitespace checks passed. No runtime code, evidence, commit, push or merge changed in this operation. 058 remains **In Review**, Hao Huynh; [077](xSyncrAI-077.md) remains **To Do** for full mock parity. Next work is the separately scoped 077 planning/implementation when requested.

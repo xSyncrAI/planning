@@ -1,0 +1,17 @@
+{
+  "checks": [
+    "partial price resolution leaves quantity and peer cases open; desktop/390px dialog and overflow",
+    "local information request records waiting state without email or rerun",
+    "all remaining eligible scopes resolved as human resolved, distinct from automatic clearance",
+    "fault injection: response lost after real commit, identical command retry returns original receipt",
+    "missing PO blocks resolution but permits local request-more",
+    "duplicate rejection preserves originals and makes peer stale; stale rejection is authoritative and stale request-more cannot confer closure",
+    "explicit one-case rerun after peer rejection permits separate retention decision; Save & next returns exhausted queue with batch/cohort/page-size filters preserved"
+  ],
+  "frontend_source_sha256": "6defc797f9f56de2f1a82664bde4caf4cac8c7fe5e3647c2552427720272825e",
+  "method": "Headless Chromium with real owner session/API/PostgreSQL/scan/normalize/deterministic workflow",
+  "limits": [
+    "Lost-response scenario uses browser network fault injection after real commit",
+    "Native OS focus and screen readers not exercised"
+  ]
+}

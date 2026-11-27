@@ -1,0 +1,9 @@
+import {org,id,row} from './fixtures.test-support'
+import type {CaseDetail} from './api'
+import type {DecisionContext,DecisionReceipt} from './decisionApi'
+export const issue='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',actor='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',other='cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+export const detail={...row({status:'awaiting_review'}),accepted_analysis:{id:issue,current:true},state:{processing:'completed',analysis_freshness:'current',current_outcome:'awaiting_review',last_accepted_outcome:null,can_close:false}} as CaseDetail
+export const eligibility:DecisionContext={case_id:id,case_version:'1',input_revision:'1',batch_context_generation:'1',accepted_result_id:issue,analysis_freshness:'current',can_resolve:true,can_reject:true,can_request_more:true,blocker_count:2,items:[{issue_id:issue,observation_id:other,check_type:'unit_price_vs_po',category:'business',eligible:true,resolved:false,blocked_reason:null}],next_cursor:null}
+export const receipt:DecisionReceipt={decision_id:other,case_id:id,actor_id:actor,kind:'resolve',rationale:'Verified discrepancy.',authority_basis:'Authorized invoice review',scopes:[{issue_id:issue,observation_id:other}],provenance_ids:[],created_at:'2026-11-26T00:00:00Z',expected_case_version:'1',resulting_case_version:'2',committed_state:detail.state}
+export const base=`/api/v1/organizations/${org}/cases/${id}`,json=(v:unknown,status=200)=>new Response(JSON.stringify(v),{status})
+export function response(path:string){if(path===base)return json(detail);if(path.includes('decision-context'))return json(eligibility);if(path==='/api/v1/auth/csrf')return json({csrf_token:'x'.repeat(43)});if(path.includes('/decisions?'))return json({items:[receipt],next_cursor:null});if(path===base+'/decisions')return json(receipt);return json({},404)}

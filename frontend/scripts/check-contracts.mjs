@@ -29,6 +29,15 @@ export function checkRelease(release) {
     const validate = validator.compile(schema)
     if (!validate({ csrf_token: 'a'.repeat(43) }) || validate({ csrf_token: 'short' })) throw new Error('Invalid bootstrap wire proof schema')
   }
+  if (major > 21 || (major === 21 && minor >= 1)) {
+    if (!Object.hasOwn(manifest.artifacts, 'examples/link-discovery.json')) throw new Error('Missing relationship discovery examples')
+    const application = read('application.openapi.json'), validator = new Ajv2020({ strict: false })
+    addFormats(validator)
+    for (const example of read('examples/link-discovery.json')) {
+      const schema = { $ref: `#/components/schemas/${example.component}`, components: application.components }
+      if (validator.compile(schema)(example.value) !== example.schema_valid) throw new Error(`Discovery wire example mismatch: ${example.name}`)
+    }
+  }
   const foundation = read('business-foundation.openapi.json')
   if (Object.keys(foundation.paths).length || foundation['x-contract-status'] !== 'planned') throw new Error('Planned foundation falsely advertises routes')
   const ajv = new Ajv2020({ strict: false, allErrors: true })

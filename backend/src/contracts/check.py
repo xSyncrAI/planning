@@ -196,9 +196,9 @@ def check_matching_examples(path):
             raise ValueError("Matching semantic example mismatch: " + example["name"])
 
 
-def check_history_examples(path):
+def check_history_examples(path, name="history"):
     document = json.loads((path / "application.openapi.json").read_text())
-    for example in json.loads((path / "examples/history.json").read_text()):
+    for example in json.loads((path / f"examples/{name}.json").read_text()):
         schema = {
             "$ref": "#/components/schemas/" + example["component"],
             "components": document["components"],
@@ -228,6 +228,8 @@ def check_release(path, *, semantic=True, require_workflow=True):
         required.add("examples/history.json")
     if version_tuple(manifest["version"]) >= (10, 0, 0):
         required.add("examples/matching.json")
+    if version_tuple(manifest["version"]) >= (21, 1, 0):
+        required.add("examples/link-discovery.json")
     if not required.issubset(manifest["artifacts"]):
         raise ValueError("Incomplete contract manifest")
     if manifest["version"] != path.name:
@@ -293,6 +295,8 @@ def check_release(path, *, semantic=True, require_workflow=True):
         check_matching_examples(path)
     if "examples/history.json" in manifest["artifacts"]:
         check_history_examples(path)
+    if "examples/link-discovery.json" in manifest["artifacts"]:
+        check_history_examples(path, "link-discovery")
     if "examples/check-outcomes.json" in manifest["artifacts"]:
         from src.case_models import CheckOutcomesPage
 

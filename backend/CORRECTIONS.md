@@ -62,3 +62,33 @@ The [Harbor Packaging walkthrough](../mocks/README.md#review-workflow-update-wal
 Run `backend/.venv/bin/python -m database.verify_corrections` from the repository root. It creates/removes its own PostgreSQL Docker target and checks populated adoption, retries/no-ops, exact values, batch invalidation, links, history, authorization, concurrency and rollback. It accepts no reset target; failures and cleanup failures exit nonzero. Docker, local loopback access and the existing backend environment are required; model credentials and labels are unnecessary.
 
 Deploy schema before routes/read projections. New case producers must explicitly publish a case_revision_link_sets marker and complete immutable case_revision_evidence_links membership, including empty sets. GETs never backfill. Migration snapshots known current legacy membership, leaves unprovable history unknown and initializes context generation from existing snapshots. Ordinary rollback disables routes and uses a forward corrective migration; populated correction history cannot be downgraded. Empty correction storage can exercise downgrade/re-upgrade only on harness-owned targets.
+
+## Owner relationship target discovery (058)
+
+Under the case prefix, GET `/link-targets` requires `relation` (`supplier`, `po`,
+`po_line`, `receipt`, `email`); `po_line`/`receipt` require an existing `line_id`,
+while case-level relations forbid it. Optional literal `q` is 1–200 Unicode
+characters. `limit` defaults to 25 and is 1–100; use the returned `next_url`/cursor.
+GET `/link-targets/{relation}/{target_id}/citations` pages direct provenance for
+that target's eligible source document, with the same line rule. Excerpts are at
+most 1024 code points and identify incompleteness, not exact full source values.
+
+Both reads require current owner membership and return no-store, closed bounded
+models. Context binds case version, input revision, shared batch generation,
+relation and line; cursors also bind organization, case, search/limit and selected
+target. Only currently usable evidence included in the same finalized batch is
+offered. Compatibility/ambiguity use existing correction policy and remain advisory
+until commit. Candidate selection does not confirm identity. A returned citation
+or target grants no original-content access. Reads create no links, revisions,
+runs or decisions. Unknown/duplicate queries fail safely; context drift requires
+fresh selection. Existing current evidence/history reads remain available to
+read-authorized roles; target discovery is owner-only.
+
+The 058 browser now exposes all published field allowlists and one reviewed typed
+relationship operation at a time. It does not change correction mutation policy,
+line identity, supplier/PO masters, document-content authority or rerun behavior.
+The shared writer freezes command bytes/key for explicit uncertain retries and
+validates the correction receipt before showing success. Tab-memory foreground
+recovery is authority-scoped; no automatic replay is permitted. Contract candidate
+21.1.1 adds bounded discovery examples (including safe denial/conflict/unavailable
+responses) and immutable deployment/rollback notes; prior candidates are retained.

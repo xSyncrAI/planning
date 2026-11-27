@@ -1,0 +1,186 @@
+[
+  {
+    "name": "eligible PO target",
+    "component": "LinkPage_LinkTarget_",
+    "schema_valid": true,
+    "value": {
+      "context": {
+        "case_id": "01000000-0000-0000-0000-000000000002",
+        "case_version": "4",
+        "input_revision": "2",
+        "batch_context_generation": "3",
+        "relation": "po",
+        "line_id": null
+      },
+      "items": [
+        {
+          "id": "01000000-0000-0000-0000-000000000003",
+          "document_id": "01000000-0000-0000-0000-000000000004",
+          "source_record_id": "01000000-0000-0000-0000-000000000005",
+          "label": "PO-123",
+          "can_confirm": true,
+          "blocked_reason": null,
+          "link_id": null,
+          "state": null
+        }
+      ],
+      "next_cursor": null,
+      "next_url": null
+    }
+  },
+  {
+    "name": "closed projection rejects email body",
+    "component": "LinkPage_LinkTarget_",
+    "schema_valid": false,
+    "value": {
+      "context": {
+        "case_id": "01000000-0000-0000-0000-000000000002",
+        "case_version": "4",
+        "input_revision": "2",
+        "batch_context_generation": "3",
+        "relation": "po",
+        "line_id": null
+      },
+      "items": [
+        {
+          "id": "01000000-0000-0000-0000-000000000003",
+          "document_id": "01000000-0000-0000-0000-000000000004",
+          "source_record_id": "01000000-0000-0000-0000-000000000005",
+          "label": "PO-123",
+          "can_confirm": true,
+          "blocked_reason": null,
+          "link_id": null,
+          "state": null,
+          "body_raw": "unbounded"
+        }
+      ],
+      "next_cursor": null,
+      "next_url": null
+    }
+  },
+  {
+    "name": "citation excerpt bounded",
+    "component": "LinkPage_LinkTarget_",
+    "schema_valid": false,
+    "value": {
+      "context": {
+        "case_id": "01000000-0000-0000-0000-000000000002",
+        "case_version": "4",
+        "input_revision": "2",
+        "batch_context_generation": "3",
+        "relation": "po",
+        "line_id": null
+      },
+      "items": [
+        {
+          "id": "01000000-0000-0000-0000-000000000003",
+          "document_id": "01000000-0000-0000-0000-000000000004",
+          "source_record_id": "01000000-0000-0000-0000-000000000005",
+          "label": "PO-123",
+          "can_confirm": true,
+          "blocked_reason": null,
+          "link_id": null,
+          "state": null,
+          "body_raw": "unbounded",
+          "excerpt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "next_cursor": null,
+      "next_url": null
+    }
+  },
+  {
+    "name": "original target citation",
+    "component": "LinkPage_LinkCitation_",
+    "schema_valid": true,
+    "value": {
+      "context": {
+        "case_id": "01000000-0000-0000-0000-000000000002",
+        "case_version": "4",
+        "input_revision": "2",
+        "batch_context_generation": "3",
+        "relation": "po",
+        "line_id": null
+      },
+      "items": [
+        {
+          "id": "01000000-0000-0000-0000-000000000006",
+          "document_id": "01000000-0000-0000-0000-000000000004",
+          "field_path": "po_number",
+          "location_kind": "csv",
+          "record_number": 2,
+          "column_name": "po_number",
+          "page": null,
+          "header_name": null,
+          "char_start": null,
+          "char_end": null,
+          "excerpt": "PO-123",
+          "incomplete": false
+        }
+      ],
+      "next_cursor": null,
+      "next_url": null
+    }
+  },
+  {
+    "name": "closed projection rejects email body",
+    "component": "LinkPage_LinkTarget_",
+    "schema_valid": false,
+    "value": {
+      "context": {
+        "case_id": "01000000-0000-0000-0000-000000000002",
+        "case_version": "4",
+        "input_revision": "2",
+        "batch_context_generation": "3",
+        "relation": "po",
+        "line_id": null
+      },
+      "items": [
+        {
+          "id": "01000000-0000-0000-0000-000000000003",
+          "document_id": "01000000-0000-0000-0000-000000000004",
+          "source_record_id": "01000000-0000-0000-0000-000000000005",
+          "label": "PO-123",
+          "can_confirm": true,
+          "blocked_reason": null,
+          "link_id": null,
+          "state": null,
+          "body_raw": "unbounded"
+        }
+      ],
+      "next_cursor": null,
+      "next_url": null
+    }
+  },
+  {
+    "name": "citation excerpt bounded",
+    "component": "LinkPage_LinkTarget_",
+    "schema_valid": false,
+    "value": {
+      "context": {
+        "case_id": "01000000-0000-0000-0000-000000000002",
+        "case_version": "4",
+        "input_revision": "2",
+        "batch_context_generation": "3",
+        "relation": "po",
+        "line_id": null
+      },
+      "items": [
+        {
+          "id": "01000000-0000-0000-0000-000000000003",
+          "document_id": "01000000-0000-0000-0000-000000000004",
+          "source_record_id": "01000000-0000-0000-0000-000000000005",
+          "label": "PO-123",
+          "can_confirm": true,
+          "blocked_reason": null,
+          "link_id": null,
+          "state": null,
+          "body_raw": "unbounded",
+          "excerpt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "next_cursor": null,
+      "next_url": null
+    }
+  }
+]

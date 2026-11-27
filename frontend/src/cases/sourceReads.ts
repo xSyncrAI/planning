@@ -1,3 +1,4 @@
+import {clearReviewRecovery} from './reviewRecovery'
 import {object,uuid} from './api'
 import {createIntakeClient} from '../intake/api'
 
@@ -35,7 +36,7 @@ export function sourceReader(org:string,caseId:string,context:ReadContext,signal
  async function get(url:string) {
   const r=await fetch(url,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])})
   signal.throwIfAborted()
-  if(r.status===401)unauthorized()
+  if([401,403].includes(r.status))clearReviewRecovery();if(r.status===401)unauthorized()
   if(!r.ok)throw new SourceReadError(r.status)
   const v:unknown=await r.json();signal.throwIfAborted();return v
  }
@@ -66,6 +67,17 @@ export function sourceReader(org:string,caseId:string,context:ReadContext,signal
    return {items,next_url:url??null}
   },
   documentNames:(batchId:string)=>readDocumentNames(org,batchId,signal,unauthorized),
+  async classifications(kind:'revisions'|'lines',revisionId:string):Promise<Record<string,string>|null>{
+   if(!uuid.test(revisionId))throw new SourceReadError()
+   const before=await get(base+'/citations?limit=1');if(!object(before)||!sameContext(before.context))throw new SourceReadError(409)
+   const value=await get(base+'/values/'+kind+'/'+revisionId)
+   if(!object(value)||value.encoding!=='json'||value.offset!==0||typeof value.text!=='string'||[...value.text].length>4096)throw new SourceReadError()
+   const after=await get(base+'/citations?limit=1');if(!object(after)||!sameContext(after.context))throw new SourceReadError(409)
+   if(value.next_url!==null)return null
+   let classifications:unknown;try{classifications=JSON.parse(value.text)}catch{throw new SourceReadError()}
+   if(!object(classifications)||Object.keys(classifications).length>100||!Object.entries(classifications).every(([k,v])=>k.length<=100&&typeof v==='string'&&v.length<=100))throw new SourceReadError()
+   return classifications as Record<string,string>
+  },
   async quotedText(citation:SourceCitation) {
    const url=`${base}/values/citations/${citation.id}`
    if(!uuid.test(citation.id)||citation.text_url!==url)throw new SourceReadError()

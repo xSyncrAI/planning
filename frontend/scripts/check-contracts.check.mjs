@@ -100,3 +100,26 @@ test('history examples remain required and enforce closed bounded wire schemas',
     fs.rmSync(temp, { recursive: true, force: true })
   }
 })
+
+test('discovery examples remain required and reject unbounded extra payloads', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'xsyncrai-discovery-'))
+  try {
+    const version = fs.readFileSync('contracts/CURRENT', 'utf8').trim()
+    fs.cpSync(`contracts/releases/${version}`, temp, { recursive: true })
+    const manifestPath = path.join(temp, 'manifest.json'), manifest = JSON.parse(fs.readFileSync(manifestPath))
+    const name = 'examples/link-discovery.json', record = manifest.artifacts[name]
+    delete manifest.artifacts[name]
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest))
+    assert.throws(() => checkRelease(temp), /Missing relationship discovery examples/)
+    manifest.artifacts[name] = record
+    const examples = JSON.parse(fs.readFileSync(path.join(temp, name)))
+    examples[0].value.items[0].body_raw = 'must not enter discovery'
+    const data = JSON.stringify(examples)
+    fs.writeFileSync(path.join(temp, name), data)
+    manifest.artifacts[name].sha256 = crypto.createHash('sha256').update(data).digest('hex')
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest))
+    assert.throws(() => checkRelease(temp), /Discovery wire example mismatch/)
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true })
+  }
+})

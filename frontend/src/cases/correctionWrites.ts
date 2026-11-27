@@ -1,11 +1,13 @@
+import {clearReviewRecovery} from './reviewRecovery'
 import {object,uuid} from './api'
 import type {ReadContext} from './sourceReads'
 import type {Receipt} from './historyReads'
+import type {LinkOperation} from './linkReads'
 
-export const headerFields={po_number:'PO number',invoice_total:'Invoice total'} as const
-export const lineFields={po_line_number:'PO line number',quantity:'Quantity',unit_price:'Unit price',line_amount:'Line amount'} as const
+export const headerFields={invoice_number:'Invoice number',supplier_id:'Supplier identifier',supplier_name:'Supplier name',remit_to_address:'Remit-to address',po_number:'PO number',invoice_date:'Invoice date',currency:'Currency',tax:'Tax',shipping:'Shipping',discount:'Discount',invoice_total:'Invoice total'} as const
+export const lineFields={line_number:'Invoice line number',po_line_number:'PO line number',item_code:'Item code',quantity:'Quantity',unit:'Unit',unit_price:'Unit price',line_amount:'Line amount'} as const
 export interface FieldEdit {line_id?:string;field:string;replacement_raw:string|null;citation_ids:string[]}
-export interface FieldCommand {expected_case_version:string;idempotency_key:string;rationale:string;fields:FieldEdit[];links:never[]}
+export interface FieldCommand {expected_case_version:string;idempotency_key:string;rationale:string;fields:FieldEdit[];links:LinkOperation[]}
 export interface CorrectionSource {id:string;document_id:string;record_number:number|null;value:string;truncated:boolean;location_kind?:'pdf';page?:1;purpose?:'prepared_region'|'document_anchor'}
 export interface CorrectionSources {items:CorrectionSource[];has_more:boolean}
 const revision=(v:unknown):v is string=>typeof v==='string'&&/^[1-9][0-9]{0,18}$/.test(v)&&BigInt(v)<=9223372036854775807n
@@ -27,7 +29,7 @@ export async function readCorrectionSources(org:string,caseId:string,context:Rea
   credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(15000)]),
  })
  signal.throwIfAborted()
- if(response.status===401)unauthorized()
+ if([401,403].includes(response.status))clearReviewRecovery();if(response.status===401)unauthorized()
  if(!response.ok)throw new CorrectionWriteError(response.status)
  const value:unknown=await response.json()
  signal.throwIfAborted()
@@ -57,7 +59,7 @@ export function correctionWriter(org:string,caseId:string,context:ReadContext,co
   signal.throwIfAborted()
   const response=await fetch(path,{method,credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(15000)]),headers:{'X-Correlation-ID':crypto.randomUUID(),...(data?{'Content-Type':'application/json'}:{}),...(csrf?{'X-CSRF-Token':csrf}:{})},...(data?{body:data}:{})})
   signal.throwIfAborted()
-  if(response.status===401)unauthorized()
+  if([401,403].includes(response.status))clearReviewRecovery();if(response.status===401)unauthorized()
   if(!response.ok)throw new CorrectionWriteError(response.status,path===base+'/corrections'&&(response.status>=500||response.status===408))
   const v:unknown=await response.json();signal.throwIfAborted();return v
  }

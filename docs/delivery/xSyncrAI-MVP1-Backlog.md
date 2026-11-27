@@ -2,7 +2,7 @@
 
 Story data is maintained in [the JSON source](xSyncrAI-MVP1-Backlog.json). The story index, details, progress, and totals below are generated; edit JSON and run `python3 scripts/render_backlog.py` from the repository root. Milestone guidance outside generated sections remains editable here. The PowerPoint is a presentation snapshot. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
 
-Current progress: **54 of 76 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
+Current progress: **54 of 77 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
 
 ## Tracking conventions
 
@@ -32,11 +32,11 @@ Mock data, fixed sample outcomes, browser-only authentication, refresh resets an
 | Delivery group | Items | Done |
 | --- | --- | --- |
 | Phase 1 | 42 | 31 |
-| Phase 2 | 29 | 23 |
+| Phase 2 | 30 | 23 |
 | Phase 3 | 2 | 0 |
 | After core | 3 | 0 |
-| Total core | 72 | 53 |
-| Total including stretch | 76 | 54 |
+| Total core | 73 | 53 |
+| Total including stretch | 77 | 54 |
 
 ## Phase 1 — Foundations and Secure Intake
 
@@ -175,7 +175,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-055 | Build client-request management and inbox pages | React UI pages | Phase 1 | Story | P1 | — | — | Core | To Do |
 | xSyncrAI-056 | Build the restricted client upload pages | React UI pages | Phase 1 | Story | P1 | — | — | Core | To Do |
 | xSyncrAI-057 | Build the exception queue page | React UI pages | Phase 2 | Story | P0 | Top #6 | — | Core | Done |
-| xSyncrAI-058 | Build the case review workspace | React UI pages | Phase 2 | Story | P0 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-08 | Core | In Progress |
+| xSyncrAI-058 | Build the case review workspace | React UI pages | Phase 2 | Story | P0 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-08 | Core | In Review |
 | xSyncrAI-059 | Build the evaluation page | React UI pages | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-10 | Core | To Do |
 | xSyncrAI-060 | Automate the three-service connectivity smoke test | Integration and release verification | Phase 1 | Task | P0 | Top #9 | — | Core | Done |
 | xSyncrAI-061 | Test account-to-client-intake end to end | Integration and release verification | Phase 1 | Task | P1 | — | — | Core | To Do |
@@ -195,6 +195,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-074 | Show durable batch progress with an animated stage carousel | Agentic workflow | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-05 | Core | Done |
 | xSyncrAI-075 | Refresh review queue cards, row navigation and pending badges | React UI pages | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-06 | Core | Done |
 | xSyncrAI-076 | Present reconciliation checks as prioritized outcome cards | React UI pages | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-07 | Core | Done |
+| xSyncrAI-077 | Align the review queue and case workspace with the mock | React UI pages | Phase 2 | Task | P1 | — | visual-parity, mock-alignment, review-experience | Core | To Do |
 
 ## Story acceptance and dependencies
 
@@ -802,7 +803,7 @@ Story · Phase 2 · Core · P0 · Done
 
 ### xSyncrAI-058 — Build the case review workspace
 
-Story · Phase 2 · Core · P0 · In Progress
+Story · Phase 2 · Core · P0 · In Review
 
 **Acceptance:** Linked evidence, citations, comparisons, corrections, reruns, scoped decisions, rationale, and audit history connect to APIs with stale-data handling. Reuse the refreshed reconciliation-check presentation delivered under xSyncrAI-076; 058 retains ownership of the complete decision/correction/rerun workspace.
 
@@ -1025,6 +1026,18 @@ Story · Phase 2 · Core · P1 · Done
 **Owner:** Unassigned. **Estimate:** Unestimated.
 
 **Labels:** next-deliverable, agentic-workflow-completion, next-deliverable-order-07.
+
+### xSyncrAI-077 — Align the review queue and case workspace with the mock
+
+Task · Phase 2 · Core · P1 · To Do
+
+**Acceptance:** Close the review-experience visual and interaction gaps against the final effective mocks/index.html styles and mocks/README.md. Maintain a complete gap matrix covering shared shell, heading hierarchy, compact icon summary cards, supplier/avatar/invoice grouping, the missing reconciliation-result column, row density, compact filters, supporting sidebar, processing context, batch strip, and case header/metadata/comparison/source/explanation/check/decision/history composition. Preserve live server search/filter/count/pagination, exact amounts and unknowns, owner-only version-bound mutations, retry receipts, provenance, stale analysis, keyboard focus and reduced motion. Derive every result, suggestion, batch context and source from authorized APIs; add reviewed bounded projections where needed instead of hardcoding mock claims or loading every detail. Coordinate presentation with 058 without dropping or duplicating its correction/rerun/decision/history responsibilities. Before Done, account for every gap and mock interaction with implemented evidence or explicit approved disposition and linked owning work; unresolved visual gaps cannot be waived by passing functional tests. Record a pinned reference revision, comparable synthetic data, matched desktop and 390px captures, side-by-side visual review of all affected screens/states, functional/accessibility regressions, independent review and retained-environment version identity. Do not claim full 058 completion or reproduce mock-only data, authority, provider claims or automatic clearance. Detailed task brief: tasks/xSyncrAI-077.md.
+
+**Depends on:** xSyncrAI-057, xSyncrAI-073, xSyncrAI-075, xSyncrAI-076
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+**Labels:** visual-parity, mock-alignment, review-experience.
 
 ## Common definition of done
 

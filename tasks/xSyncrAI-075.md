@@ -44,3 +44,7 @@ Archived November 25, 2026 as `2026-11-25-refresh-review-queue` with all artifac
 ## Specification sync
 
 Synced the approved 075 deltas into [case-inspection](../openspec/specs/case-inspection/spec.md) and [exception-queue-workspace](../openspec/specs/exception-queue-workspace/spec.md). Added seven requirements and updated Honest mock adaptation, preserving existing purposes and unrelated scenarios. Archive completed under the user's explicit combined sync/archive request.
+
+## Visual parity correction — November 26, 2026
+
+The user's app/mock comparison identified remaining composition, density, typography and interaction-presentation gaps. This story's retained evidence verifies its delivered behavior and bounded styling scope; it does **not** establish complete visual parity of the review experience. Status and archived history remain unchanged. [xSyncrAI-077](xSyncrAI-077.md) now owns the explicit cross-cutting gap audit/correction and matched visual acceptance, coordinated with ongoing 058. Earlier broad mock-alignment wording must be read with this limitation; passing functional checks is not sufficient proof of parity.

@@ -1,5 +1,11 @@
 # xSyncrAI tasks
 
+## Review experience visual parity — November 26, 2026
+
+[xSyncrAI-077](xSyncrAI-077.md) captures the user-requested correction of shared-shell, review-queue and case-workspace differences from the final mock. Its detailed brief inventories G01–G14 and requires a complete gap audit, real data/authority preservation, matched desktop/390px visual evidence and independent comparison before completion. Status **To Do**, owner Unassigned; no OpenSpec change or implementation yet. It is additional to the earlier dated 12-story list below, whose order tags are unchanged.
+
+073/075 retain their delivered and archived behavior; new correction notes clarify that their checks did not establish complete mock parity. 058 remains In Progress and links this presentation work while retaining its functional scope. Do not use this follow-up to mark any of those scopes complete without their own evidence.
+
 ## Agentic workflow completion — November 22, 2026
 
 Shared backlog labels: **`next-deliverable`** and **`agentic-workflow-completion`**. Filter JSON stories by `labels`, or search these words in the generated Markdown. These labels identify the current 12-story deliverable scope; older `demo_focus` tags refer to the previous demo. Priorities and dependencies still determine execution order.
@@ -126,7 +132,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-053](xSyncrAI-053.md) | Build the overview page | Done | Unassigned |
 | [xSyncrAI-054](xSyncrAI-054.md) | Build batches and evidence-library pages | Done | Unassigned |
 | [xSyncrAI-057](xSyncrAI-057.md) | Build the exception queue page | Done | Unassigned |
-| [xSyncrAI-058](xSyncrAI-058.md) | Build the case review workspace (read-only preparatory slice) | In Progress | Hao Huynh |
+| [xSyncrAI-058](xSyncrAI-058.md) | Build the case review workspace ([functional completion](../openspec/changes/archive/2026-11-27-complete-case-review-functionality/proposal.md)) | In Review | Hao Huynh |
 | [xSyncrAI-060](xSyncrAI-060.md) | Automate the three-service connectivity smoke test | Done | Unassigned |
 | [xSyncrAI-069](xSyncrAI-069.md) | Automate first-prototype acceptance verification | To Do | Unassigned |
 | [xSyncrAI-070](xSyncrAI-070.md) | Add an optional Anthropic extraction provider | Done | Hao Huynh |
@@ -136,6 +142,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-074](xSyncrAI-074.md) | [Show durable batch progress with an animated stage carousel](../openspec/changes/archive/2026-11-25-show-durable-batch-progress/proposal.md) | Done | Unassigned |
 | [xSyncrAI-075](xSyncrAI-075.md) | [Refresh review queue cards, row navigation and pending badges](../openspec/changes/archive/2026-11-25-refresh-review-queue/proposal.md) | Done | Unassigned |
 | [xSyncrAI-076](xSyncrAI-076.md) | Present reconciliation checks as prioritized outcome cards — [archive](../openspec/changes/archive/2026-11-25-present-prioritized-check-outcomes/proposal.md) | Done | Unassigned |
+| [xSyncrAI-077](xSyncrAI-077.md) | Align the review queue and case workspace with the mock | To Do | Unassigned |
 
 For work planned through OpenSpec, link the corresponding change from the task file. OpenSpec proposals, specifications, designs, and implementation checklists remain under `openspec/`; link to those artifacts rather than duplicating their checklists here.
 

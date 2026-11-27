@@ -197,11 +197,27 @@ def field_sources(c, org, case, revision, field, line, *, identities=None, limit
     )
 
 
-def target(c, org, relation, identity):
+def target(c, org, relation, identity, *, for_discovery=False):
     table, _ = RELATIONS[relation]
+    fields = "*"
+    if for_discovery:
+        fields = (
+            "id,organization_id,classifications,"
+            + {
+                "supplier": "source_record_id,supplier_id",
+                "po": "source_record_id,supplier_id,po_number,currency",
+                "po_line": "po_version_id,source_row_id,po_line_number,item_code,unit",
+                "receipt": "source_row_id,receipt_id,receipt_line_id,supplier_id,po_number,po_line_number,item_code,unit",
+                "email": "source_record_id",
+            }[relation]
+        )
     result = rows(
         c,
-        "SELECT * FROM app." + table + " WHERE organization_id=:org AND id=:id",
+        "SELECT "
+        + fields
+        + " FROM app."
+        + table
+        + " WHERE organization_id=:org AND id=:id",
         org=org,
         id=identity,
     )

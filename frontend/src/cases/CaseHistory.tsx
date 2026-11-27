@@ -3,6 +3,7 @@ import {Alert,Box,Button,Paper,Stack,Tab,Tabs,Table,TableBody,TableCell,TableCon
 import {humanLabel} from './checkPresentation'
 import {historyReader,HistoryReadError,type Activity,type Correction,type CorrectionRecord,type HistoryPage,type RecordedValue} from './historyReads'
 import {usePaginationFocus} from './paginationFocus'
+import {savedReadingIntent,saveActivityIntent,registerReviewCapture,restoreReviewPosition,type ActivityIntent} from './reviewRecovery'
 import type {ReadContext} from './sourceReads'
 
 type Mode='activity'|'corrections'
@@ -18,12 +19,25 @@ function References({value}:{value:unknown}){return <Box component="details" sx=
 export function CaseHistory(props:Props){return <ScopedHistory key={JSON.stringify([props.org,props.caseId,props.actorId,props.context])} {...props}/>}
 function ScopedHistory(props:Props){
  const [scope]=useState(()=>props)
+ const [recovered]=useState(()=>savedReadingIntent(props.caseId)?.activity)
+ const intent=useRef<ActivityIntent|null>(null)
  const [mode,setMode]=useState<Mode|null>(null);const [events,setEvents]=useState<HistoryPage<Activity>|null>(null);const [commands,setCommands]=useState<HistoryPage<Correction>|null>(null)
  const [record,setRecord]=useState<CorrectionRecord|null>(null);const [error,setError]=useState<string|null>(null);const [busy,setBusy]=useState(false)
  const [url,setUrl]=useState('');const [trail,setTrail]=useState<string[]>([]);const [opUrl,setOpUrl]=useState('');const [opTrail,setOpTrail]=useState<string[]>([])
  const active=useRef<AbortController|null>(null);const lock=useRef(false)
  const listFocus=usePaginationFocus(),detailFocus=usePaginationFocus(),operationFocus=usePaginationFocus(),errorFocus=usePaginationFocus()
  useEffect(()=>{const controller=new AbortController();active.current=controller;lock.current=false;return()=>controller.abort()},[scope])
+ useEffect(()=>registerReviewCapture(()=>{if(intent.current)saveActivityIntent(scope.caseId,intent.current)}),[scope.caseId])
+ useEffect(()=>{intent.current=!mode&&recovered?recovered:{mode,url,trail,commandId:record?.summary.id??null,operationUrl:opUrl,operationTrail:opTrail};saveActivityIntent(scope.caseId,intent.current)},[mode,url,trail,record,opUrl,opTrail,recovered])
+ useEffect(()=>{
+  const c=active.current;if(!c||!recovered?.mode)return
+  const r=historyReader(scope.org,scope.caseId,scope.context,c.signal,scope.unauthorized);lock.current=true;setBusy(true)
+  void (async()=>{let events:HistoryPage<Activity>|null=null,commands:HistoryPage<Correction>|null=null,value:CorrectionRecord|null=null
+   if(recovered.mode==='activity')events=await r.activity(recovered.url||undefined)
+   else{commands=await r.corrections(recovered.url||undefined);const command=commands.items.find(v=>v.id===recovered.commandId);if(command){value=await r.detail(command);if(recovered.operationUrl)value={...value,operations:await r.operations(command.id,recovered.operationUrl)}}}
+   if(c.signal.aborted)return;setMode(recovered.mode);setEvents(events);setCommands(commands);setRecord(value);setUrl(recovered.url);setTrail(recovered.trail);setOpUrl(recovered.operationUrl);setOpTrail(recovered.operationTrail);restoreReviewPosition()
+  })().catch(e=>{if(!c.signal.aborted)setError(e instanceof HistoryReadError?e.message:'History could not be restored. Refresh the case.')}).finally(()=>{if(!c.signal.aborted){lock.current=false;setBusy(false)}})
+ },[scope,recovered])
  async function read(trigger:HTMLElement,action:(reader:ReturnType<typeof historyReader>)=>Promise<()=>void>,focus?:ReturnType<typeof usePaginationFocus>){
   const controller=active.current;if(lock.current||!controller||controller.signal.aborted)return
   lock.current=true;setBusy(true);setError(null);errorFocus.start(trigger);focus?.start(trigger)
@@ -57,7 +71,7 @@ function ScopedHistory(props:Props){
  return <Paper variant="outlined" sx={{p:{xs:2,sm:3},my:2,minWidth:0,overflowWrap:'anywhere'}}><Stack spacing={2}>
   <Typography variant="h2">Case history</Typography>
   <Typography variant="body2" color="text.secondary">See recorded activity and why values changed. Historical entries do not establish the current outcome.</Typography>
-  <Tabs value={mode??false} aria-label="Case history views" onChange={(event,kind:Mode)=>{if(!lock.current&&event.currentTarget instanceof HTMLElement)load(kind,event.currentTarget)}}><Tab label="Activity" value="activity" aria-controls="case-history-content" aria-disabled={busy}/><Tab label="Corrections" value="corrections" aria-controls="case-history-content" aria-disabled={busy}/></Tabs>
+  <Tabs value={mode??false} aria-label="Case history views" onChange={(event,kind:Mode)=>{if(!lock.current&&event.currentTarget instanceof HTMLElement)load(kind,event.currentTarget)}}><Tab id="case-activity-tab" label="Activity" value="activity" aria-controls="case-history-content" aria-disabled={busy}/><Tab id="case-corrections-tab" label="Corrections" value="corrections" aria-controls="case-history-content" aria-disabled={busy}/></Tabs>
   <Box id="case-history-content" role={mode?'tabpanel':undefined} aria-label={mode==='activity'?'Activity':'Corrections'} aria-busy={busy}><Stack spacing={2}>
   {busy&&<Typography role="status">Loading case history…</Typography>}
   {error&&<Alert severity="warning"><Typography component="h3" variant="subtitle1" ref={errorFocus.target} tabIndex={-1} sx={focusStyle}>History unavailable</Typography>{error}<Box><Button onClick={scope.onRefresh}>Refresh case</Button></Box></Alert>}
@@ -66,9 +80,9 @@ function ScopedHistory(props:Props){
    <Typography component="h3" variant="subtitle1" ref={listFocus.target} tabIndex={-1} sx={{fontWeight:600,...focusStyle}}>{mode==='activity'?'Case activity':'Recorded corrections'}</Typography>
    <Typography variant="body2">Oldest first · Page {trail.length+1}. Only loaded records are shown; times include your local time zone.</Typography>
    {events?.items.map(item=><Box component="article" aria-label={eventNames[item.event_type]??humanLabel(item.event_type)} key={item.id} sx={{border:1,borderColor:'divider',borderRadius:1,p:2}}><Typography component="h4" variant="subtitle1">{eventNames[item.event_type]??humanLabel(item.event_type)}</Typography><Typography><time dateTime={item.created_at}>{time(item.created_at)}</time></Typography><Typography variant="body2">Recorded by: {actor(item.actor_id,scope.actorId)}</Typography>{item.decision_kind&&<Typography variant="body2">Recorded decision: {humanLabel(item.decision_kind)}</Typography>}<References value={item}/></Box>)}
-   {commands?.items.map(item=><Box component="article" aria-label={item.changed?'Recorded correction':'Recorded no-op'} key={item.id} sx={{border:1,borderColor:'divider',borderRadius:1,p:2}}><Typography component="h4" variant="subtitle1">{item.changed?'Values changed':'No input change'}</Typography><Typography><time dateTime={item.created_at}>{time(item.created_at)}</time></Typography><Typography variant="body2">Recorded by: {actor(item.actor_id,scope.actorId)} · Input revision {item.receipt.input_revision}</Typography><Button aria-disabled={busy} aria-expanded={record?.summary.id===item.id} onClick={e=>{if(!lock.current)open(item,e.currentTarget)}}>{record?.summary.id===item.id?'Close correction details':'View correction details'}</Button><References value={item}/></Box>)}
+   {commands?.items.map(item=><Box component="article" aria-label={item.changed?'Recorded correction':'Recorded no-op'} key={item.id} sx={{border:1,borderColor:'divider',borderRadius:1,p:2}}><Typography component="h4" variant="subtitle1">{item.changed?'Values changed':'No input change'}</Typography><Typography><time dateTime={item.created_at}>{time(item.created_at)}</time></Typography><Typography variant="body2">Recorded by: {actor(item.actor_id,scope.actorId)} · Input revision {item.receipt.input_revision}</Typography><Button aria-disabled={busy} id={'history-command-'+item.id} aria-expanded={record?.summary.id===item.id} onClick={e=>{if(!lock.current)open(item,e.currentTarget)}}>{record?.summary.id===item.id?'Close correction details':'View correction details'}</Button><References value={item}/></Box>)}
    {!current.items.length&&<Typography>{mode==='activity'?'No activity records on this page.':'No correction commands on this page.'}</Typography>}
-   <Stack direction="row" sx={{gap:1,flexWrap:'wrap'}}>{trail.length>0&&<Button aria-disabled={busy} onClick={e=>{if(!lock.current)load(mode!,e.currentTarget,trail.at(-1)!,true,true)}}>Previous history page</Button>}{current.next_url&&<Button aria-disabled={busy} onClick={e=>{if(!lock.current)load(mode!,e.currentTarget,current.next_url!,false,true)}}>More history</Button>}</Stack>
+   <Stack direction="row" sx={{gap:1,flexWrap:'wrap'}}>{trail.length>0&&<Button id="case-history-previous" aria-disabled={busy} onClick={e=>{if(!lock.current)load(mode!,e.currentTarget,trail.at(-1)!,true,true)}}>Previous history page</Button>}{current.next_url&&<Button id="case-history-more" aria-disabled={busy} onClick={e=>{if(!lock.current)load(mode!,e.currentTarget,current.next_url!,false,true)}}>More history</Button>}</Stack>
   </Stack></Box>}
   {record&&<Box component="section" aria-label="Correction details"><Stack spacing={2}>
    <Typography component="h3" variant="subtitle1" ref={detailFocus.target} tabIndex={-1} sx={{fontWeight:600,...focusStyle}}>Correction details</Typography>
