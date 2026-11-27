@@ -5,6 +5,8 @@ worker over synthetic CSV evidence: request information, rerun unchanged
 input, correct the invoice, rerun, request again after a correction, and rerun
 to clearance. Queue rows, status filters, the review cohort and batch summaries
 must agree at every step, and every request stays readable in history.
+Same-revision targeted applicability is deferred; steps marked [deferred] pin
+that a current-revision request keeps waiting.
 """
 
 # Fixture SQL is kept intact for review.
@@ -269,12 +271,12 @@ def scenario(cluster, client, principal, **kwargs):
     rerun(cluster, client, principal, **kwargs)
     observe("rerun after request recorded post-correction", "awaiting_information")
 
-    # 6. DATABASE FIXTURE, not the API: a targeted request applies only while a
-    #    targeted stable issue is still observed in the accepted result. With
-    #    this synthetic data the API cannot target an issue that the current
-    #    or stale decision context no longer offers, so admin-inserted decision
-    #    rows reproduce a request whose only target (the earlier price issue)
-    #    is absent from the accepted result.
+    # 6. DEFERRED same-revision targeted applicability. DATABASE FIXTURE, not
+    #    the API: with this synthetic data the API cannot target an issue that
+    #    the decision context no longer offers, so admin-inserted decision rows
+    #    reproduce a current-revision request whose only target (the earlier
+    #    price issue) is absent from the accepted result. The queue does not
+    #    evaluate targets, so the request still waits.
     with cluster.admin() as c:
         price_issue = c.execute(
             "SELECT o.issue_id,o.id FROM app.issue_observations o JOIN app.check_results ck ON ck.id=o.check_result_id WHERE o.case_id=%s AND ck.check_type='unit_price_vs_po' ORDER BY o.id LIMIT 1",
@@ -296,7 +298,8 @@ def scenario(cluster, client, principal, **kwargs):
         )
         c.execute("UPDATE app.cases SET version=version+1 WHERE id=%s", (case,))
     observe(
-        "[database fixture] targeted request whose issue is absent", "awaiting_review"
+        "[database fixture, deferred] targeted request whose issue is absent",
+        "awaiting_information",
     )
     ctx = context()
     target = next(x for x in ctx["items"] if x["check_type"] not in PRICE_CHECKS)
@@ -306,11 +309,12 @@ def scenario(cluster, client, principal, **kwargs):
     )
     observe("targeted request on current issue", "awaiting_information")
 
-    # 7. Real API: a target that is still present but no longer needs action.
-    #    Restore the price mismatch alongside the receipt shortage, resolve the
-    #    price issue, then request information about that resolved issue. The
-    #    issue stays observed (its check still fails) but an applicable
-    #    resolution discharges it, so the request must not keep the case waiting.
+    # 7. DEFERRED, real API: a current-revision request whose target is present
+    #    but discharged by an applicable resolution. Restore the price mismatch
+    #    alongside the receipt shortage (a new revision: the step-6 requests no
+    #    longer apply), resolve the price issue, then request information about
+    #    that resolved issue. The resolution applies, yet the request still
+    #    waits, including across an unchanged rerun of the same revision.
     correct("price-again-" + str(uuid4()), **invoice(quantity + 2, "21.00"))
     observe("price mismatch restored, not rerun", "stale")
     rerun(cluster, client, principal, **kwargs)
@@ -345,22 +349,18 @@ def scenario(cluster, client, principal, **kwargs):
         "Please confirm the agreed unit price in writing as well.",
         [dict(issue_id=price["issue_id"], observation_id=price["observation_id"])],
     )
-    detail = observe("targeted request on present resolved issue", "awaiting_review")
+    detail = observe(
+        "[deferred] targeted request on present resolved issue", "awaiting_information"
+    )
     assert set(failing(detail)) & PRICE_CHECKS, "target must still be present"
     rerun(cluster, client, principal, **kwargs)
     detail = observe(
-        "unchanged rerun, resolution reapplies to the present target", "awaiting_review"
+        "[deferred] unchanged rerun keeps the same-revision request",
+        "awaiting_information",
     )
     assert set(failing(detail)) & PRICE_CHECKS, failing(detail)
     price = next(x for x in context()["items"] if x["issue_id"] == price["issue_id"])
     assert price["resolved"], price
-    # Control: the same kind of request on the open receipt issue does wait.
-    target = next(x for x in context()["items"] if x["check_type"] not in PRICE_CHECKS)
-    request_more(
-        "Please send the delivery note for the remaining units again.",
-        [dict(issue_id=target["issue_id"], observation_id=target["observation_id"])],
-    )
-    observe("targeted request on open receipt issue", "awaiting_information")
 
     # 8. A rerun that clears the case shows its clearance, not the request.
     correct("clearing-" + str(uuid4()), **invoice(quantity))
@@ -392,9 +392,9 @@ def scenario(cluster, client, principal, **kwargs):
     assert not wrong, wrong
     print(
         "PASS information-request status: current request, unchanged rerun, correction "
-        "staleness, price-to-receipt rerun, post-correction request, absent-target fixture, "
-        "present-but-resolved target, "
-        "clearing rerun, queue/filter/cohort/summary parity and history",
+        "staleness, price-to-receipt rerun, post-correction request, deferred same-revision "
+        "targets (absent fixture, present-but-resolved), clearing rerun, "
+        "queue/filter/cohort/summary parity and history",
         flush=True,
     )
 

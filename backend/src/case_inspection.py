@@ -50,40 +50,50 @@ s.organization_id=c.organization_id AND s.id=c.source_record_id  JOIN
 app.case_revisions r ON r.organization_id=c.organization_id AND
 r.case_id=c.id AND r.revision=c.input_revision  LEFT JOIN
 app.analysis_results a ON a.organization_id=c.organization_id AND
-a.case_id=c.id AND a.id=c.accepted_result_id  LEFT JOIN LATERAL (SELECT d.kind,
-CASE WHEN d.kind<>'request_more' THEN false WHEN d.expected_version<coalesce((SELECT
-(cc.receipt->>'case_version')::bigint FROM app.case_correction_commands cc WHERE
-cc.organization_id=c.organization_id AND cc.case_id=c.id AND cc.revision_id=r.id
-AND cc.changed),0) THEN false WHEN NOT EXISTS(SELECT 1 FROM
-app.decision_request_targets t WHERE t.organization_id=d.organization_id AND
-t.case_id=d.case_id AND t.decision_id=d.id) THEN true ELSE EXISTS(SELECT 1 FROM
-app.decision_request_targets t JOIN app.issue_observations o ON
-o.organization_id=t.organization_id AND o.case_id=t.case_id AND
-o.issue_id=t.issue_id JOIN app.check_results ck ON
-ck.organization_id=o.organization_id AND ck.id=o.check_result_id WHERE
-t.organization_id=d.organization_id AND t.case_id=d.case_id AND
-t.decision_id=d.id AND ck.result_id=c.accepted_result_id AND NOT EXISTS(SELECT 1
-FROM app.current_run_resolutions(c.organization_id,c.id) x WHERE
-x.issue_id=t.issue_id AND x.applicable)) END AS information_requested
-FROM app.case_decisions d WHERE d.organization_id=c.organization_id AND
-d.case_id=c.id ORDER BY d.created_at DESC,d.id DESC LIMIT 1) d ON true"""
+a.case_id=c.id AND a.id=c.accepted_result_id  LEFT JOIN LATERAL (SELECT
+d.kind,d.expected_version FROM app.case_decisions d WHERE
+d.organization_id=c.organization_id AND d.case_id=c.id ORDER BY d.created_at
+DESC,d.id DESC LIMIT 1) d ON true"""
 # The latest decision keeps a case waiting for information only while its request
-# still applies: it was committed against the current input revision (its
-# expected case version is at least the version the revision's correction
-# produced; both commands serialize on the case lock), and a targeted request
-# still has a targeted stable issue that needs action: observed in the accepted
-# result and not discharged by an applicable resolution (the same current
-# applicability 076 check outcomes use). Requests from earlier revisions remain
-# history. CASE orders the cheap revision test before the resolution read.
-# Queue, filters, cohort and summaries all derive status from this projection.
-FIELDS = """c.id,c.organization_id,c.batch_id,c.source_record_id,c.created_at,
+# belongs to the current input revision: its expected case version is at least
+# the version the revision's correction produced (both commands serialize on
+# the case lock). A request from an earlier revision remains history, and an
+# accepted rerun of the corrected revision shows its own outcome. A request
+# recorded after a correction, even while stale, belongs to the corrected
+# revision. Queue, filters, cohort and summaries all derive status from OUTCOME.
+#
+# Deferred: same-revision targeted applicability. A current-revision request
+# keeps waiting even when its targeted issues are absent from the accepted
+# result or discharged by an applicable resolution. Evaluating resolution
+# applicability per row (app.current_run_resolutions) costs a whole-case
+# evaluation and exceeded the queue (5s) and summary (10s) statement budgets
+# for 1,000 cases, so the queue does not read it.
+#
+# The predicate is reached only inside OUTCOME's CASE, after the rejected,
+# pending and stale branches and only for a current awaiting-review outcome.
+REQUESTED = """CASE WHEN d.kind IS DISTINCT FROM 'request_more' THEN false ELSE
+d.expected_version>=coalesce((SELECT (cc.receipt->>'case_version')::bigint FROM
+app.case_correction_commands cc WHERE cc.organization_id=c.organization_id AND
+cc.case_id=c.id AND cc.revision_id=r.id AND cc.changed),0) END"""
+OUTCOME = """CASE WHEN c.rejected_at IS NOT NULL THEN 'rejected'  WHEN
+c.accepted_result_id IS NULL THEN 'pending'  WHEN (NOT app.business_current(c.organization_id,c.id)) THEN
+'stale'  WHEN c.last_accepted_outcome='awaiting_review' THEN CASE WHEN ("""
+OUTCOME += (
+    REQUESTED
+    + """) THEN 'awaiting_information' ELSE 'awaiting_review' END
+ ELSE c.last_accepted_outcome END"""
+)
+FIELDS = (
+    """c.id,c.organization_id,c.batch_id,c.source_record_id,c.created_at,
  c.business_pack_id,c.pack_version,c.input_revision,c.version,c.processing,
  c.last_accepted_outcome,c.rejected_at,(NOT app.business_current(c.organization_id,c.id)) AS accepted_is_stale,c.accepted_result_id,
  r.id AS revision_id,r.invoice_number,r.supplier_id,r.supplier_name,r.po_number,
  r.invoice_total::text,r.currency,r.invoice_date,r.remit_to_address,
  r.tax::text,r.shipping::text,r.discount::text,s.document_id,
  a.request_id,a.disposition,a.model_version,a.prompt_version,a.graph_version,
- d.kind AS last_decision,coalesce(d.information_requested,false) AS information_requested,
+    d.kind AS last_decision,("""
+    + OUTCOME
+    + """)='awaiting_information' AS information_requested,
  (SELECT CASE WHEN count(*)>0 AND bool_and(x.execution_state='completed'
  AND x.result IN ('pass','fail') AND coalesce(x.compared_values->>'price_variance','') ~ '^-?[0-9]+([.][0-9]+)?$')
  THEN sum(CASE WHEN coalesce(x.compared_values->>'price_variance','') ~ '^-?[0-9]+([.][0-9]+)?$' THEN (x.compared_values->>'price_variance')::numeric END)::text ELSE NULL END
@@ -91,6 +101,7 @@ FIELDS = """c.id,c.organization_id,c.batch_id,c.source_record_id,c.created_at,
  AND x.check_type='unit_price_vs_po' AND NOT EXISTS(SELECT 1 FROM app.check_results other
  WHERE other.organization_id=c.organization_id AND other.result_id=c.accepted_result_id
  AND other.check_type<>'unit_price_vs_po' AND other.result IS DISTINCT FROM 'pass')) AS computed_price_discrepancy"""
+)
 
 
 def header_sql(name):
@@ -112,11 +123,6 @@ FIELDS = re.sub(
     FIELDS,
 )
 
-OUTCOME = """CASE WHEN c.rejected_at IS NOT NULL THEN 'rejected'  WHEN
-c.accepted_result_id IS NULL THEN 'pending'  WHEN (NOT app.business_current(c.organization_id,c.id)) THEN
-'stale'  WHEN c.last_accepted_outcome='awaiting_review' AND
-d.information_requested THEN 'awaiting_information'  ELSE
-c.last_accepted_outcome END"""
 # A shared check participates only in the accepted request's snapshot analysis.
 CHECKS = """SELECT x.id,x.line_id,false AS
 shared,x.check_type,x.execution_state,x.result,x.reason_code,  (SELECT

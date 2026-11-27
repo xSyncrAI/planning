@@ -11,6 +11,7 @@ from src.case_inspection import (
     BASE,
     FIELDS,
     OUTCOME,
+    REQUESTED,
     cursor,
     encode,
     project,
@@ -121,30 +122,40 @@ def test_information_request_status(
     assert project(row)["status"] == expected
 
 
-def test_information_request_status_uses_revision_and_target_markers():
-    # Queue filters/cohort/summary (SQL) and rows (Python) share one marker.
-    assert "d.information_requested THEN 'awaiting_information'" in OUTCOME
+def test_information_request_status_uses_revision_marker():
+    # Queue filters/cohort/summary (SQL) and rows (Python) share one projection.
+    assert "(" + OUTCOME + ")='awaiting_information' AS information_requested" in FIELDS
     assert "d.kind='request_more' THEN" not in OUTCOME
-    assert "information_requested" in FIELDS
-    lateral = BASE[BASE.index("LEFT JOIN LATERAL (SELECT d.kind") :]
+    # The lateral only selects the latest decision; it computes no predicate.
+    lateral = BASE[BASE.index("LEFT JOIN LATERAL (SELECT\nd.kind") :]
+    lateral = lateral[: lateral.index(") d ON true") + 11]
+    assert "case_correction_commands" not in lateral
+    # Rejected, pending and stale precede the request predicate, which is
+    # reached only for a current awaiting-review outcome.
+    assert (
+        OUTCOME.index("'rejected'")
+        < OUTCOME.index("'pending'")
+        < OUTCOME.index("'stale'")
+        < OUTCOME.index(
+            "WHEN c.last_accepted_outcome='awaiting_review' THEN CASE WHEN ("
+        )
+        < OUTCOME.index(REQUESTED)
+    )
     # Revision: the decision's committed case version against the version
     # produced by the correction that created the current input revision.
-    assert "d.expected_version<coalesce(" in lateral
-    assert "cc.revision_id=r.id" in lateral and "cc.changed" in lateral
-    # Targets: stable issue identity observed in the accepted result, never
-    # display text or run-local check identifiers.
-    assert "o.issue_id=t.issue_id" in lateral
-    assert "ck.result_id=c.accepted_result_id" in lateral
-    # A present target discharged by an applicable resolution needs no action.
-    assert "app.current_run_resolutions(c.organization_id,c.id)" in lateral
-    assert "x.issue_id=t.issue_id AND x.applicable" in lateral
-    # Ordered: revision before targets before the resolution read.
-    assert (
-        lateral.index("d.expected_version<")
-        < lateral.index("NOT EXISTS(SELECT 1 FROM\napp.decision_request_targets")
-        < lateral.index("current_run_resolutions")
-    )
-    assert "sentence" not in lateral and "reason_code" not in lateral
+    assert "d.expected_version>=coalesce(" in REQUESTED
+    assert "cc.revision_id=r.id AND cc.changed" in REQUESTED
+    # Same-revision targeted applicability is deferred: the queue never runs
+    # the whole-case resolution evaluator or reads targets per row.
+    for deferred in (
+        "current_run_resolutions",
+        "run_resolution_state",
+        "decision_evaluation",
+        "decision_request_targets",
+        "decision_resolution_bases",
+    ):
+        assert deferred not in BASE and deferred not in OUTCOME, deferred
+    assert "sentence" not in REQUESTED and "reason_code" not in REQUESTED
 
 
 @pytest.mark.parametrize(
