@@ -7,7 +7,17 @@ from starlette.datastructures import QueryParams
 
 from src.apis import create_app
 from src.authorization import AccessDenied
-from src.case_inspection import cursor, encode, query, state
+from src.case_inspection import (
+    BASE,
+    FIELDS,
+    OUTCOME,
+    REQUESTED,
+    cursor,
+    encode,
+    project,
+    query,
+    state,
+)
 from src.config import Settings
 
 
@@ -76,6 +86,76 @@ def test_shared_state(accepted, stale, rejected, processing, expected):
     )
     assert value["current_outcome"] == expected
     assert value["can_close"] == (expected == "auto_cleared")
+
+
+@pytest.mark.parametrize(
+    "accepted,stale,rejected,requested,decision,expected",
+    [
+        # A request that still applies to the current accepted revision waits.
+        ("awaiting_review", False, False, True, "request_more", "awaiting_information"),
+        # A request from an earlier input revision stays history only: the
+        # latest decision kind alone no longer determines the live status.
+        ("awaiting_review", False, False, False, "request_more", "awaiting_review"),
+        ("auto_cleared", False, False, True, "request_more", "auto_cleared"),
+        ("human_resolved", False, False, False, "request_more", "human_resolved"),
+        # Freshness and rejection keep their precedence over a waiting request.
+        ("awaiting_review", True, False, True, "request_more", "stale"),
+        ("awaiting_review", False, True, True, "request_more", "rejected"),
+        ("awaiting_review", False, False, False, "resolve", "awaiting_review"),
+    ],
+)
+def test_information_request_status(
+    accepted, stale, rejected, requested, decision, expected
+):
+    row = dict(
+        id=uuid4(),
+        version=4,
+        input_revision=2,
+        accepted_result_id=uuid4(),
+        last_accepted_outcome=accepted,
+        accepted_is_stale=stale,
+        rejected_at="2026-11-27T00:00:00Z" if rejected else None,
+        processing="completed",
+        last_decision=decision,
+        information_requested=requested,
+    )
+    assert project(row)["status"] == expected
+
+
+def test_information_request_status_uses_revision_marker():
+    # Queue filters/cohort/summary (SQL) and rows (Python) share one projection.
+    assert "(" + OUTCOME + ")='awaiting_information' AS information_requested" in FIELDS
+    assert "d.kind='request_more' THEN" not in OUTCOME
+    # The lateral only selects the latest decision; it computes no predicate.
+    lateral = BASE[BASE.index("LEFT JOIN LATERAL (SELECT\nd.kind") :]
+    lateral = lateral[: lateral.index(") d ON true") + 11]
+    assert "case_correction_commands" not in lateral
+    # Rejected, pending and stale precede the request predicate, which is
+    # reached only for a current awaiting-review outcome.
+    assert (
+        OUTCOME.index("'rejected'")
+        < OUTCOME.index("'pending'")
+        < OUTCOME.index("'stale'")
+        < OUTCOME.index(
+            "WHEN c.last_accepted_outcome='awaiting_review' THEN CASE WHEN ("
+        )
+        < OUTCOME.index(REQUESTED)
+    )
+    # Revision: the decision's committed case version against the version
+    # produced by the correction that created the current input revision.
+    assert "d.expected_version>=coalesce(" in REQUESTED
+    assert "cc.revision_id=r.id AND cc.changed" in REQUESTED
+    # Same-revision targeted applicability is deferred: the queue never runs
+    # the whole-case resolution evaluator or reads targets per row.
+    for deferred in (
+        "current_run_resolutions",
+        "run_resolution_state",
+        "decision_evaluation",
+        "decision_request_targets",
+        "decision_resolution_bases",
+    ):
+        assert deferred not in BASE and deferred not in OUTCOME, deferred
+    assert "sentence" not in REQUESTED and "reason_code" not in REQUESTED
 
 
 @pytest.mark.parametrize(

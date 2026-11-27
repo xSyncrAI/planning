@@ -519,7 +519,7 @@ def rerun(
     print("PASS 040 real workflow rerun disposition " + expected, flush=True)
 
 
-def business_fixture(cluster, p, count, source_bytes):
+def business_fixture(cluster, p, count, source_bytes, shape=None):
     from src import intake
     from src.structured_evidence import SCHEMAS, records
 
@@ -600,6 +600,9 @@ def business_fixture(cluster, p, count, source_bytes):
             )
         ],
     }
+    if shape is not None:
+        # Other harnesses supply their own synthetic rows for the same pipeline.
+        rows = shape(count)
     docs = []
     contents = {}
     try:
