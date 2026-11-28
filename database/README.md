@@ -278,3 +278,7 @@ reference database.
 Run `backend/.venv/bin/python -m database.verify_progress` from the checkout root
 for harness-owned migration, role, lease/lock-wait, sequencing and scoped API
 acceptance. It accepts no external reset target and makes no paid provider calls.
+
+## Evaluation aggregate publication (059)
+
+Explicit bootstrap adds the dedicated NOLOGIN `xs_eval_publisher` capability, reachable only through evaluator tooling, followed by application migration `app_0031`. Runtime logins receive SELECT-only RLS-scoped public aggregate reads and retain no restricted-label access. Existing private profiles remain valid. Follow the [publication deployment/rollback guide](../backend/examples/evaluation/README.md); ordinary upgrade requires the preceding explicit bootstrap and never creates roles. Run `PYTHONPATH=backend:. backend/.venv/bin/python -m database.verify_evaluation_publication` against disposable resources to verify migration, retries, privilege denial and authorized API behavior.

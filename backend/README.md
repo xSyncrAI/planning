@@ -191,3 +191,7 @@ It makes no paid provider calls. Unit contracts: from `backend/`, run
 `.venv/bin/python -m pytest tests/test_check_outcomes.py tests/test_cases.py -q`.
 
 076 is archived: [design and decisions](../openspec/changes/archive/2026-11-25-present-prioritized-check-outcomes/design.md); maintained requirements live in [case-inspection](../openspec/specs/case-inspection/spec.md). Verification evidence and known limits remain in the [task record](../tasks/xSyncrAI-076.md).
+
+## Published evaluation aggregates (059)
+
+Evaluation discovery/detail reads now expose immutable organization-scoped public reports, with a separate explicitly privileged publication command. Runtime never reads restricted labels. See the [producer contract and deployment steps](examples/evaluation/README.md) for `app_0031`, bootstrap, versioned schema, batch compatibility, sample/denominator semantics and disposable verification. Only 064 can provide genuine held-out acceptance evidence; the checked-in report is labeled development verification.

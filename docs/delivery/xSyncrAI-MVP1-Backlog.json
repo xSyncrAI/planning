@@ -1080,7 +1080,7 @@
       "type": "Story",
       "scope": "Core",
       "priority": "P1",
-      "status": "To Do",
+      "status": "In Review",
       "assignee": "Unassigned",
       "estimate": "Unestimated",
       "depends_on": [

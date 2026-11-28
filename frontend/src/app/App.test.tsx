@@ -36,7 +36,7 @@ describe('workspace routing', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
   })
-  it.each(workspaceRoutes.filter(r => !['/overview','/batches','/evidence','/review'].includes(r.path)))('renders the $label destination honestly', async (route) => {
+  it.each(workspaceRoutes.filter(r => !['/overview','/batches','/evidence','/review','/evaluation'].includes(r.path)))('renders the $label destination honestly', async (route) => {
     open(route.path)
     expect(await screen.findByRole('heading', { level: 1, name: route.label })).toBeVisible()
     expect(screen.getByText('Not implemented')).toBeVisible()

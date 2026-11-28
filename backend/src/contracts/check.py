@@ -331,6 +331,23 @@ def check_release(path, *, semantic=True, require_workflow=True):
                 example["value"]
             )
 
+    if "examples/evaluation.json" in manifest["artifacts"]:
+        from src.evaluation import Published, Runs
+        from src.summary_models import Evaluation
+
+        document = json.loads((path / "application.openapi.json").read_text())
+        models = {"Published": Published, "Runs": Runs, "Evaluation": Evaluation}
+        for example in json.loads((path / "examples/evaluation.json").read_text()):
+            if semantic:
+                models[example["component"]].model_validate(example["value"])
+            Draft202012Validator(
+                {
+                    "$ref": "#/components/schemas/" + example["component"],
+                    "components": document["components"],
+                },
+                format_checker=FormatChecker(),
+            ).validate(example["value"])
+
     return manifest
 
 

@@ -12,12 +12,16 @@ NONLOGIN = (
     "xs_workflow_owner",
     "xs_eval_owner",
     "xs_gate",
+    "xs_eval_publisher",
     *(f"xs_{p}" for p in CAPABILITIES),
 )
 
 
 def role_edges(target):
-    edges = {"xs_app_owner": {"xs_gate": (True, True, False)}}
+    edges = {
+        "xs_app_owner": {"xs_gate": (True, True, False)},
+        "xs_evaluator": {"xs_eval_publisher": (False, True, False)},
+    }
     for p, cred in target.credentials.items():
         parents = [OWNERS[p]] if p in OWNERS else [f"xs_{p}"]
         if p == "app_migration":
@@ -65,7 +69,11 @@ def bootstrap(target, admin_url):
                 (name,),
             ).fetchall()
             existing = {r[0]: tuple(r[1:]) for r in memberships}
-            if row and existing != edges.get(name, {}):
+            if (
+                row
+                and existing != edges.get(name, {})
+                and not (name == "xs_evaluator" and existing == {})
+            ):
                 raise ValueError("Existing database role has incompatible memberships")
         for name, login in desired.items():
             if conn.execute(

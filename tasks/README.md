@@ -133,6 +133,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-054](xSyncrAI-054.md) | Build batches and evidence-library pages | Done | Unassigned |
 | [xSyncrAI-057](xSyncrAI-057.md) | Build the exception queue page | Done | Unassigned |
 | [xSyncrAI-058](xSyncrAI-058.md) | Build the case review workspace ([functional completion](../openspec/changes/archive/2026-11-27-complete-case-review-functionality/proposal.md)) | In Review | Hao Huynh |
+| [xSyncrAI-059](xSyncrAI-059.md) | [Build the evaluation page](../openspec/changes/archive/2026-11-28-build-evaluation-workspace/proposal.md) | In Review | Unassigned |
 | [xSyncrAI-060](xSyncrAI-060.md) | Automate the three-service connectivity smoke test | Done | Unassigned |
 | [xSyncrAI-063](xSyncrAI-063.md) | [Test workflow recovery and stale-result safety](../openspec/changes/archive/2026-11-27-test-workflow-recovery-safety/proposal.md) | In Review | Unassigned |
 | [xSyncrAI-069](xSyncrAI-069.md) | Automate first-prototype acceptance verification | To Do | Unassigned |

@@ -86,6 +86,14 @@ export function checkRelease(release) {
     }
   }
 
+  if (Object.hasOwn(manifest.artifacts, 'examples/evaluation.json')) {
+    const application = read('application.openapi.json')
+    for (const example of read('examples/evaluation.json')) {
+      const schema = { $ref: `#/components/schemas/${example.component}`, components: application.components }
+      if (!ajv.compile(schema)(example.value)) throw new Error(`Evaluation wire example mismatch: ${example.name}`)
+    }
+  }
+
 }
 
 if (path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

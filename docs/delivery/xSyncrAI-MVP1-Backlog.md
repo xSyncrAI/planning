@@ -176,7 +176,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-056 | Build the restricted client upload pages | React UI pages | Phase 1 | Story | P1 | — | — | Core | To Do |
 | xSyncrAI-057 | Build the exception queue page | React UI pages | Phase 2 | Story | P0 | Top #6 | — | Core | Done |
 | xSyncrAI-058 | Build the case review workspace | React UI pages | Phase 2 | Story | P0 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-08 | Core | In Review |
-| xSyncrAI-059 | Build the evaluation page | React UI pages | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-10 | Core | To Do |
+| xSyncrAI-059 | Build the evaluation page | React UI pages | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-10 | Core | In Review |
 | xSyncrAI-060 | Automate the three-service connectivity smoke test | Integration and release verification | Phase 1 | Task | P0 | Top #9 | — | Core | Done |
 | xSyncrAI-061 | Test account-to-client-intake end to end | Integration and release verification | Phase 1 | Task | P1 | — | — | Core | To Do |
 | xSyncrAI-062 | Validate intake cleanup and file safety | Integration and release verification | Phase 1 | Task | P0 | — | — | Core | To Do |
@@ -815,7 +815,7 @@ Story · Phase 2 · Core · P0 · In Review
 
 ### xSyncrAI-059 — Build the evaluation page
 
-Story · Phase 2 · Core · P1 · To Do
+Story · Phase 2 · Core · P1 · In Review
 
 **Acceptance:** Display real held-out metrics/counts with dataset and sample sizes; distinguish unmeasured metrics from zero values and show failure breakdowns.
 

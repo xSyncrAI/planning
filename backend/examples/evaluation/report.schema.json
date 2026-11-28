@@ -1,0 +1,501 @@
+{
+  "$defs": {
+    "Aggregate": {
+      "additionalProperties": false,
+      "properties": {
+        "cases": {
+          "maximum": 1000000000000,
+          "minimum": 0,
+          "title": "Cases",
+          "type": "integer"
+        },
+        "families": {
+          "maximum": 1000000000000,
+          "minimum": 0,
+          "title": "Families",
+          "type": "integer"
+        },
+        "batches": {
+          "maximum": 1000000000000,
+          "minimum": 0,
+          "title": "Batches",
+          "type": "integer"
+        },
+        "samples": {
+          "items": {
+            "$ref": "#/$defs/Sample"
+          },
+          "maxItems": 500,
+          "minItems": 1,
+          "title": "Samples",
+          "type": "array"
+        },
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/Metric"
+          },
+          "maxItems": 500,
+          "minItems": 1,
+          "title": "Metrics",
+          "type": "array"
+        }
+      },
+      "required": [
+        "cases",
+        "families",
+        "batches",
+        "samples",
+        "metrics"
+      ],
+      "title": "Aggregate",
+      "type": "object"
+    },
+    "BatchSlice": {
+      "additionalProperties": false,
+      "properties": {
+        "batch_id": {
+          "format": "uuid",
+          "title": "Batch Id",
+          "type": "string"
+        },
+        "aggregate": {
+          "$ref": "#/$defs/Aggregate"
+        }
+      },
+      "required": [
+        "batch_id",
+        "aggregate"
+      ],
+      "title": "BatchSlice",
+      "type": "object"
+    },
+    "Metric": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "enum": [
+            "unsafe_auto_clear_rate",
+            "unsafe_review_required_rate",
+            "exception_precision",
+            "exception_recall",
+            "extraction_value_correctness",
+            "matching_correctness",
+            "evidence_traceability",
+            "localization_availability",
+            "localization_accuracy",
+            "structured_output_validity",
+            "latency",
+            "retries",
+            "failure_isolation",
+            "paired_agreement"
+          ],
+          "title": "Id",
+          "type": "string"
+        },
+        "path": {
+          "enum": [
+            "csv",
+            "pdf",
+            "paired"
+          ],
+          "title": "Path",
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "initial",
+            "correction",
+            "duplicate_rejection",
+            "issue_resolution"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "suite": {
+          "enum": [
+            "business",
+            "structure",
+            "unsupported",
+            "recovery"
+          ],
+          "title": "Suite",
+          "type": "string"
+        },
+        "category": {
+          "default": "all",
+          "enum": [
+            "all",
+            "price",
+            "quantity",
+            "arithmetic",
+            "duplicate",
+            "missing_po",
+            "supplier",
+            "field_validation",
+            "structure",
+            "unsupported",
+            "recovery"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "invoice_case",
+            "invoice_line",
+            "field",
+            "claim",
+            "execution",
+            "shared_po_line_check",
+            "paired_case",
+            "milliseconds",
+            "attempt"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "statistic": {
+          "default": "ratio",
+          "enum": [
+            "ratio",
+            "count",
+            "mean",
+            "p50",
+            "p95"
+          ],
+          "title": "Statistic",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "unmeasured",
+            "undefined"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "not_measured",
+                "no_provider_boxes",
+                "zero_denominator",
+                "not_applicable"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "numerator": {
+          "anyOf": [
+            {
+              "maximum": 1000000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Numerator"
+        },
+        "denominator": {
+          "anyOf": [
+            {
+              "maximum": 1000000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Denominator"
+        },
+        "sample_count": {
+          "anyOf": [
+            {
+              "maximum": 1000000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sample Count"
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "stage",
+        "suite",
+        "unit",
+        "status"
+      ],
+      "title": "Metric",
+      "type": "object"
+    },
+    "Sample": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "enum": [
+            "csv",
+            "pdf",
+            "paired"
+          ],
+          "title": "Path",
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "initial",
+            "correction",
+            "duplicate_rejection",
+            "issue_resolution"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "suite": {
+          "enum": [
+            "business",
+            "structure",
+            "unsupported",
+            "recovery"
+          ],
+          "title": "Suite",
+          "type": "string"
+        },
+        "cases": {
+          "maximum": 1000000000000,
+          "minimum": 0,
+          "title": "Cases",
+          "type": "integer"
+        },
+        "families": {
+          "maximum": 1000000000000,
+          "minimum": 0,
+          "title": "Families",
+          "type": "integer"
+        },
+        "batches": {
+          "maximum": 1000000000000,
+          "minimum": 0,
+          "title": "Batches",
+          "type": "integer"
+        },
+        "executions": {
+          "maximum": 1000000000000,
+          "minimum": 0,
+          "title": "Executions",
+          "type": "integer"
+        },
+        "completed": {
+          "maximum": 1000000000000,
+          "minimum": 0,
+          "title": "Completed",
+          "type": "integer"
+        },
+        "extraction_failed": {
+          "maximum": 1000000000000,
+          "minimum": 0,
+          "title": "Extraction Failed",
+          "type": "integer"
+        },
+        "processing_failed": {
+          "maximum": 1000000000000,
+          "minimum": 0,
+          "title": "Processing Failed",
+          "type": "integer"
+        },
+        "abstained": {
+          "maximum": 1000000000000,
+          "minimum": 0,
+          "title": "Abstained",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "stage",
+        "suite",
+        "cases",
+        "families",
+        "batches",
+        "executions",
+        "completed",
+        "extraction_failed",
+        "processing_failed",
+        "abstained"
+      ],
+      "title": "Sample",
+      "type": "object"
+    },
+    "Versions": {
+      "additionalProperties": false,
+      "properties": {
+        "software": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$",
+          "title": "Software",
+          "type": "string"
+        },
+        "graph": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$",
+          "title": "Graph",
+          "type": "string"
+        },
+        "policy": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$",
+          "title": "Policy",
+          "type": "string"
+        },
+        "provider": {
+          "enum": [
+            "none",
+            "stub",
+            "openai",
+            "anthropic",
+            "mixed"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "model": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$",
+          "title": "Model",
+          "type": "string"
+        }
+      },
+      "required": [
+        "software",
+        "graph",
+        "policy",
+        "provider",
+        "model"
+      ],
+      "title": "Versions",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "evaluation-v1",
+      "default": "evaluation-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "organization_id": {
+      "format": "uuid",
+      "title": "Organization Id",
+      "type": "string"
+    },
+    "run_id": {
+      "format": "uuid",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "dataset_version": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$",
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "executed_at": {
+      "format": "date-time",
+      "title": "Executed At",
+      "type": "string"
+    },
+    "frozen_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Frozen At"
+    },
+    "cohort": {
+      "enum": [
+        "independent_heldout",
+        "development",
+        "compromised"
+      ],
+      "title": "Cohort",
+      "type": "string"
+    },
+    "versions": {
+      "$ref": "#/$defs/Versions"
+    },
+    "limitations": {
+      "items": {
+        "enum": [
+          "small_synthetic_cohort",
+          "known_scenarios_only",
+          "dependent_families",
+          "development_verification",
+          "cohort_compromised",
+          "no_layout_generalization"
+        ],
+        "type": "string"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Limitations",
+      "type": "array"
+    },
+    "aggregate": {
+      "$ref": "#/$defs/Aggregate"
+    },
+    "batch_slices": {
+      "items": {
+        "$ref": "#/$defs/BatchSlice"
+      },
+      "maxItems": 100,
+      "title": "Batch Slices",
+      "type": "array"
+    }
+  },
+  "required": [
+    "organization_id",
+    "run_id",
+    "dataset_version",
+    "executed_at",
+    "frozen_at",
+    "cohort",
+    "versions",
+    "limitations",
+    "aggregate"
+  ],
+  "title": "Report",
+  "type": "object"
+}

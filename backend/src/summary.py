@@ -207,7 +207,13 @@ def summary(request, c, p):
 
 
 def evaluation(request, c, p):
+    from src.evaluation import batch_report
+
+    selected_scope = scope(request, c, p)
+    published = batch_report(c, p, selected_scope["batch_id"])
+    if published is not None:
+        return published.model_dump(mode="json")
     return Evaluation(
-        scope=scope(request, c, p),
+        scope=selected_scope,
         metrics=[Metric(id=key, unit=unit) for key, unit in METRICS.items()],
     ).model_dump(mode="json")

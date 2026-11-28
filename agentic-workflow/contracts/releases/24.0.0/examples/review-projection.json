@@ -1,0 +1,112 @@
+[
+  {
+    "name": "mixed-current-results",
+    "component": "QueueResult",
+    "schema_valid": true,
+    "value": {
+      "projection_version": "queue-result-v1",
+      "available": true,
+      "reason": null,
+      "analysis_id": "30000000-0000-4000-8000-000000000001",
+      "current": true,
+      "categories": [
+        "price",
+        "quantity"
+      ],
+      "totals": {
+        "reported": "5",
+        "passed": "2",
+        "review_needed": "1",
+        "not_evaluated": "1",
+        "human_resolved": "1"
+      }
+    }
+  },
+  {
+    "name": "suggested-review-batch",
+    "component": "ReviewContext",
+    "schema_valid": true,
+    "value": {
+      "projection_version": "review-context-v1",
+      "organization_id": "20000000-0000-4000-8000-000000000001",
+      "observed_at": "2026-11-27T00:00:00Z",
+      "filters": {},
+      "selection_basis": "first_actionable_in_server_order",
+      "availability": "available",
+      "candidate": {
+        "id": "30000000-0000-4000-8000-000000000001",
+        "organization_id": "20000000-0000-4000-8000-000000000001",
+        "batch_id": "30000000-0000-4000-8000-000000000001",
+        "source_record_id": "30000000-0000-4000-8000-000000000001",
+        "document_id": "30000000-0000-4000-8000-000000000001",
+        "created_at": "2026-11-27T00:00:00Z",
+        "business_pack_id": "procure_to_pay",
+        "pack_version": "1",
+        "input_revision": "1",
+        "version": "1",
+        "status": "awaiting_review",
+        "invoice_number": "INV-SYNTHETIC",
+        "supplier_id": "SUP-1",
+        "supplier_name": "Synthetic supplier",
+        "po_number": "PO-1",
+        "invoice_total": "4200.0100",
+        "currency": "USD",
+        "discrepancy": null,
+        "state": {
+          "processing": "completed",
+          "analysis_freshness": "current",
+          "current_outcome": "awaiting_review",
+          "last_accepted_outcome": "awaiting_review",
+          "can_close": false
+        },
+        "reconciliation_result": {
+          "projection_version": "queue-result-v1",
+          "available": true,
+          "reason": null,
+          "analysis_id": "30000000-0000-4000-8000-000000000001",
+          "current": true,
+          "categories": [
+            "price",
+            "quantity"
+          ],
+          "totals": {
+            "reported": "5",
+            "passed": "2",
+            "review_needed": "1",
+            "not_evaluated": "1",
+            "human_resolved": "1"
+          }
+        }
+      },
+      "evidence": [],
+      "more_sources": false,
+      "batch": {
+        "id": "30000000-0000-4000-8000-000000000001",
+        "name": "Synthetic batch",
+        "state": "ready",
+        "basis": "suggested_review_batch",
+        "total": "3",
+        "completed": "3",
+        "failed": "0",
+        "review": "2"
+      }
+    }
+  },
+  {
+    "name": "no-actionable-match",
+    "component": "ReviewContext",
+    "schema_valid": true,
+    "value": {
+      "projection_version": "review-context-v1",
+      "organization_id": "20000000-0000-4000-8000-000000000001",
+      "observed_at": "2026-11-27T00:00:00Z",
+      "filters": {},
+      "selection_basis": "first_actionable_in_server_order",
+      "availability": "no_actionable_matches",
+      "candidate": null,
+      "evidence": [],
+      "more_sources": false,
+      "batch": null
+    }
+  }
+]

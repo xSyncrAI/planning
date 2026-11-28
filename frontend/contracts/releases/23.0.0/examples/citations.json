@@ -1,0 +1,425 @@
+{
+  "description": "Synthetic citation cases resolved against tiny CSV and EML sources. EML headers are stored raw values as persisted, excluding the field name and colon; the body is decoded text before LF canonicalization.",
+  "cases": [
+    {
+      "name": "csv-first-data-row",
+      "source": {
+        "kind": "csv",
+        "text": "source_invoice_record_id,invoice_number\nSIR-0001,INV-007\n"
+      },
+      "location": {
+        "kind": "csv",
+        "record": 2,
+        "column": "invoice_number"
+      },
+      "text_raw": "INV-007",
+      "expected": "supported"
+    },
+    {
+      "name": "csv-multiline-field-is-one-record",
+      "source": {
+        "kind": "csv",
+        "text": "id,remit_to_address,po_number\nA1,\"14 Harbor Way\nUnit 3\",PO-1\nA2,\"1 Main St\",PO-2\n"
+      },
+      "location": {
+        "kind": "csv",
+        "record": 3,
+        "column": "po_number"
+      },
+      "text_raw": "PO-2",
+      "expected": "supported"
+    },
+    {
+      "name": "csv-quoted-comma",
+      "source": {
+        "kind": "csv",
+        "text": "id,remit_to_address,note\nA1,\"14 Harbor Way, Unit 3\",\"Say \"\"hi\"\"\"\n"
+      },
+      "location": {
+        "kind": "csv",
+        "record": 2,
+        "column": "remit_to_address"
+      },
+      "text_raw": "14 Harbor Way, Unit 3",
+      "expected": "supported"
+    },
+    {
+      "name": "csv-doubled-quotes",
+      "source": {
+        "kind": "csv",
+        "text": "id,remit_to_address,note\nA1,\"14 Harbor Way, Unit 3\",\"Say \"\"hi\"\"\"\n"
+      },
+      "location": {
+        "kind": "csv",
+        "record": 2,
+        "column": "note"
+      },
+      "text_raw": "Say \"hi\"",
+      "expected": "supported"
+    },
+    {
+      "name": "eml-header-whole-value",
+      "source": {
+        "kind": "eml",
+        "headers": [
+          [
+            "From",
+            "billing@northstar-supply.example"
+          ],
+          [
+            "Date",
+            "Tue, 22 Sep 2026 09:14:00 -0400"
+          ],
+          [
+            "Subject",
+            "Price update for ITM-100"
+          ],
+          [
+            "Message-ID",
+            "<ns-0922-001@northstar-supply.example>"
+          ]
+        ],
+        "body": "Effective October 1, 2026 the unit price for ITM-100 will be $105.00."
+      },
+      "location": {
+        "kind": "eml",
+        "part": "header",
+        "header_name": "Date",
+        "start": 0,
+        "end": 31
+      },
+      "text_raw": "Tue, 22 Sep 2026 09:14:00 -0400",
+      "expected": "supported"
+    },
+    {
+      "name": "eml-header-partial-value",
+      "source": {
+        "kind": "eml",
+        "headers": [
+          [
+            "From",
+            "billing@northstar-supply.example"
+          ],
+          [
+            "Date",
+            "Tue, 22 Sep 2026 09:14:00 -0400"
+          ],
+          [
+            "Subject",
+            "Price update for ITM-100"
+          ],
+          [
+            "Message-ID",
+            "<ns-0922-001@northstar-supply.example>"
+          ]
+        ],
+        "body": "Effective October 1, 2026 the unit price for ITM-100 will be $105.00."
+      },
+      "location": {
+        "kind": "eml",
+        "part": "header",
+        "header_name": "Date",
+        "start": 5,
+        "end": 16
+      },
+      "text_raw": "22 Sep 2026",
+      "expected": "supported"
+    },
+    {
+      "name": "eml-header-name-case-insensitive",
+      "source": {
+        "kind": "eml",
+        "headers": [
+          [
+            "From",
+            "billing@northstar-supply.example"
+          ],
+          [
+            "Date",
+            "Tue, 22 Sep 2026 09:14:00 -0400"
+          ],
+          [
+            "Subject",
+            "Price update for ITM-100"
+          ],
+          [
+            "Message-ID",
+            "<ns-0922-001@northstar-supply.example>"
+          ]
+        ],
+        "body": "Effective October 1, 2026 the unit price for ITM-100 will be $105.00."
+      },
+      "location": {
+        "kind": "eml",
+        "part": "header",
+        "header_name": "message-id",
+        "start": 0,
+        "end": 38
+      },
+      "text_raw": "<ns-0922-001@northstar-supply.example>",
+      "expected": "supported"
+    },
+    {
+      "name": "eml-body-span",
+      "source": {
+        "kind": "eml",
+        "headers": [
+          [
+            "From",
+            "billing@northstar-supply.example"
+          ],
+          [
+            "Date",
+            "Tue, 22 Sep 2026 09:14:00 -0400"
+          ],
+          [
+            "Subject",
+            "Price update for ITM-100"
+          ],
+          [
+            "Message-ID",
+            "<ns-0922-001@northstar-supply.example>"
+          ]
+        ],
+        "body": "Effective October 1, 2026 the unit price for ITM-100 will be $105.00."
+      },
+      "location": {
+        "kind": "eml",
+        "part": "body",
+        "header_name": null,
+        "start": 61,
+        "end": 68
+      },
+      "text_raw": "$105.00",
+      "expected": "supported"
+    },
+    {
+      "name": "eml-body-canonical-lf",
+      "source": {
+        "kind": "eml",
+        "headers": [
+          [
+            "From",
+            "billing@northstar-supply.example"
+          ],
+          [
+            "Date",
+            "Tue, 22 Sep 2026 09:14:00 -0400"
+          ],
+          [
+            "Subject",
+            "Price update for ITM-100"
+          ],
+          [
+            "Message-ID",
+            "<ns-0922-001@northstar-supply.example>"
+          ]
+        ],
+        "body": "Line one\r\nPrice $105.00."
+      },
+      "location": {
+        "kind": "eml",
+        "part": "body",
+        "header_name": null,
+        "start": 15,
+        "end": 22
+      },
+      "text_raw": "$105.00",
+      "expected": "supported"
+    },
+    {
+      "name": "csv-header-record-for-data-value",
+      "source": {
+        "kind": "csv",
+        "text": "source_invoice_record_id,invoice_number\nSIR-0001,INV-007\n"
+      },
+      "location": {
+        "kind": "csv",
+        "record": 1,
+        "column": "invoice_number"
+      },
+      "text_raw": "INV-007",
+      "expected": "text_mismatch"
+    },
+    {
+      "name": "csv-multiline-counted-as-two-records",
+      "source": {
+        "kind": "csv",
+        "text": "id,remit_to_address,po_number\nA1,\"14 Harbor Way\nUnit 3\",PO-1\nA2,\"1 Main St\",PO-2\n"
+      },
+      "location": {
+        "kind": "csv",
+        "record": 4,
+        "column": "po_number"
+      },
+      "text_raw": "PO-2",
+      "expected": "record_not_found"
+    },
+    {
+      "name": "eml-header-slice-mismatch",
+      "source": {
+        "kind": "eml",
+        "headers": [
+          [
+            "From",
+            "billing@northstar-supply.example"
+          ],
+          [
+            "Date",
+            "Tue, 22 Sep 2026 09:14:00 -0400"
+          ],
+          [
+            "Subject",
+            "Price update for ITM-100"
+          ],
+          [
+            "Message-ID",
+            "<ns-0922-001@northstar-supply.example>"
+          ]
+        ],
+        "body": "Effective October 1, 2026 the unit price for ITM-100 will be $105.00."
+      },
+      "location": {
+        "kind": "eml",
+        "part": "header",
+        "header_name": "Date",
+        "start": 5,
+        "end": 16
+      },
+      "text_raw": "22 Sep 2027",
+      "expected": "text_mismatch"
+    },
+    {
+      "name": "eml-repeated-header",
+      "source": {
+        "kind": "eml",
+        "headers": [
+          [
+            "From",
+            "billing@northstar-supply.example"
+          ],
+          [
+            "Subject",
+            "Price update"
+          ],
+          [
+            "subject",
+            "Revised price update"
+          ]
+        ],
+        "body": "Effective October 1, 2026 the unit price for ITM-100 will be $105.00."
+      },
+      "location": {
+        "kind": "eml",
+        "part": "header",
+        "header_name": "Subject",
+        "start": 0,
+        "end": 12
+      },
+      "text_raw": "Price update",
+      "expected": "repeated_header_ambiguous"
+    },
+    {
+      "name": "eml-missing-header",
+      "source": {
+        "kind": "eml",
+        "headers": [
+          [
+            "From",
+            "billing@northstar-supply.example"
+          ],
+          [
+            "Date",
+            "Tue, 22 Sep 2026 09:14:00 -0400"
+          ],
+          [
+            "Subject",
+            "Price update for ITM-100"
+          ],
+          [
+            "Message-ID",
+            "<ns-0922-001@northstar-supply.example>"
+          ]
+        ],
+        "body": "Effective October 1, 2026 the unit price for ITM-100 will be $105.00."
+      },
+      "location": {
+        "kind": "eml",
+        "part": "header",
+        "header_name": "To",
+        "start": 0,
+        "end": 4
+      },
+      "text_raw": "ap@o",
+      "expected": "header_not_found"
+    },
+    {
+      "name": "eml-body-length-mismatch",
+      "source": {
+        "kind": "eml",
+        "headers": [
+          [
+            "From",
+            "billing@northstar-supply.example"
+          ],
+          [
+            "Date",
+            "Tue, 22 Sep 2026 09:14:00 -0400"
+          ],
+          [
+            "Subject",
+            "Price update for ITM-100"
+          ],
+          [
+            "Message-ID",
+            "<ns-0922-001@northstar-supply.example>"
+          ]
+        ],
+        "body": "Effective October 1, 2026 the unit price for ITM-100 will be $105.00."
+      },
+      "location": {
+        "kind": "eml",
+        "part": "body",
+        "header_name": null,
+        "start": 61,
+        "end": 67
+      },
+      "text_raw": "$105.00",
+      "expected": "invalid_reference"
+    },
+    {
+      "name": "eml-body-raw-crlf-offsets",
+      "source": {
+        "kind": "eml",
+        "headers": [
+          [
+            "From",
+            "billing@northstar-supply.example"
+          ],
+          [
+            "Date",
+            "Tue, 22 Sep 2026 09:14:00 -0400"
+          ],
+          [
+            "Subject",
+            "Price update for ITM-100"
+          ],
+          [
+            "Message-ID",
+            "<ns-0922-001@northstar-supply.example>"
+          ]
+        ],
+        "body": "Line one\r\nPrice $105.00."
+      },
+      "location": {
+        "kind": "eml",
+        "part": "body",
+        "header_name": null,
+        "start": 16,
+        "end": 23
+      },
+      "text_raw": "$105.00",
+      "expected": "text_mismatch"
+    }
+  ]
+}

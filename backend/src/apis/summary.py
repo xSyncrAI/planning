@@ -4,6 +4,7 @@ from starlette.responses import JSONResponse
 
 from src import summary as service
 from src.authorization import AccessDenied, OwnerRouter
+from src.evaluation import Published
 from src.summary_models import Evaluation, Summary, SummaryErrorEnvelope
 
 router = OwnerRouter(prefix="/api/v1/organizations/{organization_id}", tags=["Summary"])
@@ -11,7 +12,11 @@ MAX_RESPONSE_BYTES = 1024 * 1024
 
 
 def response(model, value):
-    encoded = JSONResponse(model.model_validate(value).model_dump(mode="json"))
+    from pydantic import TypeAdapter
+
+    encoded = JSONResponse(
+        TypeAdapter(model).validate_python(value).model_dump(mode="json")
+    )
     if len(encoded.body) > MAX_RESPONSE_BYTES:
         raise AccessDenied(503, "dependency_unavailable")
     return encoded
@@ -42,7 +47,7 @@ def register(path, model, callback):
 
     read.__name__ = (
         "batch_evaluation"
-        if model is Evaluation
+        if model == Evaluation | Published
         else "batch_summary"
         if batch
         else "organization_summary"
@@ -62,4 +67,4 @@ def register(path, model, callback):
 
 register("/summary", Summary, service.summary)
 register("/batches/{batch_id}/summary", Summary, service.summary)
-register("/batches/{batch_id}/evaluation", Evaluation, service.evaluation)
+register("/batches/{batch_id}/evaluation", Evaluation | Published, service.evaluation)

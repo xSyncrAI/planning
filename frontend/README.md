@@ -524,3 +524,7 @@ The pinned baseline and full G01–G14/interaction matrix live in
 Visual acceptance remains separate from functional regression tests. The reproducible
 baseline harness is `scripts.verify_review_parity_baseline`; never overwrite its baseline
 captures with delivery screenshots. It uses an exclusively owned synthetic environment.
+
+## Evaluation workspace (059)
+
+`/evaluation` reads organization-scoped published aggregate reports, selecting the newest independent held-out run by default. Run/path/stage query selections survive reload and browser history. Development and compromised reports remain labeled; no-publication, request failure, unmeasured, undefined and measured-zero states are distinct. Cards show metric units/denominators, sample sizes and failure breakdowns; operational review actions remain unavailable until an authoritative count is supplied. Grouping and policy-learning measures retain the mock's future-scope note. See the [producer/API contract](../backend/examples/evaluation/README.md). Checked-in development examples do not establish held-out quality.

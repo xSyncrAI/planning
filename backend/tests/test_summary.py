@@ -111,6 +111,9 @@ class Result:
     def one(self):
         return self.rows[0]
 
+    def first(self):
+        return self.rows[0] if self.rows else None
+
     def all(self):
         return self.rows
 
@@ -139,7 +142,7 @@ class Connection:
                     for n in range(self.currency_count)
                 ]
             )
-        if "FROM app.batches" in sql:
+        if "FROM app.batches" in sql or "FROM app.evaluation_reports" in sql:
             return Result([])
         row = dict(
             total=0,

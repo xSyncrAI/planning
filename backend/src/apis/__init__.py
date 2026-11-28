@@ -14,6 +14,7 @@ from src.apis.case_decisions import router as decision_router
 from src.apis.case_history import router as history_router
 from src.apis.cases import router as case_router
 from src.apis.demo import router as demo_router
+from src.apis.evaluation import router as evaluation_router
 from src.apis.evidence_content import router as content_router
 from src.apis.health import router as health_router
 from src.apis.intake import router as intake_router
@@ -88,6 +89,7 @@ def create_app(
     app.include_router(provenance_router)
     app.include_router(case_router)
     app.include_router(summary_router)
+    app.include_router(evaluation_router)
     app.include_router(correction_router)
     app.include_router(decision_router)
     app.include_router(history_router)
