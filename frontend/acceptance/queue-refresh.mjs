@@ -14,8 +14,8 @@ async function ready(){
 }
 async function read(path){const response=await context.request.get(config.origin+path);expect(response.status()).toBe(200);return response.json()}
 try{
- await page.goto(config.origin+'/login');await page.getByLabel('Email address',{exact:true}).fill('owner@alder-demo.test');await page.getByLabel('Password',{exact:true}).fill(config.passwords.alder);await page.getByRole('button',{name:'Sign in',exact:true}).click()
- await page.getByLabel('Organization',{exact:true}).click();await page.getByRole('option',{name:'Queue A',exact:true}).click();await page.goto(config.origin+'/review?limit=25')
+ await page.goto(config.origin+'/login');await page.getByLabel('Email address',{exact:true}).fill('owner@alder-demo.test');await page.getByLabel('Password',{exact:true}).fill(config.passwords.alder);await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.waitForURL('**/overview')
+ if(!config.parity){await page.getByLabel('Organization',{exact:true}).click();await page.getByRole('option',{name:'Queue A',exact:true}).click()}await page.goto(config.origin+'/review?limit=25')
  if(config.phase==='empty'){await page.getByText(/No cases yet/).waitFor();pass('real empty queue before fixture seeding')}
  else {
   mkdirSync(config.evidence,{recursive:true});await ready()
@@ -47,7 +47,7 @@ try{
    await supplier.focus();await page.keyboard.press('Enter');await page.getByRole('heading',{name:'Case inspection',exact:true}).waitFor();await page.getByRole('link',{name:'Back to queue',exact:true}).click();await expect(page).toHaveURL(url);await expect(page.getByRole('button',{name:label,exact:true})).toBeFocused()
    await page.getByRole('button',{name:/^Invoices processed/}).click();await ready();await expect(page).not.toHaveURL(/cursor=|cohort=/)
    // Native text selection must not turn a mouse click into case opening.
-   const cell=page.locator('.MuiDataGrid-cell[data-field="invoice_number"]').first()
+   const cell=page.locator(config.parity?'.MuiDataGrid-cell[data-field="supplier_name"] .MuiTypography-root':'.MuiDataGrid-cell[data-field="invoice_number"]').first()
    await cell.evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);el.dispatchEvent(new MouseEvent('click',{bubbles:true,button:0}))})
    await expect(page.getByRole('heading',{name:'Review queue',exact:true})).toBeVisible();await page.evaluate(()=>getSelection().removeAllRanges())
    await cell.click();await page.getByRole('heading',{name:'Case inspection',exact:true}).waitFor();await page.goBack();await ready()

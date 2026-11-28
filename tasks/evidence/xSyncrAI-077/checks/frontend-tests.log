@@ -1,0 +1,16 @@
+
+> xsyncrai-frontend@0.1.0 test
+> vitest run --maxWorkers=2
+
+
+ RUN  v5.0.5 /Users/michaellasso/Documents/UCONN/2026-3-semester/opim5515-business-AI/SyncrAI/frontend
+
+
+ Test Files  39 passed (39)
+      Tests  616 passed (616)
+   Start at  18:30:22
+   Duration  95.28s (tests 69%, import 19%, environment 10%, setup 2%, transform 1%)
+
+    Isolate  39 workers spawned · ~585ms startup each (spawn + environment, per file)
+             at least ~10.83s faster with isolate: false — reuses workers across files instead of one per file
+

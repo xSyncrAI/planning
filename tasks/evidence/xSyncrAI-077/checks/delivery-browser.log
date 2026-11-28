@@ -1,0 +1,7 @@
+PASS persistent all/review totals, both review statuses, multi-page ordering, batch/type/supplier search and currency coverage agree with summaries
+PASS 1440px keyboard cards, supplier round trip/focus, text selection, row opening and contained overflow
+PASS 390px keyboard cards, supplier round trip/focus, text selection, row opening and contained overflow
+PASS 2.4-second halo/dot, reduced motion, static waiting badge and readable badge contrast
+PASS card reset preserves batch and cancels pending search
+PASS summary outage leaves independently successful table usable; retry recovers
+Removed only owned 077 baseline resources

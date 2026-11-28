@@ -80,10 +80,10 @@ function Scoped(props:Props){
    else {clearDraft();setPhase('blocked');setError(e instanceof Error?e.message:'Decision information is unavailable. Refresh eligibility.')}
   }}finally{if(live()){lock.current=false;setBusy(false);(read?recordFocus:focus).complete()}}
  }
- async function prepare(button:HTMLElement){await run(button,async()=>{
+ async function prepare(button:HTMLElement,requested?:DecisionKind,continueAfter=false){await run(button,async()=>{
   const [d,c]=await Promise.all([client().detail(),client().context()]);if(!live())return
   if(!contextMatches(c,d))throw new DecisionError(409)
-  clearDraft();setCtx(c);setCurrent(d);setKind(c.can_resolve?'resolve':c.can_request_more?'request_more':'reject');setPhase('edit');props.onCurrent(d)
+  clearDraft();setCtx(c);setCurrent(d);setKind(requested??(c.can_resolve?'resolve':c.can_request_more?'request_more':'reject'));setNextWanted(continueAfter);setPhase('edit');props.onCurrent(d)
  })}
  async function restore(button:HTMLElement){if(!recovered)return;await run(button,async()=>{
   const [d,c]=await Promise.all([client().detail(),client().context()]);if(!live())return;if(!contextMatches(c,d))throw new DecisionError(409)
@@ -143,18 +143,25 @@ function Scoped(props:Props){
   {owner&&phase==='closed'&&recovered&&<Button aria-disabled={busy} onClick={e=>void restore(e.currentTarget)}>Restore decision draft</Button>}
   <Typography variant="body2">Record scoped human decisions. Original evidence is retained. Decisions do not authorize payment or run checks. Information requests are recorded locally; no message is sent.</Typography>
   {!owner&&<Typography>Decision preparation requires owner authority. You can inspect recorded decisions.</Typography>}
+  {owner&&phase==='closed'&&recovered?.values.uncertain!==true&&<Stack className="reviewer-actions" direction="row" sx={{gap:1,flexWrap:'wrap'}}>
+   <Button variant="contained" disabled={busy} onClick={e=>void prepare(e.currentTarget,'resolve')}>Resolve exception</Button>
+   <Button variant="outlined" disabled={busy} onClick={e=>void prepare(e.currentTarget,'request_more')}>Request information</Button>
+   <Button variant="outlined" color="error" disabled={busy} onClick={e=>void prepare(e.currentTarget,'reject')}>Reject</Button>
+   <Button variant="outlined" disabled={busy} onClick={e=>void prepare(e.currentTarget,undefined,true)}>Save &amp; next</Button>
+  </Stack>}
   {owner&&['closed','blocked'].includes(phase)&&recovered?.values.uncertain!==true&&<Button aria-disabled={busy} onClick={e=>void prepare(e.currentTarget)}>{refreshRequired?'Refresh decision eligibility':'Prepare a decision'}</Button>}
   {busy&&<Typography role="status">Working… No automatic decision retry is sent.</Typography>}
   {error&&<Alert severity="warning">{error}</Alert>}
   {phase!=='closed'&&<Typography component="h3" variant="subtitle1" tabIndex={-1} ref={focus.target}>{phase==='saved'?'Decision recorded':phase==='uncertain'?'Decision outcome unconfirmed':phase==='blocked'?'Refresh decision eligibility required':'Decision scope and authority'}</Typography>}
   {phase==='edit'&&ctx&&<>
+   {nextWanted&&<Typography variant="body2">Review scope and rationale, then confirm Save &amp; next. Nothing is saved until confirmation.</Typography>}
    <Typography>Case {detail.invoice_number??detail.id} · Version {ctx.case_version} · Input revision {ctx.input_revision} · Analysis {ctx.analysis_freshness??'not available'}</Typography>
    <Typography>Whole-analysis blockers: {ctx.blocker_count}. Showing {ctx.items.length} observations on this page; selected {selected.length}. Resolving a subset leaves other issues open.</Typography>
    {!ctx.can_resolve&&<Alert severity="info">Resolution is unavailable. Current eligible business findings are required; stale analysis, uncertain scope and missing required evidence cannot be overridden. Duplicate retention requires attributable rejection of competing erroneous records and fresh analysis.</Alert>}
    <TextField select label="Decision kind" value={kind} disabled={busy} onChange={e=>{setKind(e.target.value as DecisionKind);setSelected([])}}>{(Object.keys(kinds) as DecisionKind[]).map(k=><MenuItem key={k} value={k} disabled={!available(k)}>{kinds[k]}</MenuItem>)}</TextField>
    {kind!=='reject'&&<><Typography variant="body2">{kind==='request_more'?'No selected observations means an explicit case-wide request. Select observations below for a targeted request.':'Select the exact current business observations to resolve.'}</Typography>{ctx.items.map(s=><Box key={s.issue_id}>
     <FormControlLabel sx={{m:0,alignItems:'flex-start'}} control={<Checkbox disabled={busy||kind==='resolve'&&(!s.eligible||s.resolved||s.category!=='business')} checked={selected.some(i=>i.issue_id===s.issue_id)} onChange={(_,checked)=>setSelected(v=>checked?v.length<100?[...v,s]:v:v.filter(i=>i.issue_id!==s.issue_id))}/>} label={`${humanLabel(s.check_type)} · ${s.category}${s.resolved?' · Previously resolved':s.eligible?' · Eligible':' · Blocked'}`}/>
-    <Typography variant="caption" sx={{display:'block'}}>Issue {s.issue_id} · Observation {s.observation_id}{s.blocked_reason?' · '+humanLabel(s.blocked_reason):''}</Typography>
+    <Box component="details"><Typography component="summary" variant="caption">Scope reference details{s.blocked_reason?' · '+humanLabel(s.blocked_reason):''}</Typography><Typography variant="caption" sx={{display:'block'}}>Issue {s.issue_id} · Observation {s.observation_id}</Typography></Box>
    </Box>)}{ctx.next_cursor&&<Button aria-disabled={busy} onClick={e=>void more(e.currentTarget)}>More decision observations</Button>}</>}
    {selected.length>0&&kind!=='reject'&&<Box><Typography>Selected observations (retained across pages)</Typography>{selected.map(s=><Button key={s.issue_id} disabled={busy} onClick={()=>setSelected(v=>v.filter(i=>i.issue_id!==s.issue_id))}>Remove {humanLabel(s.check_type)} · {s.issue_id.slice(0,8)}</Button>)}</Box>}
    <TextField label="Decision rationale" multiline minRows={2} value={rationale} disabled={busy} onChange={e=>setRationale(e.target.value)} helperText="12–4,096 characters after trimming."/>
@@ -165,7 +172,7 @@ function Scoped(props:Props){
    <DialogTitle id="review-decision-title">Review decision</DialogTitle><DialogContent sx={{overflowWrap:'anywhere'}}><Stack spacing={2}>
     <Typography>{command&&kinds[command.kind]} · {detail.invoice_number??detail.id}</Typography>
     <Typography>Expected case version: {command?.expected_case_version}</Typography>
-    <Typography>Scope: {command?.scopes.length?command.scopes.map(s=>s.issue_id+' / '+s.observation_id).join('; '):'Entire case'}</Typography>
+    <Typography>Scope: {command?.scopes.length?`${command.scopes.length} selected issue observations`:'Entire case'}</Typography>{!!command?.scopes.length&&<><Typography variant="body2">{selected.filter(i=>command.scopes.some(s=>s.issue_id===i.issue_id&&s.observation_id===i.observation_id)).map(i=>humanLabel(i.check_type)).join(' · ')}</Typography><Box component="details"><Typography component="summary" variant="caption">Exact scope identities</Typography>{command.scopes.map(s=><Typography key={s.issue_id} variant="caption" component="p">Issue {s.issue_id} / Observation {s.observation_id}</Typography>)}</Box></>}
     <Typography sx={{whiteSpace:'pre-wrap'}}>Rationale: {command?.rationale}</Typography><Typography sx={{whiteSpace:'pre-wrap'}}>Authority basis: {command?.authority_basis}</Typography>
     <Alert severity={kind==='reject'?'warning':'info'}>{kind==='reject'?'Rejection preserves evidence and makes other non-rejected batch analyses stale. Those cases require explicit fresh analysis.':kind==='request_more'?'This records a local information request. The case remains open and no email is sent.':'Only selected issues are resolved. Other blockers remain open. Human resolution is distinct from automatic clearance.'}</Alert>
     <Typography>No payment is authorized and no analysis is dispatched.</Typography>

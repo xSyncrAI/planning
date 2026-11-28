@@ -22,6 +22,7 @@ from src.case_models import (
     Page,
     Participation,
     PdfExtractionPage,
+    ReviewContext,
 )
 
 router = OwnerRouter(
@@ -94,6 +95,21 @@ for name in ("status", "cohort", "type", "supplier_id", "batch_id", "q"):
 @router.operation("", **list_options)
 def case_list(request, c, p):
     return response(CaseCollection, service.list_cases(request, c, p))
+
+
+context_options = options(ReviewContext, "organization_id")
+context_options["openapi_extra"]["parameters"] = [
+    param
+    for param in list_options["openapi_extra"]["parameters"]
+    if param["name"] not in ("limit", "cursor")
+]
+
+
+@router.operation("/review-context", **context_options)
+def review_context(request, c, p):
+    from src.review_projection import read_context
+
+    return response(ReviewContext, read_context(request, c, p))
 
 
 detail_options = options(Detail)

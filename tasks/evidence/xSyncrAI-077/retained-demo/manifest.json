@@ -1,0 +1,24 @@
+{
+  "origin": "http://127.0.0.1:5183",
+  "source_identity": {
+    "frontend_source_sha256": "48c5ac19789f0903bfbf4763ae2d9b098d1645950e77b63c8ff1a0297f99f22a",
+    "backend_source_sha256": "dddf5ee936a850fd4bf2380818f14993a73a9b3ecbcdf5efbee08d62f7091f06"
+  },
+  "images": {
+    "xsyncrai-demo-frontend-1": "sha256:10e0f351c805004e37b4e2462c0fcb34659a385e59b1a8291e76948c45657cb7",
+    "xsyncrai-demo-api-1": "sha256:a3351175a4f7922a85128f589b87bdc970492a3709e859e3e3ab7055f98e9126",
+    "xsyncrai-demo-workflow-1": "sha256:921304e4910db6432cc3c862ccd744c14fa92466ee24535e7e4120700fbd05c8",
+    "xsyncrai-demo-workflow-worker-1": "sha256:5ec984f29a85e568cfd1c9e3a76e6ad4341d692f955f1eb14eba119f99c0753e",
+    "xsyncrai-demo-sync-worker-1": "sha256:d1300a44271dc58626895296f591a27642e12f420036300d70188cadfdc2e44d"
+  },
+  "frontend_assets": [
+    "index-DGuVL027.js",
+    "render-DQAQ9zSu.js",
+    "render-69zVi5sG.css"
+  ],
+  "limitations": [
+    "Frontend and API built from current checkout; workflow and worker services were not recreated.",
+    "Read-only owner queue inspection; no new analysis or provider calls submitted.",
+    "Independent visual acceptance remains pending."
+  ]
+}

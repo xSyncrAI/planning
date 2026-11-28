@@ -1,0 +1,110 @@
+[
+  {
+    "width": 1440,
+    "columns": [
+      {
+        "name": "Measure",
+        "width": 136.546875,
+        "background": "rgb(248, 250, 249)",
+        "textTransform": "uppercase"
+      },
+      {
+        "name": "Invoice",
+        "width": 250.359375,
+        "background": "rgb(248, 250, 249)",
+        "textTransform": "uppercase"
+      },
+      {
+        "name": "Purchase order",
+        "width": 216.21875,
+        "background": "rgb(248, 250, 249)",
+        "textTransform": "uppercase"
+      },
+      {
+        "name": "Receipt",
+        "width": 250.359375,
+        "background": "rgb(248, 250, 249)",
+        "textTransform": "uppercase"
+      },
+      {
+        "name": "Difference / interpretation",
+        "width": 284.515625,
+        "background": "rgb(248, 250, 249)",
+        "textTransform": "uppercase"
+      }
+    ],
+    "cardHeight": 0
+  },
+  {
+    "width": 1000,
+    "columns": [
+      {
+        "name": "Measure",
+        "width": 84,
+        "background": "rgb(248, 250, 249)",
+        "textTransform": "uppercase"
+      },
+      {
+        "name": "Invoice",
+        "width": 154,
+        "background": "rgb(248, 250, 249)",
+        "textTransform": "uppercase"
+      },
+      {
+        "name": "Purchase order",
+        "width": 133,
+        "background": "rgb(248, 250, 249)",
+        "textTransform": "uppercase"
+      },
+      {
+        "name": "Receipt",
+        "width": 154,
+        "background": "rgb(248, 250, 249)",
+        "textTransform": "uppercase"
+      },
+      {
+        "name": "Difference / interpretation",
+        "width": 175,
+        "background": "rgb(248, 250, 249)",
+        "textTransform": "uppercase"
+      }
+    ],
+    "cardHeight": 0
+  },
+  {
+    "width": 390,
+    "columns": [
+      {
+        "name": "Measure",
+        "width": 84,
+        "background": "rgb(248, 250, 249)",
+        "textTransform": "uppercase"
+      },
+      {
+        "name": "Invoice",
+        "width": 154,
+        "background": "rgb(248, 250, 249)",
+        "textTransform": "uppercase"
+      },
+      {
+        "name": "Purchase order",
+        "width": 133,
+        "background": "rgb(248, 250, 249)",
+        "textTransform": "uppercase"
+      },
+      {
+        "name": "Receipt",
+        "width": 154,
+        "background": "rgb(248, 250, 249)",
+        "textTransform": "uppercase"
+      },
+      {
+        "name": "Difference / interpretation",
+        "width": 175,
+        "background": "rgb(248, 250, 249)",
+        "textTransform": "uppercase"
+      }
+    ],
+    "cardHeight": 0
+  }
+]

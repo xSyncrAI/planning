@@ -1,3 +1,8 @@
+import {CaseComparison} from './CaseComparison'
+import {ReviewContext} from './ReviewContext'
+import {resultText} from './queueResult'
+import SearchOutlined from '@mui/icons-material/SearchOutlined'
+import {InputAdornment,Avatar} from '@mui/material'
 import './queue.css'
 import {QueueCards} from './QueueCards'
 import MailOutline from '@mui/icons-material/MailOutlineOutlined'
@@ -27,7 +32,8 @@ import {CaseError,createCaseClient,object,labels,types,type CaseRow,type CaseDet
 import {context,defaultQuery,parseQuery,type QueueContext} from './query'
 const human=(s:string|null)=>s ? labels[s]??s.replaceAll('_',' ') : 'Not analyzed'
 const amount=(value:string|null,currency:string|null)=>value===null?'Unknown amount':`${value} ${currency??'Unknown currency'}`
-function States({row}:{row:CaseRow}) {return <Stack spacing={.5}><Chip className={row.status==='awaiting_review'?'queue-review-badge':row.status==='awaiting_information'?'queue-waiting-badge':undefined} icon={row.status==='awaiting_information'?<MailOutline/>:row.status==='awaiting_review'?<ErrorOutline/>:undefined} size="small" label={labels[row.status]} color={row.status==='awaiting_review'?'warning':'default'} sx={{alignSelf:'flex-start'}}/><Typography variant="caption">Processing: {human(row.state.processing)}</Typography><Typography variant="caption">Analysis: {row.state.analysis_freshness??'Not analyzed'}</Typography>{row.state.analysis_freshness==='stale'&&row.state.last_accepted_outcome&&<Typography variant="caption">Historical: {human(row.state.last_accepted_outcome)}</Typography>}</Stack>}
+function States({row}:{row:CaseRow}) {return <Stack spacing={.5}><Chip className={row.status==='awaiting_review'?'queue-review-badge':row.status==='awaiting_information'?'queue-waiting-badge':undefined} icon={row.status==='awaiting_information'?<MailOutline/>:row.status==='awaiting_review'?<ErrorOutline/>:undefined} size="small" label={labels[row.status]} sx={{alignSelf:'flex-start',fontSize:10}}/><Box component="details" className="row-state-details"><summary>Analysis details</summary><Typography variant="caption">Processing: {human(row.state.processing)}</Typography><Typography variant="caption" component="div">Analysis: {row.state.analysis_freshness??'Not analyzed'}</Typography>{row.state.analysis_freshness==='stale'&&row.state.last_accepted_outcome&&<Typography variant="caption">Historical: {human(row.state.last_accepted_outcome)}</Typography>}</Box></Stack>}
+
 
 function CaseSummary({detail,owner,hasSuggestedMatches}:{detail:CaseDetail;owner:boolean;hasSuggestedMatches:boolean}) {
  const {state,accepted_analysis:analysis}=detail
@@ -35,9 +41,13 @@ function CaseSummary({detail,owner,hasSuggestedMatches}:{detail:CaseDetail;owner
  const fields=[
   {label:'Invoice amount',value:amount(detail.invoice_total,detail.currency)},
   {label:'Purchase order',value:detail.po_number??'Unknown PO'},
+  {label:'Invoice date',value:detail.invoice_date??'Unknown date'},
+  {label:'Current issue',value:resultText(detail.reconciliation_result)},
+  {label:'Input revision',value:detail.input_revision},
+  {label:'Analysis run',value:analysis?(analysis.current?'Current accepted run':'Historical accepted run'):'Not analyzed'},
   {label:'Discrepancy / exposure',value:detail.discrepancy===null?'Not evaluated':amount(detail.discrepancy,detail.currency)},
  ]
- return <Paper component="section" aria-labelledby="invoice-summary" variant="outlined" sx={{p:{xs:2,sm:3},overflowWrap:'anywhere'}}>
+ return <Paper component="section" className="case-summary" aria-labelledby="invoice-summary" variant="outlined" sx={{p:2,overflowWrap:'anywhere'}}>
   <Stack spacing={2}>
    <Stack direction={{xs:'column',sm:'row'}} sx={{gap:1.5,justifyContent:'space-between',alignItems:{xs:'flex-start',sm:'center'}}}>
     <Box sx={{minWidth:0}}>
@@ -46,10 +56,10 @@ function CaseSummary({detail,owner,hasSuggestedMatches}:{detail:CaseDetail;owner
     </Box>
     <Chip label={labels[detail.status]} color={detail.status==='awaiting_review'||historical?'warning':'default'}/>
    </Stack>
-   <Box component="dl" sx={{m:0,display:'grid',gridTemplateColumns:{xs:'1fr',md:'repeat(3, minmax(0, 1fr))'},gap:1.5}}>
-    {fields.map(({label,value},index)=><Box key={label} sx={{p:1.5,borderRadius:1,bgcolor:'background.default'}}>
+   <Box component="dl" sx={{m:0,display:'flex',flexWrap:'wrap',gap:3}}>
+    {fields.map(({label,value})=><Box key={label} sx={{minWidth:100,maxWidth:240}}>
      <Typography component="dt" variant="body2" color="text.secondary">{label}</Typography>
-     <Typography component="dd" variant="subtitle1" sx={{m:0,mt:.25,fontWeight:600,fontSize:index===0?'1.25rem':undefined,fontVariantNumeric:'tabular-nums'}}>{value}</Typography>
+     <Typography component="dd" variant="subtitle1" sx={{m:0,mt:.25,fontWeight:600,fontSize:12,fontVariantNumeric:'tabular-nums'}}>{value}</Typography>
     </Box>)}
    </Box>
    <Stack direction={{xs:'column',sm:'row'}} sx={{gap:1,alignItems:{xs:'flex-start',sm:'center'},justifyContent:'space-between'}}>
@@ -77,7 +87,7 @@ function CaseSummary({detail,owner,hasSuggestedMatches}:{detail:CaseDetail;owner
      <Typography variant="body2">Input revision: {detail.input_revision} · Concurrency version: {detail.version}</Typography>
      <Typography variant="body2">Current outcome: {state.current_outcome===null?'Unavailable for current inputs':human(state.current_outcome)}</Typography>
      <Typography variant="body2">Last accepted outcome (historical): {human(state.last_accepted_outcome)}</Typography>
-     <Typography variant="body2">Accepted analysis: {analysis?(analysis.current?'Current':'Historical'):'Not analyzed'}</Typography>
+     <Typography variant="body2">Accepted analysis: {analysis?(analysis.current?'Current':'Historical'):'Not analyzed'}</Typography>{analysis&&<Typography variant="body2">Accepted result identity: {analysis.id}. Logical run identities are available in Analysis runs.</Typography>}
     </Stack>
    </Box>
   </Stack>
@@ -106,8 +116,8 @@ function Scoped({org,scope,actorId,owner,writable,unauthorized}:{org:string;scop
  const [denied,setDenied]=useState(false)
  const deny=useCallback(()=>{clearReviewRecovery();setDenied(true);setPage(null);setDetail(null)},[])
  const [error,setError]=useState<CaseError|null>(null);const [loading,setLoading]=useState(true);const [refresh,setRefresh]=useState(0)
- const [search,setSearch]=useState(query.get('q')??'');const [supplier,setSupplier]=useState(query.get('supplier_id')??'');const [batch,setBatch]=useState(query.get('batch_id')??'')
- const [validation,setValidation]=useState('');const [announcement,setAnnouncement]=useState('')
+ const [search,setSearch]=useState(query.get('q')??'')
+ const [announcement,setAnnouncement]=useState('')
  const apiRef=useGridApiRef();const grid=useRef<HTMLDivElement>(null);const restored=useRef(false)
  // Keep auth callback out of request dependencies; the scope owns its lifetime.
  const [end]=useState(()=>unauthorized)
@@ -162,51 +172,56 @@ function Scoped({org,scope,actorId,owner,writable,unauthorized}:{org:string;scop
  function selectCard(filter:string){
   const q=new URLSearchParams({limit:query.get('limit')??'25'});const batch=query.get('batch_id');if(batch)q.set('batch_id',batch)
   if(filter==='clear')q.set('status','auto_cleared');if(filter==='review')q.set('cohort','review_required')
-  setSearch('');setSupplier('');setValidation('');navigate('/review?'+q,{state:{scope,url:'/review?'+q,starts:[]}})
+  setSearch('');navigate('/review?'+q,{state:{scope,url:'/review?'+q,starts:[]}})
  }
  const cohort=query.get('cohort')==='review_required'?'Invoices requiring review':query.has('status')?labels[query.get('status')!]+' invoices':'All invoices'
  const refinements=[query.get('q')&&`Search: ${query.get('q')}`,query.get('type')&&`Exception: ${query.get('type')}`,query.get('supplier_id')&&`Supplier: ${query.get('supplier_id')}`,query.get('batch_id')&&`Batch: ${query.get('batch_id')}`].filter(Boolean).join(' · ')
  const columns:GridColDef<CaseRow>[]=([
-  {field:'supplier_name',headerName:'Supplier',width:230,renderCell:({row})=><Button size="small" aria-label={`Open ${row.invoice_number??'case'} ${row.id}`} onClick={()=>open(row)} sx={{whiteSpace:'normal',overflowWrap:'anywhere',textAlign:'left'}}>{row.supplier_name??'Unknown supplier'}</Button>},
-  {field:'invoice_number',headerName:'Invoice / PO',width:180,renderCell:({row})=><Stack sx={{whiteSpace:'normal',overflowWrap:'anywhere'}}><Typography>{row.invoice_number??'Unknown invoice'}</Typography><Typography variant="caption">{row.po_number??'Unknown PO'}</Typography></Stack>},
-  {field:'invoice_total',headerName:'Invoice amount',width:190,renderCell:({row})=><Typography variant="body2" sx={{whiteSpace:'normal',overflowWrap:'anywhere'}}>{amount(row.invoice_total,row.currency)}</Typography>},
-  {field:'discrepancy',headerName:'Discrepancy / exposure',width:190,renderCell:({row})=><Typography variant="body2">{row.discrepancy===null?'Not evaluated':amount(row.discrepancy,row.currency)}</Typography>},
-  {field:'status',headerName:'Status / processing',width:230,renderCell:({row})=><States row={row}/>},
+  {field:'supplier_name',headerName:'Supplier / invoice',flex:25,minWidth:185,renderCell:({row})=><Stack direction="row" sx={{gap:1,alignItems:'center',minWidth:0,py:1}}><Avatar variant="rounded" sx={{width:31,height:31,fontSize:10,bgcolor:'#f2eee7',color:'#6d604e'}}>{row.supplier_name?.trim().split(/\s+/).slice(0,2).map(v=>v[0]).join('').toUpperCase()??'?'}</Avatar><Box sx={{minWidth:0}}><Button size="small" aria-label={`Open ${row.invoice_number??'case'} ${row.id}`} onClick={()=>open(row)} sx={{p:0,minWidth:0,fontSize:11,textDecoration:'underline',color:'text.primary',whiteSpace:'normal',overflowWrap:'anywhere',textAlign:'left',justifyContent:'flex-start'}}>{row.supplier_name??'Unknown supplier'}</Button><Typography sx={{fontSize:10,color:'text.secondary',whiteSpace:'normal',overflowWrap:'anywhere'}}>{row.invoice_number??'Unknown invoice'}</Typography><Typography sx={{fontSize:10,color:'text.secondary',whiteSpace:'normal',overflowWrap:'anywhere'}}>{row.po_number??'Unknown PO'}</Typography></Box></Stack>},
+  {field:'reconciliation_result',headerName:'Reconciliation result',flex:21,minWidth:155,renderCell:({row})=><Typography sx={{fontSize:11,whiteSpace:'normal',overflowWrap:'anywhere',py:1}}>{resultText(row.reconciliation_result)}</Typography>},
+  {field:'invoice_total',headerName:'Invoice amount',flex:16,minWidth:120,renderCell:({row})=><Typography sx={{fontSize:11,fontWeight:550,whiteSpace:'normal',overflowWrap:'anywhere',fontVariantNumeric:'tabular-nums'}}>{amount(row.invoice_total,row.currency)}</Typography>},
+  {field:'discrepancy',headerName:'Discrepancy / exposure',flex:22,minWidth:165,renderCell:({row})=><Typography sx={{fontSize:11,whiteSpace:'normal',overflowWrap:'anywhere'}}>{row.discrepancy===null?'Not evaluated':amount(row.discrepancy,row.currency)}</Typography>},
+  {field:'status',headerName:'Status',flex:16,minWidth:150,renderCell:({row})=><States row={row}/>},
  ] satisfies GridColDef<CaseRow>[]).map(c=>({...c,sortable:false,filterable:false,disableColumnMenu:true}))
  const starts=saved?.starts??[]
  const matchingAnalysis=detail?.accepted_analysis?.graph_version==='business-pipeline-v2'?detail.accepted_analysis:null
- const heading=<Stack spacing={1.5} sx={{mb:3}}><Typography variant="overline" color="text.secondary">Procure-to-pay / Reconciliation</Typography><Stack direction={{xs:'column',sm:'row'}} sx={{gap:2,justifyContent:'space-between'}}><Typography component="h1" variant="h1" ref={pageHeading} tabIndex={-1}>{caseId?'Case inspection':'Review queue'}</Typography>{!caseId&&<Button component={Link} to="/batches" variant="contained">{writable?'New batch':'Browse batches'}</Button>}</Stack><Typography color="text.secondary">{caseId?'Current invoice identity and analysis state.':'A clearer view of every exception. Review invoices with the supporting evidence connected.'}</Typography></Stack>
- return <Box aria-busy={loading} sx={{minWidth:0}}>{heading}<Box role="status" aria-live="polite">{announcement}</Box>
- {caseId&&<Button component={Link} to={saved?.url??'/review?'+defaultQuery} state={saved} sx={{mb:2}}>Back to queue</Button>}
+ const heading=<Stack spacing={1.25} sx={{mb:3.5}}><Typography className="review-eyebrow" variant="overline">Procure-to-pay / Reconciliation</Typography><Stack direction="row" sx={{gap:2,justifyContent:'space-between',alignItems:'flex-start'}}><Typography component="h1" aria-label={caseId?'Case inspection':'Review queue'} className="review-heading" variant="h1" ref={pageHeading} tabIndex={-1}>{caseId?(detail?<>{detail.invoice_number??'Unknown invoice'} <Box component="span" sx={{fontSize:16,fontWeight:400,color:'text.secondary'}}> / {detail.supplier_name??'Unknown supplier'}</Box></>:'Case inspection'):'A clearer view of every exception.'}</Typography>{caseId&&detail&&<Chip size="small" className={detail.status==='awaiting_review'?'queue-review-badge':detail.status==='awaiting_information'?'queue-waiting-badge':undefined} label={labels[detail.status]}/>} {!caseId&&<Button component={Link} to="/batches" variant="contained" sx={{flexShrink:0}}>{writable?'New batch':'Browse batches'}</Button>}</Stack>{!caseId&&<Typography sx={{fontSize:12}} color="text.secondary">Review invoices with the supporting evidence already connected.</Typography>}</Stack>
+ return <Box className="review-workspace" aria-busy={loading} sx={{minWidth:0}}> {caseId&&<Button component={Link} to={saved?.url??'/review?'+defaultQuery} state={saved} sx={{mb:2}}>Back to queue</Button>}{heading}<Box role="status" aria-live="polite">{announcement}</Box>
  {!caseId&&!parsed.valid&&<Alert severity="warning" action={<Button onClick={restart}>Reset filters</Button>}>This queue URL has invalid filters. Reset filters to continue.</Alert>}
  {error&&!denied&&<Alert severity="error" sx={{mb:2,overflowWrap:'anywhere'}} action={<Button color="inherit" onClick={!caseId&&[409,422].includes(error.status)?restart:()=>setRefresh(v=>v+1)}>{!caseId&&[409,422].includes(error.status)?'Restart queue':'Retry'}</Button>}>{error.message}{error.correlation&&<Typography variant="caption" component="div">Reference: {error.correlation}</Typography>}</Alert>}
  {loading&&<Box role="status"><LinearProgress aria-label="Loading cases"/><Typography sx={{my:2}}>Loading {caseId?'case':'queue'}…</Typography></Box>}
  {correction&&<Alert severity="success"><Typography component="h2" variant="subtitle1" ref={correctionFocus.target} tabIndex={-1}>{correction.changed?'Correction recorded':'No input change recorded'}</Typography><Typography>{correction.changed?'Previous analyses for this batch are now stale. No checks were rerun.':'The server recorded an identical value; no new input revision or analysis was created.'} Input revision: {correction.input_revision}. Refresh to inspect the current case and history.</Typography><Button onClick={()=>{pageHeading.current?.focus();setCorrection(null);setRefresh(v=>v+1)}}>Refresh case</Button></Alert>}
  {rerunQueued&&<Alert severity="info"><Typography component="h2" variant="subtitle1" ref={rerunHeading} tabIndex={-1}>Rerun queued</Typography><Typography>Analysis has been queued for this invoice. Refresh the case to check its progress and any new findings.</Typography><Button onClick={()=>{pageHeading.current?.focus();setRerunQueued(false);setRefresh(v=>v+1)}}>Refresh case</Button></Alert>}
  {caseId&&detail&&!decisionCommitted&&<CaseSummary detail={detail} owner={owner} hasSuggestedMatches={!!matchingAnalysis}/>}
+ {caseId&&detail&&!decisionCommitted&&<CaseComparison key={org+caseId+detail.version} invoice={detail} unauthorized={end}/>}
+ <Box className={caseId?"case-workspace-grid":undefined}><Box className="case-source-column">
  {caseId&&!decisionCommitted&&detail?.extraction_url&&<PdfExtraction org={org} detail={detail} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)}/>}
- {caseId&&!decisionCommitted&&detail?.accepted_analysis&&<Analysis key={org+caseId+detail.version+detail.accepted_analysis.id} org={org} caseId={caseId} analysisId={detail.accepted_analysis.id} batchId={detail.batch_id} currency={detail.currency} invoice={detail} canCorrect={owner&&detail.status!=='rejected'} unauthorized={end}
+ {caseId&&detail&&!decisionCommitted&&<CaseSources key={org+caseId+detail.version} org={org} caseId={caseId} batchId={detail.batch_id} context={{input_revision:detail.input_revision,case_version:detail.version,accepted_result_id:detail.accepted_analysis?.id??null,analysis_current:detail.accepted_analysis?.current??false}} currency={detail.currency} unauthorized={end}/>}
+ {caseId&&detail&&!decisionCommitted&&<CaseHistory org={org} caseId={caseId} actorId={actorId} context={{input_revision:detail.input_revision,case_version:detail.version,accepted_result_id:detail.accepted_analysis?.id??null,analysis_current:detail.accepted_analysis?.current??false}} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)}/>}
+ {caseId&&detail&&!decisionCommitted&&<CaseRunHistory org={org} caseId={caseId} unauthorized={end} onDenied={deny} onRefresh={()=>setRefresh(v=>v+1)}/>}
+ </Box><Box className="case-review-column">
+ {caseId&&!decisionCommitted&&detail?.accepted_analysis&&<Analysis initiallyExpanded key={org+caseId+detail.version+detail.accepted_analysis.id} org={org} caseId={caseId} analysisId={detail.accepted_analysis.id} batchId={detail.batch_id} currency={detail.currency} invoice={detail} canCorrect={owner&&detail.status!=='rejected'} unauthorized={end}
   suggestedMatches={matchingAnalysis&&<MatchingAssistance key={'matching'+org+caseId+matchingAnalysis.id} org={org} caseId={caseId} batchId={detail.batch_id} analysisId={matchingAnalysis.id} unauthorized={end}/>}/>}
  {caseId&&detail&&!decisionCommitted&&owner&&detail.status!=='rejected'&&<CaseCorrection org={org} detail={detail} actorId={actorId} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)} onSaved={(receipt,trigger)=>{correctionFocus.start(trigger);setCorrection(receipt);setDetail(null);correctionFocus.complete()}}/>}
  {caseId&&detail&&!decisionCommitted&&owner&&detail.status!=='rejected'&&<CaseRelationships org={org} detail={detail} actorId={actorId} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)} onSaved={(receipt,trigger)=>{correctionFocus.start(trigger);setCorrection(receipt);setDetail(null);correctionFocus.complete()}}/>}
  {caseId&&detail&&!decisionCommitted&&['queued','running'].includes(detail.state.processing)&&<Button onClick={()=>{pageHeading.current?.focus();setRefresh(v=>v+1)}}>Check analysis progress</Button>}
  {caseId&&detail&&!decisionCommitted&&owner&&detail.status!=='rejected'&&<CaseRerun key={detail.version} org={org} detail={detail} actorId={actorId} unauthorized={end} onRefresh={()=>{pageHeading.current?.focus();setRefresh(v=>v+1)}} onQueued={trigger=>{rerunFocus(trigger);setRerunQueued(true);setDetail(null);showRerunNotice()}}/>}
- {caseId&&detail&&!decisionCommitted&&<CaseSources key={org+caseId+detail.version} org={org} caseId={caseId} batchId={detail.batch_id} context={{input_revision:detail.input_revision,case_version:detail.version,accepted_result_id:detail.accepted_analysis?.id??null,analysis_current:detail.accepted_analysis?.current??false}} currency={detail.currency} unauthorized={end}/>}
- {caseId&&detail&&!decisionCommitted&&<CaseHistory org={org} caseId={caseId} actorId={actorId} context={{input_revision:detail.input_revision,case_version:detail.version,accepted_result_id:detail.accepted_analysis?.id??null,analysis_current:detail.accepted_analysis?.current??false}} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)}/>}
- {caseId&&detail&&!decisionCommitted&&<CaseRunHistory org={org} caseId={caseId} unauthorized={end} onDenied={deny} onRefresh={()=>setRefresh(v=>v+1)}/>}
  {caseId&&detail&&!denied&&<CaseDecisions key={org+caseId+actorId+String(owner)} org={org} detail={detail} actorId={actorId} owner={owner} queueQuery={saved?.url.slice(8)??defaultQuery} unauthorized={end} onDenied={deny} onCommitted={()=>setDecisionCommitted(true)} onCurrent={d=>{setDetail(d);setDecisionCommitted(false)}} onNext={(next,query)=>{const q=new URLSearchParams(query);q.delete('cursor');const url='/review?'+q;navigate('/review/'+next,{state:{scope,url,starts:[]}})}} onQueue={()=>{const q=new URLSearchParams(saved?.url.slice(8)??defaultQuery);q.delete('cursor');const url='/review?'+q;navigate(url,{state:{scope,url,starts:[],decisionSaved:true}})}}/>}
+ </Box></Box>
  {caseId&&decisionCommitted&&<Alert severity="info">Decision recorded. Earlier case views are hidden while current state is refreshed.</Alert>}
  {!caseId&&object(location.state)&&location.state.decisionSaved===true&&<Alert severity="success">Decision saved. No other actionable case was found, or you returned to the filtered queue. Queue results are current server observations.</Alert>}
  {denied&&<Alert severity="error" action={<Button onClick={()=>{setDenied(false);setRefresh(n=>n+1)}}>Retry</Button>}>You no longer have access to these cases.</Alert>}
  {!caseId&&parsed.valid&&!denied&&<QueueCards key={org+(query.get('batch_id')??'')} org={org} batch={query.get('batch_id')} query={query} refresh={refresh} unauthorized={end} denied={deny} onSelect={selectCard}/>}
- {!caseId&&parsed.valid&&!denied&&<Paper variant="outlined" sx={{overflow:'hidden',minWidth:0}}><Box sx={{p:2.5}}><Typography variant="h2">Invoice review queue</Typography><Typography component="h3" sx={{mt:1}}>{cohort}{refinements?` · ${refinements}`:''}</Typography><Typography variant="body2" color="text.secondary" sx={{mt:1}}>Evidence ready. Your judgment where it matters.</Typography>
- <Stack direction={{xs:'column',sm:'row'}} spacing={2} sx={{mt:3,mb:2}}><TextField fullWidth label="Search invoice, supplier or PO" value={search} helperText={[...search].length>200?'Use at most 200 characters for search.':undefined} error={[...search].length>200} onChange={e=>{setValidation('');setSearch(e.target.value)}}/><TextField fullWidth select label="Exception type" value={query.get('type')??''} onChange={e=>change('type',e.target.value)}><MenuItem value="">All exception types</MenuItem>{types.map(t=><MenuItem key={t} value={t}>{human(t)}</MenuItem>)}</TextField></Stack>
- <Box component="form" onSubmit={e=>{e.preventDefault();if(batch&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(batch)){setValidation('Use a valid batch UUID.');return}if([...supplier].length>2048){setValidation('Supplier identifier is too long.');return}const q=new URLSearchParams(query);q.delete('cursor');for(const [k,v] of [['supplier_id',supplier],['batch_id',batch]]){if(v)q.set(k,v);else q.delete(k)}navigate('/review?'+q,{state:null})}}><Stack direction={{xs:'column',sm:'row'}} spacing={2}><TextField fullWidth label="Supplier identifier" value={supplier} onChange={e=>setSupplier(e.target.value)}/><TextField fullWidth label="Batch identifier" value={batch} onChange={e=>setBatch(e.target.value)}/><Button type="submit" sx={{flexShrink:0}}>Apply identifiers</Button></Stack></Box>{validation&&<Alert severity="warning" sx={{mt:2}}>{validation}</Alert>}
+ <Box className={!caseId?"review-queue-layout":undefined}>
+ {!caseId&&parsed.valid&&!denied&&<Paper variant="outlined" className="queue-panel" sx={{overflow:'hidden',minWidth:0}}><Box className="queue-panel-controls"><Box className="queue-panel-heading"><Typography component="h2" variant="h2">Invoice review queue</Typography><Typography component="p" sx={{mt:.5,fontSize:11,color:'text.secondary'}}>{cohort}{refinements?` · ${refinements}`:''} · Select a summary card to filter</Typography></Box>
+ <Stack className="queue-filterbar" direction={{xs:'column',sm:'row'}} spacing={1}><TextField size="small" slotProps={{input:{startAdornment:<InputAdornment position="start"><SearchOutlined sx={{fontSize:16}}/></InputAdornment>}}} fullWidth label="Search invoice, supplier or PO" value={search} helperText={[...search].length>200?'Use at most 200 characters for search.':undefined} error={[...search].length>200} onChange={e=>{setSearch(e.target.value)}}/><TextField size="small" sx={{minWidth:150,maxWidth:{sm:180}}} fullWidth select label="Exception type" value={query.get('type')??''} onChange={e=>change('type',e.target.value)}><MenuItem value="">All exception types</MenuItem>{types.map(t=><MenuItem key={t} value={t}>{human(t)}</MenuItem>)}</TextField></Stack>
  </Box>
  {!loading&&!error&&page?.items.length===0&&<Alert severity="info" sx={{m:2}}>{[...query.keys()].some(k=>!['limit','cursor'].includes(k))?'No cases match these filters. Try All cases or change the search.':'No cases yet. Finalize intake and start analysis from a batch to create cases.'}</Alert>}
- {!loading&&!error&&page&&page.items.length>0&&<Box ref={grid} role="region" aria-label="Invoice cases" sx={{height:580,width:'100%',minWidth:0}}><DataGrid className="invoice-queue" onRowClick={(params,event)=>{if(event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||window.getSelection()?.toString()||(event.target as Element).closest('button,a,input,select,textarea,[role="button"],[contenteditable="true"]'))return;open(params.row)}} apiRef={apiRef} rows={page.items} columns={columns} rowHeight={118} disableRowSelectionOnClick disableColumnFilter disableColumnSelector disableDensitySelector hideFooter paginationMode="server" rowCount={-1} paginationModel={{page:0,pageSize:Number(query.get('limit'))}} pageSizeOptions={[25,50,100]} sx={{border:0,'& .MuiDataGrid-cell':{display:'flex',alignItems:'center'}}}/></Box>}
+ {!loading&&!error&&page&&page.items.length>0&&<Box ref={grid} role="region" aria-label="Invoice cases" sx={{height:580,width:'100%',minWidth:0}}><DataGrid className="invoice-queue" onRowClick={(params,event)=>{if(event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||window.getSelection()?.toString()||(event.target as Element).closest('button,a,input,select,textarea,[role="button"],[contenteditable="true"],summary,details'))return;open(params.row)}} apiRef={apiRef} rows={page.items} columns={columns} getRowHeight={()=>'auto'} getEstimatedRowHeight={()=>76} disableRowSelectionOnClick disableColumnFilter disableColumnSelector disableDensitySelector hideFooter paginationMode="server" rowCount={-1} paginationModel={{page:0,pageSize:Number(query.get('limit'))}} pageSizeOptions={[25,50,100]} sx={{border:0,'& .MuiDataGrid-cell':{display:'flex',alignItems:'center',py:1},'& .MuiDataGrid-columnHeaderTitle':{fontSize:9,fontWeight:600,textTransform:'uppercase',letterSpacing:'.04em'}}}/></Box>}
  <Stack direction={{xs:'column',sm:'row'}} sx={{p:2,gap:2,alignItems:{sm:'center'},borderTop:`1px solid ${surfaces.border}`}}><Typography variant="caption" sx={{flexGrow:1}}>{page?`${page.items.length} cases on this page · ${page.total_count} matching cases.`:'Matching count unavailable.'}</Typography><TextField select label="Page size" size="small" sx={{minWidth:110,flexShrink:0}} value={query.get('limit')??'25'} onChange={e=>change('limit',e.target.value)}>{[25,50,100].map(n=><MenuItem key={n} value={n}>{n}</MenuItem>)}</TextField><Button disabled={loading||!query.has('cursor')} onClick={()=>{const q=new URLSearchParams(query);const previous=starts.at(-1)??'';if(previous)q.set('cursor',previous);else q.delete('cursor');navigate('/review?'+q,{state:{scope,url:'/review?'+q,starts:starts.slice(0,-1)}})}}>{query.has('cursor')&&!starts.length?'First page':'Previous'}</Button><Button disabled={loading||!page?.next_cursor} onClick={()=>{const q=new URLSearchParams(query);q.set('cursor',page!.next_cursor!);navigate('/review?'+q,{state:{scope,url:'/review?'+q,starts:[...starts,query.get('cursor')??'']}})}}>Next</Button><Button disabled={loading} onClick={restart}>Refresh</Button></Stack>
  </Paper>}
+ {!caseId&&parsed.valid&&!denied&&<ReviewContext org={org} query={query} refresh={refresh} unauthorized={end} denied={deny} onOpen={open}/>}
+ </Box>
  {!caseId&&<Typography variant="body2" color="text.secondary" sx={{mt:2}}>Results reflect live server pages; Refresh returns to the newest page. Exposure is not realized loss.</Typography>}
  </Box>
 }

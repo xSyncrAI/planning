@@ -194,6 +194,7 @@ def test_openapi_case_contract():
     }
     assert case_paths == {
         "",
+        "/review-context",
         "/{case_id}",
         "/{case_id}/checks",
         "/{case_id}/check-outcomes",

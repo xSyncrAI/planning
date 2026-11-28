@@ -1,0 +1,13 @@
+
+> xsyncrai-frontend@0.1.0 test
+> vitest run src/cases/CaseDecisions.test.tsx src/cases/CaseComparison.test.tsx --maxWorkers=2
+
+
+ RUN  v5.0.5 /Users/michaellasso/Documents/UCONN/2026-3-semester/opim5515-business-AI/SyncrAI/frontend
+
+
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+   Start at  18:41:14
+   Duration  9.96s (tests 68%, import 16%, environment 12%, setup 2%, transform 1%)
+

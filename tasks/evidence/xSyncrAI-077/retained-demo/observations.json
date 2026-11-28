@@ -1,0 +1,80 @@
+[
+  {
+    "width": 1440,
+    "columns": [
+      {
+        "name": "Supplier / invoice",
+        "width": 201.1875
+      },
+      {
+        "name": "Reconciliation result",
+        "width": 169
+      },
+      {
+        "name": "Invoice amount",
+        "width": 128.75
+      },
+      {
+        "name": "Discrepancy / exposure",
+        "width": 177.046875
+      },
+      {
+        "name": "Status",
+        "width": 150
+      }
+    ],
+    "cardHeight": 127.75
+  },
+  {
+    "width": 1000,
+    "columns": [
+      {
+        "name": "Supplier / invoice",
+        "width": 185
+      },
+      {
+        "name": "Reconciliation result",
+        "width": 155
+      },
+      {
+        "name": "Invoice amount",
+        "width": 120
+      },
+      {
+        "name": "Discrepancy / exposure",
+        "width": 165
+      },
+      {
+        "name": "Status",
+        "width": 150
+      }
+    ],
+    "cardHeight": 127.75
+  },
+  {
+    "width": 390,
+    "columns": [
+      {
+        "name": "Supplier / invoice",
+        "width": 185
+      },
+      {
+        "name": "Reconciliation result",
+        "width": 155
+      },
+      {
+        "name": "Invoice amount",
+        "width": 120
+      },
+      {
+        "name": "Discrepancy / exposure",
+        "width": 165
+      },
+      {
+        "name": "Status",
+        "width": 150
+      }
+    ],
+    "cardHeight": 139.296875
+  }
+]

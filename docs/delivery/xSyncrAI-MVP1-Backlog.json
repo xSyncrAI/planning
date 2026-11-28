@@ -1533,7 +1533,7 @@
       "type": "Task",
       "scope": "Core",
       "priority": "P1",
-      "status": "To Do",
+      "status": "In Progress",
       "assignee": "Unassigned",
       "estimate": "Unestimated",
       "depends_on": [

@@ -124,3 +124,31 @@ Collection items expose a labeled preview, `incomplete` and `value_url` for exac
 Material corrections and links to eligible already-included same-batch evidence append revisions and mark non-rejected batch peers stale. The owner explicitly reruns each desired case through the existing analysis command; reads do not create work or silently rerun peers. No-ops/exact retries add no duplicate revisions/runs. Finalized membership stays closed; later uploads/batch amendments and browser viewers remain separate work. See [041 plan](../openspec/changes/archive/2026-11-24-implement-case-run-history/design.md) and [task evidence](../tasks/xSyncrAI-041.md).
 
 Run `PYTHONPATH=.:backend backend/.venv/bin/python -m database.verify_history` from the root for harness-owned PostgreSQL/real HTTP deterministic workflow acceptance. This never targets a retained database or calls paid providers.
+
+## Review presentation projections (077)
+
+Case collection rows add nullable `reconciliation_result` (`queue-result-v1`): accepted
+analysis identity, current/historical basis, bounded deterministic issue categories and
+exact reported/pass/review/not-evaluated/human-resolved counts. Missing canonical
+identity or coverage is explicitly unavailable. Human resolution uses the same proven
+applicability as prioritized checks and never increments deterministic passes. One
+aggregate statement enriches the selected page; the browser makes no row-detail fan-out.
+
+`GET /api/v1/organizations/{organization_id}/cases/review-context` accepts the queue's
+status/cohort/type/supplier/batch/search filters, excluding cursor and limit. It selects
+at most one awaiting-review case in existing server order, up to four scoped evidence
+references and an observation timestamp. No-actionable-match is distinct from global
+completion. Reads use current membership and the request snapshot; original content
+links independently enforce current evidence security. Source references now include
+nullable authoritative `record_kind` for format-aware selection.
+
+The strip uses the explicitly selected batch, or the suggested review's batch labeled
+**Suggested review’s batch**. Counts describe that whole batch, not the filtered queue.
+No candidate and no selected batch means no batch context; no arbitrary latest batch
+is selected. Processing completion and outstanding human review remain separate.
+
+Run `PYTHONPATH=.:backend backend/.venv/bin/python -m database.verify_review_projection`
+for disposable PostgreSQL projection/authority checks and real scoped-resolution parity.
+No provider calls or new migrations are needed. Deploy the additive API/contracts before
+the UI; older APIs produce explicit unavailable result/context states. Revert frontend
+presentation independently without rewriting decisions or evidence.

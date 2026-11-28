@@ -51,6 +51,12 @@ export function sourceReader(org:string,caseId:string,context:ReadContext,signal
   return {items:v.items as T[],next_url:v.next_url as string|null}
  }
  const reader={
+  sourceKinds:async()=>{
+   const v=await get(base+'/evidence?limit=100')
+   if(!object(v)||!sameContext(v.context)||!Array.isArray(v.items)||v.items.length>100||!v.items.every(e=>object(e)&&typeof e.document_id==='string'&&uuid.test(e.document_id)&&['invoice','supplier','po','receipt','email',null].includes(e.record_kind as string|null)))throw new SourceReadError()
+   const kinds:Record<string,string>={};for(const e of v.items as {document_id:string;record_kind:string|null}[])if(e.record_kind)kinds[e.document_id]=e.record_kind
+   return {kinds,more:v.next_url!==null}
+  },
   lines:(next?:string,limit?:number)=>page<InvoiceLine>('lines',v=>object(v)&&typeof v.id==='string'&&uuid.test(v.id)&&typeof v.line_id==='string'&&uuid.test(v.line_id)&&nullableInteger(v.line_number)&&nullableInteger(v.po_line_number)&&[v.item_code,v.quantity,v.unit,v.unit_price,v.line_amount].every(nullableText),next,limit),
   citations:(next?:string,limit?:number)=>page<SourceCitation>('citations',v=>object(v)&&typeof v.id==='string'&&uuid.test(v.id)&&(v.document_id===null||typeof v.document_id==='string'&&uuid.test(v.document_id))&&typeof v.field_path==='string'&&v.field_path.length<=4096&&['csv','pdf','eml_header','eml_body','derived'].includes(v.location_kind as string)&&[v.record_number,v.page,v.char_start,v.char_end].every(nullableInteger)&&[v.column_name,v.header_name].every(nullableText)&&typeof v.method==='string'&&v.method.length<=4096&&v.text_url===`${base}/values/citations/${v.id}`&&(v.document_provenance_url===null||v.document_id!==null&&v.document_provenance_url===`/api/v1/organizations/${org}/documents/${v.document_id}/provenance`),next,limit),
   async citationBlock(next?:string):Promise<SourcePage<SourceCitation>> {

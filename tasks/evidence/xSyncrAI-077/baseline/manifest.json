@@ -1,0 +1,42 @@
+{
+  "source": "0815f61b064e33c33f726c0441b6e3f01182680d",
+  "mockHtml": "c362172193c31fafc6d450163985fbf093fd87b55c35968d7d920f5f82ff75e9",
+  "mockReadme": "69e7698f53b8786a10a3f494a00c0a7288002566acb4f0640f6b620755191972",
+  "browser": "158.0.8127.18",
+  "deviceScaleFactor": 1,
+  "zoom": 1,
+  "reducedMotion": "reduce",
+  "syntheticPersistentData": true,
+  "providerCalls": 0,
+  "limitations": [
+    "075 seeded legacy price findings with empty compared values; mock has full sample price comparison and richer sources. Data differences do not establish layout acceptance.",
+    "Baseline only; full current-pipeline acceptance remains required.",
+    "No native OS focus or screen-reader verification."
+  ],
+  "observations": [
+    {
+      "width": 1440,
+      "height": 1100,
+      "appCase": "fafc0d4d-e85a-4d9e-a6c1-05365bc98480",
+      "appInvoice": "INV-15",
+      "appAmount": "4200.01",
+      "fonts": {
+        "app": "Inter, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+        "mock": "Inter, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif"
+      },
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "height": 1100,
+      "appCase": "fafc0d4d-e85a-4d9e-a6c1-05365bc98480",
+      "appInvoice": "INV-15",
+      "appAmount": "4200.01",
+      "fonts": {
+        "app": "Inter, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+        "mock": "Inter, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif"
+      },
+      "overflow": false
+    }
+  ]
+}

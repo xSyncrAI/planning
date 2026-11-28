@@ -1,0 +1,18 @@
+{
+  "source_identity": {
+    "frontend_source_sha256": "27a9becfd5fced3242f475f8e32d6f4b6f5a657392970dc133fe05072175f034",
+    "backend_source_sha256": "dddf5ee936a850fd4bf2380818f14993a73a9b3ecbcdf5efbee08d62f7091f06"
+  },
+  "frontend_image": "sha256:10f643b9cbfc7f814876046b0b3df991c00ddc2e955924f0a6b177e2ee99b8f7",
+  "origin": "http://127.0.0.1:5183",
+  "assets": [
+    "index-DB9MR8up.js",
+    "render-B14uXgAI.js",
+    "render-Dx46MTgS.css"
+  ],
+  "limitations": [
+    "Only frontend running at final verification; API/database/worker containers were absent.",
+    "Authenticated retained-browser verification could not complete.",
+    "24 decision tests and production build passed; no decision or analysis submitted."
+  ]
+}

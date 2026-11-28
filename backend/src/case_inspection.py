@@ -333,12 +333,8 @@ def type_predicate(kind, params, prefix="t"):
     return f"NOT (NOT app.business_current(c.organization_id,c.id)) AND EXISTS(SELECT 1 FROM ({checks}) t WHERE ({execution}) AND ({' OR '.join(predicates)} OR {special}))"
 
 
-def list_cases(request, c, p):
-    limit, q = query(request, filters=True)
-    filters = {k: v for k, v in q.items() if k not in ("cursor", "limit")}
-    binding = [str(p.organization_id), "cases", filters]
-    after = cursor(q.get("cursor"), binding)
-    params = dict(org=p.organization_id, limit=limit + 1)
+def selection_sql(filters, org):
+    params = dict(org=org)
     where = " WHERE c.organization_id=:org"
     for key, expr in [
         ("supplier_id", header_sql("supplier_id")),
@@ -347,13 +343,13 @@ def list_cases(request, c, p):
     ]:
         if key in filters:
             where += f" AND ({expr})=:{key}"
-            params[key] = UUID(q[key]) if key == "batch_id" else q[key]
+            params[key] = UUID(filters[key]) if key == "batch_id" else filters[key]
     if "cohort" in filters:
         where += f" AND ({OUTCOME}) IN ('awaiting_review','awaiting_information')"
     if "q" in filters:
         params["q"] = (
             "%"
-            + q["q"].replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            + filters["q"].replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             + "%"
         )
         where += (
@@ -365,7 +361,17 @@ def list_cases(request, c, p):
             + ")"
         )
     if "type" in filters:
-        where += " AND " + type_predicate(q["type"], params)
+        where += " AND " + type_predicate(filters["type"], params)
+    return where, params
+
+
+def list_cases(request, c, p):
+    limit, q = query(request, filters=True)
+    filters = {k: v for k, v in q.items() if k not in ("cursor", "limit")}
+    binding = [str(p.organization_id), "cases", filters]
+    after = cursor(q.get("cursor"), binding)
+    where, params = selection_sql(filters, p.organization_id)
+    params["limit"] = limit + 1
     count_where = where
     if after is not None:
         try:
@@ -396,6 +402,9 @@ def list_cases(request, c, p):
             params,
         ).mappings()
     ]
+    from src.review_projection import enrich
+
+    enrich(c, p, rows[:limit])
     token = None
     if len(rows) > limit:
         last = rows[limit - 1]
@@ -469,9 +478,9 @@ cp.organization_id=x.organization_id AND cp.case_id=:case AND
 cp.shared_check_id=x.shared_check_id AND req.id=:request))"""
     elif kind == "evidence":
         sql = """SELECT * FROM (         SELECT s.id,'source'::text AS state,NULL::text AS
-method,s.document_id,s.id AS source_record_id FROM app.source_records s
+method,s.document_id,s.id AS source_record_id,s.record_kind FROM app.source_records s
 WHERE s.organization_id=:org AND s.id=:source         UNION ALL SELECT
-e.id,e.state,e.method,s.document_id,s.id FROM app.evidence_links e
+e.id,e.state,e.method,s.document_id,s.id,s.record_kind FROM app.evidence_links e
 JOIN LATERAL (         SELECT v.source_record_id FROM app.supplier_versions
 v WHERE v.organization_id=e.organization_id AND v.id=e.supplier_version_id
 UNION ALL SELECT v.source_record_id FROM app.purchase_order_versions v WHERE
@@ -631,6 +640,9 @@ def detail(request, c, p, case):
     if request.query_params:
         raise AccessDenied(422, "invalid_case_query")
     row = get_case(c, p, case)
+    from src.review_projection import enrich
+
+    enrich(c, p, [row])
     result = project(row)
     result["accepted_analysis"] = (
         dict(

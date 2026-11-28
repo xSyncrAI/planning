@@ -2,12 +2,12 @@
 
 | Field | Value |
 | --- | --- |
-| Status | To Do — task brief captured; no implementation started |
+| Status | In Progress — projections and review composition implemented; integrated visual/functional verification underway |
 | Owner | Unassigned |
 | Priority / scope | P1 / Core; estimate Unestimated |
 | Dependencies | [057](xSyncrAI-057.md), [073](xSyncrAI-073.md), [075](xSyncrAI-075.md), [076](xSyncrAI-076.md) — Done |
-| Related active work | [058](xSyncrAI-058.md) — In Progress, Hao Huynh; coordinate shared components and acceptance |
-| OpenSpec change | None yet; create through `$xsyncrai-propose xSyncrAI-077` |
+| Related active work | [058](xSyncrAI-058.md) — In Review, Hao Huynh; functional completion archived; coordinate presentation and separate acceptance |
+| OpenSpec change | [align-review-workspace-with-mock](../openspec/changes/archive/2026-11-27-align-review-workspace-with-mock/proposal.md) — archived with three incomplete acceptance tasks |
 | Requested | November 26, 2026; user explicitly requested a new task and a detailed agent handoff |
 
 ## Objective and reason for this task
@@ -80,3 +80,76 @@ The reference does not authorize hardcoded supplier scenarios, fixed USD amounts
 ## Current outcome and next workflow
 
 Task/backlog/index capture only. No OpenSpec proposal, application implementation, acceptance evidence or completion claim is created by this record. Visual/API audit, gap dispositions and all delivery checks remain pending. The next appropriate workflow is `$xsyncrai-propose xSyncrAI-077`; do not start it automatically.
+
+
+## Proposal update — November 27, 2026
+
+The requested proposal is linked above, with [design and G01–G14 matrix](../openspec/changes/archive/2026-11-27-align-review-workspace-with-mock/design.md), [delta specs](../openspec/changes/archive/2026-11-27-align-review-workspace-with-mock/specs/) and [implementation tasks](../openspec/changes/archive/2026-11-27-align-review-workspace-with-mock/tasks.md). Preserve the original brief/history above; statements there about 058's unfinished functional work are superseded by its current In Review record and archived functional completion. This proposal does not accept 058.
+
+Source/saved-image audit confirms structural gaps and missing bounded result/context projections. Mock revision and hashes are pinned in design. Fresh matched baseline captures remain pending and are a prerequisite to layout work, not claimed complete by this proposal. Multi-batch strip scope awaits the pending user choice; task 2.3 prevents implementing an unapproved adaptation. No application code, business data, provider or runtime environment changed. Story stays To Do, owner Unassigned.
+
+Planning checks passed: strict OpenSpec validation, backlog Markdown/JSON consistency, local artifact links and Git whitespace. CLI reports all four artifact groups present; this is structural planning validation, not visual acceptance or approval of the pending scope choice. Next workflow after resolving the batch scope and reviewing the plan: `$xsyncrai-apply xSyncrAI-077`; do not start automatically.
+
+
+## Apply started — November 27, 2026
+
+Using `align-review-workspace-with-mock` (21 tasks). Building an exclusively owned synthetic environment for fresh app/mock desktop/390px baseline captures. The pending multi-batch strip choice remains required before its dependent projection/UI. No visual acceptance or functional task completion is claimed.
+
+
+### Baseline audit result
+
+Tasks 1.1–1.2 complete (2/21): fresh pinned mock/app queue and case captures at 1440/390, [baseline observations](evidence/xSyncrAI-077/baseline-review.md), [runtime/source manifest](evidence/xSyncrAI-077/baseline/manifest.json) and [interaction matrix](evidence/xSyncrAI-077/interaction-matrix.md). The isolated actual-session/API/database harness exited zero, preserved business fingerprints, and removed only owned resources. No provider calls. Syntax/lint/format, strict change validation, backlog consistency and whitespace checks pass.
+
+Application layout/API implementation has not begun. Seeded legacy price findings have limited compared/source data; full pipeline and final parity acceptance remain required. Awaiting explicit multi-batch strip scope choice under task 2.3. Status remains In Progress; no commit, push, archive or retained-environment update. Resume the same apply workflow after resolving that choice.
+
+
+### Implementation progress — November 27, 2026
+
+Confirmed the user-selected strip scope: selected batch when filtered, otherwise the suggested review's batch, clearly labeled with whole-batch counts. Added bounded result/context reads, synchronized contract candidate 22.0.1, compact queue composition and grouped case/source/history/review presentation. Existing mutations and recovery components are reused. Candidate 22.0.0 remains immutable; 22.0.1 adds checked wire examples.
+
+Disposable database checks verified authoritative mixed/shared/human-resolved totals, exact pass-count preservation, authority/filter/empty/stale cases, read-only fingerprints and a single aggregate over a 100-row page from 1,002 cases after ANALYZE. The final plan measured about 5.6 ms for that aggregate (one local observation, not a latency promise). Earlier bulk-fixture test runs without refreshed statistics timed out safely before enrichment; the test now explicitly analyzes bulk inserts. Full workflow checks run before that bulk fixture.
+
+616 frontend tests passed with two workers; 49 focused backend tests passed before the added PDF route-wiring regression, which also passes. Aggregate and frontend contract checks pass. A route-wiring mistake discovered through real browser PDF 500s was fixed with a direct route-wrapper regression; the earlier successful functional exit did not establish PDF endpoint success. The corrected full-service rerun and expanded visual evidence remain in progress. No Done, full visual parity, independent acceptance or retained-demo update is claimed.
+
+### Author verification update — November 27, 2026
+
+The corrected full-service owner/viewer/revocation run now passes all 15 owner scenario groups, with desktop/390px source, correction, decision, history, stale, missing, duplicate, waiting and rejected captures. The complete backend suite passes (757 passed, 10 skipped). Final scope-label/comparison accessibility changes pass 22 focused tests, typecheck and production build. See [verification and evidence limits](evidence/xSyncrAI-077/verification.md) for the distinct source identities and evidence ownership.
+
+Final queue capture verification encountered Docker storage exhaustion after successful compilation; old unused build cache cleanup and a final rerun are in progress. Independent comparison against the pinned mock and identification/versioning of the retained review environment remain open. The story stays In Progress. No commit, push, archive or independent acceptance is claimed.
+
+### Latest apply result — November 27, 2026
+
+OpenSpec reports 18/21 tasks complete. Final source-pinned delivery verification passes, including suggested-review batch identity, selected-batch/empty/error behavior, actual queue counts/paging, keyboard/focus/selection/return behavior, reduced motion, sampled contrast and shared-page checks. Matched queue/case captures now include 1440/1000/390px. An intermediate-width long-amount wrap was observed and corrected with a two-column summary breakpoint, then recaptured. Business fingerprints remained unchanged; owned services were removed. Docker space exhaustion was resolved by approved removal of unused build cache older than 24 hours.
+
+Tasks 5.2–5.4 remain open: complete the full visual state/dialog evidence audit, obtain independent direct review against the pinned mock/matrix, and identify/pin the retained environment. Existing desktop/mobile functional captures and source identities are linked in [author verification](evidence/xSyncrAI-077/verification.md). These are acceptance limits, not silent waivers. Status remains In Progress; continue this apply/acceptance work before requesting archive separately.
+
+### Retained demo correction — November 27, 2026
+
+User screenshots identified port 5183 still serving the older frontend. Removed supplier/batch identifier inputs per explicit direction, retained the mock's single search/exception selector and URL filtering, tightened cards and changed table columns to responsive reference proportions. Rebuilt frontend/API and recreated only those services in the existing live-demo project. No reset or new analysis/budget authorization. Actual retained-browser checks pass at 1440/1000/390px; queue tests (20), production build and strict change validation pass. [Captures, measurements and image identities](evidence/xSyncrAI-077/retained-demo/) now describe the retained target. Full visual state/dialog audit and independent acceptance remain open; workflow/worker source parity is not asserted. Story remains In Progress.
+
+### Case comparison table follow-up — November 27, 2026
+
+User accepted the queue and requested comparison-table visual alignment. The case table now uses fixed 12/22/19/22/25 column proportions, a narrow shaded measure column, muted uppercase headings, compact row padding, consistent separators and a rounded enclosing frame. Visible measure labels are shortened while links retain their existing check-title accessible names. Accepted values, version binding, missing/shared interpretations and provenance are preserved. Both comparison tests and the production build pass. Only the retained frontend is rebuilt for this change; full case-view acceptance remains open.
+
+### Reviewer action buttons — November 27, 2026
+
+Added visible Resolve exception, Request information, Reject and Save & next entry buttons to the existing owner-only decision panel. Each performs the existing fresh detail/eligibility read and opens scope/rationale/authority preparation with the requested kind. Save & next opens preparation and still requires explicit reviewed confirmation; no initial button writes a decision. Existing generic preparation, exact retry/recovery, receipts, role checks and final confirmation remain intact. Decision tests pass (24), including four added entry/confirmation checks; production build passes after correcting a test-only unsupported matcher option. Retained frontend update and browser captures follow the same port 5183 target; independent full visual acceptance remains open.
+
+Reviewer-action frontend image is healthy at port 5183. Final authenticated capture was blocked because the demo API/database/workers were no longer running; only frontend remained. Those services were not restarted by this UI change. No retained-browser success is claimed for these buttons; the 24 decision tests and production build are the owning executed checks.
+
+### User validation — November 27, 2026
+
+User reports the updated app is working after validating the reviewer buttons, following earlier queue acceptance. This records manual acceptance of the changes discussed, not blanket closure of every G01–G14 state. Tasks 5.2–5.4 remain open for the final visual/state evidence audit, complete mock/matrix review, and refreshed retained-build identity/status reconciliation. The prior absent-backend observation is historical; it does not describe the user's now-validated run.
+
+### Manual reviewer confirmation — November 27, 2026
+
+User confirms that everything they could manually check is working. Manual review of the exercised queue/case experience is accepted, with no further discrepancy reported. This is independent user feedback on the running app; it is not an assertion that unexercised responsive/error/stale/dialog matrix entries were checked. Remaining work is final evidence coverage and refreshed retained-build/version reconciliation under tasks 5.2–5.4. No additional feature change is requested by this confirmation.
+
+### Specification sync — November 27, 2026
+
+Synced `align-review-workspace-with-mock` into maintained [case inspection](../openspec/specs/case-inspection/spec.md), [exception queue workspace](../openspec/specs/exception-queue-workspace/spec.md) and [workspace navigation](../openspec/specs/workspace-navigation/spec.md): nine added requirements, preserving existing purposes, requirements and scenarios. Post-merge comparison confirms every delta requirement is present without delta headers. `openspec validate --specs`: 35 passed, 0 failed; pre-existing long-requirement warnings retained. Story remains In Progress, with user manual review passed. CLI still reports 18/21 tasks complete: final visual/state evidence, full mock/matrix acceptance coverage and retained-build reconciliation remain unchecked. Archive has not moved the change pending the required incomplete-task choice; sync alone does not assert completion.
+
+
+### Archive with acknowledged incomplete work — November 27, 2026
+
+User explicitly authorized “archive with those three incomplete.” Archived the spec-driven change at the linked archive path after verifying all three delta capabilities were already synced. Preserved all artifacts and evidence, with tasks 5.2–5.4 unchecked (18/21 complete): final visual/state evidence audit, full mock/matrix review coverage and retained-build identity reconciliation. Manual user review remains passed. Archival is administrative closure of the active change, not completion of those acceptance requirements; story/backlog/index remain In Progress, owner Unassigned. No commit or push.

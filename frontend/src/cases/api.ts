@@ -1,3 +1,4 @@
+import {parseQueueResult,type QueueResult} from './queueResult'
 export const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export const statuses = ['pending','awaiting_review','awaiting_information','auto_cleared','human_resolved','rejected','stale'] as const
 export const types = ['price','quantity','missing','duplicate','extraction','unsupported','processing'] as const
@@ -11,6 +12,7 @@ export interface CaseRow {
  id:string; organization_id:string; batch_id:string; source_record_id:string; document_id:string;created_at:string;
  business_pack_id:string;pack_version:string;input_revision:string;version:string;status:typeof statuses[number];
  invoice_number:string|null;supplier_id:string|null;supplier_name:string|null;po_number:string|null;invoice_total:string|null;currency:string|null;discrepancy:string|null;
+ reconciliation_result?:QueueResult|null;
  state:{processing:string;analysis_freshness:string|null;current_outcome:string|null;last_accepted_outcome:string|null;can_close:boolean}
 }
 export interface CaseDetail extends CaseRow { revision_id?:string;invoice_date?:string|null;remit_to_address?:string|null;tax?:string|null;shipping?:string|null;discount?:string|null;classifications_url?:string; extraction_url?:string|null; accepted_analysis:{id:string;current:boolean;graph_version?:string|null}|null }
@@ -28,8 +30,9 @@ function row(v:unknown,org:string):v is CaseRow {
 function project(v:CaseRow):CaseRow {
  const {id,organization_id,batch_id,source_record_id,document_id,created_at,business_pack_id,pack_version,input_revision,version,status,invoice_number,supplier_id,supplier_name,po_number,invoice_total,currency,discrepancy,state}=v
  const {processing,analysis_freshness,current_outcome,last_accepted_outcome,can_close}=state
- return {id,organization_id,batch_id,source_record_id,document_id,created_at,business_pack_id,pack_version,input_revision,version,status,invoice_number,supplier_id,supplier_name,po_number,invoice_total,currency,discrepancy,state:{processing,analysis_freshness,current_outcome,last_accepted_outcome,can_close}}
+ return {id,organization_id,batch_id,source_record_id,document_id,created_at,business_pack_id,pack_version,input_revision,version,status,invoice_number,supplier_id,supplier_name,po_number,invoice_total,currency,discrepancy,reconciliation_result:parseQueueResult(v.reconciliation_result),state:{processing,analysis_freshness,current_outcome,last_accepted_outcome,can_close}}
 }
+export function parseCaseRow(v:unknown,org:string):CaseRow {if(!row(v,org))throw new CaseError();return project(v)}
 export function createCaseClient(org:string,signal:AbortSignal,unauthorized:()=>void,fetcher:typeof fetch=(...args)=>fetch(...args)) {
  if(!uuid.test(org))throw new CaseError()
  const base=`/api/v1/organizations/${org}/cases`

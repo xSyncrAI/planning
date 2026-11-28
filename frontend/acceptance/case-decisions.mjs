@@ -52,6 +52,11 @@ async function accepted(url,count){
 const caseBase=id=>`${config.origin}/api/v1/organizations/${config.org}/cases/${id}`
 async function cases(){const r=await context.request.get(`${config.origin}/api/v1/organizations/${config.org}/cases?limit=100`);expect(r.ok()).toBe(true);return (await r.json()).items}
 async function getCase(id){return (await context.request.get(caseBase(id))).json()}
+async function parityCase(name,id){
+ if(!config.evidence.includes('review-parity-077'))return
+ for(const width of [1440,390]){await page.setViewportSize({width,height:1100});await page.goto(config.origin+'/review/'+id);await page.getByRole('heading',{name:'Case inspection',exact:true}).waitFor();await page.getByRole('heading',{name:'Current invoice lines',exact:true}).waitFor();await expect.poll(async()=>/Loading (accepted comparisons|the recorded|reported checks|case evidence)/.test(await page.locator('main').innerText()),{timeout:20000}).toBe(false);await page.screenshot({path:`${config.evidence}/case-${name}-${width}.png`,fullPage:true,animations:'disabled'});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)}
+ await page.setViewportSize({width:1440,height:1100})
+}
 async function prepare(id){await page.goto(config.origin+'/review/'+id);const b=page.getByRole('button',{name:'Prepare a decision',exact:true});await b.focus();await page.keyboard.press('Enter');await page.getByLabel('Decision rationale',{exact:true}).waitFor()}
 async function review(kind='resolve',select=true){
  if(kind!=='resolve'){await page.getByLabel('Decision kind',{exact:true}).click();await page.getByRole('option',{name:kind==='reject'?'Reject invoice':'Request information',exact:true}).click()}
@@ -66,6 +71,7 @@ try{
  await page.goto(config.origin+'/login');await page.getByLabel('Email address',{exact:true}).fill('owner@alder-demo.test');await page.getByLabel('Password',{exact:true}).fill(config.passwords.alder);await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.getByRole('heading',{name:'Overview',exact:true}).waitFor()
  const batch=await upload('058 price and quantity',row('r1','REVIEW-058-A',60,25)+row('r2','REVIEW-058-B',1,25),50);await start();await accepted(batch,2)
  let all=await cases(),a=all.find(c=>c.invoice_number==='REVIEW-058-A'),b=all.find(c=>c.invoice_number==='REVIEW-058-B');expect(a).toBeTruthy();expect(b).toBeTruthy()
+ await parityCase('normal',a.id)
  if(config.complete_review)await completeCaseReview({page,context,config,a,b,getCase,pass,upload,start,accepted,cases})
  await prepare(a.id)
  const region=page.getByRole('region',{name:'Case decisions',exact:true})
@@ -80,6 +86,7 @@ try{
  if(config.complete_review){await page.goto(config.origin+'/review/'+a.id);await page.getByRole('button',{name:'Analysis runs',exact:true}).click();await page.getByRole('button',{name:'Inspect run',exact:true}).last().click();const historical=page.getByRole('region',{name:'Selected historical run',exact:true});await historical.getByRole('button',{name:'Decisions',exact:true}).click();await expect(historical.getByText(/At acceptance: Not applicable/)).toBeVisible();await expect(historical.getByText(/Currently: Applicable/)).toBeVisible();await historical.getByRole('button',{name:'Inspect committed receipt',exact:true}).first().click();await expect(historical.getByText(/Recorded commit outcome:/)).toBeVisible();pass('real immutable committed receipt remains distinct from not-recorded-at-acceptance and currently-applicable observations')}
 
  await page.setViewportSize({width:1440,height:1100});const runsBefore=await (await context.request.get(caseBase(a.id)+'/runs?limit=100')).json();const mailBefore=config.mail_origin?await (await context.request.get(config.mail_origin+'/api/v1/messages')).json():null;await prepare(a.id);await review('request_more',false);await save();expect((await getCase(a.id)).status).toBe('awaiting_information');const runsAfter=await (await context.request.get(caseBase(a.id)+'/runs?limit=100')).json();expect(runsAfter.items).toEqual(runsBefore.items);if(mailBefore){const mailAfter=await (await context.request.get(config.mail_origin+'/api/v1/messages')).json();expect(mailAfter.total).toBe(mailBefore.total)}
+ await parityCase('waiting',a.id)
  pass('local information request records waiting state without email or rerun')
  // Request-more is a decision, not a resolution; price remains discharged, quantity can be resolved explicitly.
  await prepare(a.id)
@@ -88,6 +95,7 @@ try{
  await page.getByLabel('Decision rationale',{exact:true}).fill('Synthetic remaining quantity exception accepted with owner authority.')
  await page.getByLabel('Authority basis',{exact:true}).fill('Owner accepts remaining synthetic issues')
  await page.getByRole('button',{name:'Review decision',exact:true}).click();await save();expect((await getCase(a.id)).status).toBe('human_resolved')
+ await parityCase('human-resolved',a.id)
  pass('all remaining eligible scopes resolved as human resolved, distinct from automatic clearance')
  await prepare(b.id);await review()
  let intercepted=0;const bodies=[]
@@ -96,13 +104,16 @@ try{
  pass('fault injection: response lost after real commit, identical command retry returns original receipt')
  const missing=await upload('058 missing PO',row('missing','MISSING-058',1,20).replace(',PO-1,',',PO-X,'));await start();await accepted(missing,1)
  const m=(await cases()).find(c=>c.invoice_number==='MISSING-058');await prepare(m.id);await expect(page.getByText(/Resolution is unavailable/)).toBeVisible();await review('request_more',false);await save()
+ await parityCase('missing',m.id)
  pass('missing PO blocks resolution but permits local request-more')
  const duplicate=await upload('058 duplicate workflow',row('d1','DUP-058',2,25)+row('d2','DUP-058',2,25)+row('d3','DUP-058',2,25));await start();await accepted(duplicate,3)
  const dup=(await cases()).filter(c=>c.invoice_number==='DUP-058');expect(dup).toHaveLength(3)
+ await parityCase('duplicate',dup[0].id)
  await prepare(dup[0].id);const before=await (await context.request.get(caseBase(dup[0].id)+'/decision-context')).json();expect(before.items.find(i=>i.check_type==='duplicate_detection').eligible).toBe(false)
  await review('reject',false);await save();expect((await getCase(dup[1].id)).status).toBe('stale')
  await prepare(dup[2].id);await expect(page.getByText(/Resolution is unavailable/)).toBeVisible();await review('reject',false);await save();expect((await getCase(dup[2].id)).status).toBe('rejected');
  await prepare(dup[1].id);await expect(page.getByText(/Resolution is unavailable/)).toBeVisible();await review('request_more',false);await save();expect((await getCase(dup[1].id)).status).toBe('stale')
+ await parityCase('rejected',dup[2].id);await parityCase('stale',dup[1].id)
  pass('duplicate rejection preserves originals and makes peer stale; stale rejection is authoritative and stale request-more cannot confer closure')
  await page.goto(config.origin+'/review/'+dup[1].id)
  await page.getByRole('button',{name:'Check rerun readiness',exact:true}).click()

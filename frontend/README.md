@@ -502,3 +502,25 @@ page teardown, access/session/organization/role change discard this private reco
 the existing analysis retry mechanism retains its separately documented lifetime.
 Native OS focus and screen-reader coverage are reported separately from Chromium
 keyboard tests. Full visual parity remains task 077.
+
+## Review composition and context (077)
+
+The review queue groups supplier/invoice identity beside an authoritative result column,
+with compact summary cards, a single search field/exception selector and independent supporting
+context. Both review cards retain the combined server cohort. Scope/coverage details
+remain in a keyboard-accessible disclosure; money remains exact and per currency.
+The sidebar describes the first actionable match in server order, not model ranking.
+The batch strip clearly identifies the selected batch or the suggested review's batch
+and describes whole-batch counts. Unavailable reads never imply review completion.
+
+Case sources/history and explanation/check/decision controls share the two-column
+reference hierarchy with deliberate narrow stacking. Existing correction/relationship,
+explicit rerun, decision, receipt, history and foreground-recovery protocols remain
+separate. Source tabs use authoritative record kinds; unsupported previews retain
+structured values and guarded originals rather than sample document paper.
+
+The pinned baseline and full G01–G14/interaction matrix live in
+[tasks/evidence/xSyncrAI-077](../tasks/evidence/xSyncrAI-077/baseline-review.md).
+Visual acceptance remains separate from functional regression tests. The reproducible
+baseline harness is `scripts.verify_review_parity_baseline`; never overwrite its baseline
+captures with delivery screenshots. It uses an exclusively owned synthetic environment.

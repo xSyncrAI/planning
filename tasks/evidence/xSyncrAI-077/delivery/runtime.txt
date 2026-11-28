@@ -1,0 +1,8 @@
+CONTAINER                                        REPOSITORY                                     TAG                 PLATFORM            IMAGE ID            SIZE                CREATED
+xs021-verify-ba5d787e-review-parity-api-1        xs021-verify-ba5d787e-review-parity-api        latest              linux/arm64         dd28dd614365        433MB               About an hour ago
+xs021-verify-ba5d787e-review-parity-frontend-1   xs021-verify-ba5d787e-review-parity-frontend   latest              linux/arm64         d0505a0bb1f9        792MB               43 seconds ago
+xs021-verify-ba5d787e-review-parity-mailpit-1    axllent/mailpit                                <none>              linux/arm64         acb86f3d4a89        33.7MB              5 weeks ago
+xs021-verify-ba5d787e-review-parity-postgres-1   postgres                                       <none>              linux/arm64/v8      07ee628d2e71        480MB               4 weeks ago
+xs021-verify-ba5d787e-review-parity-scanner-1    clamav/clamav-debian                           <none>              linux/arm64         5491d099bf3e        366MB               4 weeks ago
+
+Read-only business fingerprint unchanged.

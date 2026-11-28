@@ -195,7 +195,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-074 | Show durable batch progress with an animated stage carousel | Agentic workflow | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-05 | Core | Done |
 | xSyncrAI-075 | Refresh review queue cards, row navigation and pending badges | React UI pages | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-06 | Core | Done |
 | xSyncrAI-076 | Present reconciliation checks as prioritized outcome cards | React UI pages | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-07 | Core | Done |
-| xSyncrAI-077 | Align the review queue and case workspace with the mock | React UI pages | Phase 2 | Task | P1 | — | visual-parity, mock-alignment, review-experience | Core | To Do |
+| xSyncrAI-077 | Align the review queue and case workspace with the mock | React UI pages | Phase 2 | Task | P1 | — | visual-parity, mock-alignment, review-experience | Core | In Progress |
 
 ## Story acceptance and dependencies
 
@@ -1029,7 +1029,7 @@ Story · Phase 2 · Core · P1 · Done
 
 ### xSyncrAI-077 — Align the review queue and case workspace with the mock
 
-Task · Phase 2 · Core · P1 · To Do
+Task · Phase 2 · Core · P1 · In Progress
 
 **Acceptance:** Close the review-experience visual and interaction gaps against the final effective mocks/index.html styles and mocks/README.md. Maintain a complete gap matrix covering shared shell, heading hierarchy, compact icon summary cards, supplier/avatar/invoice grouping, the missing reconciliation-result column, row density, compact filters, supporting sidebar, processing context, batch strip, and case header/metadata/comparison/source/explanation/check/decision/history composition. Preserve live server search/filter/count/pagination, exact amounts and unknowns, owner-only version-bound mutations, retry receipts, provenance, stale analysis, keyboard focus and reduced motion. Derive every result, suggestion, batch context and source from authorized APIs; add reviewed bounded projections where needed instead of hardcoding mock claims or loading every detail. Coordinate presentation with 058 without dropping or duplicating its correction/rerun/decision/history responsibilities. Before Done, account for every gap and mock interaction with implemented evidence or explicit approved disposition and linked owning work; unresolved visual gaps cannot be waived by passing functional tests. Record a pinned reference revision, comparable synthetic data, matched desktop and 390px captures, side-by-side visual review of all affected screens/states, functional/accessibility regressions, independent review and retained-environment version identity. Do not claim full 058 completion or reproduce mock-only data, authority, provider claims or automatic clearance. Detailed task brief: tasks/xSyncrAI-077.md.
 

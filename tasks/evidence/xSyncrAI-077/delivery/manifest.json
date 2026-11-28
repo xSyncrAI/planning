@@ -1,0 +1,60 @@
+{
+  "source": "0815f61b064e33c33f726c0441b6e3f01182680d",
+  "dirtySource": true,
+  "source_identity": {
+    "frontend_source_sha256": "e1a010d57f7795d57a7ec90e2cfa9217d1f2c97d121783c18e0de909969051d8",
+    "backend_source_sha256": "dddf5ee936a850fd4bf2380818f14993a73a9b3ecbcdf5efbee08d62f7091f06"
+  },
+  "delivery": true,
+  "mockHtml": "c362172193c31fafc6d450163985fbf093fd87b55c35968d7d920f5f82ff75e9",
+  "mockReadme": "69e7698f53b8786a10a3f494a00c0a7288002566acb4f0640f6b620755191972",
+  "browser": "158.0.8127.18",
+  "deviceScaleFactor": 1,
+  "zoom": 1,
+  "reducedMotion": "reduce",
+  "syntheticPersistentData": true,
+  "providerCalls": 0,
+  "limitations": [
+    "075 seeded legacy price findings with empty compared values; mock has full sample price comparison and richer sources. Data differences do not establish layout acceptance.",
+    "Baseline only; full current-pipeline acceptance remains required.",
+    "No native OS focus or screen-reader verification."
+  ],
+  "observations": [
+    {
+      "width": 1440,
+      "height": 1100,
+      "appCase": "fe4da3a7-04a1-4899-b194-f08fd9465eeb",
+      "appInvoice": "INV-18",
+      "appAmount": "4200.01",
+      "fonts": {
+        "app": "Inter, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+        "mock": "Inter, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif"
+      },
+      "overflow": false
+    },
+    {
+      "width": 1000,
+      "height": 1100,
+      "appCase": "fe4da3a7-04a1-4899-b194-f08fd9465eeb",
+      "appInvoice": "INV-18",
+      "appAmount": "4200.01",
+      "fonts": {
+        "app": "Inter, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+        "mock": "Inter, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif"
+      },
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "height": 1100,
+      "appCase": "fe4da3a7-04a1-4899-b194-f08fd9465eeb",
+      "appInvoice": "INV-18",
+      "appAmount": "4200.01",
+      "fonts": {
+        "app": "Inter, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif",
+        "mock": "Inter, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif"
+      },
+      "overflow": false
+    }
+  ]
+}

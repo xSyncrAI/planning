@@ -2,9 +2,9 @@
 
 ## Review experience visual parity — November 26, 2026
 
-[xSyncrAI-077](xSyncrAI-077.md) captures the user-requested correction of shared-shell, review-queue and case-workspace differences from the final mock. Its detailed brief inventories G01–G14 and requires a complete gap audit, real data/authority preservation, matched desktop/390px visual evidence and independent comparison before completion. Status **To Do**, owner Unassigned; no OpenSpec change or implementation yet. It is additional to the earlier dated 12-story list below, whose order tags are unchanged.
+[xSyncrAI-077](xSyncrAI-077.md) captures the user-requested correction of shared-shell, review-queue and case-workspace differences from the final mock. Its detailed brief inventories G01–G14 and requires a complete gap audit, real data/authority preservation, matched desktop/390px visual evidence and independent comparison before completion. Status **In Progress**, owner Unassigned; [proposal](../openspec/changes/archive/2026-11-27-align-review-workspace-with-mock/proposal.md) archived November 27 with explicit user authorization and three incomplete acceptance tasks. Specs are synced, implementation and manual validation are recorded; final visual evidence, full matrix coverage and retained-build reconciliation remain open. It is additional to the earlier dated 12-story list below, whose order tags are unchanged.
 
-073/075 retain their delivered and archived behavior; new correction notes clarify that their checks did not establish complete mock parity. 058 remains In Progress and links this presentation work while retaining its functional scope. Do not use this follow-up to mark any of those scopes complete without their own evidence.
+073/075 retain their delivered and archived behavior; new correction notes clarify that their checks did not establish complete mock parity. 058 is now In Review with archived functional completion and links this presentation work while retaining separate maintainer acceptance. Do not use this follow-up to mark any of those scopes complete without their own evidence.
 
 ## Agentic workflow completion — November 22, 2026
 
@@ -142,7 +142,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-074](xSyncrAI-074.md) | [Show durable batch progress with an animated stage carousel](../openspec/changes/archive/2026-11-25-show-durable-batch-progress/proposal.md) | Done | Unassigned |
 | [xSyncrAI-075](xSyncrAI-075.md) | [Refresh review queue cards, row navigation and pending badges](../openspec/changes/archive/2026-11-25-refresh-review-queue/proposal.md) | Done | Unassigned |
 | [xSyncrAI-076](xSyncrAI-076.md) | Present reconciliation checks as prioritized outcome cards — [archive](../openspec/changes/archive/2026-11-25-present-prioritized-check-outcomes/proposal.md) | Done | Unassigned |
-| [xSyncrAI-077](xSyncrAI-077.md) | Align the review queue and case workspace with the mock | To Do | Unassigned |
+| [xSyncrAI-077](xSyncrAI-077.md) | [Align the review queue and case workspace with the mock](../openspec/changes/archive/2026-11-27-align-review-workspace-with-mock/proposal.md) | In Progress | Unassigned |
 
 For work planned through OpenSpec, link the corresponding change from the task file. OpenSpec proposals, specifications, designs, and implementation checklists remain under `openspec/`; link to those artifacts rather than duplicating their checklists here.
 

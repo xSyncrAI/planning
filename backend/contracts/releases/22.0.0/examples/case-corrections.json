@@ -1,0 +1,219 @@
+[
+  {
+    "name": "header-correction",
+    "kind": "request",
+    "value": {
+      "expected_case_version": "1",
+      "idempotency_key": "verify-po-1",
+      "rationale": "Verified synthetic invoice",
+      "fields": [
+        {
+          "field": "po_number",
+          "replacement_raw": "PO-1045",
+          "citation_ids": [
+            "00000000-0000-4000-8000-000000000001"
+          ]
+        }
+      ],
+      "links": []
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "line-correction",
+    "kind": "request",
+    "value": {
+      "expected_case_version": "1",
+      "idempotency_key": "verify-po-1",
+      "rationale": "Verified synthetic invoice",
+      "fields": [
+        {
+          "line_id": "00000000-0000-4000-8000-000000000001",
+          "field": "quantity",
+          "replacement_raw": "40.125",
+          "citation_ids": [
+            "00000000-0000-4000-8000-000000000001"
+          ]
+        }
+      ],
+      "links": []
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "excess-precision",
+    "kind": "request",
+    "value": {
+      "expected_case_version": "1",
+      "idempotency_key": "verify-po-1",
+      "rationale": "Verified synthetic invoice",
+      "fields": [
+        {
+          "line_id": "00000000-0000-4000-8000-000000000001",
+          "field": "quantity",
+          "replacement_raw": "40.0001",
+          "citation_ids": [
+            "00000000-0000-4000-8000-000000000001"
+          ]
+        }
+      ],
+      "links": []
+    },
+    "valid": false,
+    "schema_valid": true
+  },
+  {
+    "name": "explicit-link-confirmation",
+    "kind": "request",
+    "value": {
+      "expected_case_version": "1",
+      "idempotency_key": "verify-po-1",
+      "rationale": "Verified synthetic invoice",
+      "fields": [],
+      "links": [
+        {
+          "action": "confirm",
+          "relation": "supplier",
+          "target_id": "00000000-0000-4000-8000-000000000001",
+          "citation_ids": [
+            "00000000-0000-4000-8000-000000000001"
+          ]
+        }
+      ]
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "client-supplied-actor",
+    "kind": "request",
+    "value": {
+      "expected_case_version": "1",
+      "idempotency_key": "verify-po-1",
+      "rationale": "Verified synthetic invoice",
+      "fields": [
+        {
+          "field": "po_number",
+          "replacement_raw": "PO-1045",
+          "citation_ids": [
+            "00000000-0000-4000-8000-000000000001"
+          ]
+        }
+      ],
+      "links": [],
+      "actor_id": "00000000-0000-4000-8000-000000000001"
+    },
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "changed-and-replayed-receipt",
+    "kind": "receipt",
+    "value": {
+      "command_id": "00000000-0000-4000-8000-000000000001",
+      "changed": true,
+      "input_revision": "2",
+      "case_version": "2",
+      "batch_context_generation": "2",
+      "correction_url": "/api/v1/organizations/00000000-0000-4000-8000-000000000001/cases/00000000-0000-4000-8000-000000000001/corrections/00000000-0000-4000-8000-000000000001",
+      "case_url": "/api/v1/organizations/00000000-0000-4000-8000-000000000001/cases/00000000-0000-4000-8000-000000000001"
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "no-op-receipt",
+    "kind": "receipt",
+    "value": {
+      "command_id": "00000000-0000-4000-8000-000000000001",
+      "changed": false,
+      "input_revision": "1",
+      "case_version": "1",
+      "batch_context_generation": "1",
+      "correction_url": "/api/v1/organizations/00000000-0000-4000-8000-000000000001/cases/00000000-0000-4000-8000-000000000001/corrections/00000000-0000-4000-8000-000000000001",
+      "case_url": "/api/v1/organizations/00000000-0000-4000-8000-000000000001/cases/00000000-0000-4000-8000-000000000001"
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "version_conflict",
+    "kind": "error",
+    "value": {
+      "error": {
+        "code": "version_conflict",
+        "correlation_id": "00000000-0000-4000-8000-000000000001",
+        "details": []
+      }
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "idempotency_conflict",
+    "kind": "error",
+    "value": {
+      "error": {
+        "code": "idempotency_conflict",
+        "correlation_id": "00000000-0000-4000-8000-000000000001",
+        "details": []
+      }
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "validation_error",
+    "kind": "error",
+    "value": {
+      "error": {
+        "code": "validation_error",
+        "correlation_id": "00000000-0000-4000-8000-000000000001",
+        "details": []
+      }
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "case_not_editable",
+    "kind": "error",
+    "value": {
+      "error": {
+        "code": "case_not_editable",
+        "correlation_id": "00000000-0000-4000-8000-000000000001",
+        "details": []
+      }
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "forbidden",
+    "kind": "error",
+    "value": {
+      "error": {
+        "code": "forbidden",
+        "correlation_id": "00000000-0000-4000-8000-000000000001",
+        "details": []
+      }
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "dependency_unavailable",
+    "kind": "error",
+    "value": {
+      "error": {
+        "code": "dependency_unavailable",
+        "correlation_id": "00000000-0000-4000-8000-000000000001",
+        "details": []
+      }
+    },
+    "valid": true,
+    "schema_valid": true
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "checks": [
+    "all five relationship types support separately reviewed candidate/reject/remove/confirm commands; peer becomes stale",
+    "extended header dates and exact decimal/null-aware values load from current immutable revision and record history",
+    "lost real rerun response survives reload and identical body/key explicit replay; single-case rerun reaches real worker acceptance and leaves peer stale until separately rerun",
+    "immutable old revision/run remains inspectable after new acceptance; exact JSON and selected-run foreground recovery at desktop/390px",
+    "foreground field draft restores only after verified account and fresh evidence reads; no automatic command or analysis",
+    "focused source Reference details summary and disclosure restore after verified foreground rereads",
+    "real offline SDK PDF runs retain submitted input, original extraction and distinct old/new effective tax overlays",
+    "partial price resolution leaves quantity and peer cases open; desktop/390px dialog and overflow",
+    "real immutable committed receipt remains distinct from not-recorded-at-acceptance and currently-applicable observations",
+    "local information request records waiting state without email or rerun",
+    "all remaining eligible scopes resolved as human resolved, distinct from automatic clearance",
+    "fault injection: response lost after real commit, identical command retry returns original receipt",
+    "missing PO blocks resolution but permits local request-more",
+    "duplicate rejection preserves originals and makes peer stale; stale rejection is authoritative and stale request-more cannot confer closure",
+    "explicit one-case rerun after peer rejection permits separate retention decision; Save & next returns exhausted queue with batch/cohort/page-size filters preserved"
+  ],
+  "frontend_source_sha256": "2c6e1266cd8eb9fed3e714ab627136597de7c949d1711df7f131c19902a7ca83",
+  "method": "Headless Chromium with real owner session/API/PostgreSQL/scan/normalize/deterministic workflow",
+  "limits": [
+    "Lost-response scenario uses browser network fault injection after real commit",
+    "Native OS focus and screen readers not exercised"
+  ]
+}

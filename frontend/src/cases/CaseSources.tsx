@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,type ReactNode,type MouseEvent} from 'react'
 import {IntakeError} from '../intake/api'
-import {Alert,Box,Button,MenuItem,Paper,Stack,Table,TableBody,TableCell,TableContainer,TableHead,TableRow,TextField,Typography} from '@mui/material'
+import {Alert,Box,Button,MenuItem,Paper,Stack,Table,TableBody,TableCell,TableContainer,TableHead,TableRow,TextField,Typography,Tabs,Tab} from '@mui/material'
 import {humanLabel} from './checkPresentation'
 import {usePaginationFocus} from './paginationFocus'
 import {savedReadingIntent,saveSourceIntent,registerReviewCapture,restoreReviewPosition,type SourceIntent} from './reviewRecovery'
@@ -24,6 +24,7 @@ function ScopedSources({org,caseId,batchId,context,currency,unauthorized}:Props)
  const [citations,setCitations]=useState<SourcePage<SourceCitation>|null>(null)
  const [names,setNames]=useState<Record<string,string>>({})
  const [namesUnavailable,setNamesUnavailable]=useState(false)
+ const [sourceKind,setSourceKind]=useState('all'),[sourceKinds,setSourceKinds]=useState<Record<string,string>>({}),[moreKinds,setMoreKinds]=useState(false),[kindsUnavailable,setKindsUnavailable]=useState(false)
  const [quote,setQuote]=useState<{id:string;text:string;truncated:boolean}|null>(null)
  const [error,setError]=useState<string|null>(null);const [busy,setBusy]=useState(true)
  const [lineUrl,setLineUrl]=useState(recovered?.lineUrl??'');const [lineTrail,setLineTrail]=useState<string[]>(recovered?.lineTrail??[])
@@ -57,13 +58,14 @@ function ScopedSources({org,caseId,batchId,context,currency,unauthorized}:Props)
   const p=await reader.lines(next||undefined);if(signal.aborted)return
   setLines(p);setLineUrl(next);setLineTrail(previous?lineTrail.slice(0,-1):next?[...lineTrail,lineUrl]:[]);lineFocus.complete()
  })
- const showCitations=(next='',previous=false)=>void read(async(reader,signal)=>{
+ const showCitations=(next='',previous=false,kind=sourceKind)=>void read(async(reader,signal)=>{
   const lookup=batchId?reader.documentNames(batchId).then(names=>({names,unavailable:false})).catch(e=>{
    signal.throwIfAborted()
    if(e instanceof IntakeError&&[401,403,409].includes(e.status))throw new SourceReadError(e.status)
    return {names:{},unavailable:true}
   }):Promise.resolve({names:{},unavailable:false})
-  const [p,documents]=await Promise.all([reader.citationBlock(next||undefined),lookup]);if(signal.aborted)return
+  const [p,documents,kinds]=await Promise.all([reader.citationBlock(next||undefined),lookup,kind==='all'?Promise.resolve(null):reader.sourceKinds().catch(()=>null)]);if(signal.aborted)return
+  if(kinds){setSourceKinds(kinds.kinds);setMoreKinds(kinds.more)};setKindsUnavailable(kind!=='all'&&!kinds);setSourceKind(kind);if(kind!=='all')setDocument(kinds?(Object.keys(kinds.kinds).find(id=>kinds.kinds[id]===kind)??'missing-'+kind):'');
   setCitations(p);setNames(documents.names);setNamesUnavailable(documents.unavailable);setQuote(null);setSourcePage(0);setBlockUrl(next);setBlockTrail(previous?blockTrail.slice(0,-1):next?[...blockTrail,blockUrl]:[]);sourceFocus.complete()
  })
  const showQuote=(item:SourceCitation)=>void read(async(reader,signal)=>{const q=await reader.quotedText(item);if(!signal.aborted)setQuote({...q,id:item.id})})
@@ -72,7 +74,7 @@ function ScopedSources({org,caseId,batchId,context,currency,unauthorized}:Props)
  const documents=[...new Set(citations?.items.flatMap(c=>c.document_id&&c.location_kind!=='derived'?[c.document_id]:[])??[])]
  const derivedCount=citations?.items.filter(c=>c.location_kind==='derived').length??0
  return <Paper variant="outlined" sx={{p:{xs:2,sm:3},my:2,overflowWrap:'anywhere',minWidth:0}}><Stack spacing={2}>
-  <Typography variant="h2">Invoice lines and source evidence</Typography>
+  <Typography id="case-source-heading" tabIndex={-1} variant="h2">Invoice lines and source evidence</Typography>
   <Typography variant="body2" color="text.secondary">Current invoice values and authorized case-level citations. A source reference does not imply that it supports every check.</Typography>
   {error&&<Alert severity="warning"><Typography component="h3" ref={warningFocus.target} tabIndex={-1}>Evidence unavailable</Typography>{error}</Alert>}
   {busy&&<Typography role="status">Loading case evidence…</Typography>}
@@ -80,12 +82,16 @@ function ScopedSources({org,caseId,batchId,context,currency,unauthorized}:Props)
    {(lineTrail.length>0||lines.next_url)&&<Stack direction="row" sx={{gap:1,flexWrap:'wrap',alignItems:'center'}}>{lineTrail.length>0&&<ReadButton busy={busy} onClick={event=>{lineFocus.start(event.currentTarget);showLines(lineTrail.at(-1)!,true)}}>Previous invoice lines</ReadButton>}<Typography variant="body2">Line page {lineTrail.length+1}</Typography>{lines.next_url&&<ReadButton busy={busy} onClick={event=>{lineFocus.start(event.currentTarget);showLines(lines.next_url!)}}>More invoice lines</ReadButton>}</Stack>}
   </>}
   {!lines&&!busy&&<Button onClick={()=>showLines()}>Load invoice lines</Button>}
+  <Tabs value={sourceKind} onChange={(_,kind)=>{if(!busy){setDocument('');showCitations('',false,kind)}}} variant="scrollable" scrollButtons="auto" aria-label="Evidence source types">{[['all','All sources'],['invoice','Invoice'],['po','Purchase order'],['receipt','Receipt'],['email','Supplier email']].map(([kind,label])=><Tab key={kind} value={kind} label={label} aria-disabled={busy}/>)}</Tabs>
+  <Typography variant="caption">Structured source values and guarded originals. Document previews are shown only when supported; no sample invoice is substituted.</Typography>
+  {kindsUnavailable&&<Alert severity="warning">Source types unavailable. Use the source document selector to inspect loaded citations.</Alert>}
+  {sourceKind!=='all'&&!kindsUnavailable&&!Object.values(sourceKinds).includes(sourceKind)&&<Alert severity="info">No {sourceKind==='po'?'purchase order':sourceKind==='email'?'supplier email':sourceKind} source is identified in the loaded evidence page.{moreKinds?' More evidence may be available through case relationships.':''}</Alert>}
   <ReadButton busy={busy} onClick={()=>showCitations()}>View cited source values</ReadButton>
   {citations&&<Box component="section" aria-label="Cited source values"><Stack spacing={2}>
    <Typography id="case-source-values" component="h3" variant="subtitle1" ref={sourceFocus.target} tabIndex={-1} sx={{fontWeight:600,'&:focus-visible':{outline:'2px solid',outlineColor:'primary.main',outlineOffset:4}}}>Cited source values</Typography>
    {namesUnavailable&&<Alert severity="info" role="status">Document names could not be loaded. Sources are identified by document ID.</Alert>}
    <Typography variant="body2">{citations.items.length} references loaded in this block. References to the same source location are grouped; every original reference remains available in its details.{citations.next_url?' Additional server references are available below.':''}</Typography>
-   <Stack direction={{xs:'column',sm:'row'}} spacing={1}><TextField select label="Source document" value={document} onChange={e=>{setDocument(e.target.value);setSourcePage(0)}} fullWidth><MenuItem value="">All loaded documents</MenuItem>{documents.map(id=><MenuItem key={id} value={id}>{names[id]??'Document'} · {id.slice(0,8)}</MenuItem>)}</TextField><TextField label="Find a source field" value={query} onChange={e=>{setQuery(e.target.value);setSourcePage(0)}} fullWidth/></Stack>
+   <Stack direction={{xs:'column',sm:'row'}} spacing={1}><TextField select label="Source document" value={document} onChange={e=>{setDocument(e.target.value);setSourcePage(0)}} fullWidth><MenuItem value="">All loaded documents</MenuItem>{documents.filter(id=>sourceKind==='all'||kindsUnavailable||sourceKinds[id]===sourceKind).map(id=><MenuItem key={id} value={id}>{names[id]??'Document'} · {id.slice(0,8)}</MenuItem>)}</TextField><TextField label="Find a source field" value={query} onChange={e=>{setQuery(e.target.value);setSourcePage(0)}} fullWidth/></Stack>
    {derivedCount>0&&<Button onClick={()=>{setDerived(!derived);setDocument('');setSourcePage(0)}}>{derived?'Show document citations':`Show derived references (${derivedCount} loaded)`}</Button>}
    {derived&&<Alert severity="info">Derived references are calculation or lineage records, not direct document quotes.</Alert>}
    {!groups.length&&<Typography>No source locations match these filters in the loaded block.</Typography>}

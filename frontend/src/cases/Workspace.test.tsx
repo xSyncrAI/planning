@@ -33,7 +33,7 @@ function open(path='/review',runtime=createSessionRuntime()){return render(<Stri
 it('uses the real Community grid with explicit states and exact decimals',async()=>{
  open();expect(await screen.findByRole('grid',{}, {timeout:5000})).toBeVisible()
  expect(await screen.findByText('9007199254740993.012345 USD')).toBeVisible();expect(screen.getByText('Not evaluated')).toBeVisible()
- expect(screen.getByText('Processing: not started')).toBeVisible();expect(screen.getByText(/matching cases/)).toBeVisible()
+ await userEvent.click(screen.getByText('Analysis details',{selector:'summary'}));expect(screen.getByText('Processing: not started')).toBeVisible();expect(screen.getByText(/matching cases/)).toBeVisible()
  expect(screen.queryByRole('button',{name:/sort/i})).not.toBeInTheDocument()
  expect(fetcher.mock.calls.filter(([p])=>String(p).includes('/cases')).every(([,init])=>!init?.method||init.method==='GET')).toBe(true)
 })
@@ -61,14 +61,14 @@ it('recovers invalid URLs without issuing case reads',async()=>{
  await userEvent.click(screen.getByRole('button',{name:'Reset filters'}));await screen.findByRole('grid');expect(screen.getByTestId('url')).toHaveTextContent('/review?limit=25')
 })
 it.each([403,409,422,503])('distinguishes %s from empty data and supports recovery',async code=>{
- status=code;open();await screen.findByRole('alert');expect(screen.queryByText(/No cases/)).not.toBeInTheDocument();status=200
+ status=code;open();await screen.findByRole('button',{name:code===409||code===422?'Restart queue':'Retry'});expect(screen.queryByText(/No cases/)).not.toBeInTheDocument();status=200
  await userEvent.click(screen.getByRole('button',{name:code===409||code===422?'Restart queue':'Retry'}));await screen.findByRole('grid')
 })
 it('shows an honest empty queue before production and generic missing detail',async()=>{
  items=[];const r=open('/review?limit=25');await screen.findByText(/No cases yet/);r.unmount();status=404;open('/review/'+id);await screen.findByText('This case is unavailable.');expect(screen.getByRole('link',{name:'Back to queue'})).toHaveAttribute('href','/review?limit=25')
 })
 it('renders stale outcomes as history and failed processing independently',async()=>{
- items=[row({status:'stale',currency:null,state:{processing:'failed',analysis_freshness:'stale',current_outcome:null,last_accepted_outcome:'auto_cleared',can_close:false}})];open();await screen.findByText('Historical: Auto-cleared');expect(screen.getByText('Processing: failed')).toBeVisible();expect(screen.getByText(/Unknown currency/)).toBeVisible()
+ items=[row({status:'stale',currency:null,state:{processing:'failed',analysis_freshness:'stale',current_outcome:null,last_accepted_outcome:'auto_cleared',can_close:false}})];open();await screen.findByText('Historical: Auto-cleared');await userEvent.click(screen.getByText('Analysis details',{selector:'summary'}));expect(screen.getByText('Processing: failed')).toBeInTheDocument();expect(screen.getByText(/Unknown currency/)).toBeVisible()
 })
 it('keeps exact invoice values in the summary and identifies stale checks as historical',async()=>{
  fetcher.mockImplementation(async (path:string)=>{
@@ -116,7 +116,7 @@ it('allowlists only exact internal case paths for account return',()=>{
 })
 
 it('keeps current clearance when unchanged processing failed and renders missing identity honestly',async()=>{
- items=[row({status:'auto_cleared',supplier_name:null,invoice_total:null,state:{processing:'failed',analysis_freshness:'current',current_outcome:'auto_cleared',last_accepted_outcome:'auto_cleared',can_close:true}})];open();await screen.findByText('Unknown supplier');expect(screen.getByText('Unknown amount')).toBeVisible();expect(screen.getAllByText('Auto-cleared').length).toBeGreaterThan(0);expect(screen.getByText('Processing: failed')).toBeVisible()
+ items=[row({status:'auto_cleared',supplier_name:null,invoice_total:null,state:{processing:'failed',analysis_freshness:'current',current_outcome:'auto_cleared',last_accepted_outcome:'auto_cleared',can_close:true}})];open();await screen.findByText('Unknown supplier');expect(screen.getByText('Unknown amount')).toBeVisible();expect(screen.getAllByText('Auto-cleared').length).toBeGreaterThan(0);expect(screen.getByText('Processing: failed')).toBeInTheDocument()
 })
 it('announces when the initiating case disappears on return',async()=>{
  open();await screen.findByRole('grid');await userEvent.click(screen.getByRole('button',{name:/Open INV-1/}));await screen.findByRole('heading',{name:'Case inspection'});items=[]
@@ -140,7 +140,7 @@ it('wires accepted analysis, revision and batch identity from the real case rout
  open('/review/'+id)
  expect(await screen.findByText('ROUTE-LINE',{}, {timeout:2000})).toBeVisible()
  expect(screen.queryByRole('button',{name:'Jump to suggested matches'})).not.toBeInTheDocument()
- await userEvent.click(await screen.findByRole('button',{name:'Reconciliation checks'}))
+ const checksToggle=await screen.findByRole('button',{name:'Reconciliation checks'});if(checksToggle.getAttribute('aria-expanded')==='false')await userEvent.click(checksToggle)
  expect(await screen.findByText('Reason: Required value missing or not validated')).toBeVisible()
  await userEvent.click(screen.getByRole('button',{name:'View cited source values'}))
  expect(await screen.findByText('route-invoice.csv · '+id.slice(0,8))).toBeVisible()
@@ -162,7 +162,7 @@ it('uses paired review cards and atomically clears refinements while retaining b
  for(const key of ['q=','type=','supplier_id=','cursor=','status='])expect(url).not.toContain(key)
  expect(cards().getByRole('button',{name:/^Review required/})).toHaveAttribute('aria-pressed','true')
  expect(cards().getByRole('button',{name:/^Amount under review/})).toHaveAttribute('aria-pressed','true')
- expect(screen.getByLabelText('Supplier identifier')).toHaveValue('')
+ expect(screen.queryByLabelText('Supplier identifier')).not.toBeInTheDocument()
  await userEvent.click(cards().getByRole('button',{name:/^Invoices processed/}))
  expect(screen.getByTestId('url')).not.toHaveTextContent('cohort=')
  expect(screen.queryByLabelText('Case status')).not.toBeInTheDocument()

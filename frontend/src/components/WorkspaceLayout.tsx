@@ -49,7 +49,7 @@ export function WorkspaceLayout() {
         <Typography component="span" sx={{ color: '#fff', fontWeight: 700, fontSize: 25, letterSpacing: '-1px' }}>xSyncrAI</Typography>
         {!desktop && <IconButton aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} sx={{ color: '#c6d2d5', position: 'absolute', top: 0, right: 0 }}><CloseOutlined /></IconButton>}
       </Stack>
-      <Box sx={{ px: 1, py: 2, minHeight:100, overflowWrap: 'anywhere', color: '#fff' }}><Typography variant="caption" sx={{ color: '#b4c6ce' }}>Organization</Typography>{allowed?<><Typography sx={{ fontWeight: 600 }}>{membership.organization_name}</Typography><Typography variant="caption" sx={{ textTransform: 'capitalize' }}>{membership.role}</Typography></>:<Box aria-hidden="true"><Skeleton animation={false} width="85%" sx={{bgcolor:'#ffffff20'}}/><Skeleton animation={false} width="40%" sx={{bgcolor:'#ffffff20'}}/></Box>}</Box>
+      <Box sx={{ mx:1, px:1.5, py:1.75, mb:2.5, border:'1px solid #ffffff20', borderRadius:1, overflowWrap: 'anywhere', color: '#fff' }}><Typography variant="caption" sx={{ color: '#b4c6ce' }}>Organization</Typography>{allowed?<><Typography sx={{ fontWeight:500,fontSize:12 }}>{membership.organization_name}</Typography><Typography variant="caption" sx={{ textTransform: 'capitalize' }}>{membership.role}</Typography></>:<Box aria-hidden="true"><Skeleton animation={false} width="85%" sx={{bgcolor:'#ffffff20'}}/><Skeleton animation={false} width="40%" sx={{bgcolor:'#ffffff20'}}/></Box>}</Box>
       <Typography variant="overline" sx={{ px: 2, mt: 2, color: '#b4c6ce', letterSpacing: '.16em', fontSize: 10 }}>Workspace</Typography>
       {allowed?<List component="nav" aria-label="Workspace navigation" id="workspace-navigation" sx={{ mt: .5 }}>
         {workspaceRoutes.map(({ path, label, icon: Icon }) => (
@@ -86,7 +86,7 @@ export function WorkspaceLayout() {
         <Toolbar sx={{ gap: 1.5, minHeight: { xs: 64, md: 76 } }}>
           {!desktop && <IconButton edge="start" aria-label="Open navigation menu" aria-expanded={menuOpen}
             aria-controls={menuOpen ? 'workspace-navigation' : undefined} onClick={() => setMenuOpen(true)}><MenuOutlined /></IconButton>}
-          <Box sx={{ flexGrow: 1, minWidth: 0 }}>{allowed?<Typography variant="body2" noWrap title={membership.organization_name} sx={{ fontWeight: 600 }}>{membership.organization_name}</Typography>:<Skeleton animation={false} width={160}/>}<Typography variant="caption" color="text.secondary">Procure-to-pay workspace</Typography></Box>
+          <Box sx={{ flexGrow: 1, minWidth: 0, display:'flex',gap:1.5,alignItems:'center' }}>{allowed?<Typography variant="body2" noWrap title={membership.organization_name} sx={{ fontWeight:500,fontSize:12 }}>{membership.organization_name}</Typography>:<Skeleton animation={false} width={160}/>}<Typography variant="caption" color="text.secondary" sx={{display:{xs:'none',md:'block'}}}>/　Procure-to-pay</Typography></Box>
           {allowed && profile && profile.memberships.length > 1 && <Box sx={{ width: { xs: 160, md: 260 }, minWidth: 0 }}><OrganizationSelector /></Box>}
         </Toolbar>
       </AppBar>
@@ -95,8 +95,8 @@ export function WorkspaceLayout() {
         {navigation}
       </Drawer>
       <Box component="main" id="main-content" tabIndex={-1} aria-busy={!allowed} sx={{ ml: desktop ? `${drawerWidth}px` : 0,
-        pt: { xs: '96px', md: '112px' }, px: { xs: 3, md: 5 }, pb: 4, minWidth: 0 }}>
-        <Box sx={{ maxWidth: 1160, mx: 'auto' }}>
+        pt: { xs: '88px', md: '110px' }, px: { xs: '18px', md: '38px' }, pb: '20px', minWidth: 0 }}>
+        <Box sx={{ maxWidth: 1660, mx: 'auto' }}>
           <Box aria-live="polite" sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}>{workspaceRoutes.find(r => (r.path === location.pathname || location.pathname.startsWith(r.path + '/')))?.label}</Box>
           {allowed&&<ProgressWorkspace/>}
           {allowed?<Outlet />:<Box role="status" sx={{minHeight:360}}><Stack direction="row" spacing={1.5} sx={{alignItems:'center',mb:4}}><CircularProgress size={20} aria-label="Checking account access"/><Typography color="text.secondary">Checking account access…</Typography></Stack><Box aria-hidden="true"><Skeleton animation={false} width="45%" height={48}/><Skeleton animation={false} width="70%"/><Skeleton animation={false} variant="rounded" height={220} sx={{mt:3}}/></Box></Box>}

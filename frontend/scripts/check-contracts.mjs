@@ -38,6 +38,10 @@ export function checkRelease(release) {
       if (validator.compile(schema)(example.value) !== example.schema_valid) throw new Error(`Discovery wire example mismatch: ${example.name}`)
     }
   }
+  if (manifest.artifacts['examples/review-projection.json']) {
+    const application=read('application.openapi.json'), validator=new Ajv2020({strict:false});addFormats(validator)
+    for(const example of read('examples/review-projection.json'))if(validator.compile({$ref:`#/components/schemas/${example.component}`,components:application.components})(example.value)!==example.schema_valid)throw new Error(`Review projection wire mismatch: ${example.name}`)
+  }
   const foundation = read('business-foundation.openapi.json')
   if (Object.keys(foundation.paths).length || foundation['x-contract-status'] !== 'planned') throw new Error('Planned foundation falsely advertises routes')
   const ajv = new Ajv2020({ strict: false, allErrors: true })

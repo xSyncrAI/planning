@@ -47,6 +47,35 @@ class State(Public):
     can_close: bool
 
 
+class QueueResult(Public):
+    projection_version: Literal["queue-result-v1"]
+    available: bool
+    reason: (
+        Literal["no_accepted_analysis", "identity_unavailable", "no_reported_checks"]
+        | None
+    )
+    analysis_id: UUID | None
+    current: bool
+    categories: list[
+        Literal[
+            "price",
+            "quantity",
+            "missing",
+            "duplicate",
+            "extraction",
+            "unsupported",
+            "processing",
+            "other",
+        ]
+    ] = Field(max_length=8)
+    totals: dict[
+        Literal[
+            "reported", "passed", "review_needed", "not_evaluated", "human_resolved"
+        ],
+        str | None,
+    ]
+
+
 class CaseRow(Public):
     id: UUID
     organization_id: UUID
@@ -67,6 +96,7 @@ class CaseRow(Public):
     invoice_total: Text | None
     currency: Text | None
     discrepancy: Text | None = None
+    reconciliation_result: QueueResult | None = None
 
 
 T = TypeVar("T")
@@ -118,12 +148,37 @@ class Check(Public):
 
 class Evidence(Public):
     id: UUID
+    record_kind: Literal["invoice", "supplier", "po", "receipt", "email"] | None = None
     state: Literal["candidate", "confirmed", "rejected", "source"]
     method: Text | None
     document_id: UUID
     source_record_id: UUID
     content_url: Token
     provenance_url: Token
+
+
+class ReviewBatch(Public):
+    id: UUID
+    name: Text
+    state: Text
+    basis: Literal["selected_batch", "suggested_review_batch"]
+    total: str = Field(pattern=r"^[0-9]{1,20}$")
+    completed: str = Field(pattern=r"^[0-9]{1,20}$")
+    failed: str = Field(pattern=r"^[0-9]{1,20}$")
+    review: str = Field(pattern=r"^[0-9]{1,20}$")
+
+
+class ReviewContext(Public):
+    projection_version: Literal["review-context-v1"]
+    organization_id: UUID
+    observed_at: datetime
+    filters: dict[str, str]
+    selection_basis: Literal["first_actionable_in_server_order"]
+    availability: Literal["available", "no_actionable_matches"]
+    candidate: CaseRow | None
+    evidence: list[Evidence] = Field(max_length=4)
+    more_sources: bool
+    batch: ReviewBatch | None
 
 
 class Event(Public):

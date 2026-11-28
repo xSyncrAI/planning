@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "real viewer pinned history and owner write/discovery denial",
+    "real membership revocation and private unmount"
+  ],
+  "frontend_source_sha256": "27c84ec90089be873b2d671c80c00b227f52e44ab32a3134d9842ba21c2671c7",
+  "limits": [
+    "Headless Chromium; native OS focus/screen readers untested"
+  ]
+}

@@ -1,0 +1,170 @@
+[
+  {
+    "selector": ".queue-stat-top",
+    "fg": "rgb(89, 105, 112)",
+    "bg": "rgb(255, 255, 255)",
+    "size": 11,
+    "ratio": 5.707498950734538
+  },
+  {
+    "selector": ".queue-stat-top",
+    "fg": "rgb(89, 105, 112)",
+    "bg": "rgb(255, 255, 255)",
+    "size": 11,
+    "ratio": 5.707498950734538
+  },
+  {
+    "selector": ".queue-stat-top",
+    "fg": "rgb(89, 105, 112)",
+    "bg": "rgb(237, 246, 243)",
+    "size": 11,
+    "ratio": 5.184970572481534
+  },
+  {
+    "selector": ".queue-stat-top",
+    "fg": "rgb(89, 105, 112)",
+    "bg": "rgb(237, 246, 243)",
+    "size": 11,
+    "ratio": 5.184970572481534
+  },
+  {
+    "selector": ".queue-stat-value",
+    "fg": "rgb(32, 49, 59)",
+    "bg": "rgb(255, 255, 255)",
+    "size": 30,
+    "ratio": 13.428022595947864
+  },
+  {
+    "selector": ".queue-stat-value",
+    "fg": "rgb(38, 113, 94)",
+    "bg": "rgb(255, 255, 255)",
+    "size": 30,
+    "ratio": 5.823473650960737
+  },
+  {
+    "selector": ".queue-stat-value",
+    "fg": "rgb(149, 101, 33)",
+    "bg": "rgb(237, 246, 243)",
+    "size": 30,
+    "ratio": 4.584436675732029
+  },
+  {
+    "selector": ".queue-stat-value",
+    "fg": "rgb(32, 49, 59)",
+    "bg": "rgb(237, 246, 243)",
+    "size": 30,
+    "ratio": 12.19867101292176
+  },
+  {
+    "selector": ".queue-stat-help",
+    "fg": "rgb(89, 105, 112)",
+    "bg": "rgb(255, 255, 255)",
+    "size": 10,
+    "ratio": 5.707498950734538
+  },
+  {
+    "selector": ".queue-stat-help",
+    "fg": "rgb(89, 105, 112)",
+    "bg": "rgb(255, 255, 255)",
+    "size": 10,
+    "ratio": 5.707498950734538
+  },
+  {
+    "selector": ".queue-stat-help",
+    "fg": "rgb(89, 105, 112)",
+    "bg": "rgb(237, 246, 243)",
+    "size": 10,
+    "ratio": 5.184970572481534
+  },
+  {
+    "selector": ".queue-stat-help",
+    "fg": "rgb(89, 105, 112)",
+    "bg": "rgb(237, 246, 243)",
+    "size": 10,
+    "ratio": 5.184970572481534
+  },
+  {
+    "selector": ".insight-copy",
+    "fg": "rgb(89, 105, 112)",
+    "bg": "rgb(255, 255, 255)",
+    "size": 11,
+    "ratio": 5.707498950734538
+  },
+  {
+    "selector": ".focus-label",
+    "fg": "rgb(89, 105, 112)",
+    "bg": "rgb(255, 255, 255)",
+    "size": 9,
+    "ratio": 5.707498950734538
+  },
+  {
+    "selector": ".queue-review-badge",
+    "fg": "rgb(120, 72, 7)",
+    "bg": "rgb(255, 240, 213)",
+    "size": 10,
+    "ratio": 6.844778843797549
+  },
+  {
+    "selector": ".queue-review-badge",
+    "fg": "rgb(120, 72, 7)",
+    "bg": "rgb(255, 240, 213)",
+    "size": 10,
+    "ratio": 6.844778843797549
+  },
+  {
+    "selector": ".queue-review-badge",
+    "fg": "rgb(120, 72, 7)",
+    "bg": "rgb(255, 240, 213)",
+    "size": 10,
+    "ratio": 6.844778843797549
+  },
+  {
+    "selector": ".queue-review-badge",
+    "fg": "rgb(120, 72, 7)",
+    "bg": "rgb(255, 240, 213)",
+    "size": 10,
+    "ratio": 6.844778843797549
+  },
+  {
+    "selector": ".queue-review-badge",
+    "fg": "rgb(120, 72, 7)",
+    "bg": "rgb(255, 240, 213)",
+    "size": 10,
+    "ratio": 6.844778843797549
+  },
+  {
+    "selector": ".queue-review-badge",
+    "fg": "rgb(120, 72, 7)",
+    "bg": "rgb(255, 240, 213)",
+    "size": 10,
+    "ratio": 6.844778843797549
+  },
+  {
+    "selector": ".queue-review-badge",
+    "fg": "rgb(120, 72, 7)",
+    "bg": "rgb(255, 240, 213)",
+    "size": 10,
+    "ratio": 6.844778843797549
+  },
+  {
+    "selector": ".queue-review-badge",
+    "fg": "rgb(120, 72, 7)",
+    "bg": "rgb(255, 240, 213)",
+    "size": 10,
+    "ratio": 6.844778843797549
+  },
+  {
+    "selector": ".queue-review-badge",
+    "fg": "rgb(120, 72, 7)",
+    "bg": "rgb(255, 240, 213)",
+    "size": 10,
+    "ratio": 6.844778843797549
+  },
+  {
+    "selector": ".queue-review-badge",
+    "fg": "rgb(120, 72, 7)",
+    "bg": "rgb(255, 240, 213)",
+    "size": 10,
+    "ratio": 6.844778843797549
+  }
+]

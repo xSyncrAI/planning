@@ -1,0 +1,15 @@
+{
+  "origin": "http://127.0.0.1:5183",
+  "case_id": "b22755ab-71e6-4975-b7ea-f1f8f2a916f4",
+  "source_identity": {
+    "frontend_source_sha256": "614061d32e09cce34c3cb44cc24801f988ded8be7d3753feb96500a915bf1698",
+    "backend_source_sha256": "dddf5ee936a850fd4bf2380818f14993a73a9b3ecbcdf5efbee08d62f7091f06"
+  },
+  "frontend_image": "sha256:e1596b0a0b08427de88fb2401c082810a3721e887cb66f93b630b02fa2118b27",
+  "assets": [
+    "index-4oqBmXsM.js",
+    "render-DZ1esgoa.js",
+    "render-BsmSS2ru.css"
+  ],
+  "scope": "Comparison-table presentation only; existing recorded values preserved."
+}

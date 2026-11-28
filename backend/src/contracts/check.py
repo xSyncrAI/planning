@@ -312,6 +312,25 @@ def check_release(path, *, semantic=True, require_workflow=True):
                 example["value"]
             )
 
+    if "examples/review-projection.json" in manifest["artifacts"]:
+        from src.case_models import QueueResult, ReviewContext
+
+        document = json.loads((path / "application.openapi.json").read_text())
+        for example in json.loads(
+            (path / "examples/review-projection.json").read_text()
+        ):
+            if semantic:
+                {"QueueResult": QueueResult, "ReviewContext": ReviewContext}[
+                    example["component"]
+                ].model_validate(example["value"])
+            schema = {
+                "$ref": "#/components/schemas/" + example["component"],
+                "components": document["components"],
+            }
+            Draft202012Validator(schema, format_checker=FormatChecker()).validate(
+                example["value"]
+            )
+
     return manifest
 
 
