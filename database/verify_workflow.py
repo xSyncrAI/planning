@@ -324,7 +324,9 @@ def main():
                 "evaluation": "eval_0001",
             },
         )
-        # Preflight rejection rolls back cleanly before current-head upgrade.
+        # Exercise the 045 empty roundtrip at its own revision. Later telemetry
+        # migrations deliberately refuse downgrade even on an empty target;
+        # the populated forward upgrade to current head is checked below.
         with cluster.admin() as c:
             c.execute(
                 "INSERT INTO "
@@ -335,13 +337,13 @@ def main():
                 (uuid4(), uuid4(), uuid4(), uuid4(), "a" * 64),
             )
         try:
-            migrate(cluster.target, "workflow")
+            migrate(cluster.target, "workflow", "wf_0002")
             raise AssertionError("incompatible rows accepted")
         except Exception as exc:
             assert "attempt limits exceed three" in str(exc)
         with cluster.admin() as c:
             c.execute("DELETE FROM workflow.jobs")
-        migrate(cluster.target, "workflow")
+        migrate(cluster.target, "workflow", "wf_0002")
         command.downgrade(configuration(cluster.target, "workflow"), "wf_0001")
         migrate(cluster.target, "workflow", "wf_0002")
         with cluster.admin() as c:

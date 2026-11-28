@@ -386,3 +386,46 @@ Populated histories must not be downgraded: repair forward. Ordinary stop/down
 retains volumes; never use volume deletion as recovery. Completed records replay
 without calls; known transient failures need an explicit owner rerun with remaining
 budget, and indeterminate calls remain held for explicit operational recovery.
+
+## Workflow recovery acceptance (063)
+
+From the checkout root, run:
+
+```bash
+backend/.venv/bin/python -m scripts.verify_workflow_recovery
+```
+
+Requires Docker/Compose, the existing backend and workflow virtual environments,
+local image build dependencies and available loopback ports. The command creates a
+unique disposable Compose project, explicitly initializes current database heads,
+creates synthetic owners, uploads CSV/EML through the real API and waits for real
+security validation and normalization. It requires no browser or provider key.
+Never point this command at a retained development/demo target; it accepts no
+external target argument.
+
+R01–R03 exercise committed-response loss and actual API/worker restarts. Private
+proxy controls and mounted worker barriers exist only inside the harness override.
+R04 adds focused sync/workflow/progress lease and post-lock fencing probes.
+R05–R09 inspect stored-result restart recovery, concurrent promotion replay,
+transaction rollback, a correction during held execution, superseding requests and
+failed-rerun retention. R10 reuses the real pipeline authority-race probe; R11
+checks restarted scoped reads and revoked/foreign denial. R12 runs recorded
+matching/PDF/history checks with outbound provider connections denied. Offline
+replay establishes recovery semantics, not live-model reliability or held-out
+quality. Auto-clearance does not authorize payment.
+
+Successful recovery scenarios require an accepted result for the active request,
+not merely a still-visible previous outcome. R09 deliberately exhausts the
+existing three-attempt queue allowance: that run must fail while preserving the
+previous accepted outcome and freshness. R07 injects a transaction failure at
+acceptance-history insertion and checks that business records roll back together.
+
+The runner writes `output/workflow-recovery/<run-id>.json`, including source content
+identity, schema heads, per-scenario results and cleanup status. Failed or unrun
+scenarios are not passes. Error reports contain exception types and source locations,
+never exception messages, credentials or evidence bodies. A nonzero result means
+acceptance is incomplete, including if cleanup fails. A successful run removes its
+owned containers/volumes and checks its neighboring sentinel before teardown.
+Production fault endpoints, automatic migrations and retained-target reset are not
+introduced. Existing component harness limitations must be recorded separately;
+063 does not suppress their failures.

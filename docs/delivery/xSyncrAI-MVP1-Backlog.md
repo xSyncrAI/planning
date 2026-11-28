@@ -180,7 +180,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-060 | Automate the three-service connectivity smoke test | Integration and release verification | Phase 1 | Task | P0 | Top #9 | — | Core | Done |
 | xSyncrAI-061 | Test account-to-client-intake end to end | Integration and release verification | Phase 1 | Task | P1 | — | — | Core | To Do |
 | xSyncrAI-062 | Validate intake cleanup and file safety | Integration and release verification | Phase 1 | Task | P0 | — | — | Core | To Do |
-| xSyncrAI-063 | Test workflow recovery and stale-result safety | Integration and release verification | Phase 2 | Task | P0 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-09 | Core | To Do |
+| xSyncrAI-063 | Test workflow recovery and stale-result safety | Integration and release verification | Phase 2 | Task | P0 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-09 | Core | In Review |
 | xSyncrAI-064 | Run held-out reconciliation and AI evaluation | Integration and release verification | Phase 3 | Task | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-11 | Core | To Do |
 | xSyncrAI-065 | Complete the local MVP acceptance demonstration | Integration and release verification | Phase 3 | Task | P1 | — | — | Core | To Do |
 | xSyncrAI-066 | Export reconciliation results as CSV | Stretch scope | After core | Story | P2 | — | — | Stretch | To Do |
@@ -859,7 +859,7 @@ Task · Phase 1 · Core · P0 · To Do
 
 ### xSyncrAI-063 — Test workflow recovery and stale-result safety
 
-Task · Phase 2 · Core · P0 · To Do
+Task · Phase 2 · Core · P0 · In Review
 
 **Acceptance:** Restart workers/APIs, retry requests and imports, expire leases, edit a running case, and verify no lost requests or duplicate/stale business outcomes.
 

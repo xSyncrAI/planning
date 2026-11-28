@@ -1,0 +1,184 @@
+{
+  "run_id": "xs063-620c4534c95cda0b",
+  "source": {
+    "revision": "bf7d4cd586cfe3175fa8d631bd33ea053748cf5b",
+    "dirty": true,
+    "source_sha256": "41767c6d97153c735c94fc874c6961b2adbffc43898f4de5cf4e893ed97ff8f7"
+  },
+  "cleanup": "passed",
+  "limitations": [
+    "Synthetic deterministic CSV/EML business execution only.",
+    "Matching/PDF recovery uses recorded fixtures with provider connections denied.",
+    "No live-provider, held-out reliability or payment-authority claim."
+  ],
+  "scenarios": {
+    "R01": {
+      "status": "passed",
+      "observations": {
+        "batch": "146b1c98-7ec7-4d83-acab-82bc6d876093",
+        "request": "c2371c7b-0923-470c-9464-3c4273318e2a",
+        "receipt_equal": true
+      },
+      "seconds": 12.64
+    },
+    "R02": {
+      "status": "passed",
+      "observations": {
+        "request": "a553ca16-592b-4db8-b335-a010412121e9",
+        "envelope_sha256": "beb1c67678ab5c95a42fca0dfb2f658768da31e360af41712e17fa9391fa3e4e",
+        "one_job": true,
+        "submission_attempts_before": 1,
+        "submission_attempts_after": 2
+      },
+      "seconds": 17.046
+    },
+    "R03": {
+      "status": "passed",
+      "observations": {
+        "job": "fb9aafee-2f75-48dc-960b-ac0947a40cf3",
+        "generation_before": 1,
+        "generation_after": 2,
+        "attempts": 2
+      },
+      "seconds": 19.326
+    },
+    "R04": {
+      "status": "passed",
+      "observations": [
+        {
+          "module": "database.verify_sync",
+          "passed": true,
+          "provider_network": "denied"
+        },
+        {
+          "module": "database.verify_workflow",
+          "passed": true,
+          "provider_network": "denied"
+        },
+        {
+          "module": "database.verify_progress",
+          "passed": true,
+          "provider_network": "denied"
+        }
+      ],
+      "seconds": 105.849
+    },
+    "R05": {
+      "status": "passed",
+      "observations": {
+        "request": "5e5d09f2-9372-47e3-be57-767f906aa2ea",
+        "workflow_attempts": 1,
+        "acceptance_events": 1
+      },
+      "seconds": 13.045
+    },
+    "R06": {
+      "status": "passed",
+      "observations": {
+        "request": "c51f2f78-684c-4eec-b64f-8f4170a6b649",
+        "acceptance_events": 1,
+        "equal_replay": true
+      },
+      "seconds": 11.514
+    },
+    "R07": {
+      "status": "passed",
+      "observations": {
+        "request": "f76566a6-aff2-4728-b69d-15f3edd2e00f",
+        "rollback": true,
+        "original_claim_recovered": true
+      },
+      "seconds": 11.312
+    },
+    "R08": {
+      "status": "passed",
+      "observations": {
+        "batch": "9dc3b5b2-d3bc-4b8d-adb8-b746449b7a35",
+        "old_request": "2467ae3b-b692-4817-937d-90de58a48413",
+        "late_disposition": "historical",
+        "corrected_rerun": true,
+        "context_before": 1,
+        "context_after": 2
+      },
+      "seconds": 25.1
+    },
+    "R09": {
+      "status": "passed",
+      "observations": {
+        "old_request": "b67e72b3-dcfc-4658-b014-14c57190f35c",
+        "new_request": "eedf30c6-cea0-48ed-b3fa-9f8d5d5c39d6",
+        "failed_request": "645c631e-9cea-426a-999f-e671e8c74078",
+        "prior_outcome_preserved": true
+      },
+      "seconds": 25.818
+    },
+    "R10": {
+      "status": "passed",
+      "observations": {
+        "module": "database.verify_business_pipeline",
+        "passed": true,
+        "provider_network": "denied"
+      },
+      "seconds": 51.221
+    },
+    "R11": {
+      "status": "passed",
+      "observations": {
+        "api_restart": true,
+        "history_read": true,
+        "foreign_denied": true,
+        "revoked_denied": true
+      },
+      "seconds": 7.143
+    },
+    "R12": {
+      "status": "passed",
+      "observations": [
+        {
+          "module": "pytest",
+          "passed": true,
+          "provider_network": "denied"
+        },
+        {
+          "module": "pytest",
+          "passed": true,
+          "provider_network": "denied"
+        },
+        {
+          "module": "database.verify_history",
+          "passed": true,
+          "provider_network": "denied"
+        },
+        {
+          "module": "database.verify_pdf_extraction",
+          "passed": true,
+          "provider_network": "denied"
+        },
+        {
+          "module": "database.verify_pdf_analysis_requests",
+          "passed": true,
+          "provider_network": "denied"
+        }
+      ],
+      "seconds": 156.464
+    }
+  },
+  "owned_project": "xs021-verify-xs063-620c4534c95cda0b-workflow-recovery",
+  "schema_heads": {
+    "app": [
+      [
+        "app_0030"
+      ]
+    ],
+    "workflow": [
+      [
+        "wf_0008"
+      ]
+    ]
+  },
+  "baseline": {
+    "batch": "8fae9f87-2a68-4899-aca9-8a113f7f2ce0",
+    "accepted": 2
+  },
+  "sentinel_sha256": "e4cb1564115b3234c107132e7b48eef439ac09203513d3d45c6bdf86bccc9614"
+}

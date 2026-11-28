@@ -58,7 +58,8 @@ def verify(cluster):
             c.exec_driver_sql("SET LOCAL ROLE xs_workflow")
             return dict(
                 c.execute(
-                    text("SELECT * FROM workflow.claim_pdf(:token)"), dict(token=uuid4())
+                    text("SELECT * FROM workflow.claim_pdf(:token)"),
+                    dict(token=uuid4()),
                 )
                 .mappings()
                 .one()
@@ -330,7 +331,11 @@ def verify(cluster):
 def main():
     cluster = DisposableCluster().start()
     try:
-        initialize(cluster.target, cluster.admin_url())
+        # Roundtrip the extraction ledger at its own revision, before the
+        # forward-only telemetry migration. Current-head runtime checks follow.
+        initialize(
+            cluster.target, cluster.admin_url(), revisions={"workflow": "wf_0006"}
+        )
         command.downgrade(configuration(cluster.target, "workflow"), "wf_0005")
         migrate(cluster.target, "workflow")
         verify(cluster)

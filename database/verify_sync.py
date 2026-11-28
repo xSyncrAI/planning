@@ -263,6 +263,10 @@ def verify(cluster, client, principal, fixture, source_bytes):
             seen = []
 
             def peer(request):
+                # Legacy transport has no stage telemetry. Current sync probes
+                # this additive endpoint and must retain the completed result.
+                if request.url.path.endswith("/progress"):
+                    return httpx.Response(404)
                 seen.append((request.method, bytes(request.content)))
                 assert request.url.path == "/internal/v1/business-runs"
                 return httpx.Response(202, json=status)
@@ -386,6 +390,8 @@ def verify(cluster, client, principal, fixture, source_bytes):
             observed = []
 
             def lost_acceptance(request):
+                if request.url.path.endswith("/progress"):
+                    return httpx.Response(404)
                 observed.append(bytes(request.content))
                 if len(observed) == 1:
                     raise httpx.ReadTimeout("lost response")
