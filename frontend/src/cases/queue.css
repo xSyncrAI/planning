@@ -63,3 +63,13 @@
 
 .reviewer-actions .MuiButton-root {font-weight:600;padding:10px 14px;border-radius:6px;line-height:1.4;}
 .reviewer-actions .MuiButton-outlined:not(.MuiButton-colorError) {color:#20313b;border-color:#d5e0e0;background:#fff;}
+
+.queue-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

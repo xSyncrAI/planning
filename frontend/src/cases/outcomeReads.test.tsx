@@ -41,16 +41,17 @@ it('retains an explicit unavailable denominator and execution limitation without
  expect(screen.queryByText('Passed',{exact:true})).not.toBeInTheDocument()
 })
 it('shows current price and receipt issues before checks, then drops the fixed price issue after rerun',async()=>{
- const price={...f,compared:{invoice_price:'105',po_price:'100',price_variance:'300'}}
+ const price={...f,line_id:id,compared:{invoice_price:'105',po_price:'100',price_variance:'300'}}
  const receipt:Finding={...f,id:b,sentence_url:base+'/values/explanations/'+b,check_type:'receipt_coverage',scope:'po_line',compared:{confirmed_demand:'60',limit:'50',shortfall:'10'}}
  let result=outcomes([price,receipt])
  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(result))))
- const view=(analysisId:string)=><MemoryRouter><Analysis key={analysisId} org={org} caseId={id} analysisId={analysisId} batchId={id} currency="USD" invoice={{...row(),accepted_analysis:{id:analysisId,current:true}} as CaseDetail} unauthorized={()=>{}}/></MemoryRouter>
+ const view=(analysisId:string)=><MemoryRouter><Analysis key={analysisId} org={org} caseId={id} analysisId={analysisId} batchId={id} currency="USD" canCorrect invoice={{...row(),accepted_analysis:{id:analysisId,current:true}} as CaseDetail} unauthorized={()=>{}}/></MemoryRouter>
  const {rerender}=render(view(a))
  const next=within(screen.getByRole('region',{name:'Review next'}))
  expect(await next.findByText('2 checks need attention')).toBeVisible()
  expect(next.getByText('Total price variance: 300 USD')).toBeVisible()
  expect(next.getByText('Quantity shortfall: 10')).toBeVisible()
+ expect(next.getAllByRole('button',{name:'Review correction options'})).toHaveLength(1)
  const checks=screen.getByRole('button',{name:'Reconciliation checks'})
  expect(checks).toHaveAttribute('aria-expanded','false')
  await userEvent.click(next.getByRole('button',{name:'Inspect Invoice price vs. PO price'}))
@@ -62,6 +63,25 @@ it('shows current price and receipt issues before checks, then drops the fixed p
  expect(await current.findByText('1 check needs attention')).toBeVisible()
  expect(current.queryByText('Total price variance: 300 USD')).not.toBeInTheDocument()
  expect(current.getByText('Quantity shortfall: 10')).toBeVisible()
+ expect(current.queryByRole('button',{name:'Review correction options'})).not.toBeInTheDocument()
+})
+it.each([
+ ['an editable header field', 'input_validation', 'field', 'po_number', null, true],
+ ['an editable invoice line field', 'input_validation', 'field', 'quantity', id, true],
+ ['a line field without an identified line', 'input_validation', 'field', 'quantity', null, false],
+ ['an unsupported field', 'input_validation', 'field', 'source_invoice_record_id', null, false],
+ ['an unrecognized subject', 'input_validation', 'field', null, null, false],
+ ['a reference validation issue', 'input_validation', 'reference', 'po_number', null, false],
+ ['a generic required-fields issue', 'required_fields', 'invoice', null, null, false],
+] as const)('offers correction options only for a supported target: %s',async(_name,checkType,scope,field,lineId,offers)=>{
+ const subject=lineId ? `${id}:records.${lineId}` : id
+ const check:Finding={...f,check_type:checkType,scope,line_id:lineId,sentence:field?`Input validation failed for ${subject}.${field}. Findings: required_field_blocked.`:''}
+ vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(outcomes([check])))))
+ const invoice={...row(),accepted_analysis:{id:a,current:true}} as CaseDetail
+ render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} invoice={invoice} canCorrect unauthorized={()=>{}}/></MemoryRouter>)
+ const next=within(screen.getByRole('region',{name:'Review next'}))
+ await next.findByText('1 check needs attention')
+ expect(!!next.queryByRole('button',{name:'Review correction options'})).toBe(offers)
 })
 it.each([403,409,503])('discards the entire observation after continuation failure %i',async status=>{
  const first=outcomes([f],{next_url:base+'/check-outcomes?limit=25&cursor=next'})

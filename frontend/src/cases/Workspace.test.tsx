@@ -32,7 +32,7 @@ function State(){const l=useLocation();const n=useNavigate();return <><output da
 function open(path='/review',runtime=createSessionRuntime()){return render(<StrictMode><MemoryRouter initialEntries={[path]}><App runtime={runtime}/><State/></MemoryRouter></StrictMode>)}
 it('uses the real Community grid with explicit states and exact decimals',async()=>{
  open();expect(await screen.findByRole('grid',{}, {timeout:5000})).toBeVisible()
- expect(await screen.findByText('9007199254740993.012345 USD')).toBeVisible();expect(screen.getByLabelText('No price variance total')).toBeVisible()
+ expect(await screen.findByText('9007199254740993.012345 USD')).toBeVisible();expect(screen.getByRole('gridcell',{name:'No price variance total'})).toBeVisible()
  await userEvent.click(screen.getByText('Analysis details',{selector:'summary'}));expect(screen.getByText('Processing: not started')).toBeVisible();expect(screen.getByText(/matching cases/)).toBeVisible()
  expect(screen.queryByRole('button',{name:/sort/i})).not.toBeInTheDocument()
  expect(fetcher.mock.calls.filter(([p])=>String(p).includes('/cases')).every(([,init])=>!init?.method||init.method==='GET')).toBe(true)
@@ -176,9 +176,9 @@ it('filters the selected batch to invoices whose analysis is out of date',async(
 it('opens noninteractive row content once but protects text selection',async()=>{
  open();await screen.findByRole('grid')
  const selection=vi.spyOn(window,'getSelection').mockReturnValue({toString:()=> 'selected'} as Selection)
- await userEvent.click(screen.getByLabelText('No price variance total'));expect(screen.getByRole('heading',{name:'Review queue'})).toBeVisible()
+ await userEvent.click(screen.getByRole('gridcell',{name:'No price variance total'}));expect(screen.getByRole('heading',{name:'Review queue'})).toBeVisible()
  selection.mockRestore()
- await userEvent.click(screen.getByLabelText('No price variance total'));await screen.findByRole('heading',{name:'Case inspection'})
+ await userEvent.click(screen.getByRole('gridcell',{name:'No price variance total'}));await screen.findByRole('heading',{name:'Case inspection'})
  await userEvent.click(screen.getByRole('button',{name:'History back'}));await screen.findByRole('grid')
  expect(screen.getByRole('heading',{name:'Review queue'})).toBeVisible()
 })

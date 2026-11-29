@@ -4,13 +4,24 @@ import {Accordion,AccordionDetails,AccordionSummary,Alert,Box,Button,Paper,Stack
 import ExpandMore from '@mui/icons-material/ExpandMore'
 import {Link} from 'react-router'
 import type {CaseDetail} from './api'
-import {checkTitle,checkSummary,comparisonRows,type Finding} from './checkPresentation'
+import {checkField,checkTitle,checkSummary,comparisonRows,type Finding} from './checkPresentation'
 import {CheckCard} from './CheckCard'
+import {headerFields,lineFields} from './correctionWrites'
 import {usePaginationFocus} from './paginationFocus'
 import {savedReadingIntent,saveCheckIntent,registerReviewCapture,restoreReviewPosition,type CheckIntent} from './reviewRecovery'
 import {parseOutcomes,type OutcomePage} from './outcomeReads'
 
-const issueChecksWithCorrections = new Set(['input_validation', 'required_fields', 'unit_price_vs_po', 'invoice_total_arithmetic', 'line_arithmetic'])
+function offersInvoiceCorrection(finding: Finding) {
+ if (finding.result !== 'fail') return false
+ if (finding.check_type === 'input_validation' && finding.scope === 'field') {
+  const field = checkField(finding)
+  const fields = finding.line_id ? lineFields : headerFields
+  return field !== null && Object.hasOwn(fields, field)
+ }
+ if (finding.scope === 'invoice') return finding.check_type === 'invoice_total_arithmetic'
+ return finding.scope === 'line' && !!finding.line_id &&
+  (finding.check_type === 'unit_price_vs_po' || finding.check_type === 'line_arithmetic')
+}
 const moneyComparisons = new Set(['invoice_price', 'po_price', 'price_variance', 'stated_total', 'expected_total', 'stated_line_amount', 'expected_line_amount'])
 
 function jumpToSection(id: string) {
@@ -105,7 +116,7 @@ export function Analysis({org,caseId,analysisId,batchId,currency,invoice,canCorr
      <Stack direction="row" sx={{gap:1,flexWrap:'wrap',mt:.5}}>
       <Button onClick={()=>inspectCheck(finding)}>Inspect {checkTitle(finding)}</Button>
       <Button onClick={()=>jumpToSection('case-source-heading')}>View source evidence</Button>
-      {canCorrect&&issueChecksWithCorrections.has(finding.check_type)&&<Button onClick={()=>jumpToSection('correct-invoice-fields')}>Review correction options</Button>}
+      {canCorrect&&offersInvoiceCorrection(finding)&&<Button onClick={()=>jumpToSection('correct-invoice-fields')}>Review correction options</Button>}
      </Stack>
     </Box>)}
     {issueCount!==null&&issueCount>3n&&<Typography variant="body2">Open Reconciliation checks to see the rest.</Typography>}
