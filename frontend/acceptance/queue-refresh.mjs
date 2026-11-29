@@ -45,7 +45,7 @@ try{
    const nextRead=page.waitForResponse(r=>r.url().includes('/cases?')&&r.url().includes('cursor='));await page.getByRole('button',{name:'Next',exact:true}).click();const nextPage=await (await nextRead).json();await expect(page).toHaveURL(/cursor=/);await ready();await page.locator(`[data-id="${nextPage.items[0].id}"]`).waitFor();const url=page.url()
    const supplier=page.getByRole('button',{name:/Open INV-/}).first(),label=await supplier.getAttribute('aria-label')
    await supplier.focus();await page.keyboard.press('Enter');await page.getByRole('heading',{name:'Case inspection',exact:true}).waitFor();await page.getByRole('link',{name:'Back to queue',exact:true}).click();await expect(page).toHaveURL(url);await expect(page.getByRole('button',{name:label,exact:true})).toBeFocused()
-   await page.getByRole('button',{name:/^Invoices processed/}).click();await ready();await expect(page).not.toHaveURL(/cursor=|cohort=/)
+   await page.getByRole('button',{name:/^Invoices in scope/}).click();await ready();await expect(page).not.toHaveURL(/cursor=|cohort=/)
    // Native text selection must not turn a mouse click into case opening.
    const cell=page.locator(config.parity?'.MuiDataGrid-cell[data-field="supplier_name"] .MuiTypography-root':'.MuiDataGrid-cell[data-field="invoice_number"]').first()
    await cell.evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);el.dispatchEvent(new MouseEvent('click',{bubbles:true,button:0}))})
