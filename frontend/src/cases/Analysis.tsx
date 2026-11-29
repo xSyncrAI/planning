@@ -15,8 +15,8 @@ function offersInvoiceCorrection(finding: Finding) {
  if (finding.result !== 'fail') return false
  if (finding.check_type === 'input_validation' && finding.scope === 'field') {
   const field = checkField(finding)
-  const fields = finding.line_id ? lineFields : headerFields
-  return field !== null && Object.hasOwn(fields, field)
+  // Field outcomes can identify the editable field without a persisted line ID.
+  return field !== null && (Object.hasOwn(headerFields, field) || Object.hasOwn(lineFields, field))
  }
  if (finding.scope === 'invoice') return finding.check_type === 'invoice_total_arithmetic'
  return finding.scope === 'line' && !!finding.line_id &&

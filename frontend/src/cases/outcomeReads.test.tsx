@@ -66,16 +66,17 @@ it('shows current price and receipt issues before checks, then drops the fixed p
  expect(current.queryByRole('button',{name:'Review correction options'})).not.toBeInTheDocument()
 })
 it.each([
- ['an editable header field', 'input_validation', 'field', 'po_number', null, true],
- ['an editable invoice line field', 'input_validation', 'field', 'quantity', id, true],
- ['a line field without an identified line', 'input_validation', 'field', 'quantity', null, false],
- ['an unsupported field', 'input_validation', 'field', 'source_invoice_record_id', null, false],
- ['an unrecognized subject', 'input_validation', 'field', null, null, false],
- ['a reference validation issue', 'input_validation', 'reference', 'po_number', null, false],
- ['a generic required-fields issue', 'required_fields', 'invoice', null, null, false],
-] as const)('offers correction options only for a supported target: %s',async(_name,checkType,scope,field,lineId,offers)=>{
- const subject=lineId ? `${id}:records.${lineId}` : id
- const check:Finding={...f,check_type:checkType,scope,line_id:lineId,sentence:field?`Input validation failed for ${subject}.${field}. Findings: required_field_blocked.`:''}
+ ['an editable header field', 'input_validation', 'field', 'po_number', false, true],
+ ['an editable line quantity', 'input_validation', 'field', 'quantity', true, true],
+ ['an editable line unit price', 'input_validation', 'field', 'unit_price', true, true],
+ ['an unsupported line field', 'input_validation', 'field', 'source_invoice_record_id', true, false],
+ ['an unrecognized subject', 'input_validation', 'field', null, false, false],
+ ['a reference validation issue', 'input_validation', 'reference', 'po_number', false, false],
+ ['a generic required-fields issue', 'required_fields', 'invoice', null, false, false],
+] as const)('offers correction options only for a supported target: %s',async(_name,checkType,scope,field,hasSourceRecord,offers)=>{
+ // The persisted field outcome has no line ID, even when its subject names a source record.
+ const subject=hasSourceRecord ? `${id}:records.${b}` : id
+ const check:Finding={...f,check_type:checkType,scope,line_id:null,sentence:field?`Input validation failed for ${subject}.${field}. Findings: required_field_blocked.`:''}
  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(outcomes([check])))))
  const invoice={...row(),accepted_analysis:{id:a,current:true}} as CaseDetail
  render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} invoice={invoice} canCorrect unauthorized={()=>{}}/></MemoryRouter>)
