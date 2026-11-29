@@ -429,3 +429,12 @@ owned containers/volumes and checks its neighboring sentinel before teardown.
 Production fault endpoints, automatic migrations and retained-target reset are not
 introduced. Existing component harness limitations must be recorded separately;
 063 does not suppress their failures.
+
+## Current owner-application acceptance (069)
+
+Run `./scripts/acceptance.sh` from the repository root after the documented service,
+synthetic and pinned-browser setup. The [acceptance guide](owner_acceptance/README.md)
+explains stages, isolated resources, offline provider policy, diagnostic versus
+full-pass semantics, failure controls and reports. 060 quick smoke remains
+unchanged; 064 genuine held-out work is independent. See [069 progress](../tasks/xSyncrAI-069.md)
+for executed results; the command's existence is not a passing acceptance claim.

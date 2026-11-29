@@ -1,7 +1,7 @@
 // Synthetic API observations against the production build; zero provider calls.
 import {chromium,expect} from '@playwright/test'
 import {mkdirSync,writeFileSync} from 'node:fs'
-const origin='http://127.0.0.1:5192',out='../tasks/evidence/xSyncrAI-074';mkdirSync(out,{recursive:true})
+const origin=process.env.XS_PROGRESS_ORIGIN??'http://127.0.0.1:5192',out=process.env.XS_PROGRESS_EVIDENCE??'../tasks/evidence/xSyncrAI-074';mkdirSync(out,{recursive:true})
 const org='20000000-0000-4000-8000-000000000001',batch='30000000-0000-4000-8000-000000000001',id='40000000-0000-4000-8000-000000000001'
 const ids=['readiness','extraction','matching','reconciliation','outcomes'],labels=['Validate evidence','Extract invoice fields','Match supporting records','Run reconciliation checks','Prepare outcomes']
 const profile={user:{id,display_name:'Synthetic Owner',email:'owner@example.test'},expires_at:'2099-01-01T00:00:00Z',memberships:[{organization_id:org,organization_name:'Synthetic organization',role:'owner'}]}
@@ -53,7 +53,7 @@ try{for(const width of [1440,390]){
  for(let i=0;i<5;i++){
   await expect(dialog.locator('[aria-current="step"]')).toContainText(labels[i])
   recap.push({stage:ids[i],at:Date.now()})
-  if(i<4){await expect(dialog.getByText('Completed.',{exact:true})).toBeVisible();await expect(dialog.getByText('Processing finished · Reviewing completed stages')).toBeVisible()}
+  if(i<4){await expect(dialog.getByText('Completed.',{exact:true})).toBeVisible();await expect(dialog.getByText('Processing finished · Reviewing stage results')).toBeVisible()}
   if(i===1)await page.screenshot({path:`${out}/completed-recap-${width}.png`,animations:'disabled',fullPage:true})
  }
  for(let i=1;i<recap.length;i++)expect(recap[i].at-recap[i-1].at).toBeGreaterThanOrEqual(2000)

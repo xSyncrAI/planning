@@ -41,6 +41,10 @@ def main():
         required.add("examples/check-outcomes.json")
     if tuple(map(int, version.split("."))) >= (21, 1, 0):
         required.add("examples/link-discovery.json")
+    if tuple(map(int, version.split("."))) >= (22, 0, 1):
+        required.add("examples/review-projection.json")
+    if tuple(map(int, version.split("."))) >= (24, 0, 0):
+        required.add("examples/evaluation.json")
     if set(manifest["artifacts"]) != required or manifest["version"] != version:
         raise ValueError("Incomplete workflow release manifest")
     if manifest.get("migration_plan_sha256") and (
@@ -159,6 +163,23 @@ def main():
             ).is_valid(example["value"])
             if valid != example["schema_valid"]:
                 raise ValueError("History wire example mismatch: " + example["name"])
+    for name, title in (
+        ("review-projection", "Review projection"),
+        ("evaluation", "Evaluation"),
+    ):
+        filename = "examples/" + name + ".json"
+        if filename not in required:
+            continue
+        for example in json.loads((path / filename).read_text()):
+            schema = {
+                "$ref": "#/components/schemas/" + example["component"],
+                "components": application["components"],
+            }
+            valid = Draft202012Validator(
+                schema, format_checker=FormatChecker()
+            ).is_valid(example["value"])
+            if valid != example.get("schema_valid", True):
+                raise ValueError(title + " wire example mismatch: " + example["name"])
     mine = export()["components"]["schemas"]
     theirs = application["components"]["schemas"]
     for name in ("DemoRequest", "DemoResult"):

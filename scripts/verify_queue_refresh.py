@@ -11,6 +11,7 @@ from uuid import uuid4
 
 from database.verify_cases import fixtures
 from database.verify_validation import seed
+from localdev.owner_acceptance.evidence import evidence_path
 from scripts.verify_demo import ROOT, Project, passed
 
 
@@ -159,7 +160,7 @@ def run():
                 "passwords": json.loads(
                     (project.config / "demo-owners.json").read_text()
                 ),
-                "evidence": str(ROOT / "tasks/evidence/xSyncrAI-075"),
+                "evidence": str(evidence_path(ROOT / "tasks/evidence/xSyncrAI-075")),
                 "phase": "empty",
             }
             fixture = Path(temp) / "browser.json"

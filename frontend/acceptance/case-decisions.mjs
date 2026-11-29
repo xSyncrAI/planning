@@ -1,3 +1,4 @@
+import {cleanJourney} from './owner-journey.mjs'
 // Run only through scripts.verify_decision_workspace on disposable synthetic services.
 import {chromium,expect} from '@playwright/test'
 import {completeCaseReview} from './complete-case-review.mjs'
@@ -69,6 +70,7 @@ async function save(){await page.getByRole('button',{name:'Save decision',exact:
 try{
  mkdirSync(config.evidence,{recursive:true})
  await page.goto(config.origin+'/login');await page.getByLabel('Email address',{exact:true}).fill('owner@alder-demo.test');await page.getByLabel('Password',{exact:true}).fill(config.passwords.alder);await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.getByRole('heading',{name:'Overview',exact:true}).waitFor()
+ if(config.owner_journey)await cleanJourney({page,context,config,upload,accepted,row,pass})
  const batch=await upload('058 price and quantity',row('r1','REVIEW-058-A',60,25)+row('r2','REVIEW-058-B',1,25),50);await start();await accepted(batch,2)
  let all=await cases(),a=all.find(c=>c.invoice_number==='REVIEW-058-A'),b=all.find(c=>c.invoice_number==='REVIEW-058-B');expect(a).toBeTruthy();expect(b).toBeTruthy()
  await parityCase('normal',a.id)
@@ -128,5 +130,15 @@ try{
  pass('explicit one-case rerun after peer rejection permits separate retention decision; Save & next returns exhausted queue with batch/cohort/page-size filters preserved')
  await page.goto(config.origin+'/review/'+dup[1].id);await page.getByRole('button',{name:'Inspect recorded decisions',exact:true}).click();await expect(page.getByText(/Rationale: Retain the original/)).toBeVisible()
  for(const width of [1440,390]){await page.setViewportSize({width,height:1000});const h=page.getByRole('heading',{name:'Recorded decisions',exact:true});await h.evaluate(e=>e.scrollIntoView({block:'start'}));await page.screenshot({path:config.evidence+'/receipts-'+width+'.png',fullPage:false});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)}
+ if(config.owner_journey){
+  const persisted=[]
+  for(const item of await cases()){
+   const d=await getCase(item.id)
+   const receipts=await context.request.get(caseBase(item.id)+'/decisions?limit=100');expect(receipts.ok()).toBe(true)
+   const runs=await context.request.get(caseBase(item.id)+'/runs?limit=100');expect(runs.ok()).toBe(true)
+   persisted.push({id:d.id,version:d.version,input_revision:d.input_revision,status:d.status,decision_ids:(await receipts.json()).items.map(v=>v.decision_id),run_ids:(await runs.json()).items.map(v=>v.id)})
+  }
+  writeFileSync(config.evidence+'/persistence-before.json',JSON.stringify(persisted,null,2)+'\n')
+ }
  writeFileSync(config.evidence+'/acceptance.json',JSON.stringify({checks,frontend_source_sha256:config.frontend_source_sha256,method:'Headless Chromium with real owner session/API/PostgreSQL/scan/normalize/deterministic workflow',limits:['Lost-response scenario uses browser network fault injection after real commit','Native OS focus and screen readers not exercised']},null,2)+'\n')
 } catch(e){await page.screenshot({path:config.evidence+'/failure.png',fullPage:true});throw e}finally{await context.close();await browser.close()}

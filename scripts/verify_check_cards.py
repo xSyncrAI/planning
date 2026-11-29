@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 from database.verify_check_outcomes import populate
+from localdev.owner_acceptance.evidence import evidence_path
 from scripts.verify_demo import ROOT, Project
 from scripts.verify_queue_refresh import business_snapshot
 
@@ -60,7 +61,7 @@ def run():
                 "passwords": json.loads(
                     (project.config / "demo-owners.json").read_text()
                 ),
-                "evidence": str(ROOT / "tasks/evidence/xSyncrAI-076"),
+                "evidence": str(evidence_path(ROOT / "tasks/evidence/xSyncrAI-076")),
             }
             fixture = Path(temp) / "browser.json"
             fixture.touch(mode=0o600)
@@ -74,7 +75,9 @@ def run():
                 timeout=240,
             )
             after = business_snapshot(project)
-            assert after == before, "Browser read fingerprint changed: " + str([k for k in before if before[k] != after[k]])
+            assert after == before, "Browser read fingerprint changed: " + str(
+                [k for k in before if before[k] != after[k]]
+            )
             print(
                 "PASS 076 actual-service browser and unchanged business fingerprint",
                 flush=True,

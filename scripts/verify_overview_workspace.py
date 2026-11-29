@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 from database.verify_validation import seed
+from localdev.owner_acceptance.evidence import evidence_path
 from scripts.verify_case_workspace import populate
 from scripts.verify_demo import ROOT, Project, passed
 
@@ -49,7 +50,7 @@ def run():
                 "passwords": json.loads(
                     (project.config / "demo-owners.json").read_text()
                 ),
-                "evidence": str(ROOT / "tasks/evidence/xSyncrAI-053"),
+                "evidence": str(evidence_path(ROOT / "tasks/evidence/xSyncrAI-053")),
             }
             fixture = Path(temp) / "browser.json"
             fixture.touch(mode=0o600)

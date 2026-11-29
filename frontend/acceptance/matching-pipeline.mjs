@@ -69,7 +69,7 @@ async function inspect(batchUrl,number,state){
  await page.screenshot({path:config.evidence+'/'+number+'.png',fullPage:true})
  await page.getByTestId('matching-assistance').screenshot({path:config.evidence+'/'+number+'-assistance.png'})
  await page.setViewportSize({width:390,height:844})
- if(!await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))throw Error('mobile overflow')
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),{message:'mobile overflow',timeout:20000}).toBe(true)
  await page.getByRole('heading',{name:'Suggested matches',exact:true}).scrollIntoViewIfNeeded()
  await page.screenshot({path:config.evidence+'/'+number+'-mobile.png'});await page.setViewportSize({width:1440,height:1100})
  checks.push({number,state,case_id:detail.id,outcome:detail.state.current_outcome,call_count:assistance.call_count})
@@ -106,12 +106,17 @@ try{
  stage='historical advice after owner correction and scoped reads'
  const base=`${config.origin}/api/v1/organizations/${alias.detail.organization_id}/cases/${alias.detail.id}`
  const current=await (await context.request.get(base)).json()
- let citation=null;let next=base+'/citations?limit=100'
- while(next&&!citation){const value=await(await context.request.get(next)).json();citation=value.items.find(c=>c.document_id&&c.location_kind==='csv');next=value.next_url?config.origin+value.next_url:null}
+ const sources=await context.request.get(base+'/correction-sources?field=po_number')
+ if(!sources.ok())throw Error('correction source discovery failed '+sources.status())
+ const citation=(await sources.json()).items.find(c=>c.document_id&&(c.location_kind??'csv')==='csv')
  if(!citation)throw Error('correction source citation unavailable')
  const proof=await(await context.request.post(config.origin+'/api/v1/auth/csrf',{headers:{Origin:config.origin}})).json()
  const corrected=await context.request.post(base+'/corrections',{headers:{Origin:config.origin,'X-CSRF-Token':proof.csrf_token},data:{expected_case_version:current.version,idempotency_key:'071-correction',rationale:'Synthetic correction from original evidence.',fields:[{field:'po_number',replacement_raw:'PO-2',citation_ids:[citation.id]}]}})
- if(!corrected.ok())throw Error('correction failed '+corrected.status())
+ if(!corrected.ok()){
+  const result=await corrected.json().catch(()=>({}))
+  writeFileSync(config.evidence+'/correction-failure.json',JSON.stringify({status:corrected.status(),code:result.error?.code??result.code??'unknown'})+'\n')
+  throw Error('correction failed '+corrected.status())
+ }
  const historical=await(await context.request.get(base+'/matching-assistance')).json()
  if(historical.current!==false||historical.state!=='suggested')throw Error('historical advice identity lost')
  await page.goto(alias.pageUrl);await expect(page.getByText('Historical suggestion. Changed evidence needs a new analysis.',{exact:true})).toBeVisible()

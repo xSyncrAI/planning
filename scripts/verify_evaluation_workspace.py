@@ -18,6 +18,7 @@ from database.manage import initialize
 from database.publish_evaluation import publish
 from database.verify_cases import fixtures
 from database.verify_validation import seed
+from localdev.owner_acceptance.evidence import evidence_path
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -101,7 +102,17 @@ def run():
             def start(cmd, cwd, env):
                 log = (folder / f"process-{len(logs)}.log").open("w+")
                 logs.append(log)
-                p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=log, stderr=log)
+                p = subprocess.Popen(
+                    cmd,
+                    cwd=cwd,
+                    env=env,
+                    stdout=log,
+                    stderr=log,
+                    start_new_session=True,
+                )
+                from localdev.owner_acceptance.resources import register
+
+                register("process", str(p.pid))
                 processes.append(p)
                 return p
 
@@ -119,7 +130,9 @@ def run():
                 ROOT / "backend",
                 env,
             )
-            node = "/opt/homebrew/opt/node@24/bin/node"
+            from localdev.owner_acceptance.runtime import node_executable
+
+            node = node_executable()
             start(
                 [
                     node,
@@ -161,7 +174,9 @@ def run():
                         "org": str(org),
                         "run": report["run_id"],
                         "secret": secret,
-                        "evidence": str(ROOT / "tasks/evidence/xSyncrAI-059"),
+                        "evidence": str(
+                            evidence_path(ROOT / "tasks/evidence/xSyncrAI-059")
+                        ),
                     }
                 )
             )
@@ -216,6 +231,9 @@ def run():
             except subprocess.TimeoutExpired:
                 p.kill()
                 p.wait()
+            from localdev.owner_acceptance.resources import unregister
+
+            unregister("process", str(p.pid))
         cluster.close()
 
 

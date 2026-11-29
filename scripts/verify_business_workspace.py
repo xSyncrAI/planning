@@ -10,6 +10,7 @@ from pathlib import Path
 import httpx
 
 from database.settings import Target
+from localdev.owner_acceptance.evidence import evidence_path
 from scripts.verify_demo import ROOT, Project, passed
 from scripts.verify_validation_demo import wait_for
 
@@ -85,7 +86,9 @@ def run():
                         "passwords": json.loads(
                             (project.config / "demo-owners.json").read_text()
                         ),
-                        "evidence": str(ROOT / "tasks/evidence/xSyncrAI-050"),
+                        "evidence": str(
+                            evidence_path(ROOT / "tasks/evidence/xSyncrAI-050")
+                        ),
                     }
                 )
             )

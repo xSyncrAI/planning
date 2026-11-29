@@ -11,6 +11,7 @@ from uuid import uuid4
 import httpx
 from pypdf import PdfWriter
 
+from localdev.owner_acceptance.evidence import evidence_path
 from scripts.verify_demo import ROOT, Project, passed
 from scripts.verify_validation_demo import wait_for
 
@@ -62,7 +63,9 @@ def run():
                         "scanner": project.compose(
                             "ps", "-q", "scanner"
                         ).stdout.strip(),
-                        "evidence": str(ROOT / "tasks/evidence/xSyncrAI-054"),
+                        "evidence": str(
+                            evidence_path(ROOT / "tasks/evidence/xSyncrAI-054")
+                        ),
                         "phase": "owner",
                     }
                 )

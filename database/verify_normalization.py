@@ -434,7 +434,7 @@ def main():
                 "UPDATE app.organizations SET validation_enabled=false WHERE id=%s",
                 (org,),
             )
-        migrate(cluster.target, "app")
+        migrate(cluster.target, "app", "app_0010")
         schema_checks(cluster, preserved)
         run(cluster)
         guard = configuration(cluster.target, "app")

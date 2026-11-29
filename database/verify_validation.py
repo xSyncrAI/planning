@@ -246,7 +246,7 @@ def main():
         cluster.start()
         initialize(cluster.target, cluster.admin_url(), revisions={"app": "app_0008"})
         seed(cluster)
-        migrate(cluster.target, "app")
+        migrate(cluster.target, "app", "app_0009")
         run(cluster)
         command.downgrade(configuration(cluster.target, "app"), "app_0008")
         migrate(cluster.target, "app")
@@ -257,6 +257,8 @@ def main():
     try:
         cluster.start()
         initialize(cluster.target, cluster.admin_url())
+        seed(cluster)
+        run(cluster)
         print("PASS fresh 0009 catalog", flush=True)
     finally:
         cluster.close()

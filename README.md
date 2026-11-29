@@ -92,6 +92,10 @@ The [Compose setup guide](localdev/README.md) runs built UI/API/workflow images 
 
 Run `./scripts/connectivity-smoke.sh` for real React → API → workflow browser acceptance, migration/database gates, dependency outages and isolated cleanup. See [prerequisites and scope](localdev/README.md#automated-connectivity-acceptance-060). It creates disposable resources and leaves existing developer/demo environments untouched.
 
+## Run current owner-application acceptance
+
+`./scripts/acceptance.sh` runs the consolidated [069 acceptance gate](localdev/owner_acceptance/README.md) on uniquely owned disposable services. Use `--list` to inspect coverage or `--stage A05` for an explicitly incomplete diagnostic run. It preserves the quick connectivity smoke command, uses offline synthetic providers by default, and does not depend on 064 held-out evaluation. Implementation progress and actual acceptance evidence are tracked in [069](tasks/xSyncrAI-069.md).
+
 ## Create local demo owners
 
 Run `./scripts/demo.sh setup` for a separate demo environment with two verified synthetic owners and prepared input files. Files are prepared, not submitted, and no intake data is persisted; login is available through the session API; browser owner account pages, intake and read-only case browsing are implemented; ordinary case production and review actions remain planned. `./scripts/demo.sh reset --confirm xsyncrai_demo` replaces only that environment's database. See [Demo environment](localdev/README.md#demo-environment).

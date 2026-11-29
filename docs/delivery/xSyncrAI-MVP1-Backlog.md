@@ -2,7 +2,7 @@
 
 Story data is maintained in [the JSON source](xSyncrAI-MVP1-Backlog.json). The story index, details, progress, and totals below are generated; edit JSON and run `python3 scripts/render_backlog.py` from the repository root. Milestone guidance outside generated sections remains editable here. The PowerPoint is a presentation snapshot. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
 
-Current progress: **54 of 77 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
+Current progress: **55 of 77 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
 
 ## Tracking conventions
 
@@ -32,11 +32,11 @@ Mock data, fixed sample outcomes, browser-only authentication, refresh resets an
 | Delivery group | Items | Done |
 | --- | --- | --- |
 | Phase 1 | 42 | 31 |
-| Phase 2 | 30 | 23 |
+| Phase 2 | 30 | 24 |
 | Phase 3 | 2 | 0 |
 | After core | 3 | 0 |
-| Total core | 73 | 53 |
-| Total including stretch | 77 | 54 |
+| Total core | 73 | 54 |
+| Total including stretch | 77 | 55 |
 
 ## Phase 1 — Foundations and Secure Intake
 
@@ -78,6 +78,10 @@ Local development uses Mailpit to capture real server-generated verification and
 ### Live matching addition (November 20, 2026)
 
 [071 engineer handoff](../../tasks/xSyncrAI-071.md) adds P0 live agentic matching to the owner CSV/EML demo: bounded model-chosen read-only evidence tools, cited unconfirmed suggestions/abstention, durable persistence and existing case inspection. It is scheduled before 069; present 071's real live acceptance evidence alongside the baseline 069 results. CSV extraction and reconciliation remain deterministic. No PDF/070/full review workspace dependency is added. Model and paid-test budget must be resolved before live testing; no live calls are authorized or claimed by this planning entry. Core totals include the new story; presentations remain older snapshots.
+
+### Current acceptance gate (November 28, 2026)
+
+[069](../../tasks/xSyncrAI-069.md) supersedes the historical CSV-only gate below: cover all delivered Done/In Review work plus user-confirmed completed 077, including supported PDF processing, matching assistance/replay, full review decisions/corrections/reruns/history, Evaluation capability and the refreshed experience. **064 remains independent, not a dependency or completion condition**; verify Evaluation with identified development reports without claiming genuine held-out metrics. Reuse 060/063 and existing acceptance tooling; preserve quick smoke, use isolated synthetic evidence and record build/coverage/cleanup evidence. New paid calls require separate bounded authorization. Finish E2E testing and fixes before the final pass and demo rehearsal. Full client intake and 065 full-MVP acceptance remain separate. Earlier dated scope/deferral statements describe their historical demo only.
 
 ### Next demo deadline focus (November 19, 2026)
 
@@ -181,13 +185,13 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-061 | Test account-to-client-intake end to end | Integration and release verification | Phase 1 | Task | P1 | — | — | Core | To Do |
 | xSyncrAI-062 | Validate intake cleanup and file safety | Integration and release verification | Phase 1 | Task | P0 | — | — | Core | To Do |
 | xSyncrAI-063 | Test workflow recovery and stale-result safety | Integration and release verification | Phase 2 | Task | P0 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-09 | Core | In Review |
-| xSyncrAI-064 | Run held-out reconciliation and AI evaluation | Integration and release verification | Phase 3 | Task | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-11 | Core | To Do |
+| xSyncrAI-064 | Run held-out reconciliation and AI evaluation | Integration and release verification | Phase 3 | Task | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-11 | Core | In Progress |
 | xSyncrAI-065 | Complete the local MVP acceptance demonstration | Integration and release verification | Phase 3 | Task | P1 | — | — | Core | To Do |
 | xSyncrAI-066 | Export reconciliation results as CSV | Stretch scope | After core | Story | P2 | — | — | Stretch | To Do |
 | xSyncrAI-067 | Suggest equivalent exception groups | Stretch scope | After core | Story | P2 | — | — | Stretch | To Do |
 | xSyncrAI-068 | Apply scoped batch review decisions | Stretch scope | After core | Story | P2 | — | — | Stretch | To Do |
 | xSyncrAI-014 | Implement local password recovery | Accounts and authorization | Phase 1 | Story | P1 | — | — | Core | Done |
-| xSyncrAI-069 | Automate first-prototype acceptance verification | Integration and release verification | Phase 2 | Story | P1 | Gate #22 | next-deliverable, agentic-workflow-completion, next-deliverable-order-12 | Core | To Do |
+| xSyncrAI-069 | Automate first-prototype acceptance verification | Integration and release verification | Phase 2 | Story | P1 | Gate #22 | next-deliverable, agentic-workflow-completion, next-deliverable-order-12 | Core | Done |
 | xSyncrAI-070 | Add an optional Anthropic extraction provider | Agentic workflow | Phase 2 | Story | P2 | — | — | Stretch | Done |
 | xSyncrAI-071 | Integrate live agentic matching into the owner workflow | Agentic workflow | Phase 2 | Story | P0 | Top #21 | — | Core | Done |
 | xSyncrAI-072 | Integrate live OpenAI invoice-field extraction into the owner workflow | Agentic workflow | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-01 | Core | Done |
@@ -871,7 +875,7 @@ Task · Phase 2 · Core · P0 · In Review
 
 ### xSyncrAI-064 — Run held-out reconciliation and AI evaluation
 
-Task · Phase 3 · Core · P1 · To Do
+Task · Phase 3 · Core · P1 · In Progress
 
 **Acceptance:** Measure field/matching correctness, exception precision/recall, unsafe auto-clear counts, provenance, latency, retries, and failure isolation on sealed synthetic scenarios.
 
@@ -933,11 +937,11 @@ Story · Phase 1 · Core · P1 · Done
 
 ### xSyncrAI-069 — Automate first-prototype acceptance verification
 
-Story · Phase 2 · Core · P1 · To Do
+Story · Phase 2 · Core · P1 · Done
 
-**Acceptance:** After the 20-task owner-prototype sequence, one documented local command verifies isolated real services with synthetic CSV invoice/reference inputs: owner upload, validation/normalization, finalization, browser Start analysis, initial case publication, durable dispatch through the real 046–049 pipeline, idempotent result import, 050 outcome policy, API-backed queue/evidence navigation and overview counts/filter links. Retain original scoped evidence/audit/provenance, separate extraction/explanations/fallback, durable lease/recovery and versioned correction API checks. Test foreign/client/unclassified provenance denial, unsupported/deferred PDF rejection, retries, stale-result rejection after correction, worker/API interruption and cleanup. Reuse 060 while preserving its quick command; report stages/platform and fail nonzero on unexpected assertion or cleanup failure. No fabricated outcomes or runtime answer labels. Client intake, PDF extraction import, full review/decision workspace, evaluation UI and held-out evaluation remain deferred; clearance never authorizes payment.
+**Acceptance:** One documented local command verifies the current delivered owner application end to end against isolated real services and synthetic evidence, with a story-to-scenario coverage matrix for all Done/In Review work and user-confirmed completed 077. Cover browser account onboarding, Mailpit verification/recovery, sessions and tenant/role denial; supported CSV/EML and text-layer PDF intake, validation/quarantine, normalization/extraction, finalization, source retrieval and provenance; browser Start analysis, persisted cases, durable real 046–049 processing, idempotent import and 050 outcome authority; 071 matching assistance and 072 integrated PDF extraction with cited results, abstention, disabled/error states and recorded-provider replay; overview counts/filter links, evidence navigation, durable 074 progress/reload recovery, and delivered 073/075/076/077 presentation/navigation. Exercise full 058 correction/link editing, staleness, explicit reruns, scoped resolve/reject/request-information, immutable receipts/history, uncertain retry and Save & next, including read-only/foreign-user denial. Verify 059 Evaluation publication/read/UI persistence and honest unavailable, unmeasured and zero states using clearly identified development reports; 064 genuine held-out execution/metrics is independent, not a dependency or completion condition. Retain original workflow extraction/citations/matching/rules/explanations/fallback, evidence/audit and correction checks; reuse 063 recovery/race coverage and 060 lifecycle while preserving the quick smoke command. Include completed 028 owner upload-request API authorization/digest/expiry coverage and standalone optional 070 provider regression without claiming a connected client or Anthropic browser flow. Test unsupported/unsafe evidence, origin denial, retries, worker/API interruption, stale-result rejection and isolated cleanup. Report source/build/schema identity, per-stage results, coverage, platform limits and owned-resource cleanup; fail nonzero on unexpected assertion or cleanup failure. Default to deterministic/offline recorded provider checks and link existing 071/072 live evidence; new paid calls need separately bounded authorization. No fabricated outcomes or runtime answer labels; clearance never authorizes payment. Client-intake completion, 061/062 full client checks, stretch features and 065 full-MVP demonstration remain outside this owner-application gate. E2E failures are fixed and rerun before the separate final pass and demo rehearsal.
 
-**Depends on:** xSyncrAI-025, xSyncrAI-026, xSyncrAI-027, xSyncrAI-054, xSyncrAI-036, xSyncrAI-057, xSyncrAI-043, xSyncrAI-044, xSyncrAI-060, xSyncrAI-046, xSyncrAI-047, xSyncrAI-048, xSyncrAI-049, xSyncrAI-045, xSyncrAI-037, xSyncrAI-038, xSyncrAI-039, xSyncrAI-050, xSyncrAI-042, xSyncrAI-053
+**Depends on:** xSyncrAI-001, xSyncrAI-002, xSyncrAI-003, xSyncrAI-004, xSyncrAI-005, xSyncrAI-006, xSyncrAI-007, xSyncrAI-008, xSyncrAI-009, xSyncrAI-010, xSyncrAI-011, xSyncrAI-012, xSyncrAI-013, xSyncrAI-014, xSyncrAI-015, xSyncrAI-016, xSyncrAI-017, xSyncrAI-018, xSyncrAI-019, xSyncrAI-020, xSyncrAI-021, xSyncrAI-022, xSyncrAI-023, xSyncrAI-024, xSyncrAI-025, xSyncrAI-026, xSyncrAI-027, xSyncrAI-028, xSyncrAI-036, xSyncrAI-037, xSyncrAI-038, xSyncrAI-039, xSyncrAI-040, xSyncrAI-041, xSyncrAI-042, xSyncrAI-043, xSyncrAI-044, xSyncrAI-045, xSyncrAI-046, xSyncrAI-047, xSyncrAI-048, xSyncrAI-049, xSyncrAI-050, xSyncrAI-051, xSyncrAI-052, xSyncrAI-053, xSyncrAI-054, xSyncrAI-057, xSyncrAI-058, xSyncrAI-059, xSyncrAI-060, xSyncrAI-063, xSyncrAI-070, xSyncrAI-071, xSyncrAI-072, xSyncrAI-073, xSyncrAI-074, xSyncrAI-075, xSyncrAI-076, xSyncrAI-077
 
 **Owner:** Unassigned. **Estimate:** Unestimated.
 

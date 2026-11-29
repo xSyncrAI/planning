@@ -25,6 +25,10 @@ class DisposableCluster:
         return "DisposableCluster(credentials=<redacted>)"
 
     def start(self):
+        from localdev.owner_acceptance.resources import register
+
+        # Planned exact ownership survives interruption before Docker returns ID.
+        register("cluster", self.token)
         env = dict(os.environ, POSTGRES_PASSWORD=self.password)
         r = subprocess.run(
             [
@@ -51,6 +55,9 @@ class DisposableCluster:
             check=True,
         )
         self.container_id = r.stdout.strip()
+        from localdev.owner_acceptance.resources import register
+
+        register("container", self.container_id)
         data = self.inspect()
         port = int(data["NetworkSettings"]["Ports"]["5432/tcp"][0]["HostPort"])
         self.target = Target.generate("127.0.0.1", port, "xs006")

@@ -54,7 +54,11 @@ def source_identity():
 
 class Report:
     def __init__(self, run_id):
-        self.path = ROOT / "output/workflow-recovery" / (run_id + ".json")
+        from localdev.owner_acceptance.evidence import evidence_path
+
+        self.path = evidence_path(ROOT / "output/workflow-recovery") / (
+            run_id + ".json"
+        )
         self.data = {
             "run_id": run_id,
             "source": source_identity(),

@@ -10,6 +10,7 @@ from pathlib import Path
 import httpx
 
 from database.settings import Target
+from localdev.owner_acceptance.evidence import evidence_path
 from scripts.verify_demo import ROOT, Project, passed
 from scripts.verify_validation_demo import wait_for
 
@@ -17,7 +18,7 @@ from scripts.verify_validation_demo import wait_for
 def run():
     with tempfile.TemporaryDirectory(prefix="xs039-browser-") as temp:
         project = Project("sync-workspace", secrets.token_hex(4), temp)
-        evidence = ROOT / "tasks/evidence/xSyncrAI-039"
+        evidence = evidence_path(ROOT / "tasks/evidence/xSyncrAI-039")
         try:
             print("STAGE disposable 039 owner browser environment", flush=True)
             project.demo("accounts", ok=True)

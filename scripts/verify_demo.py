@@ -88,15 +88,40 @@ def docker_listing():
         )
 
     return {
-        "containers": listing("ps", "-a", "--format", "{{.Names}}|{{.Status}}"),
+        "containers": listing("ps", "-a", "--format", "{{.Names}}|{{.ID}}|{{.State}}"),
         "volumes": listing("volume", "ls", "--format", "{{.Name}}"),
         "networks": listing("network", "ls", "--format", "{{.Name}}"),
     }
 
 
+def retained_demo_identity(root=ROOT):
+    """Opaque snapshot: retained credentials/output must stay byte-for-byte intact."""
+    digest = hashlib.sha256()
+    for name in (".env.compose-demo", "output/demo"):
+        base = root / name
+        paths = [base, *sorted(base.rglob("*"))] if base.is_dir() else [base]
+        for path in paths:
+            digest.update(str(path.relative_to(root)).encode() + b"\0")
+            if path.is_symlink():
+                digest.update(b"link:" + os.readlink(path).encode())
+            elif path.exists():
+                digest.update(str(stat.S_IMODE(path.stat().st_mode)).encode())
+                digest.update(b"directory" if path.is_dir() else path.read_bytes())
+            else:
+                digest.update(b"absent")
+    return digest.hexdigest()
+
+
 class Project:
     def __init__(self, label, run_id, temp):
         self.name = f"{PREFIX}{run_id}-{label}"
+        from localdev.owner_acceptance.resources import project_inventory, register
+
+        if os.environ.get("XS_ACCEPTANCE_REGISTRY") and any(
+            project_inventory(self.name).values()
+        ):
+            raise RuntimeError("Acceptance refuses an existing Compose target")
+        register("compose", self.name)
         self.base = Path(temp) / label
         self.base.mkdir()
         self.config = self.base / "private"
@@ -246,7 +271,8 @@ class Project:
         ).stdout.split()
 
     def remove(self):
-        self.compose(
+        strict = bool(os.environ.get("XS_ACCEPTANCE_RUN"))
+        result = self.compose(
             "down",
             "--volumes",
             "--remove-orphans",
@@ -254,6 +280,12 @@ class Project:
             "local",
             check_result=False,
         )
+        if strict:
+            if result.returncode:
+                raise RuntimeError("Acceptance Compose cleanup failed")
+            from localdev.owner_acceptance.resources import assert_project_removed
+
+            assert_project_removed(self.name)
 
     # ----- observation --------------------------------------------------------------------------
     def admin_password(self):
@@ -477,7 +509,8 @@ def scenario_permitted_bootstrap(main):
     check(main.mail_total() == 0, "no mail after bootstrap")
     services = set(main.services())
     check(
-        services == {"postgres", "mailpit", "api"}, "only the listed services started"
+        services == {"postgres", "mailpit", "api", "scanner"},
+        "only the current bootstrap services started",
     )
     before = main.folder()
     with main.db("xsyncrai") as c:
@@ -517,6 +550,9 @@ def scenario_setup(main):
         "app.alembic_version",
         "workflow.alembic_version",
         "evaluation.alembic_version",
+        # Current setup starts idle durable workers; liveness is not intake data.
+        "app.sync_heartbeats",
+        "workflow.workers",
     }
     rows = main.snapshot()
     extra = {table for table, values in rows.items() if values and table not in allowed}
@@ -526,7 +562,9 @@ def scenario_setup(main):
         not rows["app.batches"] and not rows["app.documents"],
         "no intake data persisted",
     )
-    passed(f"setup: only onboarding rows are persisted, across {len(rows)} tables")
+    passed(
+        f"setup: only onboarding and worker-liveness rows are persisted, across {len(rows)} tables"
+    )
     with main.db() as c:
         verified = c.execute(
             "SELECT count(*) FROM app.users WHERE verified_at IS NOT NULL"
@@ -1994,11 +2032,7 @@ def run(only):
 
     run_id = secrets.token_hex(4)
     before = docker_listing()
-    repo_clean = (
-        not (ROOT / ".env.compose-demo").exists()
-        and not (ROOT / "output" / "demo").exists()
-    )
-    check(repo_clean, "the repository holds no real demo material before this run")
+    retained_before = retained_demo_identity()
     projects = []
     with tempfile.TemporaryDirectory(prefix="xs021-verify-") as temp:
 
@@ -2068,12 +2102,11 @@ def run(only):
     after = docker_listing()
     check(before == after, f"resources outside this run changed:\n{before}\n{after}")
     check(
-        not (ROOT / ".env.compose-demo").exists()
-        and not (ROOT / "output" / "demo").exists(),
-        "no real demo material created",
+        retained_demo_identity() == retained_before,
+        "retained demo material is unchanged",
     )
     passed(
-        "harness: ordinary and other resources are identical before and after, and no real demo target was used"
+        "harness: ordinary and other resources are identical before and after, retained demo material is unchanged and no real demo target was used"
     )
     leftovers = subprocess.run(
         ["docker", "ps", "-a", "-q", "--filter", f"name={PREFIX}{run_id}"],

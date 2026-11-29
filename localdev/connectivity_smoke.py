@@ -45,6 +45,9 @@ class Failure(Exception):
 class Harness:
     def __init__(self):
         self.project = "xsyncrai-smoke-" + uuid.uuid4().hex[:16]
+        from localdev.owner_acceptance.resources import register
+
+        register("compose", self.project)
         self.private = Path(tempfile.mkdtemp(prefix=self.project + "-"))
         self.env = environment()
         self.env.update(SYNCRAI_CONFIG_DIR=str(self.private))
@@ -83,12 +86,18 @@ class Harness:
             text=True,
         )
         self.children.append(process)
+        from localdev.owner_acceptance.resources import register
+
+        register("process", str(process.pid))
         try:
             output, _ = process.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
             raise Failure("deadline exceeded") from None
         finally:
             terminate(process)
+            from localdev.owner_acceptance.resources import unregister
+
+            unregister("process", str(process.pid))
         if process.returncode != expected:
             raise Failure("command failed; inspect the documented stage")
         return output or ""
@@ -134,7 +143,10 @@ class Harness:
             raise Failure("invalid admin result") from None
         if value.get("result") != expected:
             raise Failure("unexpected admin result")
-        return value.get("details", {})
+        details = value.get("details", {})
+        if operation == "heads" and expected == "ok":
+            self.observed_heads = details
+        return details
 
     def passed(self, name, **details):
         self.results.append(dict(stage=name, status="passed", **details))
@@ -423,7 +435,9 @@ def main():
                     "FAIL cleanup; retained private context: " + str(harness.private),
                     flush=True,
                 )
-            output = ROOT / "output/connectivity-smoke"
+            from localdev.owner_acceptance.evidence import evidence_path
+
+            output = evidence_path(ROOT / "output/connectivity-smoke")
             output.mkdir(parents=True, exist_ok=True)
             report = output / (harness.project + ".json")
             report.write_text(
@@ -431,6 +445,7 @@ def main():
                     dict(
                         project=harness.project,
                         platform=platform.platform(),
+                        migration_heads=getattr(harness, "observed_heads", {}),
                         exit_code=result,
                         stages=harness.results,
                     ),

@@ -478,6 +478,21 @@ def rerun(
     if before_dispatch:
         before_dispatch()
     store = SyncStore(str(kwargs["profile"]))
+    ownership_errors = []
+    original_owned = store.owned
+
+    def tracked_owned(function, job, **params):
+        try:
+            value = original_owned(function, job, **params)
+            if function == "sync_renew" and not value:
+                ownership_errors.append((function, "ownership_lost"))
+            return value
+        except Exception as exc:
+            origin = getattr(exc, "orig", exc)
+            ownership_errors.append((function, type(origin).__name__))
+            raise
+
+    store.owned = tracked_owned
 
     async def execute():
         async with httpx.AsyncClient(
@@ -489,7 +504,10 @@ def rerun(
             worker = SyncWorker(store, http, str(kwargs["root"]), heartbeat_seconds=0.2)
             task = asyncio.create_task(worker.run())
             try:
-                deadline = time.monotonic() + 60
+                # A canceled/lost renewal fences the attempt until its 60-second
+                # lease expires. Allow recovery plus polling/import, not merely
+                # the lease duration itself; terminal disposition stays exact.
+                deadline = time.monotonic() + 120
                 while time.monotonic() < deadline:
                     with cluster.admin() as c:
                         row = c.execute(
@@ -498,8 +516,33 @@ def rerun(
                         ).fetchone()
                     if row and row[0] in ("accepted", "historical", "invalid"):
                         assert row[0] == expected, row
+                        if ownership_errors:
+                            print(
+                                "040 rerun ownership observations",
+                                ownership_errors,
+                                flush=True,
+                            )
                         return
                     await asyncio.sleep(0.2)
+                with cluster.admin() as c:
+                    sync = c.execute(
+                        "SELECT state,disposition,action,last_error,generation,round(extract(epoch from (lease_expires_at-clock_timestamp()))),round(extract(epoch from (next_attempt_at-clock_timestamp()))) FROM app.sync_jobs WHERE request_id=%s",
+                        (request,),
+                    ).fetchone()
+                    workflow = c.execute(
+                        "SELECT state FROM workflow.jobs WHERE id=(SELECT workflow_job_id FROM app.sync_jobs WHERE request_id=%s)",
+                        (request,),
+                    ).fetchone()
+                print(
+                    "040 rerun timeout states",
+                    {
+                        "sync": sync,
+                        "workflow": workflow,
+                        "promotion": row[0] if row else None,
+                        "ownership_errors": ownership_errors,
+                    },
+                    flush=True,
+                )
                 raise AssertionError("040 unchanged rerun did not promote")
             finally:
                 worker.stopping.set()

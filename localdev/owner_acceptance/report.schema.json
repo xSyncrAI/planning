@@ -1,0 +1,541 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "version",
+    "run_id",
+    "mode",
+    "status",
+    "source_before",
+    "source_after",
+    "paid_calls",
+    "provider_mode",
+    "cleanup",
+    "resources",
+    "stages",
+    "assertions",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "owner-acceptance-v1"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^xs069-[a-f0-9]{32}$"
+    },
+    "mode": {
+      "enum": [
+        "full",
+        "diagnostic"
+      ]
+    },
+    "status": {
+      "enum": [
+        "running",
+        "passed",
+        "failed",
+        "incomplete"
+      ]
+    },
+    "source_before": {
+      "$ref": "#/$defs/source"
+    },
+    "source_after": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/source"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "paid_calls": {
+      "const": 0
+    },
+    "provider_mode": {
+      "const": "offline"
+    },
+    "cleanup": {
+      "enum": [
+        "pending",
+        "passed",
+        "failed"
+      ]
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "status"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "compose",
+              "container",
+              "process",
+              "image",
+              "cluster"
+            ]
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "failed"
+            ]
+          }
+        }
+      }
+    },
+    "stages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10"
+      ],
+      "properties": {
+        "A01": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "running",
+                "passed",
+                "failed",
+                "not-run"
+              ]
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "A02": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "running",
+                "passed",
+                "failed",
+                "not-run"
+              ]
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "A03": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "running",
+                "passed",
+                "failed",
+                "not-run"
+              ]
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "A04": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "running",
+                "passed",
+                "failed",
+                "not-run"
+              ]
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "A05": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "running",
+                "passed",
+                "failed",
+                "not-run"
+              ]
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "A06": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "running",
+                "passed",
+                "failed",
+                "not-run"
+              ]
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "A07": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "running",
+                "passed",
+                "failed",
+                "not-run"
+              ]
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "A08": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "running",
+                "passed",
+                "failed",
+                "not-run"
+              ]
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "A09": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "running",
+                "passed",
+                "failed",
+                "not-run"
+              ]
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "A10": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "running",
+                "passed",
+                "failed",
+                "not-run"
+              ]
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "assertions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "status",
+          "stage",
+          "evidence_class",
+          "runner",
+          "observations"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "passed",
+              "failed",
+              "not-run"
+            ]
+          },
+          "stage": {
+            "pattern": "^A(0[1-9]|10)$"
+          },
+          "evidence_class": {
+            "enum": [
+              "real-service",
+              "seeded-service",
+              "offline-provider",
+              "synthetic-api",
+              "regression"
+            ]
+          },
+          "runner": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "observations": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 300
+      }
+    },
+    "failure_type": {
+      "type": "string",
+      "pattern": "^[A-Za-z]+$",
+      "maxLength": 80
+    },
+    "tools": {
+      "type": "object"
+    },
+    "sentinel": {
+      "enum": [
+        "preserved",
+        "failed"
+      ]
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "platform": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "frontend_dist_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "fault_control": {
+      "enum": [
+        "startup",
+        "interrupt",
+        "cleanup"
+      ]
+    },
+    "failure_phase": {
+      "enum": [
+        "prerequisites",
+        "frontend_build",
+        "source_identity",
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10"
+      ]
+    },
+    "deployments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "artifact",
+          "migration_heads",
+          "images"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "artifact": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "migration_heads": {
+            "type": "object"
+          },
+          "images": {
+            "type": "array"
+          },
+          "input_documents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "sha256",
+                "bytes"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "mock_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "temporary_credentials": {
+      "enum": [
+        "removed",
+        "not-created",
+        "failed"
+      ]
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "required": [
+        "revision",
+        "dirty",
+        "sha256",
+        "files"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "dirty": {
+          "type": "boolean"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

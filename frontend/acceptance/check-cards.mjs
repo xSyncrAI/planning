@@ -21,7 +21,10 @@ try {
   await expect(page.getByRole('button',{name:'Reconciliation checks',exact:true})).toHaveAttribute('aria-expanded','true')
   await expect(page.getByText('105 of 108 reported checks passed',{exact:true}).last()).toBeVisible()
   await expect(page.getByRole('article',{name:'Invoice price vs. PO price'})).toHaveCount(1)
-  await page.getByRole('button',{name:'Technical details: Invoice price vs. PO price'}).focus();await page.keyboard.press('Enter');await expect(page.getByText(/Synthetic retained price comparison/)).toBeVisible()
+  const provenance=page.getByRole('article',{name:'Invoice price vs. PO price',exact:true}).locator('summary').filter({hasText:'Comparison and provenance'});await provenance.focus();await page.keyboard.press('Enter')
+  await page.getByRole('button',{name:'Technical details: Invoice price vs. PO price'}).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('article',{name:'Invoice price vs. PO price',exact:true}).getByText(/Synthetic retained price comparison/)).toBeVisible()
   const heading=page.getByRole('heading',{name:'Check results',exact:true})
   await expect(page.locator('.MuiCollapse-root').filter({has:heading})).toHaveClass(/MuiCollapse-entered/)
   await heading.evaluate(e=>e.scrollIntoView({block:'start'}))
@@ -30,6 +33,7 @@ try {
   for(const button of await page.getByRole('button').all())expect(await button.evaluate(e=>!!e.querySelector('h1,h2,h3,h4,h5,h6'))).toBe(false)
   const next=page.getByRole('button',{name:'More checks',exact:true});await next.focus();await page.keyboard.press('Enter')
   await expect(page.getByRole('heading',{name:'Check results',exact:true})).toBeFocused()
+  const passedComparison=page.getByRole('article').locator('summary').filter({hasText:'Comparison and provenance'}).first();await passedComparison.focus();await page.keyboard.press('Enter')
   await expect(page.getByRole('row',{name:'Invoice line amount 9007199254740993.012345 USD'}).first()).toBeVisible()
   await expect(page.getByText('105 of 108 reported checks passed',{exact:true}).last()).toBeVisible()
   await page.getByRole('heading',{name:'Check results',exact:true}).evaluate(e=>e.scrollIntoView({block:'start'}))
@@ -41,4 +45,4 @@ try {
  await page.emulateMedia({reducedMotion:'reduce'})
  pass('static status icons and labels do not require animation or color-only interpretation')
  writeFileSync(config.evidence+'/acceptance.json',JSON.stringify({checks:results,method:'Headless Chromium with real session/API/PostgreSQL and test-only synthetic persisted fixtures',limits:['Native OS focus and native screen readers not exercised','Human resolution verified separately through real workflow/decision database harness and component tests']},null,2)+'\n')
-} finally {await context.close();await browser.close()}
+} catch(error){mkdirSync(config.evidence,{recursive:true});await page.screenshot({path:config.evidence+'/failure.png',fullPage:true});throw error} finally {await context.close();await browser.close()}

@@ -15,6 +15,7 @@ from uuid import uuid4
 import httpx
 
 from database.settings import Target
+from localdev.owner_acceptance.evidence import evidence_path
 from scripts.verify_demo import ROOT, Project, passed
 from scripts.verify_validation_demo import wait_for
 
@@ -109,6 +110,7 @@ def run(*, live_config=None, key_file=None, outage_only=False, run_label=None):
                 "Outage-only continuation requires explicit live configuration"
             )
         evidence = evidence / "outage-control"
+    evidence = evidence_path(evidence)
     evidence.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="xs071-browser-") as temp:
         project = Project("matching-workspace", secrets.token_hex(4), temp)
@@ -244,6 +246,20 @@ def run(*, live_config=None, key_file=None, outage_only=False, run_label=None):
             )
         except Exception:
             try:
+                logs = project.compose(
+                    "logs", "--no-color", "--tail", "150", "api", check_result=False
+                )
+                error_types = sorted(
+                    set(
+                        re.findall(
+                            r"\b[A-Za-z]+(?:Error|Violation|Exception)\b",
+                            logs.stdout + logs.stderr,
+                        )
+                    )
+                )
+                (evidence / "failure-types.json").write_text(
+                    json.dumps({"api_error_types": error_types}) + "\n"
+                )
                 project.compose("stop", "workflow-worker", check_result=False)
                 export_audit(project, evidence, selection, live, complete=False)
                 with project.db() as c:

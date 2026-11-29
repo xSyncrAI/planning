@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from database.verify_validation import seed
+from localdev.owner_acceptance.evidence import evidence_path
 from scripts.verify_demo import ROOT, Project
 from scripts.verify_queue_refresh import business_snapshot, populate
 
@@ -61,6 +62,7 @@ def main():
                 / "tasks/evidence/xSyncrAI-077"
                 / ("delivery" if args.delivery else "baseline")
             )
+            evidence = evidence_path(evidence)
             evidence.mkdir(parents=True, exist_ok=True)
             config = {
                 "origin": project.origin,

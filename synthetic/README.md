@@ -1,5 +1,17 @@
 # Synthetic development fixtures (xSyncrAI-017)
 
+## Evaluation tooling (xSyncrAI-064, implementation in progress)
+
+The evaluator-only package provides private preparation, immutable execution accounting,
+real disposable CSV/PDF service execution, action replay, recovery probes, independent
+scoring and strict evaluation-v1 export. See the [operator guide](evaluation/README.md)
+for explicit configuration, commands, metric definitions and owner-held-out rules.
+No command defaults to real sealed material or discovers provider credentials.
+
+Development smoke tests have passed; recovery integration and full v0.1/v0.2 rehearsal
+are still being verified. The [064 task](../tasks/xSyncrAI-064.md) records evidence and
+pending acceptance. Harness implementation does not complete independent measurement.
+
 Seeded, reproducible generator for the **development** fixtures of [fixture contract v0.1](../docs/product/xSyncrAI-Fixture-Contract-v0.1.md) and its [manifest](../docs/product/xSyncrAI-Fixture-Manifest-v0.1.md).
 
 - Python 3.13 standard library only. No service imports this package, and it imports no service.

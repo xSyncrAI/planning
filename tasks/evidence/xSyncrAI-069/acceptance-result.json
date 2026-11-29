@@ -1,0 +1,624 @@
+{
+  "version": "owner-acceptance-v1",
+  "run_id": "xs069-e0300cdc51d64c158c28bc46cad3619c",
+  "mode": "full",
+  "status": "passed",
+  "started_at": "2026-11-29T15:01:42.404163+00:00",
+  "platform": "Darwin/arm64",
+  "source_before": {
+    "dirty": true,
+    "files": 2609,
+    "revision": "75ad97a3008cc8fdbb0987707f02a6531dc0354c",
+    "sha256": "2d6f9ff860e259f526ec0bb324fdcb8b2d48c48b843ac13b96448d011a50983f"
+  },
+  "source_after": {
+    "dirty": true,
+    "files": 2609,
+    "revision": "75ad97a3008cc8fdbb0987707f02a6531dc0354c",
+    "sha256": "2d6f9ff860e259f526ec0bb324fdcb8b2d48c48b843ac13b96448d011a50983f"
+  },
+  "frontend_dist_sha256": "f00880eb74af50e0198363e62847333964597d8e4a6efdd93cde6984ed1bf4e2",
+  "mock_sha256": "c362172193c31fafc6d450163985fbf093fd87b55c35968d7d920f5f82ff75e9",
+  "provider_mode": "offline",
+  "paid_calls": 0,
+  "stages": {
+    "A01": {
+      "seconds": 71.044,
+      "status": "passed"
+    },
+    "A02": {
+      "seconds": 20.349,
+      "status": "passed"
+    },
+    "A03": {
+      "seconds": 221.468,
+      "status": "passed"
+    },
+    "A04": {
+      "seconds": 161.392,
+      "status": "passed"
+    },
+    "A05": {
+      "seconds": 313.342,
+      "status": "passed"
+    },
+    "A06": {
+      "seconds": 398.675,
+      "status": "passed"
+    },
+    "A07": {
+      "seconds": 224.933,
+      "status": "passed"
+    },
+    "A08": {
+      "seconds": 17.314,
+      "status": "passed"
+    },
+    "A09": {
+      "seconds": 513.963,
+      "status": "passed"
+    },
+    "A10": {
+      "status": "passed"
+    }
+  },
+  "assertions": {
+    "A01.required": {
+      "evidence_class": "real-service",
+      "observations": "diagnostic roundtrip; migration heads; restricted runtime roles; dependency outages and cleanup",
+      "runner": "localdev.connectivity_smoke",
+      "stage": "A01",
+      "status": "passed"
+    },
+    "A02.required": {
+      "evidence_class": "real-service",
+      "observations": "registration; real Mailpit verification/recovery; sessions; CSRF and organization denial; browser accounts",
+      "runner": "localdev.acceptance.run",
+      "stage": "A02",
+      "status": "passed"
+    },
+    "A03.required": {
+      "evidence_class": "regression",
+      "observations": "deterministic development generation/rendering; adversarial lineage; label isolation; demo setup/reset",
+      "runner": "synthetic.tests + scripts.verify_demo",
+      "stage": "A03",
+      "status": "passed"
+    },
+    "A04.required": {
+      "evidence_class": "real-service",
+      "observations": "unsafe files; scanner failures; normalization; exclusion/finalization; source/audit authority; digest and expiry",
+      "runner": "database.verify_intake/validation/normalization/content/provenance/finalization/upload_requests",
+      "stage": "A04",
+      "status": "passed"
+    },
+    "A05.required": {
+      "evidence_class": "real-service",
+      "observations": "browser intake to produced outcomes, progress/reload, overview/queue/source, correction/link/staleness/rerun, scoped decisions and history",
+      "runner": "scripts.verify_owner_journey",
+      "stage": "A05",
+      "status": "passed"
+    },
+    "A06.required": {
+      "evidence_class": "offline-provider",
+      "observations": "exact/ambiguous/abstain; malformed advice; citations; optional Anthropic boundary; fallback; recorded no-dispatch replay",
+      "runner": "scripts.verify_matching_workspace + scripts.verify_extraction_workspace + workflow tests",
+      "stage": "A06",
+      "status": "passed"
+    },
+    "A07.carousel": {
+      "evidence_class": "synthetic-api",
+      "observations": "all five visual stages, navigation/reload/reconnect, focus and reduced motion with synthetic API observations; real worker continuity belongs to A05",
+      "runner": "scripts.verify_progress_workspace",
+      "stage": "A07",
+      "status": "passed"
+    },
+    "A07.check_cards": {
+      "evidence_class": "seeded-service",
+      "observations": "persisted prioritized reported outcomes, exact values, desktop/narrow cards and source navigation",
+      "runner": "scripts.verify_check_cards",
+      "stage": "A07",
+      "status": "passed"
+    },
+    "A07.delivery": {
+      "evidence_class": "seeded-service",
+      "observations": "real-session seeded queue/case navigation, counts, filters, pagination, desktop/narrow presentation and keyboard access",
+      "runner": "scripts.verify_review_parity_baseline --delivery",
+      "stage": "A07",
+      "status": "passed"
+    },
+    "A08.required": {
+      "evidence_class": "seeded-service",
+      "observations": "development publication; absent/unmeasured/undefined/zero/error; authorization; immutable retry and restart persistence",
+      "runner": "scripts.verify_evaluation_workspace + database.verify_evaluation_publication",
+      "stage": "A08",
+      "status": "passed"
+    },
+    "A09.required": {
+      "evidence_class": "real-service",
+      "observations": "R01-R12 restart, races, leases, atomic import, supersession, replay, failed rerun retention",
+      "runner": "scripts.verify_workflow_recovery",
+      "stage": "A09",
+      "status": "passed"
+    },
+    "A10.required": {
+      "evidence_class": "regression",
+      "observations": "stable source identity; complete required assertion coverage; schema and owned-resource closure",
+      "runner": "localdev.owner_acceptance",
+      "stage": "A10",
+      "status": "passed"
+    }
+  },
+  "cleanup": "passed",
+  "resources": [
+    {
+      "kind": "compose",
+      "status": "passed"
+    },
+    {
+      "kind": "compose",
+      "status": "passed"
+    },
+    {
+      "kind": "compose",
+      "status": "passed"
+    },
+    {
+      "kind": "compose",
+      "status": "passed"
+    },
+    {
+      "kind": "compose",
+      "status": "passed"
+    },
+    {
+      "kind": "compose",
+      "status": "passed"
+    },
+    {
+      "kind": "compose",
+      "status": "passed"
+    },
+    {
+      "kind": "compose",
+      "status": "passed"
+    },
+    {
+      "kind": "compose",
+      "status": "passed"
+    },
+    {
+      "kind": "compose",
+      "status": "passed"
+    },
+    {
+      "kind": "compose",
+      "status": "passed"
+    },
+    {
+      "kind": "compose",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    },
+    {
+      "kind": "cluster",
+      "status": "passed"
+    },
+    {
+      "kind": "container",
+      "status": "passed"
+    }
+  ],
+  "sentinel": "preserved",
+  "temporary_credentials": "removed",
+  "tools": {
+    "compose": "5.6.1",
+    "docker": "29.9.2",
+    "node": "v24.22.1",
+    "paid_calls": 0,
+    "provider_mode": "offline",
+    "python": "3.13.18"
+  },
+  "finished_at": "2026-11-29T15:34:24.237178+00:00",
+  "deployments": [
+    {
+      "artifact": "A01/output/connectivity-smoke/xsyncrai-smoke-5643973d179d487e.json",
+      "images": [],
+      "input_documents": [],
+      "migration_heads": {
+        "app": {
+          "actual": [
+            "app_0031"
+          ],
+          "expected": [
+            "app_0031"
+          ]
+        },
+        "evaluation": {
+          "actual": [
+            "eval_0001"
+          ],
+          "expected": [
+            "eval_0001"
+          ]
+        },
+        "workflow": {
+          "actual": [
+            "wf_0008"
+          ],
+          "expected": [
+            "wf_0008"
+          ]
+        }
+      }
+    },
+    {
+      "artifact": "A05/tasks/evidence/xSyncrAI-058/functionality/review-parity-077-owner069/deployment.json",
+      "images": [
+        {
+          "ID": "sha256:a6d82384b3d5dee245e5a22492a06e6ca1d3674795cb9ceb2ee181ba08cfadb0",
+          "Platform": "linux/arm64",
+          "Repository": "xs021-verify-0df44298-decision-workspace-frontend",
+          "Tag": "latest"
+        },
+        {
+          "ID": "sha256:1a590d8410ff377c8528da246ef939bf88c1137796afa1c345c1a45ef06f75ec",
+          "Platform": "linux/arm64",
+          "Repository": "xs021-verify-0df44298-decision-workspace-sync-worker",
+          "Tag": "latest"
+        },
+        {
+          "ID": "sha256:131498609b8c097e238e8e1372d6f96f4e2004afd63821c92267a04629117497",
+          "Platform": "linux/arm64",
+          "Repository": "xs021-verify-0df44298-decision-workspace-api",
+          "Tag": "latest"
+        },
+        {
+          "ID": "sha256:07ee628d2e71f8956c85fc5466906a6d4038cf00f6db07f067d810ef8fec8161",
+          "Platform": "linux/arm64/v8",
+          "Repository": "postgres",
+          "Tag": ""
+        },
+        {
+          "ID": "sha256:6927554c8e719369f552a7847547cdffd580d9632cc823dc0de0610efe16f8fa",
+          "Platform": "linux/arm64",
+          "Repository": "xs021-verify-0df44298-decision-workspace-workflow",
+          "Tag": "latest"
+        },
+        {
+          "ID": "sha256:acb86f3d4a89677b0667c304035147ea39b2adc232606e66257de929531bd9cf",
+          "Platform": "linux/arm64",
+          "Repository": "axllent/mailpit",
+          "Tag": ""
+        },
+        {
+          "ID": "sha256:5491d099bf3eecb24fd4a66a90ad2075b486cda96484b836d8cfd2dc7b44bf59",
+          "Platform": "linux/arm64",
+          "Repository": "clamav/clamav-debian",
+          "Tag": ""
+        },
+        {
+          "ID": "sha256:9ada5e536b79a4874e5d3ee548e5200df39fb56a13d653c3150fc4a44fd6b88f",
+          "Platform": "linux/arm64",
+          "Repository": "xs021-verify-0df44298-decision-workspace-workflow-worker",
+          "Tag": "latest"
+        }
+      ],
+      "input_documents": [
+        {
+          "bytes": 157,
+          "id": "29048b9d-719f-460b-9ca4-02b3626ea54e",
+          "sha256": "cf625c098ca058253ba701de92015dac8ba1cb7cc60b3000524a9e752fdde901"
+        },
+        {
+          "bytes": 332,
+          "id": "40b14bb5-302a-445b-8199-67a1c3be8aa8",
+          "sha256": "ba1b65623c61787e4647d1846d697b7e7710596f172e8c031dad2cf5b2d6cbaf"
+        },
+        {
+          "bytes": 243,
+          "id": "427a8ecb-2b35-479c-a2b1-a1b5a3bd0608",
+          "sha256": "f55c009903f5619049a96f86bf1d9d57f3d8ba61baecab137046d79a5da586df"
+        },
+        {
+          "bytes": 155,
+          "id": "448818ae-c8eb-4240-aae4-d239f46bb73a",
+          "sha256": "3cb9640cca90a0bba539c5e131b51af042d9f4ec92201e408fd57463b90e8a6c"
+        },
+        {
+          "bytes": 94,
+          "id": "46916502-2cd5-443e-a0bc-41171c1cb3dc",
+          "sha256": "ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4"
+        },
+        {
+          "bytes": 156,
+          "id": "4fcb1ac9-abbf-4ee3-a68c-4ff08d916849",
+          "sha256": "adeffb138b278fd17d9501a2475bbbf52e28f8b5d0f6225bdf0ee5b47d512c03"
+        },
+        {
+          "bytes": 437,
+          "id": "55c240af-7593-4545-9b64-400ca1fa51f7",
+          "sha256": "65beb8725cee8f8dfef2c6658e6dc5b8dae83e478b0b834de7a2ff29a09377d5"
+        },
+        {
+          "bytes": 3719,
+          "id": "6172eb56-72be-4b53-a54d-a356bcc8d592",
+          "sha256": "69fd428c534f7b36187a8b6cc231485c7cfe8131f1ec46022d5881afd8c0390e"
+        },
+        {
+          "bytes": 156,
+          "id": "748fc78c-cdf7-4e0b-a1a4-55f28f1a8bac",
+          "sha256": "adeffb138b278fd17d9501a2475bbbf52e28f8b5d0f6225bdf0ee5b47d512c03"
+        },
+        {
+          "bytes": 157,
+          "id": "77252963-1877-4d04-ad0d-800da519deed",
+          "sha256": "cf625c098ca058253ba701de92015dac8ba1cb7cc60b3000524a9e752fdde901"
+        },
+        {
+          "bytes": 157,
+          "id": "8033881a-7490-4b07-b6e6-8a36e33a1285",
+          "sha256": "cf625c098ca058253ba701de92015dac8ba1cb7cc60b3000524a9e752fdde901"
+        },
+        {
+          "bytes": 156,
+          "id": "8c16f1c3-d04d-4c7a-a1c9-786cbafcf294",
+          "sha256": "adeffb138b278fd17d9501a2475bbbf52e28f8b5d0f6225bdf0ee5b47d512c03"
+        },
+        {
+          "bytes": 243,
+          "id": "900e8b87-aa94-4c32-879a-3ad9ee40079c",
+          "sha256": "f55c009903f5619049a96f86bf1d9d57f3d8ba61baecab137046d79a5da586df"
+        },
+        {
+          "bytes": 157,
+          "id": "929ed684-50b2-4a0c-8243-765e9a8be553",
+          "sha256": "cf625c098ca058253ba701de92015dac8ba1cb7cc60b3000524a9e752fdde901"
+        },
+        {
+          "bytes": 243,
+          "id": "9c164b2a-2a66-4e40-98d2-73af59779f38",
+          "sha256": "f55c009903f5619049a96f86bf1d9d57f3d8ba61baecab137046d79a5da586df"
+        },
+        {
+          "bytes": 94,
+          "id": "a804f512-8b76-421a-ad77-7e10f88555b6",
+          "sha256": "ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4"
+        },
+        {
+          "bytes": 157,
+          "id": "b1cbd8d3-b9b5-4bb3-a992-f57553c9f6c9",
+          "sha256": "cf625c098ca058253ba701de92015dac8ba1cb7cc60b3000524a9e752fdde901"
+        },
+        {
+          "bytes": 520,
+          "id": "b245f592-bbd9-454c-8248-1b80b882be2a",
+          "sha256": "f4bab0f086020aa09daa7a88b0ff346941a71a612f75552db8df957572f6794a"
+        },
+        {
+          "bytes": 94,
+          "id": "cde93fd2-e343-478a-9b8c-f9944a82606c",
+          "sha256": "ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4"
+        },
+        {
+          "bytes": 94,
+          "id": "d77c5ab6-ae71-436a-8cc2-ae624cd769e5",
+          "sha256": "ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4"
+        },
+        {
+          "bytes": 156,
+          "id": "df999b19-aec4-417b-9d16-1687a792560e",
+          "sha256": "adeffb138b278fd17d9501a2475bbbf52e28f8b5d0f6225bdf0ee5b47d512c03"
+        },
+        {
+          "bytes": 243,
+          "id": "e0bc4137-e431-40f5-a171-2914af8eaaf1",
+          "sha256": "f55c009903f5619049a96f86bf1d9d57f3d8ba61baecab137046d79a5da586df"
+        },
+        {
+          "bytes": 94,
+          "id": "e38cfbe0-3075-43e3-a75f-88b1313d140a",
+          "sha256": "ab3321e7523e31929a378bdc141deaafed098eca97ace04a4321d171e0aa4bf4"
+        },
+        {
+          "bytes": 243,
+          "id": "f25023e1-281f-4a67-9811-f1fc5f28a86a",
+          "sha256": "f55c009903f5619049a96f86bf1d9d57f3d8ba61baecab137046d79a5da586df"
+        },
+        {
+          "bytes": 333,
+          "id": "f59b72e1-39b2-4cd4-88d8-6db799b87a2f",
+          "sha256": "1f99a2bc9c11c2e11321f9522778a21c8b3697cbeeb1fc5e626e88ce366c7114"
+        }
+      ],
+      "migration_heads": {
+        "app": [
+          "app_0031"
+        ],
+        "evaluation": [
+          "eval_0001"
+        ],
+        "workflow": [
+          "wf_0008"
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "Synthetic offline providers; no held-out or live-model reliability claim.",
+    "064 independent; unfinished client journey and full-MVP 065 excluded."
+  ],
+  "coverage_story_count": 60,
+  "capture_count": 111,
+  "full_report": "output/owner-acceptance/xs069-e0300cdc51d64c158c28bc46cad3619c/report.json"
+}

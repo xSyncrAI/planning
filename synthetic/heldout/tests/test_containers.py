@@ -37,9 +37,16 @@ def probe(tmp_path_factory):
     (root / "canary.txt").write_text(token)
     config = base / "config"
     config.mkdir(mode=0o700)
-    (config / "api-auth.json").write_text("{}")
-    (config / "postgres-password").write_text("disposable")
+    # Compose validates all secret mounts even when a probe overrides entrypoint.
+    # These are disposable placeholders, not usable runtime credentials.
+    for name in ("api-auth.json", "api-app.json", "runtime-sync.json", "runtime-workflow.json"):
+        (config / name).write_text("{}")
+    for name in ("postgres-password", "workflow-service-secret"):
+        (config / name).write_text("disposable")
     project = "xs019probe" + secrets.token_hex(4)
+    from localdev.owner_acceptance.resources import register
+
+    register("compose", project)
     env = dict(
         os.environ, SYNCRAI_CONFIG_DIR=str(config), XSYNCRAI_HELDOUT_ROOT=str(root), COMPOSE_PROJECT_NAME=project
     )
@@ -48,7 +55,12 @@ def probe(tmp_path_factory):
     assert built.returncode == 0, built.stderr[-2000:]
     yield {"root": root, "token": token, "env": env, "compose": compose}
     subprocess.run(
-        [*compose, "down", "-v", "--remove-orphans", "--rmi", "local"], cwd=REPO, env=env, capture_output=True
+        [*compose, "down", "-v", "--remove-orphans", "--rmi", "local"],
+        cwd=REPO,
+        env=env,
+        capture_output=True,
+        check=bool(os.environ.get("XS_ACCEPTANCE_RUN")),
+        timeout=120,
     )
 
 
@@ -107,3 +119,22 @@ def test_service_container_cannot_see_private_root(probe, service):
 def test_control_mount_is_detected(probe):
     output = _run(probe, "api", ["-v", f"{probe['root']}:/data/control:ro"])
     assert "FOUND_TOKEN" in output, output
+
+
+@pytest.mark.parametrize("service", SERVICES)
+def test_runtime_images_exclude_host_evaluator_verifiers(probe, service):
+    script = """from pathlib import Path
+names = {'verify_evaluator_environment.py','verify_evaluator_initial.py','verify_evaluator_explanation.py'}
+found = [p.name for root in ('/app','/workspace') for p in Path(root).rglob('*.py') if p.name in names]
+assert not found, found
+print('HOST_VERIFIERS_ABSENT')
+"""
+    result = subprocess.run(
+        [*probe["compose"], "run", "--rm", "--no-deps", "-T", "--entrypoint", "python", service, "-c", script],
+        cwd=REPO,
+        env=probe["env"],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert result.returncode == 0 and "HOST_VERIFIERS_ABSENT" in result.stdout

@@ -14,6 +14,7 @@ from uuid import uuid4
 import httpx
 
 from database.settings import Target
+from localdev.owner_acceptance.evidence import evidence_path
 from scripts.verify_demo import ROOT, Project
 from scripts.verify_validation_demo import wait_for
 
@@ -27,7 +28,7 @@ def source_digest():
     return digest.hexdigest()
 
 
-def run(complete_review=False, evidence_label=None):
+def run(complete_review=False, evidence_label=None, owner_journey=False):
     if evidence_label is not None and not re.fullmatch(
         r"[A-Za-z0-9_-]{1,64}", evidence_label
     ):
@@ -153,6 +154,7 @@ def run(complete_review=False, evidence_label=None):
             )
             if evidence_label:
                 evidence = evidence / evidence_label
+            evidence = evidence_path(evidence)
             fixture = Path(temp) / "browser.json"
             fixture.touch(mode=0o600)
             fixture.write_text(
@@ -167,6 +169,10 @@ def run(complete_review=False, evidence_label=None):
                         ),
                         "evidence": str(evidence),
                         "complete_review": complete_review,
+                        "owner_journey": owner_journey,
+                        "worker": project.compose(
+                            "ps", "-q", "workflow-worker"
+                        ).stdout.strip(),
                         "pdfs": str(ROOT / "agentic-workflow/examples/extraction"),
                     }
                 )
@@ -178,6 +184,25 @@ def run(complete_review=False, evidence_label=None):
                 check=True,
                 timeout=900,
             )
+            if owner_journey:
+                project.compose("restart", "api")
+                wait_for(
+                    "069 restarted API",
+                    lambda: (
+                        httpx.get(
+                            f"http://127.0.0.1:{project.ports['API']}/health", timeout=5
+                        ).status_code
+                        == 200
+                    ),
+                    timeout=60,
+                )
+                subprocess.run(
+                    ["node", "acceptance/owner-persistence.mjs"],
+                    cwd=ROOT / "frontend",
+                    env=dict(os.environ, XS_DECISION_FIXTURE=str(fixture)),
+                    check=True,
+                    timeout=120,
+                )
             if complete_review:
                 data = json.loads(fixture.read_text())
                 with project.db() as c:
@@ -227,6 +252,37 @@ def run(complete_review=False, evidence_label=None):
                         0
                     ]
                     >= 5
+                )
+            if owner_journey:
+                with project.db() as c:
+                    assert c.execute("SELECT count(*) FROM app.cases").fetchone()[0] > 0
+                    input_documents = [
+                        {"id": str(row[0]), "sha256": row[1], "bytes": row[2]}
+                        for row in c.execute(
+                            "SELECT d.id,d.content_hash,d.byte_count FROM app.documents d WHERE organization_id=%s ORDER BY id",
+                            (org,),
+                        )
+                    ]
+                    heads = {
+                        schema: [
+                            r[0]
+                            for r in c.execute(
+                                "SELECT version_num FROM " + schema + ".alembic_version"
+                            )
+                        ]
+                        for schema in ("app", "workflow", "evaluation")
+                    }
+                (evidence / "deployment.json").write_text(
+                    json.dumps(
+                        {
+                            "migration_heads": heads,
+                            "input_documents": input_documents,
+                            "images": json.loads(
+                                project.compose("images", "--format", "json").stdout
+                            ),
+                        },
+                        indent=2,
+                    )
                 )
             print("PASS real 058 immutable receipts retained", flush=True)
         finally:

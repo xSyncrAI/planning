@@ -431,10 +431,30 @@ def main():
     try:
         c.start()
         initialize(c.target, c.admin_url(), revisions={"app": "app_0007"})
-        migrate(c.target, "app")
-        run(c, lambda label: print("PASS", label, flush=True))
+        migrate(c.target, "app", "app_0008")
+        # Historical migrations use an explicit old-schema SQL fixture; the
+        # current HTTP implementation is only supported at current head.
+        from database.verify_validation import seed
+
+        _, document = seed(c)
+        with c.admin() as conn:
+            before = conn.execute(
+                "SELECT organization_id,filename,byte_count,content_hash "
+                "FROM app.documents WHERE id=%s",
+                (document,),
+            ).fetchone()
         command.downgrade(configuration(c.target, "app"), "app_0007")
         migrate(c.target, "app")
+        with c.admin() as conn:
+            assert (
+                conn.execute(
+                    "SELECT organization_id,filename,byte_count,content_hash "
+                    "FROM app.documents WHERE id=%s",
+                    (document,),
+                ).fetchone()
+                == before
+            )
+        run(c, lambda label: print("PASS current head", label, flush=True))
         print(
             "PASS 022 populated prior-head upgrade/downgrade/re-upgrade catalog checks",
             flush=True,

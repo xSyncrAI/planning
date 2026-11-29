@@ -1,5 +1,12 @@
 # xSyncrAI tasks
 
+## Current E2E gate — November 28, 2026
+
+[069](xSyncrAI-069.md) now covers the current delivered owner application, superseding the narrower prototype scope and deferrals in the historical plans below. Treat Done/In Review as completed for its coverage baseline; the user also confirms 077 is completed despite stale tracking. Include supported PDF processing, live-assistance recorded replay, full review actions/history, Evaluation capability and 073–077 experience regressions. Preserve 060 quick smoke and reuse 063 recovery coverage. **064 is independent and does not block 069**; genuine held-out results are not required for this gate. Historical order tags do not add that dependency.
+
+Next: propose/run 069, fix and rerun E2E failures, then perform the final visual/documentation pass and rehearse the demo against a pinned build. Full client intake and 065 full-MVP acceptance remain separate. No new E2E result or other-story status change is asserted by this update.
+
+
 ## Review experience visual parity — November 26, 2026
 
 [xSyncrAI-077](xSyncrAI-077.md) captures the user-requested correction of shared-shell, review-queue and case-workspace differences from the final mock. Its detailed brief inventories G01–G14 and requires a complete gap audit, real data/authority preservation, matched desktop/390px visual evidence and independent comparison before completion. Status **In Progress**, owner Unassigned; [proposal](../openspec/changes/archive/2026-11-27-align-review-workspace-with-mock/proposal.md) archived November 27 with explicit user authorization and three incomplete acceptance tasks. Specs are synced, implementation and manual validation are recorded; final visual evidence, full matrix coverage and retained-build reconciliation remain open. It is additional to the earlier dated 12-story list below, whose order tags are unchanged.
@@ -136,7 +143,8 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-059](xSyncrAI-059.md) | [Build the evaluation page](../openspec/changes/archive/2026-11-28-build-evaluation-workspace/proposal.md) | In Review | Unassigned |
 | [xSyncrAI-060](xSyncrAI-060.md) | Automate the three-service connectivity smoke test | Done | Unassigned |
 | [xSyncrAI-063](xSyncrAI-063.md) | [Test workflow recovery and stale-result safety](../openspec/changes/archive/2026-11-27-test-workflow-recovery-safety/proposal.md) | In Review | Unassigned |
-| [xSyncrAI-069](xSyncrAI-069.md) | Automate first-prototype acceptance verification | To Do | Unassigned |
+| [xSyncrAI-064](xSyncrAI-064.md) | [Run held-out reconciliation and AI evaluation](../openspec/changes/run-heldout-reconciliation-evaluation/proposal.md) | In Progress | Unassigned |
+| [xSyncrAI-069](xSyncrAI-069.md) | [Automate first-prototype acceptance verification](../openspec/changes/archive/2026-11-29-automate-owner-application-acceptance/proposal.md) | Done | Unassigned |
 | [xSyncrAI-070](xSyncrAI-070.md) | Add an optional Anthropic extraction provider | Done | Hao Huynh |
 | [xSyncrAI-071](xSyncrAI-071.md) | [Integrate live agentic matching into the owner workflow](../openspec/changes/integrate-live-agentic-matching/proposal.md) | Done | Unassigned |
 | [xSyncrAI-072](xSyncrAI-072.md) | [Integrate live OpenAI invoice-field extraction into the owner workflow](../openspec/changes/archive/2026-11-24-integrate-live-invoice-extraction/proposal.md) | Done | Unassigned |

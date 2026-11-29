@@ -46,7 +46,12 @@ def relabel(tmp_path, version):
     if tuple(map(int, version.split("."))) < (18, 1, 0):
         manifest["artifacts"].pop("examples/case-decisions.json", None)
         (target / "examples/case-decisions.json").unlink(missing_ok=True)
-    for since, name in [((21, 0, 0), "check-outcomes"), ((21, 1, 0), "link-discovery")]:
+    for since, name in [
+        ((21, 0, 0), "check-outcomes"),
+        ((21, 1, 0), "link-discovery"),
+        ((22, 0, 1), "review-projection"),
+        ((24, 0, 0), "evaluation"),
+    ]:
         if tuple(map(int, version.split("."))) < since:
             manifest["artifacts"].pop(f"examples/{name}.json", None)
             (target / f"examples/{name}.json").unlink(missing_ok=True)
@@ -160,4 +165,42 @@ def test_discovery_examples_required_and_closed(tmp_path, monkeypatch):
     add_artifact(target, manifest, name, json.dumps(examples))
     save(target, manifest)
     with pytest.raises(ValueError, match="Discovery wire example mismatch"):
+        check.main()
+
+
+@pytest.mark.parametrize(
+    "version,name",
+    [
+        ("22.0.1", "review-projection"),
+        ("24.0.0", "evaluation"),
+    ],
+)
+def test_current_projection_artifact_is_required(tmp_path, monkeypatch, version, name):
+    monkeypatch.setattr(check, "SERVICE", tmp_path)
+    target, manifest = relabel(tmp_path, version)
+    manifest["artifacts"].pop("examples/" + name + ".json")
+    save(target, manifest)
+    with pytest.raises(ValueError, match="Incomplete workflow release manifest"):
+        check.main()
+
+
+@pytest.mark.parametrize(
+    "name,title",
+    [
+        ("review-projection", "Review projection"),
+        ("evaluation", "Evaluation"),
+    ],
+)
+def test_current_projection_examples_are_schema_checked(
+    tmp_path, monkeypatch, name, title
+):
+    monkeypatch.setattr(check, "SERVICE", tmp_path)
+    target, manifest = relabel(tmp_path, "24.0.0")
+    filename = "examples/" + name + ".json"
+    examples = json.loads((target / filename).read_text())
+    example = next(row for row in examples if row.get("schema_valid", True))
+    example["value"] = None
+    add_artifact(target, manifest, filename, json.dumps(examples))
+    save(target, manifest)
+    with pytest.raises(ValueError, match=title + " wire example mismatch"):
         check.main()

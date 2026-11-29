@@ -742,7 +742,7 @@ def main():
         initialize(cluster.target, cluster.admin_url(), revisions={"app": "app_0011"})
         # Populated upgrade preserves existing evidence.
         seed(cluster)
-        migrate(cluster.target, "app")
+        migrate(cluster.target, "app", "app_0012")
         config = configuration(cluster.target, "app")
         command.downgrade(config, "app_0011")
         migrate(cluster.target, "app")

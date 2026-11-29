@@ -1,0 +1,595 @@
+{
+  "version": "owner-acceptance-v1",
+  "stories": [
+    {
+      "id": "xSyncrAI-001",
+      "owner": "tasks/xSyncrAI-001.md",
+      "assertions": [
+        "A01.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-002",
+      "owner": "tasks/xSyncrAI-002.md",
+      "assertions": [
+        "A01.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-003",
+      "owner": "tasks/xSyncrAI-003.md",
+      "assertions": [
+        "A01.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-004",
+      "owner": "tasks/xSyncrAI-004.md",
+      "assertions": [
+        "A01.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-005",
+      "owner": "tasks/xSyncrAI-005.md",
+      "assertions": [
+        "A01.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-006",
+      "owner": "tasks/xSyncrAI-006.md",
+      "assertions": [
+        "A01.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-007",
+      "owner": "tasks/xSyncrAI-007.md",
+      "assertions": [
+        "A01.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-008",
+      "owner": "tasks/xSyncrAI-008.md",
+      "assertions": [
+        "A01.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-009",
+      "owner": "tasks/xSyncrAI-009.md",
+      "assertions": [
+        "A01.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-010",
+      "owner": "tasks/xSyncrAI-010.md",
+      "assertions": [
+        "A02.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-011",
+      "owner": "tasks/xSyncrAI-011.md",
+      "assertions": [
+        "A02.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-012",
+      "owner": "tasks/xSyncrAI-012.md",
+      "assertions": [
+        "A02.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-013",
+      "owner": "tasks/xSyncrAI-013.md",
+      "assertions": [
+        "A02.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-014",
+      "owner": "tasks/xSyncrAI-014.md",
+      "assertions": [
+        "A02.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-015",
+      "owner": "tasks/xSyncrAI-015.md",
+      "assertions": [
+        "A02.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-016",
+      "owner": "tasks/xSyncrAI-016.md",
+      "assertions": [
+        "A03.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-017",
+      "owner": "tasks/xSyncrAI-017.md",
+      "assertions": [
+        "A03.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-018",
+      "owner": "tasks/xSyncrAI-018.md",
+      "assertions": [
+        "A03.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-019",
+      "owner": "tasks/xSyncrAI-019.md",
+      "assertions": [
+        "A03.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-020",
+      "owner": "tasks/xSyncrAI-020.md",
+      "assertions": [
+        "A03.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-021",
+      "owner": "tasks/xSyncrAI-021.md",
+      "assertions": [
+        "A03.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-022",
+      "owner": "tasks/xSyncrAI-022.md",
+      "assertions": [
+        "A04.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-023",
+      "owner": "tasks/xSyncrAI-023.md",
+      "assertions": [
+        "A04.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-024",
+      "owner": "tasks/xSyncrAI-024.md",
+      "assertions": [
+        "A04.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-025",
+      "owner": "tasks/xSyncrAI-025.md",
+      "assertions": [
+        "A04.required",
+        "A05.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-026",
+      "owner": "tasks/xSyncrAI-026.md",
+      "assertions": [
+        "A04.required",
+        "A05.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-027",
+      "owner": "tasks/xSyncrAI-027.md",
+      "assertions": [
+        "A04.required",
+        "A05.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-028",
+      "owner": "tasks/xSyncrAI-028.md",
+      "assertions": [
+        "A04.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-036",
+      "owner": "tasks/xSyncrAI-036.md",
+      "assertions": [
+        "A05.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-037",
+      "owner": "tasks/xSyncrAI-037.md",
+      "assertions": [
+        "A05.required",
+        "A09.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-038",
+      "owner": "tasks/xSyncrAI-038.md",
+      "assertions": [
+        "A05.required",
+        "A09.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-039",
+      "owner": "tasks/xSyncrAI-039.md",
+      "assertions": [
+        "A05.required",
+        "A09.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-040",
+      "owner": "tasks/xSyncrAI-040.md",
+      "assertions": [
+        "A05.required",
+        "A09.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-041",
+      "owner": "tasks/xSyncrAI-041.md",
+      "assertions": [
+        "A05.required",
+        "A09.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-042",
+      "owner": "tasks/xSyncrAI-042.md",
+      "assertions": [
+        "A05.required",
+        "A08.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-043",
+      "owner": "tasks/xSyncrAI-043.md",
+      "assertions": [
+        "A01.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-044",
+      "owner": "tasks/xSyncrAI-044.md",
+      "assertions": [
+        "A01.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-045",
+      "owner": "tasks/xSyncrAI-045.md",
+      "assertions": [
+        "A01.required",
+        "A05.required",
+        "A09.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-046",
+      "owner": "tasks/xSyncrAI-046.md",
+      "assertions": [
+        "A05.required",
+        "A06.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-047",
+      "owner": "tasks/xSyncrAI-047.md",
+      "assertions": [
+        "A05.required",
+        "A06.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-048",
+      "owner": "tasks/xSyncrAI-048.md",
+      "assertions": [
+        "A05.required",
+        "A06.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-049",
+      "owner": "tasks/xSyncrAI-049.md",
+      "assertions": [
+        "A05.required",
+        "A06.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-050",
+      "owner": "tasks/xSyncrAI-050.md",
+      "assertions": [
+        "A05.required",
+        "A06.required",
+        "A09.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-051",
+      "owner": "tasks/xSyncrAI-051.md",
+      "assertions": [
+        "A01.required",
+        "A10.required",
+        "A07.delivery",
+        "A07.carousel"
+      ]
+    },
+    {
+      "id": "xSyncrAI-052",
+      "owner": "tasks/xSyncrAI-052.md",
+      "assertions": [
+        "A02.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-053",
+      "owner": "tasks/xSyncrAI-053.md",
+      "assertions": [
+        "A05.required",
+        "A10.required",
+        "A07.delivery",
+        "A07.carousel"
+      ]
+    },
+    {
+      "id": "xSyncrAI-054",
+      "owner": "tasks/xSyncrAI-054.md",
+      "assertions": [
+        "A04.required",
+        "A05.required",
+        "A10.required",
+        "A07.delivery",
+        "A07.carousel"
+      ]
+    },
+    {
+      "id": "xSyncrAI-057",
+      "owner": "tasks/xSyncrAI-057.md",
+      "assertions": [
+        "A05.required",
+        "A10.required",
+        "A07.delivery"
+      ]
+    },
+    {
+      "id": "xSyncrAI-058",
+      "owner": "tasks/xSyncrAI-058.md",
+      "assertions": [
+        "A05.required",
+        "A10.required",
+        "A07.delivery",
+        "A07.check_cards"
+      ]
+    },
+    {
+      "id": "xSyncrAI-059",
+      "owner": "tasks/xSyncrAI-059.md",
+      "assertions": [
+        "A08.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-060",
+      "owner": "tasks/xSyncrAI-060.md",
+      "assertions": [
+        "A01.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-063",
+      "owner": "tasks/xSyncrAI-063.md",
+      "assertions": [
+        "A09.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-070",
+      "owner": "tasks/xSyncrAI-070.md",
+      "assertions": [
+        "A06.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-071",
+      "owner": "tasks/xSyncrAI-071.md",
+      "assertions": [
+        "A05.required",
+        "A06.required",
+        "A09.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-072",
+      "owner": "tasks/xSyncrAI-072.md",
+      "assertions": [
+        "A05.required",
+        "A06.required",
+        "A09.required",
+        "A10.required"
+      ]
+    },
+    {
+      "id": "xSyncrAI-073",
+      "owner": "tasks/xSyncrAI-073.md",
+      "assertions": [
+        "A10.required",
+        "A07.delivery",
+        "A07.check_cards",
+        "A07.carousel"
+      ]
+    },
+    {
+      "id": "xSyncrAI-074",
+      "owner": "tasks/xSyncrAI-074.md",
+      "assertions": [
+        "A05.required",
+        "A09.required",
+        "A10.required",
+        "A07.carousel"
+      ]
+    },
+    {
+      "id": "xSyncrAI-075",
+      "owner": "tasks/xSyncrAI-075.md",
+      "assertions": [
+        "A10.required",
+        "A07.delivery"
+      ]
+    },
+    {
+      "id": "xSyncrAI-076",
+      "owner": "tasks/xSyncrAI-076.md",
+      "assertions": [
+        "A10.required",
+        "A07.check_cards"
+      ]
+    },
+    {
+      "id": "xSyncrAI-077",
+      "owner": "tasks/xSyncrAI-077.md",
+      "assertions": [
+        "A10.required",
+        "A07.delivery",
+        "A07.check_cards"
+      ]
+    }
+  ],
+  "assertions": {
+    "A01.required": {
+      "stage": "A01",
+      "evidence_class": "real-service",
+      "runner": "localdev.connectivity_smoke",
+      "observations": "diagnostic roundtrip; migration heads; restricted runtime roles; dependency outages and cleanup"
+    },
+    "A02.required": {
+      "stage": "A02",
+      "evidence_class": "real-service",
+      "runner": "localdev.acceptance.run",
+      "observations": "registration; real Mailpit verification/recovery; sessions; CSRF and organization denial; browser accounts"
+    },
+    "A03.required": {
+      "stage": "A03",
+      "evidence_class": "regression",
+      "runner": "synthetic.tests + scripts.verify_demo",
+      "observations": "deterministic development generation/rendering; adversarial lineage; label isolation; demo setup/reset"
+    },
+    "A04.required": {
+      "stage": "A04",
+      "evidence_class": "real-service",
+      "runner": "database.verify_intake/validation/normalization/content/provenance/finalization/upload_requests",
+      "observations": "unsafe files; scanner failures; normalization; exclusion/finalization; source/audit authority; digest and expiry"
+    },
+    "A05.required": {
+      "stage": "A05",
+      "evidence_class": "real-service",
+      "runner": "scripts.verify_owner_journey",
+      "observations": "browser intake to produced outcomes, progress/reload, overview/queue/source, correction/link/staleness/rerun, scoped decisions and history"
+    },
+    "A06.required": {
+      "stage": "A06",
+      "evidence_class": "offline-provider",
+      "runner": "scripts.verify_matching_workspace + scripts.verify_extraction_workspace + workflow tests",
+      "observations": "exact/ambiguous/abstain; malformed advice; citations; optional Anthropic boundary; fallback; recorded no-dispatch replay"
+    },
+    "A08.required": {
+      "stage": "A08",
+      "evidence_class": "seeded-service",
+      "runner": "scripts.verify_evaluation_workspace + database.verify_evaluation_publication",
+      "observations": "development publication; absent/unmeasured/undefined/zero/error; authorization; immutable retry and restart persistence"
+    },
+    "A09.required": {
+      "stage": "A09",
+      "evidence_class": "real-service",
+      "runner": "scripts.verify_workflow_recovery",
+      "observations": "R01-R12 restart, races, leases, atomic import, supersession, replay, failed rerun retention"
+    },
+    "A10.required": {
+      "stage": "A10",
+      "evidence_class": "regression",
+      "runner": "localdev.owner_acceptance",
+      "observations": "stable source identity; complete required assertion coverage; schema and owned-resource closure"
+    },
+    "A07.delivery": {
+      "stage": "A07",
+      "evidence_class": "seeded-service",
+      "runner": "scripts.verify_review_parity_baseline --delivery",
+      "observations": "real-session seeded queue/case navigation, counts, filters, pagination, desktop/narrow presentation and keyboard access"
+    },
+    "A07.check_cards": {
+      "stage": "A07",
+      "evidence_class": "seeded-service",
+      "runner": "scripts.verify_check_cards",
+      "observations": "persisted prioritized reported outcomes, exact values, desktop/narrow cards and source navigation"
+    },
+    "A07.carousel": {
+      "stage": "A07",
+      "evidence_class": "synthetic-api",
+      "runner": "scripts.verify_progress_workspace",
+      "observations": "all five visual stages, navigation/reload/reconnect, focus and reduced motion with synthetic API observations; real worker continuity belongs to A05"
+    }
+  }
+}

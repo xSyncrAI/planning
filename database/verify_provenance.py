@@ -211,7 +211,21 @@ def read_checks(cluster):
                 "d FROM app.field_provenance p JOIN app.documents"
                 " d ON d.id=p.document_id JOIN app.ingestion_occu"
                 "rrences o ON o.id=d.occurrence_id WHERE p.normal"
-                "ization_reference_id IS NOT NULL LIMIT 1"
+                "ization_reference_id IS NOT NULL "
+                "AND d.state IN ('validated','finalized') "
+                "AND EXISTS (SELECT 1 FROM app.intake_operations a "
+                "WHERE a.organization_id=d.organization_id "
+                "AND a.occurrence_id=d.occurrence_id AND a.state='admitted') "
+                "AND EXISTS (SELECT 1 FROM app.document_validations v "
+                "JOIN app.document_normalizations n "
+                "ON n.organization_id=v.organization_id "
+                "AND n.document_id=v.document_id "
+                "WHERE v.organization_id=d.organization_id AND v.document_id=d.id "
+                "AND v.state='succeeded' AND n.state='succeeded' "
+                "AND v.policy_version='evidence-v1' "
+                "AND n.policy_version=v.policy_version "
+                "AND v.validated_hash=d.content_hash "
+                "AND n.validated_hash=v.validated_hash) LIMIT 1"
             ).fetchone()
             c.execute(
                 "INSERT INTO app.memberships(id,organization_id,u"
@@ -476,7 +490,7 @@ def main():
         cluster.start()
         initialize(cluster.target, cluster.admin_url(), revisions={"app": "app_0010"})
         normalize(cluster)
-        migrate(cluster.target, "app")
+        migrate(cluster.target, "app", "app_0011")
         from sqlalchemy import create_engine
 
         from database.provenance_backfill import batch
@@ -556,6 +570,22 @@ def main():
             c.execute("ALTER TABLE app.provenance_inputs ENABLE TRIGGER USER")
         command.downgrade(config, "app_0010")
         migrate(cluster.target, "app")
+        # Re-adoption of legacy references requires the same explicit bounded
+        # backfill as the original upgrade; normal runtime creates new lineage.
+        engine = create_engine(
+            cluster.target.url("app_migration"), hide_parameters=True
+        )
+        try:
+            while True:
+                with engine.begin() as connection:
+                    counts = batch(connection, 17)
+                if not any(counts.values()):
+                    break
+        finally:
+            engine.dispose()
+        normalize(cluster)
+        checks(cluster)
+        read_checks(cluster)
         print("PASS populated downgrade/re-upgrade and frozen catalog", flush=True)
     finally:
         cluster.close()

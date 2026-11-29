@@ -39,7 +39,10 @@ async function upload(name,filename,{mixed=false,lost=false,pending=false}={}){
   if(lost){await page.getByText(/response was not confirmed|outcome is unconfirmed|could not be confirmed|uncertain|unconfirmed/i).first().waitFor();await page.unroute('**/api/v1/organizations/*/batches/*/analysis');await page.reload()}
   await page.getByText(/Queued for analysis|Analysis running|Execution completed/).first().waitFor()
   if(pending){
-   await page.getByRole('link',{name:'View cases',exact:true}).click();await page.getByRole('button',{name:/Open case /i}).first().click()
+   await page.getByRole('link',{name:'View cases',exact:true}).click()
+   const pendingCase=page.getByRole('button',{name:/Open case /i}).first()
+   await pendingCase.focus();await page.keyboard.press('Enter')
+   await expect(page).toHaveURL(/\/review\/[0-9a-f-]+$/)
    await expect(page.getByText('Invoice fields are unknown until analysis finishes.',{exact:true})).toBeVisible()
    await page.screenshot({path:config.evidence+'/pending.png',fullPage:true})
   }

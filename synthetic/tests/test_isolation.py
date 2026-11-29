@@ -82,12 +82,53 @@ def test_no_held_out_entries():
             assert not HELD_OUT.search(path.read_bytes()), path
 
 
-def test_no_service_imports_synthetic():
+# Exact host-side 064 verifier entry points; runtime images must exclude them.
+HOST_EVALUATOR_VERIFIERS = {
+    "scripts/verify_evaluator_environment.py",
+    "scripts/verify_evaluator_initial.py",
+    "scripts/verify_evaluator_explanation.py",
+}
+
+
+def synthetic_import_problems():
     pattern = re.compile(r"^\s*(from|import)\s+synthetic\b", re.M)
+    problems = []
     for root in ("backend/src", "agentic-workflow/src", "frontend/src", "database", "localdev", "scripts"):
         for path in (REPO / root).rglob("*"):
+            relative = path.relative_to(REPO).as_posix()
+            if relative in HOST_EVALUATOR_VERIFIERS:
+                continue
             if path.is_file() and path.suffix in (".py", ".ts", ".tsx", ".js", ".mjs"):
-                assert not pattern.search(path.read_text(errors="ignore")), path
+                if pattern.search(path.read_text(errors="ignore")):
+                    problems.append(relative)
+    return sorted(problems)
+
+
+def test_no_service_imports_synthetic():
+    assert synthetic_import_problems() == []
+
+
+def test_evaluator_exception_does_not_allow_runtime_or_similar_script(tmp_path, monkeypatch):
+    monkeypatch.setattr(__import__(__name__, fromlist=["REPO"]), "REPO", tmp_path)
+    for name in ("backend/src/leak.py", "scripts/verify_evaluator_initial_extra.py"):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("from synthetic.evaluation import EvaluationError\n")
+    assert synthetic_import_problems() == ["backend/src/leak.py", "scripts/verify_evaluator_initial_extra.py"]
+
+
+def test_host_evaluator_scripts_remain_outside_runtime_build_contexts():
+    _, builds = compose_builds()
+    for build in builds:
+        context = (REPO / build["context"]).resolve()
+        if context != REPO.resolve():
+            assert all(not (REPO / name).resolve().is_relative_to(context) for name in HOST_EVALUATOR_VERIFIERS)
+            continue
+        dockerfile = REPO / build["dockerfile"]
+        rules = dockerfile.with_name(dockerfile.name + ".dockerignore").read_text().splitlines()
+        assert "**" in rules
+        allowed = [line[1:].strip() for line in rules if line.startswith("!")]
+        assert not any(rule.split("/")[0] in {"scripts", "*", "**"} for rule in allowed)
 
 
 def test_generated_output_is_git_ignored():

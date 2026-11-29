@@ -110,6 +110,9 @@ def run(fault=None):
                 text=True,
             )
             mail = result.stdout.strip()
+            from localdev.owner_acceptance.resources import register
+
+            register("container", mail)
             info = json.loads(subprocess.check_output(["docker", "inspect", mail]))[0]
             smtp, web = [
                 info["NetworkSettings"]["Ports"][str(p) + "/tcp"][0]["HostPort"]
@@ -173,6 +176,9 @@ def run(fault=None):
                         start_new_session=True,
                     )
                 )
+                from localdev.owner_acceptance.resources import register
+
+                register("process", str(processes[-1].pid))
             if fault == "startup":
                 raise RuntimeError("Injected readiness failure")
             if fault == "interrupt":
@@ -181,8 +187,12 @@ def run(fault=None):
             ready(origin, processes)
             ready(f"http://127.0.0.1:{web}/api/v1/messages", processes)
             stage = "browser acceptance"
+            from localdev.owner_acceptance.evidence import evidence_path
+
+            account_evidence = evidence_path(ROOT / "output/account-acceptance")
             test_env = dict(
                 env,
+                XS_ACCOUNT_EVIDENCE=str(account_evidence),
                 XS_ACCEPTANCE_ORIGIN=origin,
                 XS_ACCEPTANCE_MAIL=f"http://127.0.0.1:{web}",
                 XS_ACCEPTANCE_CONTROL=str(control),
@@ -200,6 +210,7 @@ def run(fault=None):
                 start_new_session=True,
             )
             processes.append(runner)
+            register("process", str(runner.pid))
             code = runner.wait(timeout=240)
             logs.seek(0)
             output = logs.read().decode(errors="replace")
@@ -207,7 +218,9 @@ def run(fault=None):
             if not secret_file.exists():
                 raise RuntimeError("Missing secret scan evidence")
             secrets = json.loads(secret_file.read_text())
-            reports = ROOT / "output/account-acceptance/artifacts"
+            from localdev.owner_acceptance.evidence import evidence_path
+
+            reports = account_evidence / "artifacts"
             report_text = "".join(
                 p.read_text(errors="replace")
                 for p in reports.rglob("*")
@@ -237,6 +250,9 @@ def run(fault=None):
                 except subprocess.TimeoutExpired:
                     os.killpg(process.pid, signal.SIGKILL)
                     process.wait(timeout=5)
+            from localdev.owner_acceptance.resources import unregister
+
+            unregister("process", str(process.pid))
         try:
             if mail:
                 info = json.loads(subprocess.check_output(["docker", "inspect", mail]))[

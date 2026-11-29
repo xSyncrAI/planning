@@ -137,7 +137,8 @@ test('complete owner lifecycle and isolation',async ({browser,request})=>{
     check((await b.context.request.get(origin+'/api/v1/auth/me')).status()===200,'B survives expiry')
     pass('expiry rejects retained cookie and clears workspace')
     stage('responsive keyboard review evidence')
-    mkdirSync('../output/account-acceptance',{recursive:true})
+    const evidence=process.env.XS_ACCOUNT_EVIDENCE??'../output/account-acceptance'
+    mkdirSync(evidence,{recursive:true})
     for(const width of [1280,390]) {
       await a.page.setViewportSize({width,height:900});await a.page.goto('/login');await a.page.getByLabel('Email address').waitFor()
       await a.page.getByLabel('Email address').fill('bad');await a.page.getByLabel('Password',{exact:true}).fill('short');await a.page.getByLabel('Password',{exact:true}).press('Enter')
@@ -145,12 +146,12 @@ test('complete owner lifecycle and isolation',async ({browser,request})=>{
       check(await a.page.getByLabel('Email address').evaluate(el=>el===document.activeElement),'invalid focus')
       await a.page.getByLabel('Email address').fill('');await a.page.getByLabel('Password',{exact:true}).fill('')
       check(await a.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no overflow')
-      await a.page.screenshot({path:`../output/account-acceptance/login-${width}.png`})
+      await a.page.screenshot({path:`${evidence}/login-${width}.png`})
       for(const route of ['register','verify-email/request','forgot-password','verify-email','reset-password']) {
         await a.page.goto('/'+route)
         await a.page.getByRole('heading',{level:1}).waitFor()
         check(await a.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'account page no overflow')
-        await a.page.screenshot({path:`../output/account-acceptance/${route.replaceAll('/','-')}-${width}.png`})
+        await a.page.screenshot({path:`${evidence}/${route.replaceAll('/','-')}-${width}.png`})
       }
     }
     for(const owner of owners) {
