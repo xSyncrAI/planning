@@ -22,7 +22,7 @@ import type {Receipt as CorrectionReceipt} from './historyReads'
 import {usePaginationFocus} from './paginationFocus'
 import {MatchingAssistance} from './MatchingAssistance'
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
-import {Alert,Box,Button,Chip,Divider,LinearProgress,MenuItem,Paper,Stack,TextField,Typography} from '@mui/material'
+import {Alert,Box,Button,Chip,LinearProgress,MenuItem,Paper,Stack,TextField,Typography} from '@mui/material'
 import ArrowDownwardOutlined from '@mui/icons-material/ArrowDownwardOutlined'
 import {DataGrid,useGridApiRef,type GridColDef} from '@mui/x-data-grid'
 import {Link,useLocation,useNavigate,useParams} from 'react-router'
@@ -43,9 +43,6 @@ function CaseSummary({detail,owner,hasSuggestedMatches}:{detail:CaseDetail;owner
   {label:'Purchase order',value:detail.po_number??'Unknown PO'},
   {label:'Invoice date',value:detail.invoice_date??'Unknown date'},
   {label:'Current issue',value:resultText(detail.reconciliation_result)},
-  {label:'Input revision',value:detail.input_revision},
-  {label:'Analysis run',value:analysis?(analysis.current?'Current accepted run':'Historical accepted run'):'Not analyzed'},
-  {label:'Discrepancy / exposure',value:detail.discrepancy===null?'Not evaluated':amount(detail.discrepancy,detail.currency)},
  ]
  return <Paper component="section" className="case-summary" aria-labelledby="invoice-summary" variant="outlined" sx={{p:2,overflowWrap:'anywhere'}}>
   <Stack spacing={2}>
@@ -79,17 +76,6 @@ function CaseSummary({detail,owner,hasSuggestedMatches}:{detail:CaseDetail;owner
    {historical&&<Typography variant="body2">Previous checks do not reflect the current inputs. Last accepted outcome: {human(state.last_accepted_outcome)}.</Typography>}
    {detail.status==='rejected'&&<Typography variant="body2">Rejected cases cannot be corrected.</Typography>}
    {!owner&&detail.status!=='rejected'&&<Typography variant="body2">Case inspection is read-only for your role.</Typography>}
-   <Divider/>
-   <Box component="details">
-    <Typography component="summary" variant="body2" sx={{width:'fit-content',cursor:'pointer',color:'text.secondary',fontWeight:600}}>Analysis details</Typography>
-    <Stack spacing={.5} sx={{pt:1,color:'text.secondary'}}>
-     <Typography variant="body2">Business Pack: {detail.business_pack_id} · Version: {detail.pack_version}</Typography>
-     <Typography variant="body2">Input revision: {detail.input_revision} · Concurrency version: {detail.version}</Typography>
-     <Typography variant="body2">Current outcome: {state.current_outcome===null?'Unavailable for current inputs':human(state.current_outcome)}</Typography>
-     <Typography variant="body2">Last accepted outcome (historical): {human(state.last_accepted_outcome)}</Typography>
-     <Typography variant="body2">Accepted analysis: {analysis?(analysis.current?'Current':'Historical'):'Not analyzed'}</Typography>{analysis&&<Typography variant="body2">Accepted result identity: {analysis.id}. Logical run identities are available in Analysis runs.</Typography>}
-    </Stack>
-   </Box>
   </Stack>
  </Paper>
 }
@@ -171,16 +157,16 @@ function Scoped({org,scope,actorId,owner,writable,unauthorized}:{org:string;scop
  function restart(){const q=new URLSearchParams(parsed.valid?query:defaultQuery);q.delete('cursor');navigate('/review?'+q,{replace:true,state:null});setRefresh(v=>v+1)}
  function selectCard(filter:string){
   const q=new URLSearchParams({limit:query.get('limit')??'25'});const batch=query.get('batch_id');if(batch)q.set('batch_id',batch)
-  if(filter==='clear')q.set('status','auto_cleared');if(filter==='review')q.set('cohort','review_required')
+  if(filter==='clear')q.set('status','auto_cleared');if(filter==='stale')q.set('status','stale');if(filter==='review')q.set('cohort','review_required')
   setSearch('');navigate('/review?'+q,{state:{scope,url:'/review?'+q,starts:[]}})
  }
  const cohort=query.get('cohort')==='review_required'?'Invoices requiring review':query.has('status')?labels[query.get('status')!]+' invoices':'All invoices'
- const refinements=[query.get('q')&&`Search: ${query.get('q')}`,query.get('type')&&`Exception: ${query.get('type')}`,query.get('supplier_id')&&`Supplier: ${query.get('supplier_id')}`,query.get('batch_id')&&`Batch: ${query.get('batch_id')}`].filter(Boolean).join(' · ')
+ const refinements=[query.get('q')&&`Search: ${query.get('q')}`,query.get('type')&&`Exception: ${query.get('type')}`,query.get('supplier_id')&&`Supplier: ${query.get('supplier_id')}`,query.get('batch_id')&&'Selected batch'].filter(Boolean).join(' · ')
  const columns:GridColDef<CaseRow>[]=([
   {field:'supplier_name',headerName:'Supplier / invoice',flex:25,minWidth:185,renderCell:({row})=><Stack direction="row" sx={{gap:1,alignItems:'center',minWidth:0,py:1}}><Avatar variant="rounded" sx={{width:31,height:31,fontSize:10,bgcolor:'#f2eee7',color:'#6d604e'}}>{row.supplier_name?.trim().split(/\s+/).slice(0,2).map(v=>v[0]).join('').toUpperCase()??'?'}</Avatar><Box sx={{minWidth:0}}><Button size="small" aria-label={`Open ${row.invoice_number??'case'} ${row.id}`} onClick={()=>open(row)} sx={{p:0,minWidth:0,fontSize:11,textDecoration:'underline',color:'text.primary',whiteSpace:'normal',overflowWrap:'anywhere',textAlign:'left',justifyContent:'flex-start'}}>{row.supplier_name??'Unknown supplier'}</Button><Typography sx={{fontSize:10,color:'text.secondary',whiteSpace:'normal',overflowWrap:'anywhere'}}>{row.invoice_number??'Unknown invoice'}</Typography><Typography sx={{fontSize:10,color:'text.secondary',whiteSpace:'normal',overflowWrap:'anywhere'}}>{row.po_number??'Unknown PO'}</Typography></Box></Stack>},
   {field:'reconciliation_result',headerName:'Reconciliation result',flex:21,minWidth:155,renderCell:({row})=><Typography sx={{fontSize:11,whiteSpace:'normal',overflowWrap:'anywhere',py:1}}>{resultText(row.reconciliation_result)}</Typography>},
   {field:'invoice_total',headerName:'Invoice amount',flex:16,minWidth:120,renderCell:({row})=><Typography sx={{fontSize:11,fontWeight:550,whiteSpace:'normal',overflowWrap:'anywhere',fontVariantNumeric:'tabular-nums'}}>{amount(row.invoice_total,row.currency)}</Typography>},
-  {field:'discrepancy',headerName:'Discrepancy / exposure',flex:22,minWidth:165,renderCell:({row})=><Typography sx={{fontSize:11,whiteSpace:'normal',overflowWrap:'anywhere'}}>{row.discrepancy===null?'Not evaluated':amount(row.discrepancy,row.currency)}</Typography>},
+  {field:'discrepancy',headerName:'Price variance',description:'The queue shows a total when price is the only discrepancy and all price checks can be evaluated. Open the case for individual check values.',flex:22,minWidth:165,renderCell:({row})=><Typography sx={{fontSize:11,whiteSpace:'normal',overflowWrap:'anywhere'}}>{row.discrepancy===null?<><span aria-hidden="true">—</span><span className="queue-visually-hidden">No price variance total</span></>:amount(row.discrepancy,row.currency)}</Typography>},
   {field:'status',headerName:'Status',flex:16,minWidth:150,renderCell:({row})=><States row={row}/>},
  ] satisfies GridColDef<CaseRow>[]).map(c=>({...c,sortable:false,filterable:false,disableColumnMenu:true}))
  const starts=saved?.starts??[]
@@ -193,6 +179,8 @@ function Scoped({org,scope,actorId,owner,writable,unauthorized}:{org:string;scop
  {correction&&<Alert severity="success"><Typography component="h2" variant="subtitle1" ref={correctionFocus.target} tabIndex={-1}>{correction.changed?'Correction recorded':'No input change recorded'}</Typography><Typography>{correction.changed?'Previous analyses for this batch are now stale. No checks were rerun.':'The server recorded an identical value; no new input revision or analysis was created.'} Input revision: {correction.input_revision}. Refresh to inspect the current case and history.</Typography><Button onClick={()=>{pageHeading.current?.focus();setCorrection(null);setRefresh(v=>v+1)}}>Refresh case</Button></Alert>}
  {rerunQueued&&<Alert severity="info"><Typography component="h2" variant="subtitle1" ref={rerunHeading} tabIndex={-1}>Rerun queued</Typography><Typography>Analysis has been queued for this invoice. Refresh the case to check its progress and any new findings.</Typography><Button onClick={()=>{pageHeading.current?.focus();setRerunQueued(false);setRefresh(v=>v+1)}}>Refresh case</Button></Alert>}
  {caseId&&detail&&!decisionCommitted&&<CaseSummary detail={detail} owner={owner} hasSuggestedMatches={!!matchingAnalysis}/>}
+ {caseId&&!decisionCommitted&&detail?.accepted_analysis&&<Analysis key={org+caseId+detail.version+detail.accepted_analysis.id} org={org} caseId={caseId} analysisId={detail.accepted_analysis.id} batchId={detail.batch_id} currency={detail.currency} invoice={detail} canCorrect={owner&&detail.status!=='rejected'} unauthorized={end}
+  suggestedMatches={matchingAnalysis&&<MatchingAssistance key={'matching'+org+caseId+matchingAnalysis.id} org={org} caseId={caseId} batchId={detail.batch_id} analysisId={matchingAnalysis.id} unauthorized={end}/>}/>}
  {caseId&&detail&&!decisionCommitted&&<CaseComparison key={org+caseId+detail.version} invoice={detail} unauthorized={end}/>}
  <Box className={caseId?"case-workspace-grid":undefined}><Box className="case-source-column">
  {caseId&&!decisionCommitted&&detail?.extraction_url&&<PdfExtraction org={org} detail={detail} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)}/>}
@@ -200,8 +188,7 @@ function Scoped({org,scope,actorId,owner,writable,unauthorized}:{org:string;scop
  {caseId&&detail&&!decisionCommitted&&<CaseHistory org={org} caseId={caseId} actorId={actorId} context={{input_revision:detail.input_revision,case_version:detail.version,accepted_result_id:detail.accepted_analysis?.id??null,analysis_current:detail.accepted_analysis?.current??false}} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)}/>}
  {caseId&&detail&&!decisionCommitted&&<CaseRunHistory org={org} caseId={caseId} unauthorized={end} onDenied={deny} onRefresh={()=>setRefresh(v=>v+1)}/>}
  </Box><Box className="case-review-column">
- {caseId&&!decisionCommitted&&detail?.accepted_analysis&&<Analysis initiallyExpanded key={org+caseId+detail.version+detail.accepted_analysis.id} org={org} caseId={caseId} analysisId={detail.accepted_analysis.id} batchId={detail.batch_id} currency={detail.currency} invoice={detail} canCorrect={owner&&detail.status!=='rejected'} unauthorized={end}
-  suggestedMatches={matchingAnalysis&&<MatchingAssistance key={'matching'+org+caseId+matchingAnalysis.id} org={org} caseId={caseId} batchId={detail.batch_id} analysisId={matchingAnalysis.id} unauthorized={end}/>}/>}
+
  {caseId&&detail&&!decisionCommitted&&owner&&detail.status!=='rejected'&&<CaseCorrection org={org} detail={detail} actorId={actorId} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)} onSaved={(receipt,trigger)=>{correctionFocus.start(trigger);setCorrection(receipt);setDetail(null);correctionFocus.complete()}}/>}
  {caseId&&detail&&!decisionCommitted&&owner&&detail.status!=='rejected'&&<CaseRelationships org={org} detail={detail} actorId={actorId} unauthorized={end} onRefresh={()=>setRefresh(v=>v+1)} onSaved={(receipt,trigger)=>{correctionFocus.start(trigger);setCorrection(receipt);setDetail(null);correctionFocus.complete()}}/>}
  {caseId&&detail&&!decisionCommitted&&['queued','running'].includes(detail.state.processing)&&<Button onClick={()=>{pageHeading.current?.focus();setRefresh(v=>v+1)}}>Check analysis progress</Button>}
@@ -222,6 +209,6 @@ function Scoped({org,scope,actorId,owner,writable,unauthorized}:{org:string;scop
  </Paper>}
  {!caseId&&parsed.valid&&!denied&&<ReviewContext org={org} query={query} refresh={refresh} unauthorized={end} denied={deny} onOpen={open}/>}
  </Box>
- {!caseId&&<Typography variant="body2" color="text.secondary" sx={{mt:2}}>Results reflect live server pages; Refresh returns to the newest page. Exposure is not realized loss.</Typography>}
+ {!caseId&&<Typography variant="body2" color="text.secondary" sx={{mt:2}}>Refresh to see the latest results.</Typography>}
  </Box>
 }

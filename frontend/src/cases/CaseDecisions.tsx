@@ -139,7 +139,7 @@ function Scoped(props:Props){
  },true)}
  const available=(k:DecisionKind)=>ctx&&(k==='resolve'?ctx.can_resolve:k==='reject'?ctx.can_reject:ctx.can_request_more)
  return <Paper component="section" aria-label="Case decisions" variant="outlined" sx={{p:{xs:2,sm:3},my:2,minWidth:0,overflowWrap:'anywhere'}}><Stack spacing={2}>
-  <Typography component="h2" variant="h2" ref={heading} tabIndex={-1}>Case decisions</Typography>
+  <Typography component="h2" variant="h2" id="case-decisions-heading" ref={heading} tabIndex={-1}>Case decisions</Typography>
   {owner&&phase==='closed'&&recovered&&<Button aria-disabled={busy} onClick={e=>void restore(e.currentTarget)}>Restore decision draft</Button>}
   <Typography variant="body2">Record scoped human decisions. Original evidence is retained. Decisions do not authorize payment or run checks. Information requests are recorded locally; no message is sent.</Typography>
   {!owner&&<Typography>Decision preparation requires owner authority. You can inspect recorded decisions.</Typography>}
@@ -172,7 +172,7 @@ function Scoped(props:Props){
    <DialogTitle id="review-decision-title">Review decision</DialogTitle><DialogContent sx={{overflowWrap:'anywhere'}}><Stack spacing={2}>
     <Typography>{command&&kinds[command.kind]} · {detail.invoice_number??detail.id}</Typography>
     <Typography>Expected case version: {command?.expected_case_version}</Typography>
-    <Typography>Scope: {command?.scopes.length?`${command.scopes.length} selected issue observations`:'Entire case'}</Typography>{!!command?.scopes.length&&<><Typography variant="body2">{selected.filter(i=>command.scopes.some(s=>s.issue_id===i.issue_id&&s.observation_id===i.observation_id)).map(i=>humanLabel(i.check_type)).join(' · ')}</Typography><Box component="details"><Typography component="summary" variant="caption">Exact scope identities</Typography>{command.scopes.map(s=><Typography key={s.issue_id} variant="caption" component="p">Issue {s.issue_id} / Observation {s.observation_id}</Typography>)}</Box></>}
+    <Typography>Scope: {command?.scopes.length?`${command.scopes.length} selected issue observations`:'Entire case'}</Typography>{!!command?.scopes.length&&<><Typography variant="body2">{selected.filter(i=>command.scopes.some(s=>s.issue_id===i.issue_id&&s.observation_id===i.observation_id)).map(i=>humanLabel(i.check_type)).join(' · ')}</Typography></>}
     <Typography sx={{whiteSpace:'pre-wrap'}}>Rationale: {command?.rationale}</Typography><Typography sx={{whiteSpace:'pre-wrap'}}>Authority basis: {command?.authority_basis}</Typography>
     <Alert severity={kind==='reject'?'warning':'info'}>{kind==='reject'?'Rejection preserves evidence and makes other non-rejected batch analyses stale. Those cases require explicit fresh analysis.':kind==='request_more'?'This records a local information request. The case remains open and no email is sent.':'Only selected issues are resolved. Other blockers remain open. Human resolution is distinct from automatic clearance.'}</Alert>
     <Typography>No payment is authorized and no analysis is dispatched.</Typography>

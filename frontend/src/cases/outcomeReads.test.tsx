@@ -40,12 +40,49 @@ it('retains an explicit unavailable denominator and execution limitation without
  expect(screen.getByText('Explanation unavailable for this reported check.')).toBeVisible()
  expect(screen.queryByText('Passed',{exact:true})).not.toBeInTheDocument()
 })
-it('shows each card once and makes Review next open its card',async()=>{
- vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(outcomes([f])))))
- render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} invoice={{...row(),accepted_analysis:{id:a,current:true}} as CaseDetail} unauthorized={()=>{}}/></MemoryRouter>)
- await userEvent.click(await screen.findByRole('button',{name:'Inspect Invoice price vs. PO price'}))
- expect(await screen.findAllByRole('article')).toHaveLength(1)
- expect(screen.getByRole('button',{name:'Reconciliation checks'})).toHaveAttribute('aria-expanded','true')
+it('shows current price and receipt issues before checks, then drops the fixed price issue after rerun',async()=>{
+ const price={...f,line_id:id,compared:{invoice_price:'105',po_price:'100',price_variance:'300'}}
+ const receipt:Finding={...f,id:b,sentence_url:base+'/values/explanations/'+b,check_type:'receipt_coverage',scope:'po_line',compared:{confirmed_demand:'60',limit:'50',shortfall:'10'}}
+ let result=outcomes([price,receipt])
+ vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(result))))
+ const view=(analysisId:string)=><MemoryRouter><Analysis key={analysisId} org={org} caseId={id} analysisId={analysisId} batchId={id} currency="USD" canCorrect invoice={{...row(),accepted_analysis:{id:analysisId,current:true}} as CaseDetail} unauthorized={()=>{}}/></MemoryRouter>
+ const {rerender}=render(view(a))
+ const next=within(screen.getByRole('region',{name:'Review next'}))
+ expect(await next.findByText('2 checks need attention')).toBeVisible()
+ expect(next.getByText('Total price variance: 300 USD')).toBeVisible()
+ expect(next.getByText('Quantity shortfall: 10')).toBeVisible()
+ expect(next.getAllByRole('button',{name:'Review correction options'})).toHaveLength(1)
+ const checks=screen.getByRole('button',{name:'Reconciliation checks'})
+ expect(checks).toHaveAttribute('aria-expanded','false')
+ await userEvent.click(next.getByRole('button',{name:'Inspect Invoice price vs. PO price'}))
+ expect(checks).toHaveAttribute('aria-expanded','true')
+ expect(await screen.findByRole('article',{name:'Invoice price vs. PO price'})).toHaveFocus()
+ result=outcomes([receipt,{...price,result:'pass'}],{analysis_id:b})
+ rerender(view(b))
+ const current=within(screen.getByRole('region',{name:'Review next'}))
+ expect(await current.findByText('1 check needs attention')).toBeVisible()
+ expect(current.queryByText('Total price variance: 300 USD')).not.toBeInTheDocument()
+ expect(current.getByText('Quantity shortfall: 10')).toBeVisible()
+ expect(current.queryByRole('button',{name:'Review correction options'})).not.toBeInTheDocument()
+})
+it.each([
+ ['an editable header field', 'input_validation', 'field', 'po_number', false, true],
+ ['an editable line quantity', 'input_validation', 'field', 'quantity', true, true],
+ ['an editable line unit price', 'input_validation', 'field', 'unit_price', true, true],
+ ['an unsupported line field', 'input_validation', 'field', 'source_invoice_record_id', true, false],
+ ['an unrecognized subject', 'input_validation', 'field', null, false, false],
+ ['a reference validation issue', 'input_validation', 'reference', 'po_number', false, false],
+ ['a generic required-fields issue', 'required_fields', 'invoice', null, false, false],
+] as const)('offers correction options only for a supported target: %s',async(_name,checkType,scope,field,hasSourceRecord,offers)=>{
+ // The persisted field outcome has no line ID, even when its subject names a source record.
+ const subject=hasSourceRecord ? `${id}:records.${b}` : id
+ const check:Finding={...f,check_type:checkType,scope,line_id:null,sentence:field?`Input validation failed for ${subject}.${field}. Findings: required_field_blocked.`:''}
+ vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(outcomes([check])))))
+ const invoice={...row(),accepted_analysis:{id:a,current:true}} as CaseDetail
+ render(<MemoryRouter><Analysis org={org} caseId={id} analysisId={a} batchId={id} invoice={invoice} canCorrect unauthorized={()=>{}}/></MemoryRouter>)
+ const next=within(screen.getByRole('region',{name:'Review next'}))
+ await next.findByText('1 check needs attention')
+ expect(!!next.queryByRole('button',{name:'Review correction options'})).toBe(offers)
 })
 it.each([403,409,503])('discards the entire observation after continuation failure %i',async status=>{
  const first=outcomes([f],{next_url:base+'/check-outcomes?limit=25&cursor=next'})

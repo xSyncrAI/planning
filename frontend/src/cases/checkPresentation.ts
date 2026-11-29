@@ -12,6 +12,7 @@ export interface Finding {
   decision_id?: string | null
   canonical_check_id?: string | null
   compared: Record<string, string | null>
+  line_id?: string | null
   scope?: string
   issue_category?: string | null
 }

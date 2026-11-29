@@ -18,12 +18,13 @@ export function QueueCards({org,batch,query,refresh,unauthorized,denied,onSelect
  const d=result.data,m=d?.amount_under_review
  const selected=query.get('cohort')==='review_required'?'review':query.get('status')==='auto_cleared'?'clear':!query.has('status')&&!query.has('cohort')?'all':''
  const values=[d?.cases.total,d?.cases.outcomes.auto_cleared,d?.review_required.count,m?(m.eligible_case_count==='0'?'No invoice value under review':m.currencies.length?m.currencies.map(c=>`${c.amount} ${c.currency}`).join(' · '):'Value unavailable'):undefined]
- const help=['Total created invoice cases','Current accepted clearance','Includes awaiting information','Total invoice value, not discrepancy value']
+ const help=[d?`${d.cases.processing.completed} finished processing`:'Total invoice cases','Current accepted clearance','Includes awaiting information','Combined invoice value']
  const icons=[DescriptionOutlined,CheckCircleOutline,WarningAmberOutlined,BarChartOutlined]
  return <Box component="section" aria-label="Queue summary" aria-busy={result.loading} sx={{mb:3}}>
+   {d&&d.cases.outcomes.stale!=='0'&&<Button onClick={()=>onSelect('stale')} sx={{mb:1}}>{d.cases.outcomes.stale} {d.cases.outcomes.stale==='1'?'invoice needs':'invoices need'} reanalysis</Button>}
   {result.error&&<Alert severity="warning" action={<Button onClick={()=>setRetry(n=>n+1)}>Retry summary</Button>}>Summary unavailable.{result.error.correlation&&` Reference: ${result.error.correlation}`}</Alert>}
   <Box className="queue-stats">
-   {['Invoices processed','Auto-cleared','Review required','Amount under review'].map((title,i)=>{const filter=['all','clear','review','review'][i],Icon=icons[i];return <Button className={'queue-stat'+(selected===filter?' selected':'')} key={title} aria-pressed={selected===filter} onClick={()=>onSelect(filter)}>
+   {['Invoices in scope','Auto-cleared','Review required','Amount under review'].map((title,i)=>{const filter=['all','clear','review','review'][i],Icon=icons[i];return <Button className={'queue-stat'+(selected===filter?' selected':'')} key={title} aria-pressed={selected===filter} onClick={()=>onSelect(filter)}>
     <span className="queue-stat-top">{title}<Icon aria-hidden="true" sx={{fontSize:17}}/></span><span className={'queue-stat-value value-'+i}>{values[i]??(result.loading?'Loading…':'Unavailable')}</span><span className="queue-stat-help">{help[i]}</span>
    </Button>})}
   </Box>
