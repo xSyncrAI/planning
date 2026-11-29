@@ -1,5 +1,8 @@
 # xSyncrAI agentic workflow service
 
+[Batch AI usage](../backend/AI_USAGE.md) adds a service-authenticated aggregate
+read over retained provider attempts with the read-only `wf_0010` migration.
+
 Independent FastAPI/LangGraph scaffold for **xSyncrAI-003**, using the backend's
 application factory, configuration, tooling, and testing conventions.
 
@@ -724,3 +727,12 @@ Offline checks include `tests/extraction/test_durable_broker.py`,
 and `python -m tests.extraction.linux_broker_probe` inside the isolated Linux
 workflow image with current source/tests/contracts mounted. The Linux probe uses
 an SDK mock with networking disabled; it is not live-provider acceptance.
+
+## Large CSV batch analysis
+
+The additive `durable-csv-batch-v1` contracts and `wf_0009` queue retain a complete
+100-invoice parent with matching work groups of at most three cases. Capability
+advertisement requires explicitly enabled services and fresh worker heartbeats.
+Source replay, complete-context reconciliation and application publication are
+implemented. See [limits, rollout and qualified acceptance evidence](../backend/LARGE_CSV.md).
+Existing transport limits and authorized provider budgets remain unchanged.

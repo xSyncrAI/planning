@@ -20,7 +20,7 @@ class SyncStore:
     def close(self):
         self.engine.dispose()
 
-    def call(self, function, **params):
+    def call(self, function, *, _csv=False, **params):
         # Fixed internal call sites; never accept a remote SQL identifier.
         allowed = {
             "sync_dispatch",
@@ -36,6 +36,7 @@ class SyncStore:
             "sync_heartbeat",
             "sync_ready",
             "pdf_capability_heartbeat",
+            "csv_capability_heartbeat",
             "business_claim",
             "business_renew",
             "business_fail",
@@ -49,8 +50,14 @@ class SyncStore:
         if "payload" in params:
             params["payload"] = json.dumps(params["payload"], ensure_ascii=False)
         with transaction(self.engine, self.settings) as c:
+            if _csv:
+                c.connection.driver_connection.io_timeout = 30.0
             c.exec_driver_sql("SET LOCAL lock_timeout='5s'")
-            c.exec_driver_sql("SET LOCAL statement_timeout='10s'")
+            c.exec_driver_sql(
+                "SET LOCAL statement_timeout='25s'"
+                if _csv
+                else "SET LOCAL statement_timeout='10s'"
+            )
             try:
                 return c.scalar(
                     text("SELECT app." + function + "(" + arguments + ")"), params
@@ -72,8 +79,17 @@ class SyncStore:
         return self.call("sync_claim")
 
     def owned(self, function, job, **params):
+        payload = params.get("payload") or {}
+        csv = bool(job.get("_csv")) or (
+            (job.get("envelope") or {}).get("transport_version")
+            == "durable-csv-case-v1"
+            or payload.get("transport_version") == "durable-csv-case-result-v1"
+            or (payload.get("envelope") or {}).get("transport_version")
+            == "durable-csv-case-v1"
+        )
         return self.call(
             function,
+            _csv=csv,
             request=job["request_id"],
             token=job["lease_token"],
             generation=job["generation"],

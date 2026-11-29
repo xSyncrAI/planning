@@ -145,13 +145,17 @@ def read(request, c, p, case):
             text(
                 COHORT
                 + """
- SELECT ck.*, ex.sentence,ex.explanation_count FROM cohort ck
- LEFT JOIN LATERAL (
-  SELECT min(f->>'sentence') AS sentence,count(*) AS explanation_count
-  FROM app.business_explanations e,jsonb_array_elements(e.payload->'findings') f
-  WHERE e.organization_id=:org AND e.case_id=:case AND e.result_id=:result
-  AND f->>'check_id'=ck.canonical_check_id::text AND e.payload->'case_findings' ? (f->>'check_id')
- ) ex ON true
+ , explanation_source AS MATERIALIZED (
+  SELECT payload->'findings' AS findings,payload->'case_findings' AS case_findings
+  FROM app.business_explanations
+  WHERE organization_id=:org AND case_id=:case AND result_id=:result
+ ), explanations AS MATERIALIZED (
+  SELECT f->>'check_id' AS check_id,min(f->>'sentence') AS sentence,count(*) AS explanation_count
+  FROM explanation_source e,jsonb_array_elements(e.findings) f
+  WHERE e.case_findings ? (f->>'check_id') GROUP BY f->>'check_id'
+ )
+ SELECT ck.*,ex.sentence,coalesce(ex.explanation_count,0) AS explanation_count FROM cohort ck
+ LEFT JOIN explanations ex ON ex.check_id=ck.canonical_check_id::text
  ORDER BY CASE display_state WHEN 'review_needed' THEN 0 WHEN 'not_evaluated' THEN 1 WHEN 'human_resolved' THEN 2 WHEN 'passed' THEN 3 ELSE 4 END,check_type,scope,id
  OFFSET :offset LIMIT :limit
  """

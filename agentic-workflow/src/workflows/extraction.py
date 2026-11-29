@@ -1,6 +1,7 @@
 """Bounded extraction graph. No application writes or clearance authority."""
 
 import asyncio
+from collections import Counter
 from typing import TypedDict
 from uuid import UUID, uuid5
 
@@ -89,8 +90,8 @@ def verify_proposal(proposal, doc, parsed):
     return proposal
 
 
-def normalized_proposal(doc, group):
-    return Proposal(
+def normalized_proposal(doc, group, *, proposal_type=Proposal):
+    return proposal_type(
         fields=tuple(
             ProposalField(
                 field_path=f"records.{row.source_record_id}.{name}",
@@ -183,14 +184,12 @@ def checked_fields(req, proposal, doc, method="scripted"):
         )
     # PDF repeated printed line numbers retain both technical lines.
     lines = [f for f in output if f.field_path.endswith(".line_number")]
-    repeats = {
-        f.value
-        for f in lines
-        if f.value is not None and sum(x.value == f.value for x in lines) > 1
-    }
+    line_paths = {f.field_path for f in lines}
+    counts = Counter(f.value for f in lines if f.value is not None)
+    repeats = {number for number, count in counts.items() if count > 1}
     result = []
     for f in output:
-        if f in lines and f.value in repeats:
+        if f.field_path in line_paths and f.value in repeats:
             issue = Finding(
                 field_path=f.field_path,
                 category="structure",

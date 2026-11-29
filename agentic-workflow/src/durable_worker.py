@@ -45,6 +45,7 @@ class Worker:
         heartbeat_seconds=20,
         deadline_seconds=180,
         business_enabled=False,
+        csv_enabled=False,
         matching_enabled=False,
         matching_api_key=None,
         matching_allowed_models=(),
@@ -56,6 +57,8 @@ class Worker:
         extraction_parser=None,
     ):
         self.store = store
+        self.csv_enabled = csv_enabled
+        self.csv_turn = True
         self.extraction_enabled = extraction_enabled
         self.extraction_api_key = extraction_api_key
         self.extraction_allowed_models = extraction_allowed_models
@@ -547,6 +550,30 @@ class Worker:
         while not self.stopping.is_set():
             try:
                 await self.heartbeat()
+                if self.csv_enabled and self.csv_turn:
+                    from src.csv_worker import CsvReconciliationWorker, CsvTaskWorker
+                    from src.large_csv_store import CsvStore
+
+                    csv_queue = CsvStore(self.store)
+                    csv_job = await self.db(csv_queue.claim)
+                    if csv_job is not None:
+                        self.csv_turn = False
+                        await CsvTaskWorker(
+                            csv_queue,
+                            api_key=self.matching_api_key,
+                            allowed_models=self.matching_allowed_models,
+                            client=self.matching_client,
+                            stopping=self.stopping,
+                            heartbeat=self.heartbeat,
+                        ).execute(csv_job)
+                        continue
+                    final_job = await self.db(csv_queue.claim_reconciliation)
+                    if final_job is not None:
+                        self.csv_turn = False
+                        await CsvReconciliationWorker(
+                            csv_queue, stopping=self.stopping, heartbeat=self.heartbeat
+                        ).execute(final_job)
+                        continue
                 job = (
                     await self.db(
                         self.store.extraction_claim_job, matching=self.matching_enabled
@@ -562,6 +589,7 @@ class Worker:
                 )
                 if job is not None and not self.stopping.is_set():
                     await self.execute(job)
+                self.csv_turn = True
             except Exception:
                 # Unknown ownership after DB error: execute's finally reaps child.
                 print("workflow_worker_cycle_unavailable", file=sys.stderr, flush=True)
@@ -571,6 +599,12 @@ class Worker:
                 pass
 
     async def heartbeat(self):
+        if self.csv_enabled:
+            if sys.platform != "linux" or not self.business_enabled:
+                raise ValueError("csv_executor_unavailable")
+            from src.large_csv_store import CsvStore
+
+            await self.db(CsvStore(self.store).heartbeat, self.id)
         if self.extraction_enabled:
             await self.db(
                 self.store.extraction_heartbeat, self.id, matching=self.matching_enabled
@@ -618,6 +652,7 @@ def main():
         worker = Worker(
             store,
             business_enabled=settings.business_enabled,
+            csv_enabled=settings.csv_enabled,
             matching_enabled=settings.matching_enabled,
             matching_api_key=key,
             matching_allowed_models=settings.matching_allowed_models,

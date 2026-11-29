@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     )
     debug: bool = False
 
+    large_csv_enabled: bool = False
+
     matching_configuration: MatchingConfiguration = MatchingConfiguration()
     extraction_configuration: ExtractionConfiguration | None = None
 
@@ -120,6 +122,7 @@ class Settings(BaseSettings):
     sync_enabled: bool = False
     sync_database_file: str | None = None
     sync_service_secret_file: str | None = None
+    usage_service_secret_file: str | None = None
 
     validation_enabled: bool = False
     normalization_enabled: bool = False

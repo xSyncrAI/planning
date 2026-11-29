@@ -7,6 +7,7 @@ import json
 
 from sqlalchemy import text
 
+from src.analysis_capacity import apply_readiness, limits
 from src.authorization import AccessDenied
 from src.case_corrections import owner
 from src.case_inspection import cursor, encode, identifier, query
@@ -59,24 +60,51 @@ def has_pdf(c, p, batch):
     )
 
 
+def csv_layout(c, p, batch):
+    return c.scalar(
+        text(
+            "SELECT count(*)=4 AND coalesce(bool_and(v.detected_profile IS NOT DISTINCT FROM 'csv'),false) FROM app.batch_finalization_documents f LEFT JOIN app.document_validations v ON v.organization_id=f.organization_id AND v.document_id=f.document_id WHERE f.organization_id=:org AND f.batch_id=:batch AND f.disposition='included'"
+        ),
+        dict(org=p.organization_id, batch=batch),
+    )
+
+
+def csv_lane(c, p, batch):
+    return c.scalar(
+        text("SELECT app.csv_batch_lane(:org,:batch)"),
+        dict(org=p.organization_id, batch=batch),
+    )
+
+
 def readiness(c, p, batch, case=None, settings=None):
     batch, version = locate(c, p, batch, case)
     config = getattr(settings, "extraction_configuration", None)
     pdf = config is not None and has_pdf(c, p, batch)
+    lane = csv_lane(c, p, batch) if settings is not None and not pdf else None
+    enabled = getattr(settings, "large_csv_enabled", False)
+    csv = enabled and lane != "legacy" and csv_layout(c, p, batch)
     value = checked(
         c.scalar(
             text(
                 "SELECT app.pdf_analysis_readiness(:org,:batch,CAST(:extraction AS jsonb))"
                 if pdf
+                else "SELECT app.csv_analysis_readiness(:org,:batch,CAST(:caps AS jsonb))"
+                if csv
                 else "SELECT app.analysis_readiness(:org,:batch)"
             ),
             dict(
                 org=p.organization_id,
                 batch=batch,
                 **({"extraction": config.model_dump_json()} if pdf else {}),
+                **({"caps": json.dumps(limits(settings, csv=csv))} if csv else {}),
             ),
         )
     )
+    if settings is not None:
+        value = apply_readiness(value, limits(settings, pdf=pdf, csv=csv))
+    if lane == "csv" and not enabled:
+        value["allowed"] = False
+        value["reason_codes"].append("csv_worker_unavailable")
     value["expected_case_version"] = version
     value["blockers_url"] = (
         f"/api/v1/organizations/{p.organization_id}/batches/{batch}"
@@ -104,21 +132,14 @@ def submit(c, p, batch, case, key, command, settings):
     batch, _ = locate(c, p, batch, case)
     if bool(case) != (command.expected_case_version is not None):
         raise AccessDenied(422, "validation_error")
-    caps = dict(
-        cases=settings.analysis_max_cases,
-        lines=settings.analysis_max_lines,
-        snapshot_bytes=settings.analysis_max_snapshot_bytes,
-        request_bytes=settings.analysis_max_request_bytes,
-    )
-    matching = settings.matching_configuration
     pdf = settings.extraction_configuration is not None and has_pdf(c, p, batch)
-    if pdf:
-        caps["extraction"] = settings.extraction_configuration.model_dump(mode="json")
-        caps["cases"] = min(caps["cases"], 100)
-        caps["lines"] = min(caps["lines"], 1000)
-    elif matching.mode == "openai":
-        caps["matching"] = matching.model_dump(mode="json")
-        caps["cases"] = min(caps["cases"], matching.limits.registry_cases)
+    csv = (
+        not pdf
+        and getattr(settings, "large_csv_enabled", False)
+        and csv_lane(c, p, batch) != "legacy"
+        and csv_layout(c, p, batch)
+    )
+    caps = limits(settings, pdf=pdf, csv=csv)
     c.exec_driver_sql("SET LOCAL lock_timeout='5s'")
     c.exec_driver_sql("SET LOCAL statement_timeout='10s'")
     return checked(
@@ -126,6 +147,8 @@ def submit(c, p, batch, case, key, command, settings):
             text(
                 "SELECT app.submit_owner_pdf_analysis(:org,:batch,:case,:key,CAST(:cmd AS jsonb),CAST(:caps AS jsonb))"
                 if pdf
+                else "SELECT app.submit_owner_csv_analysis(:org,:batch,:case,:key,CAST(:cmd AS jsonb),CAST(:caps AS jsonb))"
+                if csv
                 else "SELECT app.submit_owner_analysis(:org,:batch,:case,:key,CAST(:cmd AS jsonb),CAST(:caps AS jsonb))"
             ),
             dict(

@@ -7,6 +7,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
+import psycopg
 from sqlalchemy import create_engine, text
 
 from database.cluster import DisposableCluster
@@ -203,6 +204,22 @@ def application(cluster, client, principal, fixture, source_bytes):
                 ).fetchone()[0]
                 == 2
             )
+            for statement, expected in [
+                (
+                    "UPDATE app.stage_projections SET generation=4 WHERE request_id=%s",
+                    "23514",
+                ),
+                (
+                    "UPDATE app.stage_projections SET csv=true WHERE request_id=%s",
+                    "22023",
+                ),
+            ]:
+                try:
+                    with c.transaction():
+                        c.execute(statement, (req[0],))
+                    raise AssertionError("legacy progress boundary was weakened")
+                except psycopg.Error as denied:
+                    assert denied.sqlstate == expected
             c.execute(
                 "UPDATE app.sync_jobs SET lease_expires_at=clock_timestamp()-interval '1 second' WHERE request_id=%s",
                 (req[0],),
@@ -313,6 +330,18 @@ def application(cluster, client, principal, fixture, source_bytes):
         assert len(seen) == 1000 and cursor is None
         print(
             "PASS 1000-request persisted metadata cohort, ten bounded pages and one unique source file; harness-only setup allowance; production capacity denial remains unchanged",
+            flush=True,
+        )
+        with sync.begin() as c:
+            c.exec_driver_sql("SET LOCAL ROLE xs_sync")
+            legacy_job = c.scalar(text("SELECT app.sync_claim()"))
+        assert legacy_job is not None
+        window = datetime.fromisoformat(
+            legacy_job["deadline"]
+        ) - datetime.fromisoformat(legacy_job["started_at"])
+        assert 1799 <= window.total_seconds() < 1801
+        print(
+            "PASS legacy progress generation/lane guards and 30-minute observation window",
             flush=True,
         )
 

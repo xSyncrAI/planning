@@ -168,6 +168,8 @@ def environment(config):
         SYNCRAI_WORKFLOW_MATCHING_ALLOWED_MODELS=json.dumps([config.model]),
         SYNCRAI_MATCHING_KEY_FILE=str(CONTROL / "matching-openai-key"),
     )
+    env.setdefault("SYNCRAI_LARGE_CSV_ENABLED", "true")
+    env.setdefault("SYNCRAI_WORKFLOW_CSV_ENABLED", "true")
     return env
 
 

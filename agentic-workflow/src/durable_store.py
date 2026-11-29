@@ -185,7 +185,16 @@ class DurableStore:
         with self.tx() as c:
             if c.scalar(
                 text("SELECT version_num FROM workflow.alembic_version")
-            ) not in {"wf_0003", "wf_0004", "wf_0005", "wf_0006", "wf_0007", "wf_0008"}:
+            ) not in {
+                "wf_0003",
+                "wf_0004",
+                "wf_0005",
+                "wf_0006",
+                "wf_0007",
+                "wf_0008",
+                "wf_0009",
+                "wf_0010",
+            }:
                 return False
             return bool(
                 c.scalar(
@@ -294,6 +303,8 @@ class DurableStore:
                 "wf_0006",
                 "wf_0007",
                 "wf_0008",
+                "wf_0009",
+                "wf_0010",
             }:
                 return False
             c.execute(text("SELECT * FROM workflow.jobs LIMIT 0"))
@@ -341,7 +352,15 @@ class DurableStore:
         with self.tx() as c:
             if c.scalar(
                 text("SELECT version_num FROM workflow.alembic_version")
-            ) not in {"wf_0004", "wf_0005", "wf_0006", "wf_0007", "wf_0008"}:
+            ) not in {
+                "wf_0004",
+                "wf_0005",
+                "wf_0006",
+                "wf_0007",
+                "wf_0008",
+                "wf_0009",
+                "wf_0010",
+            }:
                 return False
             return bool(
                 c.scalar(
@@ -394,7 +413,7 @@ class DurableStore:
         with self.tx() as c:
             if c.scalar(
                 text("SELECT version_num FROM workflow.alembic_version")
-            ) not in {"wf_0007", "wf_0008"}:
+            ) not in {"wf_0007", "wf_0008", "wf_0009", "wf_0010"}:
                 return False
             return bool(
                 c.scalar(
@@ -408,10 +427,9 @@ class DurableStore:
 
     def progress_ready(self):
         with self.tx() as c:
-            return (
-                c.scalar(text("SELECT version_num FROM workflow.alembic_version"))
-                == "wf_0008"
-            )
+            return c.scalar(
+                text("SELECT version_num FROM workflow.alembic_version")
+            ) in {"wf_0008", "wf_0009", "wf_0010"}
 
     def record_progress(self, job, sequence, stages):
         return self.operation(

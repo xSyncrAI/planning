@@ -387,6 +387,11 @@ def validate_investigations(result, envelope):
                 permitted = set(source) | target_citations
             if not cited <= permitted:
                 raise ValueError("matching_forged_recommendation_citation")
+        # Nonparticipating records have no provider transcript to replay. Their
+        # source, relation, configuration and recommendation checks above still
+        # run; avoid rebuilding the entire reference citation index per case.
+        if not record.calls:
+            continue
         full_reference_ids = {
             cite_key(c): fingerprint(c)
             for ref in refs

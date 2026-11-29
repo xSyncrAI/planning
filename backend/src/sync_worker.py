@@ -28,9 +28,14 @@ class SyncWorker:
         clock=None,
         heartbeat_seconds=20,
         extraction_enabled=False,
+        large_csv_enabled=False,
     ):
         self.store, self.client, self.root = store, client, root
         self.extraction_enabled = extraction_enabled
+        self.large_csv_enabled = large_csv_enabled
+        from src.csv_sync import CsvExchange
+
+        self.csv_exchange = CsvExchange(self)
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.stopping = asyncio.Event()
         self.worker_id = uuid4()
@@ -241,19 +246,38 @@ class SyncWorker:
                 source = await self.db(self.store.owned, "sync_sources", job)
                 if source is None:
                     return
-                envelope = await asyncio.to_thread(
-                    hydrate, source, self.root, integrated=True
+                csv = (
+                    source.get("large_csv")
+                    or source.get("envelope", {}).get("transport_version")
+                    == "durable-csv-case-v1"
                 )
+                job["_csv"] = bool(csv)
+                if csv:
+                    from src.csv_sync import hydrate as hydrate_csv
+
+                    envelope = await asyncio.to_thread(hydrate_csv, source, self.root)
+                else:
+                    envelope = await asyncio.to_thread(
+                        hydrate, source, self.root, integrated=True
+                    )
                 if not await self.db(
                     self.store.owned,
                     "sync_freeze",
                     job,
-                    payload=envelope.model_dump(mode="json"),
+                    payload=dict(
+                        envelope=envelope.model_dump(mode="json"),
+                        parent=envelope.parent.model_dump(mode="json"),
+                    )
+                    if csv
+                    else envelope.model_dump(mode="json"),
                 ):
                     return
                 try:
-                    async with asyncio.timeout(30):
-                        await self.exchange(job, envelope)
+                    async with asyncio.timeout(60 if csv else 30):
+                        if csv:
+                            await self.csv_exchange.execute(job, envelope)
+                        else:
+                            await self.exchange(job, envelope)
                 except TimeoutError:
                     await self.transition(
                         job,
@@ -327,7 +351,15 @@ class SyncWorker:
                     if job["envelope"].get("transport_version") == "durable-business-v3"
                     else BusinessSubmissionV2
                 )
-                envelope = model.model_validate_json(canonical(job["envelope"]))
+                if job["envelope"].get("transport_version") == "durable-csv-case-v1":
+                    from src.contracts.large_csv import BatchSnapshot, CsvCaseEnvelope
+
+                    parent = BatchSnapshot.model_validate_json(canonical(job["parent"]))
+                    envelope = CsvCaseEnvelope.model_validate_json(
+                        canonical(job["envelope"])
+                    ).bind(parent)
+                else:
+                    envelope = model.model_validate_json(canonical(job["envelope"]))
                 await asyncio.to_thread(validate, job["payload"], envelope)
                 await self.db(
                     self.store.owned,
@@ -417,9 +449,51 @@ class SyncWorker:
             except TimeoutError:
                 pass
 
+    async def csv_capability(self):
+        if not self.large_csv_enabled:
+            return
+        from src.contracts.large_csv import BatchCapability
+        from src.csv_sync import read
+
+        while not self.stopping.is_set():
+            available = False
+            try:
+                async with asyncio.timeout(5):
+                    code, value = await read(
+                        self.client, "GET", "/internal/v1/csv-capability"
+                    )
+                    available = (
+                        code == 200
+                        and BatchCapability.model_validate_json(
+                            canonical(value)
+                        ).available
+                    )
+            except (ValueError, httpx.HTTPError, TimeoutError):
+                pass
+            try:
+                await self.db(
+                    self.store.call,
+                    "csv_capability_heartbeat",
+                    worker=self.worker_id,
+                    available=available,
+                )
+            except Exception:
+                print(
+                    "application_csv_capability_unavailable",
+                    file=sys.stderr,
+                    flush=True,
+                )
+            try:
+                await asyncio.wait_for(self.stopping.wait(), 10)
+            except TimeoutError:
+                pass
+
     async def run(self):
         await asyncio.gather(
-            self.deliveries(), self.promotions(), self.extraction_capability()
+            self.deliveries(),
+            self.promotions(),
+            self.extraction_capability(),
+            self.csv_capability(),
         )
 
 
@@ -448,6 +522,7 @@ def main():
                     client,
                     settings.intake_quarantine_root,
                     extraction_enabled=settings.extraction_configuration is not None,
+                    large_csv_enabled=settings.large_csv_enabled,
                 )
                 loop = asyncio.get_running_loop()
                 for sig in (signal.SIGINT, signal.SIGTERM):

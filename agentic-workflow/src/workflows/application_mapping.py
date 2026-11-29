@@ -36,7 +36,8 @@ def equal(name, a, b):
 
 
 class ApplicationMapping:
-    def __init__(self, envelope):
+    @staticmethod
+    def validated_envelope(envelope):
         model = (
             BusinessSubmissionV4
             if envelope.transport_version == "durable-business-v4"
@@ -44,7 +45,10 @@ class ApplicationMapping:
             if envelope.transport_version == "durable-business-v3"
             else BusinessSubmissionV2
         )
-        self.envelope = model.model_validate_json(canonical(envelope))
+        return model.model_validate_json(canonical(envelope))
+
+    def __init__(self, envelope):
+        self.envelope = self.validated_envelope(envelope)
         self.documents = []
         self.rows = {}
         self.records = {}
@@ -181,6 +185,12 @@ class ApplicationMapping:
             self.refs[ref["id"]] = (row_id, ref)
             self.bindings.append(Binding(source_record_id=row_id, record_id=ref["id"]))
 
+    def extraction_view(self, **values):
+        return ExtractionRequest(**values)
+
+    def matching_view(self, **values):
+        return MatchingRequest(**values)
+
     def member(self, member):
         env = self.envelope
         case = member["case_id"]
@@ -223,7 +233,7 @@ class ApplicationMapping:
         }:
             raise ValueError("incomplete_application_invoice_lines")
         corrections = self._corrections(member, selected, identity)
-        return ExtractionRequest(
+        return self.extraction_view(
             schema_version="extraction-v1",
             identity=identity,
             invoice_document_id=doc.document_id,
@@ -356,7 +366,7 @@ class ApplicationMapping:
                     references=self.rows[row].references,
                 )
             )
-        return MatchingRequest(
+        return self.matching_view(
             extraction_request=request,
             extraction_result=extraction,
             context=Completeness(

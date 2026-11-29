@@ -22,6 +22,7 @@ class Settings(BaseSettings):
 
     durable_enabled: bool = False
     business_enabled: bool = False
+    csv_enabled: bool = False
     extraction_enabled: bool = False
     extraction_key_file: str | None = Field(default=None, repr=False)
     extraction_allowed_models: list[str] = []

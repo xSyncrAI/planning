@@ -27,6 +27,31 @@ def test_explicit_limits_reject_invalid_configuration_before_file_creation(tmp_p
     assert not (tmp_path / "matching-run.json").exists()
 
 
+@pytest.mark.parametrize("disabled", [False, True])
+def test_csv_lane_preserves_authorization_and_explicit_rollback(
+    tmp_path, monkeypatch, disabled
+):
+    for name in (
+        "COMPOSE_FILE",
+        "COMPOSE_PROJECT_NAME",
+        "SYNCRAI_CONFIG_DIR",
+        "SYNCRAI_LARGE_CSV_ENABLED",
+        "SYNCRAI_WORKFLOW_CSV_ENABLED",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    if disabled:
+        monkeypatch.setenv("SYNCRAI_LARGE_CSV_ENABLED", "false")
+    config = demo.selection(tmp_path, "2", 48)
+    original = config.model_dump_json()
+    env = demo.environment(config)
+    assert env["SYNCRAI_LARGE_CSV_ENABLED"] == ("false" if disabled else "true")
+    assert env["SYNCRAI_WORKFLOW_CSV_ENABLED"] == "true"
+    assert env["SYNCRAI_MATCHING_CONFIGURATION"] == original
+    assert config.model_dump_json() == original
+    assert config.run_requests == 48 and str(config.run_spend_usd) == "2"
+    assert config.limits.registry_cases == 3
+
+
 @pytest.mark.parametrize(
     "selector", ["COMPOSE_FILE", "COMPOSE_PROJECT_NAME", "SYNCRAI_CONFIG_DIR"]
 )

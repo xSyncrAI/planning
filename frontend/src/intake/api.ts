@@ -6,6 +6,15 @@ export interface Attempt { id: string; kind: string; state: string; failure_code
 export interface Operation { id: string; state: string; documents: Document[]; attempts: Attempt[] }
 export interface Receipt { id: string; batch_id: string; state: 'ready'; user_id: string; created_at: string; included_document_ids: string[]; excluded_document_ids: string[] }
 export interface Inspection extends Batch { intakes: Operation[]; finalization: Receipt | null }
+export interface UsageCounts { call_count:number; unconfirmed_calls:number; unknown_usage_calls:number; input_tokens:number; output_tokens:number }
+export interface BatchUsage extends UsageCounts { organization_id:string; batch_id:string; total_tokens:number; stages:(UsageCounts & {stage:'extraction'|'matching'|'explanation'})[] }
+export function validUsage(v:unknown):v is BatchUsage {
+  const counts=(r:unknown):r is UsageCounts => object(r)&&['call_count','unconfirmed_calls','unknown_usage_calls','input_tokens','output_tokens'].every(k=>Number.isSafeInteger(r[k])&&Number(r[k])>=0)&&Number(r.unconfirmed_calls)<=Number(r.unknown_usage_calls)&&Number(r.unknown_usage_calls)<=Number(r.call_count)
+  if(!object(v)||!id(v.organization_id)||!id(v.batch_id)||!counts(v)||!Number.isSafeInteger(v.total_tokens)||v.total_tokens!==v.input_tokens+v.output_tokens||!Array.isArray(v.stages)||v.stages.length!==3)return false
+  if(!v.stages.every(s=>object(s)&&counts(s)&&['extraction','matching','explanation'].includes(String(s.stage)))||new Set(v.stages.map(s=>s.stage)).size!==3)return false
+  const stages=v.stages as (UsageCounts & {stage:string})[]
+  return (['call_count','unconfirmed_calls','unknown_usage_calls','input_tokens','output_tokens'] as const).every(k=>v[k]===stages.reduce((n,s)=>n+s[k],0))
+}
 export interface Page<T> { items: T[]; next_cursor: string | null }
 export class IntakeError extends Error {
   status: number; code: string; correlation: string
@@ -64,6 +73,7 @@ export function createIntakeClient(org: string, signal: AbortSignal, unauthorize
     async batches(cursor?: string) { return checked<Page<Batch>>(await request(`${base}/batches${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`), v => validPage(v,b => validBatch(b) && object(b) && b.organization_id === org && date(b.created_at))) },
     async documents(batch?: string, cursor?: string) { const q = new URLSearchParams(); if (batch) q.set('batch_id',selector(batch)); if (cursor) q.set('cursor',cursor); return checked<Page<Document>>(await request(`${base}/documents?${q}`), v => validPage(v,d => validDocument(d) && object(d) && d.organization_id === org && id(d.batch_id) && (!batch || d.batch_id === batch) && str(d.batch_name) && date(d.created_at) && ['unfinalized','included','excluded'].includes(String(d.disposition)))) },
     async inspect(batch: string) { return checked<Inspection>(await request(`${base}/batches/${selector(batch)}`),v => validInspection(v) && object(v) && v.organization_id === org && v.id === batch) },
+    async usage(batch:string) { return checked<BatchUsage>(await request(`${base}/batches/${selector(batch)}/ai-usage`),v=>validUsage(v)&&v.organization_id===org&&v.batch_id===batch) },
     async create(name: string) { return checked<Batch>(await request(`${base}/batches`,'POST',{name},{'X-CSRF-Token':await proof()}),v => validBatch(v) && object(v) && v.organization_id === org) },
     async finalize(batch: string, key: string, included: string[], excluded: string[]) { return checked<Receipt>(await request(`${base}/batches/${selector(batch)}/finalize`,'POST',{ included_document_ids: included, excluded_document_ids: excluded },{'X-CSRF-Token':await proof(),'Idempotency-Key':key}),v => validReceipt(v) && object(v) && v.batch_id === batch) },
     async upload(batch: string, key: string, files: File[], progress: (v: number | null) => void, cancel: AbortSignal) {

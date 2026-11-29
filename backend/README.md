@@ -1,5 +1,8 @@
 # xSyncrAI backend
 
+[Batch AI usage](AI_USAGE.md) shows recorded LLM call attempts and token totals
+on batch details, using the read-only workflow `wf_0010` projection.
+
 [Owner analysis submission (038)](ANALYSIS.md) adds explicit owner-origin case
 publication, immutable requests/pending deliveries and recovery metadata. Its
 policy installation and `app_0014` migration are explicit operator actions.
@@ -195,3 +198,8 @@ It makes no paid provider calls. Unit contracts: from `backend/`, run
 ## Published evaluation aggregates (059)
 
 Evaluation discovery/detail reads now expose immutable organization-scoped public reports, with a separate explicitly privileged publication command. Runtime never reads restricted labels. See the [producer contract and deployment steps](examples/evaluation/README.md) for `app_0031`, bootstrap, versioned schema, batch compatibility, sample/denominator semantics and disposable verification. Only 064 can provide genuine held-out acceptance evidence; the checked-in report is labeled development verification.
+
+[Large CSV analysis](LARGE_CSV.md) documents the new bounded parent/child contracts,
+durable execution, global reconciliation, owner readback and capacity checks for
+up to 100 invoices. The guide includes rollout flags, unchanged provider budgets,
+recovery and the qualified real-service acceptance evidence.

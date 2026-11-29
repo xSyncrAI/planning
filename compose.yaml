@@ -23,7 +23,9 @@ services:
       dockerfile: backend/Dockerfile
       target: runtime
     environment:
+      SYNCRAI_LARGE_CSV_ENABLED: ${SYNCRAI_LARGE_CSV_ENABLED:-false}
       SYNCRAI_WORKFLOW_BASE_URL: http://workflow:8001
+      SYNCRAI_USAGE_SERVICE_SECRET_FILE: /run/secrets/workflow_service
       SYNCRAI_ACCOUNT_SMTP_HOST: mailpit
       SYNCRAI_ACCOUNT_DATABASE_FILE: /run/secrets/account_auth
       SYNCRAI_BUSINESS_DATABASE_FILE: /run/secrets/business_app
@@ -36,6 +38,7 @@ services:
     secrets:
       - account_auth
       - business_app
+      - workflow_service
     ports:
       - "127.0.0.1:${SYNCRAI_API_PORT:-8000}:8000"
     volumes:
@@ -49,6 +52,7 @@ services:
     environment:
       SYNCRAI_WORKFLOW_DURABLE_ENABLED: "true"
       SYNCRAI_WORKFLOW_BUSINESS_ENABLED: "true"
+      SYNCRAI_WORKFLOW_CSV_ENABLED: ${SYNCRAI_WORKFLOW_CSV_ENABLED:-false}
       SYNCRAI_WORKFLOW_DATABASE_FILE: /run/secrets/workflow_runtime
       SYNCRAI_WORKFLOW_SERVICE_SECRET_FILE: /run/secrets/workflow_service
     secrets:
@@ -71,6 +75,7 @@ services:
       SYNCRAI_SYNC_DATABASE_FILE: /run/secrets/application_sync
       SYNCRAI_SYNC_SERVICE_SECRET_FILE: /run/secrets/workflow_service
       SYNCRAI_INTAKE_QUARANTINE_ROOT: /data/quarantine
+      SYNCRAI_LARGE_CSV_ENABLED: ${SYNCRAI_LARGE_CSV_ENABLED:-false}
       SYNCRAI_WORKFLOW_BASE_URL: http://workflow:8001
     secrets:
       - application_sync
@@ -80,6 +85,8 @@ services:
     healthcheck:
       test: [CMD, python, -m, src.sync_readiness]
       <<: *python-health
+      interval: 20s
+      timeout: 15s
   workflow-worker:
     build: ./agentic-workflow
     command: [python, -m, src.durable_worker]
@@ -87,12 +94,15 @@ services:
     environment:
       SYNCRAI_WORKFLOW_DURABLE_ENABLED: "true"
       SYNCRAI_WORKFLOW_BUSINESS_ENABLED: "true"
+      SYNCRAI_WORKFLOW_CSV_ENABLED: ${SYNCRAI_WORKFLOW_CSV_ENABLED:-false}
       SYNCRAI_WORKFLOW_DATABASE_FILE: /run/secrets/workflow_runtime
     secrets:
       - workflow_runtime
     healthcheck:
       test: [CMD, python, -m, src.durable_readiness]
       <<: *python-health
+      interval: 20s
+      timeout: 15s
   postgres:
     image: postgres:18.6@sha256:3a4264520e121176619f54ff867d12774bc81e95e7b84db58d63bccdb6144b81
     environment:

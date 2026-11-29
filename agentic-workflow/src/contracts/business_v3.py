@@ -354,9 +354,9 @@ class BusinessStatusV3(BusinessStatusV2):
     result: BusinessResultV3 | None = None
 
 
-def validate_business_identity(value, envelope):
+def validate_business_identity(value, envelope, *, result_type=BusinessResultV3):
     """Consumer-local correlation and source authority, independent of the engine."""
-    result = BusinessResultV3.model_validate_json(canonical(value))
+    result = result_type.model_validate_json(canonical(value))
     req = envelope.request
     for field in (
         "request_id",

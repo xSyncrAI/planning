@@ -42,6 +42,9 @@ class Readiness(Closed):
     owner_eligible: bool
     reason_codes: list[str] = Field(max_length=16)
     invoice_count: int = Field(ge=0)
+    invoice_limit: int | None = Field(default=None, ge=1, le=1000)
+    line_count: int | None = Field(default=None, ge=0)
+    line_limit: int | None = Field(default=None, ge=1, le=10000)
     expected_context_generation: Revision
     expected_case_version: Revision | None = None
     configuration: Configuration | None

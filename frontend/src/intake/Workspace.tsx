@@ -10,6 +10,7 @@ import { useSessionRuntime } from '../session/context'
 import { uploadSelection } from './selection'
 import { consumeBatchIntent } from './creationIntent'
 import { AnalysisStart } from './AnalysisStart'
+import { AiUsage } from './AiUsage'
 import { createIntakeClient, IntakeError, selectable, uuid, type Batch, type Document, type Inspection, type IntakeClient, type Page } from './api'
 
 const rowStyle = { p: 2.5, gap: 2, alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' } } as const
@@ -216,6 +217,7 @@ function BatchDetail({client,signal,writable,error,fail,recheck,batchId}:Common 
         {busy&&<Box sx={{mt:2}}><LinearProgress aria-label="File transfer progress" variant={progress===null?'indeterminate':'determinate'} value={progress??0}/><Typography variant="caption">{progress===null?'Operation in progress':`${progress}% bytes transferred; admission and validation may still be pending.`}</Typography></Box>}
         <Stack direction="row" sx={{flexWrap:"wrap",gap:1,mt:2}}><Button variant="contained" disabled={busy||!!fileError||!files.length} onClick={()=>void send()}>{upload?'Retry identical upload':'Upload files'}</Button>{busy&&<Button onClick={()=>cancel.current?.abort()}>Stop transfer</Button>}{upload&&!busy&&<Button onClick={()=>{selection.clear();setUpload(null);setFiles([]);setFileError('');setStage('New upload selection enabled. The previous attempt and any admitted evidence remain in history.')}}>Start new upload attempt</Button>}</Stack>
         <Typography role="status" sx={{mt:1}}>{stage}</Typography></Paper>}
+      <AiUsage key={batchId} client={client} batchId={batchId} signal={signal}/>
       <Paper variant="outlined"><Box sx={{p:2.5}}><Typography variant="h2">Batch files</Typography><Typography variant="body2" color="text.secondary">Security validation is independent of normalization and intake finalization.</Typography></Box><Divider/>
         {!documents.length&&<Typography sx={{p:3}}>No files admitted yet. Review any transfer attempts below.</Typography>}
         {documents.map(d=><Box key={d.id}><Stack sx={rowStyle}><DescriptionOutlined color="action"/><Box sx={{flex:1,minWidth:0,overflowWrap:'anywhere'}}><Typography sx={{fontWeight:600}}>{d.filename}</Typography><Typography variant="caption">{d.byte_count.toLocaleString()} bytes · {d.id}</Typography><Status doc={{...d,disposition:data.finalization?(data.finalization.excluded_document_ids.includes(d.id)?'excluded':'included'):'unfinalized'}}/>

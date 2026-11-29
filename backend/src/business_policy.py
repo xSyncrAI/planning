@@ -30,6 +30,16 @@ def validate(value, envelope):
         from src.pdf_acceptance import line_path, validate_pdf_checks
 
         result = validate_pdf(value, envelope)
+    elif envelope.transport_version == "durable-csv-case-v1":
+        from src.contracts.business_v3 import validate_business_identity as validate_csv
+        from src.contracts.csv_result import CsvCaseResult
+        from src.matching_acceptance import validate_investigations
+
+        result = validate_investigations(
+            validate_csv(value, envelope, result_type=CsvCaseResult), envelope
+        )
+        if result.parent_fingerprint != envelope.parent_fingerprint:
+            raise ValueError("csv_result_parent_mismatch")
     elif envelope.transport_version == "durable-business-v3":
         from src.contracts.business_v3 import (
             validate_business_identity as validate_assisted,

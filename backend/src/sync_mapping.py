@@ -25,6 +25,10 @@ class MappingFailure(ValueError):
 
 def hydrate(source, root, *, integrated=False):
     if "envelope" in source:
+        if source["envelope"].get("transport_version") == "durable-csv-case-v1":
+            from src.csv_sync import hydrate as hydrate_csv
+
+            return hydrate_csv(source, root)
         if source["envelope"].get("transport_version") == "durable-business-v4":
             from src.contracts.business_v4 import BusinessSubmissionV4
 
@@ -170,6 +174,7 @@ def map_snapshot(source, *, integrated=False):
 
 def validate_result(value, envelope):
     if envelope.transport_version in {
+        "durable-csv-case-v1",
         "durable-business-v2",
         "durable-business-v3",
         "durable-business-v4",

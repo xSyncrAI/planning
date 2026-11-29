@@ -130,9 +130,60 @@ it('shows unavailable business capability and retains case navigation',async()=>
   expect(screen.getByRole('link',{name:'View cases'})).toHaveAttribute('href',`/review?batch_id=${batch}`)
   expect(requests).toHaveLength(0)
 })
+
+it('distinguishes a pending retry from terminal failure',async()=>{
+  committed=true;execution={...execution,reason_codes:['workflow_unavailable']};open()
+  expect(await screen.findByText(/Analysis is waiting to retry/)).toBeVisible()
+  expect(screen.queryByText(/Analysis could not finish for every case/)).not.toBeInTheDocument()
+})
 it('distinguishes stored completion from an accepted business outcome',async()=>{
   committed=true;execution={...execution,pending:0,completed:1,outcome_pending:1};open()
   expect(await screen.findByText(/Execution completed/)).toBeVisible()
   await userEvent.click(screen.getByText('Execution details'))
   expect(await screen.findByText(/1 completed result\(s\) await an accepted business outcome/)).toBeVisible()
+})
+
+it('explains the active invoice capacity and disables oversized starts',async()=>{
+  const original=globalThis.fetch
+  vi.stubGlobal('fetch',vi.fn(async(path:string,init?:RequestInit)=>{
+    if(path.endsWith('/analysis-readiness'))return new Response(JSON.stringify({allowed:false,owner_eligible:true,reason_codes:['analysis_capacity_exceeded'],invoice_count:100,invoice_limit:3,expected_context_generation:'1',configuration:cfg,submission:null}),{status:200,headers:{'content-type':'application/json'}})
+    return original(path,init)
+  }))
+  open()
+  expect(await screen.findByText('This batch has 100 invoices. Current analysis supports up to 3 invoices per batch. Your files are retained.')).toBeVisible()
+  expect(screen.getByRole('button',{name:'Start analysis'})).toBeDisabled()
+  expect(requests).toHaveLength(0)
+})
+
+it('explains line capacity without suggesting the invoice count is the problem',async()=>{
+  const original=globalThis.fetch
+  vi.stubGlobal('fetch',vi.fn(async(path:string,init?:RequestInit)=>{
+    if(path.endsWith('/analysis-readiness'))return new Response(JSON.stringify({allowed:false,owner_eligible:true,reason_codes:['analysis_capacity_exceeded'],invoice_count:1,invoice_limit:100,line_count:1001,line_limit:1000,expected_context_generation:'1',configuration:cfg,submission:null}),{status:200})
+    return original(path,init)
+  }))
+  open()
+  expect(await screen.findByText('This batch has 1001 invoice lines. Current analysis supports up to 1000 lines per batch. Your files are retained.')).toBeVisible()
+  expect(screen.getByRole('button',{name:'Start analysis'})).toBeDisabled()
+})
+
+it('explains unavailable large batch processing and preserves the upload',async()=>{
+  reasons=['csv_worker_unavailable'];open()
+  expect(await screen.findByText(/Large CSV analysis is temporarily unavailable/)).toBeVisible()
+  expect(screen.getByRole('button',{name:'Start analysis'})).toBeDisabled()
+  expect(requests).toHaveLength(0)
+})
+
+it.each([
+ ['csv_reference_capacity_exceeded','CSV analysis supports up to 10 suppliers, 100 purchase order lines and 100 receipt lines. Reduce the reference rows; your files are retained.'],
+ ['csv_byte_capacity_exceeded','CSV analysis supports up to 10 MB of original file data in total. Reduce the data size; your files are retained.'],
+])('explains %s without blaming an in-capacity invoice count',async(code,message)=>{
+ const original=globalThis.fetch
+ vi.stubGlobal('fetch',vi.fn(async(path:string,init?:RequestInit)=>{
+  if(path.endsWith('/analysis-readiness'))return new Response(JSON.stringify({allowed:false,owner_eligible:true,reason_codes:[code,'analysis_capacity_exceeded'],invoice_count:1,invoice_limit:100,expected_context_generation:'1',configuration:cfg,submission:null}),{status:200})
+  return original(path,init)
+ }))
+ open()
+ expect(await screen.findByText(message)).toBeVisible()
+ expect(screen.queryByText(/This batch has 1 invoices/)).not.toBeInTheDocument()
+ expect(screen.getByRole('button',{name:'Start analysis'})).toBeDisabled()
 })

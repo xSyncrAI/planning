@@ -21,7 +21,12 @@ from src.contracts.business_transport import (
 )
 from src.history_models import RunEntry
 
-SUPPORTED = {"durable-business-v2", "durable-business-v3", "durable-business-v4"}
+SUPPORTED = {
+    "durable-business-v2",
+    "durable-business-v3",
+    "durable-business-v4",
+    "durable-csv-case-result-v1",
+}
 KINDS = {
     "inputs",
     "lines",
@@ -286,6 +291,17 @@ def load_run(c, p, row, run):
     if not values:
         raise AccessDenied(404, "not_found")
     data = values[0]
+    data["csv_parent"] = None
+    if (data.get("envelope") or {}).get("transport_version") == "durable-csv-case-v1":
+        data["csv_parent"] = c.scalar(
+            text("SELECT app.csv_history_parent(:org,:case,:run)"),
+            dict(org=p.organization_id, case=row["id"], run=run),
+        )
+        if (
+            data["csv_parent"] is None
+            or fingerprint(data["csv_parent"]) != data["envelope"]["parent_fingerprint"]
+        ):
+            unavailable()
     inp = data["input"]
     if (
         inp is None
@@ -329,9 +345,12 @@ def load_run(c, p, row, run):
                 or fingerprint(data["envelope"]) != data["envelope_fingerprint"]
             ):
                 unavailable()
-            if data["envelope"].get("transport_version") != payload.get(
-                "transport_version"
-            ):
+            expected_transport = (
+                "durable-csv-case-v1"
+                if payload.get("transport_version") == "durable-csv-case-result-v1"
+                else payload.get("transport_version")
+            )
+            if data["envelope"].get("transport_version") != expected_transport:
                 unavailable()
             available = "available"
     raw = dict(
@@ -420,7 +439,10 @@ def validated(data):
     try:
         from src.sync_mapping import hydrate, validate_result
 
-        envelope = hydrate({"envelope": data["envelope"]}, None)
+        source = {"envelope": data["envelope"]}
+        if data["envelope"].get("transport_version") == "durable-csv-case-v1":
+            source["parent"] = data["csv_parent"]
+        envelope = hydrate(source, None)
         result = validate_result(data["payload"], envelope)
         return envelope, result
     except (ValueError, KeyError, TypeError, RecursionError):

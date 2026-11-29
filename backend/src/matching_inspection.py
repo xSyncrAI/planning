@@ -48,7 +48,10 @@ def assistance(request, c, p, case):
         .one_or_none()
     )
     meta = metadata["metadata"] if metadata else {}
-    if not metadata and row.get("graph_version") == "business-pipeline-v2":
+    if not metadata and row.get("graph_version") in {
+        "business-pipeline-v2",
+        "csv-batch-pipeline-v1",
+    }:
         raise AccessDenied(503, "dependency_unavailable")
     decisions = (
         c.execute(
