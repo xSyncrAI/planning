@@ -39,3 +39,19 @@ Same results with `/auth/me` at +0 ms and +400 ms.
 | --- | --- | --- | --- | --- |
 | Revoked (401) | none | `/login`, "session has ended", frame removed | dropped | restores nothing |
 | Expired (`expires_at` in the past) | none | same | dropped | restores nothing |
+
+## Review fix: queued navigation scoped to its history entry and authority (5ed5919)
+
+Headed installed Chrome against the real demo API. `/auth/me` was held by the probe; for the
+second case only the browser's view of the held answer was changed to another user with the
+same membership. "Before" is 207b0ff; "after" is 5ed5919 (both combined with PR #23).
+
+| Case | Before | After |
+| --- | --- | --- |
+| History /batches → /evidence, held Client requests click, then Back before the check completes | ends at /clients | stays at /batches |
+| Held Client requests click on /evidence, check confirms a different user with membership | ends at /clients | stays at /evidence (second user's identity shown) |
+| Held Client requests click on /evidence, same user, same history entry (first-click recovery) | /clients | /clients |
+
+Route/history probe (`/auth/me` +400 ms) and session end (revoked, expired) re-run on 5ed5919:
+unchanged (labels 6/6, heading kept, private text withheld, queued click dropped). The Review
+queue now loads slightly past the fold (footer 839→870 on S4/S6/S8); identical on 207b0ff.
