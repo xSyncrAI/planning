@@ -194,3 +194,22 @@ it('keeps table reads usable through a summary outage and clears them on summary
  await screen.findByText('You no longer have access to these cases.')
  expect(screen.queryByRole('grid')).not.toBeInTheDocument();expect(screen.queryByRole('region',{name:'Queue summary'})).not.toBeInTheDocument()
 })
+
+it.each(['failed','suggested'] as const)('shows %s matching assistance for CSV batch results',async matchingState=>{
+ const base=`/api/v1/organizations/${org}/cases/${id}`
+ fetcher.mockImplementation(async(path:string)=>{
+  if(path.endsWith('/auth/me'))return Response.json(profile)
+  if(path===base)return Response.json(row({accepted_analysis:{id,current:true,graph_version:'csv-batch-pipeline-v1'}}))
+  if(path===base+'/matching-assistance')return Response.json({
+   organization_id:org,case_id:id,analysis_id:id,current:true,state:matchingState,
+   failure_code:matchingState==='failed'?'matching_invalid_response':null,requested_model:'test-model',
+   returned_model:matchingState==='suggested'?'test-model':null,call_count:1,next_cursor:null,next_url:null,
+   items:matchingState==='failed'?[]:[{relation:'po_line',source:'CSV invoice row',target_id:id,disposition:'suggestion',hypothesis:'Possible PO line',uncertainty:'unconfirmed',references:[]}],
+  })
+  return Response.json({},{status:404})
+ })
+ open('/review/'+id)
+ const panel=within(await screen.findByTestId('matching-assistance'))
+ if(matchingState==='failed')expect(await panel.findByText('AI matching failed. The rule-based results are still available.')).toBeVisible()
+ else expect(await panel.findByText('Possible purchase order line match.')).toBeVisible()
+})

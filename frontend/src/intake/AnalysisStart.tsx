@@ -47,9 +47,13 @@ export function AnalysisStart({batchId,signal}:{batchId:string;signal:AbortSigna
   // Scope changes trigger a read; the parent cancels responses from prior scopes.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(()=>{void load()},[load])
+  // Follow this batch's submission for the status shown here. Watching does not select
+  // it for the workspace banner: Start analysis, View progress and discovery of active
+  // work do that, so a finished batch does not push its page down after it loads.
+  const watchProgress=progress?.watch
   useEffect(()=>{
-    if(accepted)selectProgress?.({batch_id:batchId,submission_id:accepted.id,request_count:accepted.request_count})
-  },[accepted,batchId,selectProgress])
+    if(accepted&&watchProgress)return watchProgress({batch_id:batchId,submission_id:accepted.id,request_count:accepted.request_count})
+  },[accepted,batchId,watchProgress])
   async function start(){
     if(lock.current||!owner||(!attempt&&!ready?.allowed))return
     const pending=attempt??{key:crypto.randomUUID(),command:{...ready!.configuration!,expected_context_generation:ready!.expected_context_generation}}
