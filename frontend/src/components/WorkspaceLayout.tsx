@@ -19,6 +19,10 @@ const navigationRowSx = { borderRadius: 1, mb: .75, color: '#c6d2d5', py: 1.25, 
 const currentRowSx = { bgcolor: '#ffffff12', color: '#fff', boxShadow: `inset 3px 0 ${surfaces.navigationEdge}` }
 // One name line and up to two email lines in both states, so the avatar stays put.
 const identityTextSx = { minWidth: 0, minHeight: 58, display: 'flex', flexDirection: 'column', justifyContent: 'center', overflowWrap: 'anywhere' } as const
+interface Intent { route: string; key: string; authority: string | null }
+// Same history entry, and (once known) the same confirmed user and organization.
+const sameScope = (made: { key: string; authority: string | null }, key: string, authority: string | null) =>
+  made.key === key && (made.authority === null || authority === null || made.authority === authority)
 const routeOf = (target: EventTarget | null) => (target instanceof Element ? target.closest<HTMLElement>('[data-route]')?.dataset.route : undefined) ?? null
 const isCurrent = (path: string, pathname: string) => pathname === path || pathname.startsWith(path + '/')
 
@@ -55,27 +59,35 @@ export function WorkspaceLayout() {
   // ends before release Chrome sends no click at all (the pressed node is gone), so
   // the press is completed on pointerup. While a replay is pending the held view
   // stays, so the page being left is not remounted.
-  const [intent, setIntent] = useState<string | null>(null)
-  if (intent !== null && intent === location.pathname) setIntent(null)
+  // An intent belongs to the history entry and the authority (user and organization)
+  // it was made under. It is discarded if the user moves in history (for example
+  // Back) or if the check confirms a different user or organization. Before the
+  // first confirmed check of this layout there is no earlier authority to compare.
+  const authority = confirmed && profile ? `${profile.user.id}:${selected}` : null
+  const lastAuthority = useRef<string | null>(null)
+  const [intent, setIntent] = useState<Intent | null>(null)
+  if (intent !== null && (intent.route === location.pathname || !sameScope(intent, location.key, authority))) setIntent(null)
   const replaying = confirmed && intent !== null
   const allowed = confirmed && !replaying
+  useEffect(() => { if (allowed) lastAuthority.current = authority }, [allowed, authority])
   const initials = allowed && profile ? profile.user.display_name.trim().split(/\s+/).slice(0, 2).map(n => n[0]).join('').toUpperCase() : ''
-  useEffect(() => { if (replaying && intent) navigate(intent) }, [replaying, intent, navigate])
-  const press = useRef<{ route: string; held: boolean } | null>(null)
+  useEffect(() => { if (replaying && intent) navigate(intent.route) }, [replaying, intent, navigate])
+  const queue = (route: string) => setIntent({ route, key: location.key, authority: lastAuthority.current })
+  const press = useRef<{ route: string; held: boolean; key: string; authority: string | null } | null>(null)
   const handled = useRef(false)
   const navFocus = useRef<string | null>(null)
   const focusedPath = useRef<string | null>(null)
   const onRowsPointerDown = (e: React.PointerEvent) => {
     handled.current = false
     const route = e.button === 0 ? routeOf(e.target) : null
-    press.current = route ? { route, held: !allowed } : null
+    press.current = route ? { route, held: !allowed, key: location.key, authority: lastAuthority.current } : null
   }
   const onRowsPointerUp = (e: React.PointerEvent) => {
     const started = press.current
     press.current = null
     if (!started || routeOf(e.target) !== started.route) return
-    if (!allowed) { handled.current = true; setIntent(started.route); setMenuOpen(false) }
-    else if (started.held) { handled.current = true; setMenuOpen(false); if (started.route !== location.pathname) navigate(started.route) }
+    if (!allowed) { handled.current = true; queue(started.route); setMenuOpen(false) }
+    else if (started.held) { handled.current = true; setMenuOpen(false); if (started.route !== location.pathname && sameScope(started, location.key, authority)) navigate(started.route) }
   }
   // A press completed above must not also activate the restored link.
   const onRowsClickCapture = (e: React.MouseEvent) => { if (handled.current) { handled.current = false; e.preventDefault() } }
@@ -83,7 +95,7 @@ export function WorkspaceLayout() {
     // Activation without a pointer press (for example assistive or synthetic clicks).
     const route = routeOf(e.target)
     if (!route || e.defaultPrevented || allowed) return
-    setIntent(route); setMenuOpen(false)
+    queue(route); setMenuOpen(false)
   }
   useEffect(() => {
     document.title = `xSyncrAI · ${workspaceRoutes.find(route => isCurrent(route.path, location.pathname))?.label ?? 'Workspace'}`

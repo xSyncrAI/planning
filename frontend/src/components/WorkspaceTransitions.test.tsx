@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { useEffect } from 'react'
+import { MemoryRouter, Route, Routes, useNavigate, type NavigateFunction } from 'react-router'
 import { Provider } from 'react-redux'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { App } from '../app/App'
@@ -16,10 +17,12 @@ beforeEach(()=>{
   vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({items:[{id:doc,organization_id:org,batch_id:batch,batch_name:'Private batch',created_at:'2026-11-19T00:00:00Z',filename:'private-evidence.csv',ordinal:0,byte_count:10,state:'validated',failure_code:null,validation:{state:'succeeded',detected_profile:'csv',reason:null},normalization:{state:'succeeded',reason:null},disposition:'unfinalized'}],next_cursor:null}))))
 })
 afterEach(()=>vi.unstubAllGlobals())
-function setup(){
+const history:{go?:NavigateFunction}={}
+function History(){const navigate=useNavigate();useEffect(()=>{history.go=navigate},[navigate]);return null}
+function setup(entries=['/evidence']){
   const me=vi.fn(async()=>({profile,deadline:Date.now()+3600000}))
   const runtime=createSessionRuntime(createAppStore(),{me,logout:vi.fn(),clear:vi.fn()})
-  render(<MemoryRouter initialEntries={['/evidence']}><App runtime={runtime}/></MemoryRouter>)
+  render(<MemoryRouter initialEntries={entries} initialIndex={entries.length-1}><History/><App runtime={runtime}/></MemoryRouter>)
   return {runtime,me}
 }
 it.each(['navigation','foreground'])('keeps the desktop frame stationary during %s without retaining private content',async trigger=>{
@@ -72,7 +75,7 @@ it.each([401,503])('removes the retained frame when a warm check fails with %s',
 const held=()=>{
   let release!:(value:{profile:typeof profile;deadline:number})=>void,reject!:(error:SessionError)=>void
   const pending=new Promise<{profile:typeof profile;deadline:number}>((resolve,fail)=>{release=resolve;reject=fail})
-  return {pending,release:()=>release({profile,deadline:Date.now()+3600000}),reject:(status:number)=>reject(new SessionError(status))}
+  return {pending,release:(as:typeof profile=profile)=>release({profile:as,deadline:Date.now()+3600000}),reject:(status:number)=>reject(new SessionError(status))}
 }
 const heldRow=(label:string)=>within(screen.getByLabelText('Workspace menu')).getByText(label)
 it('keeps public sidebar labels and the page heading in place while held, without navigation or private content',async()=>{
@@ -118,6 +121,35 @@ it('never queues or replays a press on held page content',async()=>{
   await screen.findByRole('heading',{name:'Evidence library',level:1})
   expect(screen.getByRole('link',{name:'Evidence library'})).toHaveAttribute('aria-current','page')
   expect(vi.mocked(fetch).mock.calls.filter(([,init])=>(init?.method??'GET')!=='GET')).toHaveLength(0)
+})
+it('discards a held navigation intent when the user moves back in history before the check completes',async()=>{
+  const {me}=setup(['/batches','/evidence']);await screen.findByText('private-evidence.csv')
+  const check=held();me.mockImplementationOnce(()=>check.pending)
+  act(()=>fireEvent(window,new Event('focus')))
+  await screen.findByRole('progressbar',{name:'Checking account access'})
+  fireEvent.pointerDown(heldRow('Client requests'),{button:0});fireEvent.pointerUp(heldRow('Client requests'),{button:0});fireEvent.click(heldRow('Client requests'))
+  await act(async()=>{history.go!(-1)})
+  await screen.findByRole('heading',{name:'Batches',level:1})
+  await act(async()=>check.release())
+  await act(async()=>{await new Promise(resolve=>setTimeout(resolve,50))})
+  expect(screen.getByRole('heading',{name:'Batches',level:1})).toBeInTheDocument()
+  expect(screen.queryByRole('heading',{name:'Client requests',level:1})).not.toBeInTheDocument()
+  expect(screen.getByRole('link',{name:'Batches'})).toHaveAttribute('aria-current','page')
+})
+it('discards a held navigation intent when the check confirms a different user with membership',async()=>{
+  const {me}=setup();await screen.findByText('private-evidence.csv')
+  const check=held();me.mockImplementationOnce(()=>check.pending)
+  act(()=>fireEvent(window,new Event('focus')))
+  await screen.findByRole('progressbar',{name:'Checking account access'})
+  fireEvent.pointerDown(heldRow('Client requests'),{button:0});fireEvent.pointerUp(heldRow('Client requests'),{button:0});fireEvent.click(heldRow('Client requests'))
+  const other={...profile,user:{id:'50000000-0000-4000-8000-000000000001',display_name:'Second owner',email:'second@example.test'}}
+  me.mockImplementation(async()=>({profile:other,deadline:Date.now()+3600000}))
+  await act(async()=>check.release(other))
+  await screen.findByText('Second owner')
+  await act(async()=>{await new Promise(resolve=>setTimeout(resolve,50))})
+  expect(screen.getByRole('heading',{name:'Evidence library',level:1})).toBeInTheDocument()
+  expect(screen.queryByRole('heading',{name:'Client requests',level:1})).not.toBeInTheDocument()
+  expect(screen.queryByText('Private owner name')).not.toBeInTheDocument()
 })
 it.each([401,503])('discards held navigation intent when the check fails with %s',async status=>{
   const {me}=setup();await screen.findByText('private-evidence.csv')
