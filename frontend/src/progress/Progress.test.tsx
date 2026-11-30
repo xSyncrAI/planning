@@ -1,4 +1,5 @@
 import {act,fireEvent,render,screen,waitFor,within} from '@testing-library/react'
+import {useEffect} from 'react'
 import userEvent from '@testing-library/user-event'
 import {MemoryRouter,Link,Route,Routes} from 'react-router'
 import {ThemeProvider} from '@mui/material'
@@ -9,15 +10,16 @@ import {theme} from '../theme/theme'
 import {ProgressProvider} from './ProgressContext'
 import {ProgressWorkspace,StageCarousel} from './ProgressWorkspace'
 import {stageIds,validProgress,type Progress} from './api'
+import {useProgress} from './context'
 const org='20000000-0000-4000-8000-000000000001',batch='30000000-0000-4000-8000-000000000001',id='40000000-0000-4000-8000-000000000001'
 function fixture(revision=1):Progress{return {progress_version:'batch-progress-v1',organization_id:org,batch_id:batch,submission_id:id,revision,observed_at:'2026-11-25T12:00:00Z',last_progress_at:'2026-11-25T11:59:59Z',observation:'available',processing:'running',active_stage:'matching',files:{included:1,excluded:1,ready:1,pending:0,failed:0},execution:{total:2,pending:0,running:2,failed:0,completed:0,superseded:0,outcome_pending:0,accepted:0,historical:0,invalid:0,sync_available:true,reason_codes:[]},stages:stageIds.map(stage=>({stage,state:stage==='readiness'||stage==='extraction'?'completed':stage==='matching'?'running':'queued',unit:stage==='readiness'?'files':'requests',total:stage==='readiness'?1:2,completed:stage==='readiness'?1:stage==='extraction'?2:0,running:stage==='matching'?2:0,failed:0,queued:stage==='reconciliation'||stage==='outcomes'?2:0}))}}
-let current=fixture(),outage=false,reduced=false
+let current=fixture(),outage=false,reduced=false,discover=true
 beforeEach(()=>{
- current=fixture();outage=false;reduced=false
+ current=fixture();outage=false;reduced=false;discover=true
  vi.stubGlobal('matchMedia',vi.fn((q:string)=>({matches:q.includes('reduced-motion')&&reduced,media:q,onchange:null,addListener:vi.fn(),removeListener:vi.fn(),addEventListener:vi.fn(),removeEventListener:vi.fn(),dispatchEvent:vi.fn()})))
  vi.stubGlobal('fetch',vi.fn(async(path:string)=>{
   if(outage)throw new TypeError('offline')
-  return new Response(JSON.stringify(path.includes('/analysis-progress')?{items:[current],next_cursor:null}:current),{status:200})
+  return new Response(JSON.stringify(path.includes('/analysis-progress')?{items:discover?[current]:[],next_cursor:null}:current),{status:200})
  }))
 })
 afterEach(()=>{vi.unstubAllGlobals();vi.useRealTimers()})
@@ -135,4 +137,22 @@ it('keeps telemetry collapsed by default and reveals it on request',async()=>{
  await user.click(within(dialog).getByText('Processing details'))
  expect(within(dialog).getByText(/Last stage progress:/)).toBeVisible()
  expect(within(dialog).getByText(/Reconciliation clearance never authorizes payment/)).toBeVisible()
+})
+function Watcher(){
+ const runtime=useProgress()!,watch=runtime.watch
+ useEffect(()=>watch({batch_id:batch,submission_id:id,request_count:2}),[watch])
+ return <p>Watched {runtime.entries[id]?.progress?.processing??'pending'}</p>
+}
+it('follows a watched submission without selecting it for the banner, while discovery still shows active work',async()=>{
+ discover=false
+ render(<MemoryRouter><RuntimeContext.Provider value={createSessionRuntime()}><ThemeProvider theme={theme}><ProgressProvider org={org} enabled><ProgressWorkspace/><Watcher/></ProgressProvider></ThemeProvider></RuntimeContext.Provider></MemoryRouter>)
+ expect(await screen.findByText('Watched running')).toBeVisible()
+ expect(vi.mocked(fetch).mock.calls.some(([path])=>String(path).endsWith(`/analysis-submissions/${id}/progress`))).toBe(true)
+ expect(screen.queryByRole('region',{name:'Batch processing'})).not.toBeInTheDocument()
+ // Active work found by discovery is still selected and shows its current progress.
+ discover=true;current=fixture(2)
+ act(()=>{document.dispatchEvent(new Event('visibilitychange'))})
+ const banner=await screen.findByRole('region',{name:'Batch processing'})
+ expect(within(banner).getByText(`Batch ${batch.slice(0,8)} · Processing`)).toBeVisible()
+ expect(within(banner).getByText('Match supporting records')).toBeVisible()
 })
