@@ -309,3 +309,35 @@ it('keeps completed current CSV rerun controls unchanged', () => {
   expect(screen.queryByRole('button', {name: 'Check rerun readiness'})).not.toBeInTheDocument()
   expect(wire).not.toHaveBeenCalled()
 })
+
+const csvReview: CaseDetail = {...detail, status: 'awaiting_review', extraction_url: null,
+  accepted_analysis: {id: submissionId, current: true, graph_version: 'csv-batch-pipeline-v1'},
+  state: {processing: 'completed', analysis_freshness: 'current', current_outcome: 'awaiting_review', last_accepted_outcome: 'awaiting_review', can_close: false}}
+
+it('offers a finished CSV case awaiting review an unchanged rerun, gated by server readiness', async () => {
+  open(csvReview)
+  expect(wire).not.toHaveBeenCalled()
+  await userEvent.click(await prepare())
+  await waitFor(() => expect(onQueued).toHaveBeenCalledTimes(1))
+  expect(wire.mock.calls.map(([path]) => path)).toEqual([readyPath, csrfPath, writePath])
+  expect(JSON.parse(writes()[0][1]?.body as string)).toEqual({ ...configuration, expected_context_generation: '3', expected_case_version: '7' })
+})
+
+it('never offers a CSV review rerun write when server readiness refuses it', async () => {
+  wire.mockResolvedValueOnce(json({ ...readiness, allowed: false, reason_codes: ['case_not_editable'] }))
+  open(csvReview)
+  await userEvent.click(screen.getByRole('button', { name: 'Check rerun readiness' }))
+  expect(await screen.findByText('This invoice can no longer be rerun.')).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Rerun checks' })).not.toBeInTheDocument()
+  expect(wire.mock.calls.map(([path]) => path)).toEqual([readyPath])
+})
+
+it.each([
+  ['auto-cleared', {state: {...csvReview.state, current_outcome: 'auto_cleared' as const, last_accepted_outcome: 'auto_cleared' as const}}],
+  ['still processing', {state: {...csvReview.state, processing: 'running' as const}}],
+  ['a business-pipeline result', {accepted_analysis: {id: submissionId, current: true, graph_version: 'business-pipeline-v2'}}],
+])('keeps a current CSV case that is %s without rerun controls', (_, change) => {
+  open({...csvReview, ...change} as CaseDetail)
+  expect(screen.queryByRole('button', {name: 'Check rerun readiness'})).not.toBeInTheDocument()
+  expect(wire).not.toHaveBeenCalled()
+})

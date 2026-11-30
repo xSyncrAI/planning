@@ -81,8 +81,12 @@ export function CaseRerun({ org, detail, actorId, unauthorized, onRefresh, onQue
   const lock = useRef(false)
   const { target, start: focusAfter, complete: moveFocus, cancel: cancelFocus } = usePaginationFocus()
   const running = ['queued', 'running'].includes(detail.state.processing)
+  // A finished CSV case that still needs review may request an unchanged rerun (for example to retry
+  // matching assistance). Server readiness remains the gate before any write is offered.
+  const csvReview = !detail.extraction_url && detail.accepted_analysis?.graph_version === 'csv-batch-pipeline-v1' &&
+    detail.state.processing === 'completed' && detail.state.current_outcome === 'awaiting_review'
   const available = !running && (detail.state.analysis_freshness === 'stale' || detail.state.processing === 'failed' ||
-    (Boolean(detail.extraction_url) && detail.state.processing === 'completed'))
+    (Boolean(detail.extraction_url) && detail.state.processing === 'completed') || csvReview)
 
   useEffect(() => {
     const controller = new AbortController()
