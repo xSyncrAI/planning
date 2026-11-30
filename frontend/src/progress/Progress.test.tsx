@@ -156,3 +156,41 @@ it('follows a watched submission without selecting it for the banner, while disc
  expect(within(banner).getByText(`Batch ${batch.slice(0,8)} · Processing`)).toBeVisible()
  expect(within(banner).getByText('Match supporting records')).toBeVisible()
 })
+it('refreshes a watched submission without waiting for a stalled read of the selected one',async()=>{
+ const batchB='30000000-0000-4000-8000-000000000002',idB='40000000-0000-4000-8000-000000000002'
+ const selectedB={...fixture(),batch_id:batchB,submission_id:idB}
+ const stalled:string[]=[];let aborted=0
+ vi.stubGlobal('fetch',vi.fn((path:string,init?:RequestInit)=>{
+  if(path.includes('/analysis-progress'))return Promise.resolve(new Response(JSON.stringify({items:[selectedB],next_cursor:null}),{status:200}))
+  if(path.includes(`/analysis-submissions/${idB}/`)){stalled.push(path);return new Promise<Response>((_,reject)=>init?.signal?.addEventListener('abort',()=>{aborted++;reject(new DOMException('Aborted','AbortError'))}))}
+  return Promise.resolve(new Response(JSON.stringify(current),{status:200}))
+ }))
+ const tree=(watching:boolean)=><MemoryRouter><RuntimeContext.Provider value={runtime}><ThemeProvider theme={theme}><ProgressProvider org={org} enabled><ProgressWorkspace/>{watching&&<Watcher/>}</ProgressProvider></ThemeProvider></RuntimeContext.Provider></MemoryRouter>
+ const runtime=createSessionRuntime()
+ const view=render(tree(false))
+ // B (selected by discovery for the banner) has a detail read that never answers.
+ expect(await screen.findByText(`Batch ${batchB.slice(0,8)} · Processing`)).toBeVisible()
+ await waitFor(()=>expect(stalled.some(p=>p.endsWith('/progress'))).toBe(true))
+ // A different submission (A) is watched by a page: its status arrives regardless.
+ view.rerender(tree(true))
+ expect(await screen.findByText('Watched running')).toBeVisible()
+ expect(stalled.length-aborted).toBeGreaterThan(0)
+ expect(screen.getByText(`Batch ${batchB.slice(0,8)} · Processing`)).toBeVisible()
+ // Leaving cancels the outstanding read.
+ view.unmount()
+ expect(aborted).toBe(stalled.length)
+})
+it('does not let a watched read that started before access was withdrawn repopulate progress',async()=>{
+ let answer!:()=>void
+ vi.stubGlobal('fetch',vi.fn((path:string)=>{
+  if(path.includes('/analysis-progress'))return Promise.resolve(new Response('{}',{status:403}))
+  return new Promise<Response>(resolve=>{answer=()=>resolve(new Response(JSON.stringify(current),{status:200}))})
+ }))
+ render(<MemoryRouter><RuntimeContext.Provider value={createSessionRuntime()}><ThemeProvider theme={theme}><ProgressProvider org={org} enabled><ProgressWorkspace/><Watcher/></ProgressProvider></ThemeProvider></RuntimeContext.Provider></MemoryRouter>)
+ await waitFor(()=>expect(answer).toBeTypeOf('function'))
+ await waitFor(()=>expect(vi.mocked(fetch).mock.calls.some(([path])=>String(path).includes('/analysis-progress'))).toBe(true))
+ await act(async()=>{await new Promise(resolve=>setTimeout(resolve,20))})
+ await act(async()=>{answer();await new Promise(resolve=>setTimeout(resolve,20))})
+ expect(screen.getByText('Watched pending')).toBeInTheDocument()
+ expect(screen.queryByRole('region',{name:'Batch processing'})).not.toBeInTheDocument()
+})
