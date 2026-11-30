@@ -2,6 +2,7 @@ import { surfaces } from '../theme/theme'
 import { Box, Chip, Paper, Stack, Typography } from '@mui/material'
 import ConstructionOutlined from '@mui/icons-material/ConstructionOutlined'
 import type { workspaceRoutes } from '../app/routes'
+import { PlaceholderHeading } from './PageHeadings'
 
 type WorkspaceRoute = (typeof workspaceRoutes)[number]
 
@@ -9,15 +10,7 @@ export function PlaceholderPage({ route }: { route: WorkspaceRoute }) {
   const Icon = route.icon
   return (
     <Box>
-      <Typography variant="overline" color="primary" sx={{ letterSpacing: '.15em' }}>
-        Workspace / {route.label}
-      </Typography>
-      <Typography component="h1" variant="h1" tabIndex={-1} sx={{ mt: 1, mb: 2 }}>
-        {route.label}
-      </Typography>
-      <Typography color="text.secondary" sx={{ maxWidth: 620, lineHeight: 1.8 }}>
-        {route.description}
-      </Typography>
+      <PlaceholderHeading route={route} />
       <Paper variant="outlined" sx={{ mt: 4, p: { xs: 3, md: 5 }, borderColor: surfaces.border }}>
         <Stack spacing={3} sx={{ alignItems: 'flex-start' }}>
           <Box sx={{ p: 2, bgcolor: surfaces.header, borderRadius: 2, color: surfaces.explanationText }}>

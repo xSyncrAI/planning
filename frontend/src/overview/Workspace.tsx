@@ -10,6 +10,8 @@ import {useSessionRuntime} from '../session/context'
 import {CaseError,type CaseRow} from '../cases/api'
 import {createSummaryClient,exactMoney,reviewCandidate,queueUrl,reviewStatuses,SummaryError,type Summary,type Status,type Issue} from './api'
 import {newBatchIntent} from '../intake/creationIntent'
+import {OverviewHeading} from '../components/PageHeadings'
+import {focusPageHeading} from '../components/pageFocus'
 const names:Record<string,string>={price:'Price differences',quantity:'Quantity differences',missing:'Missing purchase orders',duplicate:'Possible duplicates',extraction:'Uncertain extracted fields',unsupported:'Unsupported evidence',processing:'Processing issues',awaiting_review:'Awaiting review',awaiting_information:'Awaiting information',auto_cleared:'Auto-cleared',human_resolved:'Human resolved',never_analyzed:'Never analyzed',not_started:'Not started'}
 const human=(s:string)=>names[s]??s.charAt(0).toUpperCase()+s.slice(1).replaceAll('_',' ')
 const panel={p:2.5,border:`1px solid ${surfaces.border}`,boxShadow:surfaces.shadow,minWidth:0,overflowWrap:'anywhere'} as const
@@ -55,7 +57,7 @@ function Scoped({org}:{org:string}){
  const requests=useRef<{summary?:AbortController;candidate?:AbortController}>({})
  const blocked=useRef(false)
  const [reloadSummary,setReloadSummary]=useState(0),[reloadCandidate,setReloadCandidate]=useState(0)
- useEffect(()=>{document.title='xSyncrAI · Overview';document.querySelector<HTMLElement>('main h1')?.focus()},[])
+ useEffect(()=>{document.title='xSyncrAI · Overview';focusPageHeading()},[])
  function failure(e:unknown){
   if(e instanceof SummaryError||e instanceof CaseError){if(e.status===403){blocked.current=true;requests.current.summary?.abort();requests.current.candidate?.abort();setDenied(true);setSummary({loading:false,value:null,error:null});setCandidate({loading:false,value:null,error:null})}return e}
   return new SummaryError()
@@ -83,8 +85,7 @@ function Scoped({org}:{org:string}){
     </Paper>{summary.value&&<Context data={summary.value}/>}
  </Stack>
  return <Box sx={{minWidth:0,overflowWrap:'anywhere'}}>
-  <Typography variant="overline" color="text.secondary">Workspace / Overview</Typography><Stack direction={{xs:'column',sm:'row'}} sx={{justifyContent:'space-between',gap:2,mt:1,mb:1}}><Box><Typography component="h1" variant="h1" tabIndex={-1}>Overview</Typography><Typography sx={{mt:1,fontSize:20}}>Your reconciliation workspace</Typography></Box><Stack direction="row" useFlexGap spacing={1} sx={{flexWrap:'wrap',alignSelf:'flex-start'}}>{!denied&&<Button onClick={refresh}>Refresh</Button>}{!denied&&membership.role==='owner'&&<Button variant="contained" startIcon={<AddOutlined/>} onClick={()=>navigate('/batches',{state:newBatchIntent(org,profile.user.id)})}>New batch</Button>}</Stack></Stack>
-  <Typography color="text.secondary" sx={{mb:3}}>{membership.organization_name} · Organization-wide operational activity</Typography>
+  <OverviewHeading actions={<>{!denied&&<Button onClick={refresh}>Refresh</Button>}{!denied&&membership.role==='owner'&&<Button variant="contained" startIcon={<AddOutlined/>} onClick={()=>navigate('/batches',{state:newBatchIntent(org,profile.user.id)})}>New batch</Button>}</>} context={<>{membership.organization_name} · Organization-wide operational activity</>}/>
   {denied?<Alert severity="error" action={<Button onClick={()=>void runtime.check('/overview')}>Recheck access</Button>}>You no longer have access to this overview.</Alert>:<>
    <Box aria-busy={summary.loading} aria-label="Organization summary" sx={{mb:3}}>{summary.loading?<><LinearProgress/><Typography role="status" sx={{mt:1}}>Loading overview…</Typography></>:summary.error?notice(summary.error,()=>setReloadSummary(n=>n+1),'overview'):summary.value&&<SummaryView data={summary.value}>{sidebar}</SummaryView>}</Box>
    {!summary.value&&sidebar}

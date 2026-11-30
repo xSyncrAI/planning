@@ -143,6 +143,17 @@ it('distinguishes stored completion from an accepted business outcome',async()=>
   expect(await screen.findByText(/1 completed result\(s\) await an accepted business outcome/)).toBeVisible()
 })
 
+it('shows a finished batch without inserting the workspace banner until progress is opened',async()=>{
+  committed=true;execution={...execution,pending:0,completed:1};open()
+  expect(await screen.findByText(/Execution completed/)).toBeVisible()
+  await act(async()=>{await new Promise(resolve=>setTimeout(resolve,50))})
+  expect(screen.queryByRole('region',{name:'Batch processing'})).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button',{name:'View progress'}))
+  expect(await screen.findByRole('dialog',{name:'Batch processing'})).toBeVisible()
+  expect(screen.getByRole('region',{name:'Batch processing',hidden:true})).toBeInTheDocument()
+  expect(requests).toHaveLength(0)
+})
+
 it('explains the active invoice capacity and disables oversized starts',async()=>{
   const original=globalThis.fetch
   vi.stubGlobal('fetch',vi.fn(async(path:string,init?:RequestInit)=>{

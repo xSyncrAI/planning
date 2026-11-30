@@ -28,6 +28,10 @@ try {
         if(hold)await new Promise(resolve=>{release=resolve})
         value=profile
       } else if(path.endsWith('/csrf'))value={csrf_token:'a'.repeat(43)}
+      // Shell progress discovery (added after this harness was written): no active runs.
+      else if(path.endsWith('/analysis-progress'))value={items:[],next_cursor:null}
+      // Batch AI usage panel (also added after this harness): no recorded calls.
+      else if(path.endsWith(`/batches/${batch}/ai-usage`))value={organization_id:org,batch_id:batch,call_count:0,unconfirmed_calls:0,unknown_usage_calls:0,input_tokens:0,output_tokens:0,total_tokens:0,stages:['extraction','matching','explanation'].map(stage=>({stage,call_count:0,unconfirmed_calls:0,unknown_usage_calls:0,input_tokens:0,output_tokens:0}))}
       else if(path.endsWith(`/batches/${batch}`))value={id:batch,organization_id:org,name:'Synthetic picker regression',state:'staging',intakes:[],finalization:null}
       else if(path.endsWith(`/batches/${batch}/documents`)&&request.method()==='POST') {
         uploads.push({headers:request.headers(),body:request.postDataBuffer()})
