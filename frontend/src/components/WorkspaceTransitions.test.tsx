@@ -1,7 +1,7 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect } from 'react'
-import { MemoryRouter, Route, Routes, useNavigate, type NavigateFunction } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation, useNavigate, type NavigateFunction } from 'react-router'
 import { Provider } from 'react-redux'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { App } from '../app/App'
@@ -17,8 +17,8 @@ beforeEach(()=>{
   vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({items:[{id:doc,organization_id:org,batch_id:batch,batch_name:'Private batch',created_at:'2026-11-19T00:00:00Z',filename:'private-evidence.csv',ordinal:0,byte_count:10,state:'validated',failure_code:null,validation:{state:'succeeded',detected_profile:'csv',reason:null},normalization:{state:'succeeded',reason:null},disposition:'unfinalized'}],next_cursor:null}))))
 })
 afterEach(()=>vi.unstubAllGlobals())
-const history:{go?:NavigateFunction}={}
-function History(){const navigate=useNavigate();useEffect(()=>{history.go=navigate},[navigate]);return null}
+const history:{go?:NavigateFunction;path?:string}={}
+function History(){const navigate=useNavigate(),{pathname}=useLocation();useEffect(()=>{history.go=navigate;history.path=pathname},[navigate,pathname]);return null}
 function setup(entries=['/evidence']){
   const me=vi.fn(async()=>({profile,deadline:Date.now()+3600000}))
   const runtime=createSessionRuntime(createAppStore(),{me,logout:vi.fn(),clear:vi.fn()})
@@ -121,6 +121,26 @@ it('never queues or replays a press on held page content',async()=>{
   await screen.findByRole('heading',{name:'Evidence library',level:1})
   expect(screen.getByRole('link',{name:'Evidence library'})).toHaveAttribute('aria-current','page')
   expect(vi.mocked(fetch).mock.calls.filter(([,init])=>(init?.method??'GET')!=='GET')).toHaveLength(0)
+})
+it('discards a held press that began before Back and is released after it while the new check is pending',async()=>{
+  const {me}=setup(['/batches','/evidence']);await screen.findByText('private-evidence.csv')
+  const first=held(),second=held()
+  me.mockImplementationOnce(()=>first.pending).mockImplementationOnce(()=>second.pending)
+  act(()=>fireEvent(window,new Event('focus')))
+  await screen.findByRole('progressbar',{name:'Checking account access'})
+  fireEvent.pointerDown(heldRow('Client requests'),{button:0})
+  await act(async()=>{history.go!(-1)})
+  await waitFor(()=>expect(history.path).toBe('/batches'))
+  await waitFor(()=>expect(me).toHaveBeenCalledTimes(3))
+  expect(screen.getByRole('main')).toHaveAttribute('aria-busy','true')
+  // Released on the same sidebar row while the check for /batches is still pending.
+  fireEvent.pointerUp(heldRow('Client requests'),{button:0});fireEvent.click(heldRow('Client requests'))
+  await act(async()=>{first.release();second.release()})
+  await screen.findByRole('heading',{name:'Batches',level:1})
+  await act(async()=>{await new Promise(resolve=>setTimeout(resolve,50))})
+  expect(screen.getByRole('heading',{name:'Batches',level:1})).toBeInTheDocument()
+  expect(screen.queryByRole('heading',{name:'Client requests',level:1})).not.toBeInTheDocument()
+  expect(screen.getByRole('link',{name:'Batches'})).toHaveAttribute('aria-current','page')
 })
 it('discards a held navigation intent when the user moves back in history before the check completes',async()=>{
   const {me}=setup(['/batches','/evidence']);await screen.findByText('private-evidence.csv')

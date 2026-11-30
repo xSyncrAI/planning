@@ -55,3 +55,16 @@ same membership. "Before" is 207b0ff; "after" is 5ed5919 (both combined with PR 
 Route/history probe (`/auth/me` +400 ms) and session end (revoked, expired) re-run on 5ed5919:
 unchanged (labels 6/6, heading kept, private text withheld, queued click dropped). The Review
 queue now loads slightly past the fold (footer 839→870 on S4/S6/S8); identical on 207b0ff.
+
+## Review fix: press begun before Back and released after it (re-review)
+
+Headed installed Chrome, real demo API, `/auth/me` held by the probe. On /evidence (history
+/batches → /evidence) a foreground check is pending; press down on the held Client requests row,
+go Back to /batches, release on the same row while the new check is still pending (2 checks
+pending at release), then let both checks finish.
+
+| Case | 81227d7 | Fix |
+| --- | --- | --- |
+| Press across Back, released while the /batches check is pending | ends at /clients | stays at /batches |
+| Click, then Back before the check completes | /batches | /batches |
+| Normal first-click recovery (same user and history entry) | /clients | /clients |

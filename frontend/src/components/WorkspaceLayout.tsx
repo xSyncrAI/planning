@@ -86,8 +86,15 @@ export function WorkspaceLayout() {
     const started = press.current
     press.current = null
     if (!started || routeOf(e.target) !== started.route) return
-    if (!allowed) { handled.current = true; queue(started.route); setMenuOpen(false) }
-    else if (started.held) { handled.current = true; setMenuOpen(false); if (started.route !== location.pathname && sameScope(started, location.key, authority)) navigate(started.route) }
+    if (allowed && !started.held) return // an ordinary link press; the link handles it
+    // The press belongs to the history entry and authority where it began. If either has
+    // changed by release (for example Back during the check), it is discarded, and its
+    // follow-up click is suppressed so it cannot be queued again under the new entry.
+    handled.current = true
+    if (!sameScope(started, location.key, authority)) return
+    setMenuOpen(false)
+    if (!allowed) setIntent({ route: started.route, key: started.key, authority: started.authority })
+    else if (started.route !== location.pathname) navigate(started.route)
   }
   // A press completed above must not also activate the restored link.
   const onRowsClickCapture = (e: React.MouseEvent) => { if (handled.current) { handled.current = false; e.preventDefault() } }
