@@ -156,3 +156,56 @@ class RequestProgress(Closed):
 class RequestProgressPage(Closed):
     items: Annotated[list[RequestProgress], Field(max_length=100)]
     next_cursor: Annotated[str, Field(max_length=4096)] | None
+
+
+class StageV2(Stage):
+    blocked: Count = 0
+
+    @model_validator(mode="after")
+    def counts(self):
+        if self.total is not None and (
+            self.completed + self.running + self.failed + self.queued + self.blocked
+            != self.total
+        ):
+            raise ValueError("progress_cohort_mismatch")
+        return self
+
+
+class BatchProgressV2(BatchProgress):
+    progress_version: Literal["batch-progress-v2"] = "batch-progress-v2"
+    stages: Annotated[list[StageV2], Field(min_length=5, max_length=5)]
+
+
+class RunOutcomes(Closed):
+    summary_version: Literal["accepted-run-outcomes-v1"] = "accepted-run-outcomes-v1"
+    organization_id: UUID
+    batch_id: UUID
+    submission_id: UUID
+    observed_at: datetime
+    basis: Literal["recorded_run_acceptance"] = "recorded_run_acceptance"
+    total: Count
+    accepted: Count
+    auto_cleared: Count
+    review_required: Count
+    human_resolved: Count
+    unavailable: Count
+    historical: Count
+    invalid: Count
+    superseded: Count
+
+    @model_validator(mode="after")
+    def coverage(self):
+        if (
+            self.auto_cleared
+            + self.review_required
+            + self.human_resolved
+            + self.unavailable
+            != self.accepted
+        ):
+            raise ValueError("invalid_acceptance_coverage")
+        if (
+            self.accepted + self.historical + self.invalid > self.total
+            or self.superseded > self.total
+        ):
+            raise ValueError("invalid_outcome_cohort")
+        return self

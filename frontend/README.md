@@ -528,3 +528,37 @@ captures with delivery screenshots. It uses an exclusively owned synthetic envir
 ## Evaluation workspace (059)
 
 `/evaluation` reads organization-scoped published aggregate reports, selecting the newest independent held-out run by default. Run/path/stage query selections survive reload and browser history. Development and compromised reports remain labeled; no-publication, request failure, unmeasured, undefined and measured-zero states are distinct. Cards show metric units/denominators, sample sizes and failure breakdowns; operational review actions remain unavailable until an authoritative count is supplied. Grouping and policy-learning measures retain the mock's future-scope note. See the [producer/API contract](../backend/examples/evaluation/README.md). Checked-in development examples do not establish held-out quality.
+
+## Expanded processing pipeline (078)
+
+The progress dialog uses the approved five-stage illustrations with a separate live
+header, request counters/distribution, concurrent-stage badges, accepted/awaiting
+outcome totals, compact batch activity and expandable real request inspection.
+Up to 30 requests have anonymous count tiles; larger cohorts use aggregate segments.
+Files, requests and repeated member work retain distinct units. No percentages,
+ETAs, fixed sample outcomes, provider claims or mock scenario controls are shipped.
+
+The carousel's presentation cursor retains the 1.4-second transition plus one
+settled second, independently of actual job execution and live status. Only an
+observed running stage animates. System reduced motion or Pause motion removes
+animation without pausing polling or processing. View cases opens current
+batch-filtered results during work and recap; recorded acceptance categories are
+not today's review queue. Human-resolved remains distinct from auto-clearance.
+
+The provider prefers additive progress v2 for blocked counts, with explicit legacy
+fallback. Execution, stage, outcome-summary and request-activity reads keep separate
+freshness and errors. Missing optional reads do not erase valid execution totals.
+Transient outcome-summary failure recovers after execution finishes without
+reopening. The shared scheduler retains nonoverlapping requests, 15-second timeouts,
+2.5-second normal intervals and capped 30-second error backoff; hidden tabs pause.
+Scope changes/authorization loss cancel requests and discard late responses.
+Expanded activity reads bounded 25-request pages with safe execution reasons;
+there is no fabricated chronological event feed. Closing the disclosure cancels
+its reads independently of summary recovery.
+
+Verification: run the progress and Start-analysis tests, typecheck, production build,
+backend progress contract/projection tests and the disposable progress database
+harness. Matched 1440px/390px app-versus-mock evidence belongs to task 078; synthetic
+large-batch inspection does not establish increased processing capacity.
+
+Reviewed story [078](../tasks/xSyncrAI-078.md) is complete; see its [archived change](../openspec/changes/archive/2026-11-29-expand-visual-processing-pipeline/proposal.md) and maintained [processing workspace](../openspec/specs/owner-intake-workspace/spec.md) / [analysis persistence](../openspec/specs/analysis-persistence/spec.md) specifications.

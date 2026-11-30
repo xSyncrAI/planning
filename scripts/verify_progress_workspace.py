@@ -16,18 +16,22 @@ def run():
             project.demo("accounts", ok=True)
             project.compose("build", "frontend")
             project.compose("up", "-d", "--wait", "--wait-timeout", "120", "frontend")
-            output = evidence_path(ROOT / "tasks/evidence/xSyncrAI-074")
-            subprocess.run(
-                ["node", "acceptance/progress-review.mjs"],
-                cwd=ROOT / "frontend",
-                env=dict(
-                    os.environ,
-                    XS_PROGRESS_ORIGIN=project.origin,
-                    XS_PROGRESS_EVIDENCE=str(output),
-                ),
-                timeout=180,
-                check=True,
-            )
+            for script, story, timeout in (
+                ("progress-review.mjs", "xSyncrAI-074", 180),
+                ("visual-pipeline.mjs", "xSyncrAI-078", 300),
+            ):
+                output = evidence_path(ROOT / "tasks/evidence" / story)
+                subprocess.run(
+                    ["node", "acceptance/" + script],
+                    cwd=ROOT / "frontend",
+                    env=dict(
+                        os.environ,
+                        XS_PROGRESS_ORIGIN=project.origin,
+                        XS_PROGRESS_EVIDENCE=str(output),
+                    ),
+                    timeout=timeout,
+                    check=True,
+                )
         finally:
             project.remove()
 

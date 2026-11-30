@@ -1,5 +1,9 @@
 # xSyncrAI tasks
 
+## Expanded processing pipeline — November 29, 2026
+
+[xSyncrAI-078](xSyncrAI-078.md) is **Done**, owner Unassigned. All 24 items in [expand-visual-processing-pipeline](../openspec/changes/archive/2026-11-29-expand-visual-processing-pipeline/proposal.md) are complete: approved stage illustrations, visual request distribution, concurrent/blocked activity, independent live/recap state and freshness, immutable accepted-run outcome categories, expandable real request inspection and post-terminal recovery. [Verification evidence](evidence/xSyncrAI-078/verification.md) records 661 frontend tests, 77 backend tests, disposable database/API checks, contract validation, final-build matched 1440px/390px captures and legacy 074 browser regression. User review accepted the pipeline, scroll correction and card styling. Both maintained capabilities are synced and the change is archived; the local demo frontend is updated. The existing 074 delivery remains Done.
+
 ## Current E2E gate — November 28, 2026
 
 [069](xSyncrAI-069.md) now covers the current delivered owner application, superseding the narrower prototype scope and deferrals in the historical plans below. Treat Done/In Review as completed for its coverage baseline; the user also confirms 077 is completed despite stale tracking. Include supported PDF processing, live-assistance recorded replay, full review actions/history, Evaluation capability and 073–077 experience regressions. Preserve 060 quick smoke and reuse 063 recovery coverage. **064 is independent and does not block 069**; genuine held-out results are not required for this gate. Historical order tags do not add that dependency.
@@ -153,6 +157,7 @@ Add each task to the index below when its file is created. Edit story status in 
 | [xSyncrAI-075](xSyncrAI-075.md) | [Refresh review queue cards, row navigation and pending badges](../openspec/changes/archive/2026-11-25-refresh-review-queue/proposal.md) | Done | Unassigned |
 | [xSyncrAI-076](xSyncrAI-076.md) | Present reconciliation checks as prioritized outcome cards — [archive](../openspec/changes/archive/2026-11-25-present-prioritized-check-outcomes/proposal.md) | Done | Unassigned |
 | [xSyncrAI-077](xSyncrAI-077.md) | [Align the review queue and case workspace with the mock](../openspec/changes/archive/2026-11-27-align-review-workspace-with-mock/proposal.md) | In Progress | Unassigned |
+| [xSyncrAI-078](xSyncrAI-078.md) | [Expand the animated processing pipeline with visual workload and outcomes](../openspec/changes/archive/2026-11-29-expand-visual-processing-pipeline/proposal.md) | Done | Unassigned |
 
 For work planned through OpenSpec, link the corresponding change from the task file. OpenSpec proposals, specifications, designs, and implementation checklists remain under `openspec/`; link to those artifacts rather than duplicating their checklists here.
 

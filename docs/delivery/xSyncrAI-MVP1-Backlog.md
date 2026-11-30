@@ -2,7 +2,7 @@
 
 Story data is maintained in [the JSON source](xSyncrAI-MVP1-Backlog.json). The story index, details, progress, and totals below are generated; edit JSON and run `python3 scripts/render_backlog.py` from the repository root. Milestone guidance outside generated sections remains editable here. The PowerPoint is a presentation snapshot. It defines **65 core items** and **3 stretch items**, not an effort or calendar estimate. Items were initially **To Do**, with assignee **Unassigned** and estimate **Unestimated**. Update these records and regenerate the presentation when status changes. No Jira issues have been created.
 
-Current progress: **55 of 77 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
+Current progress: **56 of 78 stories Done**. See the [task index](../../tasks/README.md) for completion evidence. The task-tracking PowerPoint is an earlier planning snapshot; regenerate it separately when needed.
 
 ## Tracking conventions
 
@@ -32,11 +32,11 @@ Mock data, fixed sample outcomes, browser-only authentication, refresh resets an
 | Delivery group | Items | Done |
 | --- | --- | --- |
 | Phase 1 | 42 | 31 |
-| Phase 2 | 30 | 24 |
+| Phase 2 | 31 | 25 |
 | Phase 3 | 2 | 0 |
 | After core | 3 | 0 |
-| Total core | 73 | 54 |
-| Total including stretch | 77 | 55 |
+| Total core | 74 | 55 |
+| Total including stretch | 78 | 56 |
 
 ## Phase 1 — Foundations and Secure Intake
 
@@ -200,6 +200,7 @@ xSyncrAI-001, xSyncrAI-002, and xSyncrAI-003 are complete. xSyncrAI-004 is compl
 | xSyncrAI-075 | Refresh review queue cards, row navigation and pending badges | React UI pages | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-06 | Core | Done |
 | xSyncrAI-076 | Present reconciliation checks as prioritized outcome cards | React UI pages | Phase 2 | Story | P1 | — | next-deliverable, agentic-workflow-completion, next-deliverable-order-07 | Core | Done |
 | xSyncrAI-077 | Align the review queue and case workspace with the mock | React UI pages | Phase 2 | Task | P1 | — | visual-parity, mock-alignment, review-experience | Core | In Progress |
+| xSyncrAI-078 | Expand the animated processing pipeline with visual workload and outcomes | React UI pages | Phase 2 | Task | P1 | — | processing-experience, visual-pipeline, mock-alignment | Core | Done |
 
 ## Story acceptance and dependencies
 
@@ -1042,6 +1043,18 @@ Task · Phase 2 · Core · P1 · In Progress
 **Owner:** Unassigned. **Estimate:** Unestimated.
 
 **Labels:** visual-parity, mock-alignment, review-experience.
+
+### xSyncrAI-078 — Expand the animated processing pipeline with visual workload and outcomes
+
+Task · Phase 2 · Core · P1 · Done
+
+**Acceptance:** Implement the user-approved expanded processing mock with five stage-specific illustrations, a live-status header independent of the ordered carousel recap, queued/running/completed/failed request tiles and distribution strip, separate accepted/awaiting-outcome totals, concurrent stage badges, compact batch activity, expandable real request activity, and a distinct completion summary with early/final View cases navigation. Use only authorized organization/batch/submission-scoped telemetry; unique files, requests and repeated registry-member work remain separate, unknown totals remain unknown, and decorative scenes never claim extracted fields, matches, check passes or clearance. Small batches use bounded representative request tiles; large batches use aggregate segments without percentages, ETAs or simulated advancement. Distinguish stage-detail unavailability with fresh execution totals from full observation loss, stale totals, stalls and processing failures; pause activity motion unless the displayed stage is observed running. Investigate the recorded intermittent missing-stage symptoms with sanitized fixtures and preserve fencing, revision guards, recovery, bounded polling and existing stage dwell. Supply an authoritative submission-scoped accepted-run outcome breakdown rather than borrowing current batch totals; historical/invalid/superseded results and human review stay distinct. Preserve nonblocking browsing, reload discovery, multi-submission identity, permissions, reduced motion, motion pause, keyboard focus, readable status announcements and desktop/390px usability. Keep scenario selectors, autoplay, previous/next, replay, feature switches, fixed sample counts and sample-case creation in the mock only. Verify all nine mock scenarios plus legacy data, zero/unknown totals, all-failed, stale/out-of-order responses, reruns and organization/session changes with offline synthetic tests and matched visual review before Done. Detailed scope, references and planning handoff: tasks/xSyncrAI-078.md.
+
+**Depends on:** xSyncrAI-042, xSyncrAI-073, xSyncrAI-074
+
+**Owner:** Unassigned. **Estimate:** Unestimated.
+
+**Labels:** processing-experience, visual-pipeline, mock-alignment.
 
 ## Common definition of done
 

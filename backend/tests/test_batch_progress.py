@@ -163,3 +163,81 @@ def test_batch_focus_does_not_follow_one_request_ahead_of_queued_peers():
         summarize(uuid4(), uuid4(), uuid4(), e, rows, files, now).active_stage
         == "matching"
     )
+
+
+def test_partial_or_absent_stage_observation_keeps_execution_totals():
+    e, rows, files, now = data(2)
+    for row in rows:
+        row["payload"] = None
+    for reason in (None, "workflow_timeout", "workflow_unavailable"):
+        rows[0]["last_error"] = reason
+        p = summarize(uuid4(), uuid4(), uuid4(), e, rows, files, now, version=2)
+        assert p.execution.running == 2 and p.execution.total == 2
+        assert p.observation == "unavailable" and p.stages[1].total is None
+
+
+def test_blocked_v2_preserves_mixed_cohorts_and_v1_shape():
+    e, rows, files, now = data(3)
+    e.update(running=1, pending=1, failed=1)
+    rows[0].update(
+        processing="failed",
+        payload={
+            "stages": [
+                dict(stage="extraction", state="failed"),
+                dict(stage="matching", state="queued"),
+            ]
+        },
+    )
+    rows[1]["payload"] = {
+        "stages": [
+            dict(stage="extraction", state="completed"),
+            dict(stage="matching", state="running"),
+        ]
+    }
+    rows[2].update(processing="pending", payload=None)
+    p = summarize(uuid4(), uuid4(), uuid4(), e, rows, files, now, version=2)
+    matching = p.stages[2]
+    assert (matching.running, matching.queued, matching.blocked, matching.failed) == (
+        1,
+        1,
+        1,
+        0,
+    )
+    assert (
+        sum(
+            [
+                matching.running,
+                matching.queued,
+                matching.blocked,
+                matching.failed,
+                matching.completed,
+            ]
+        )
+        == matching.total
+    )
+    v1 = summarize(uuid4(), uuid4(), uuid4(), e, rows, files, now)
+    assert v1.progress_version == "batch-progress-v1"
+    assert "blocked" not in v1.stages[2].model_dump()
+
+
+def test_failure_retains_completed_prerequisites_and_blocks_later_stages():
+    e, rows, files, now = data(1)
+    e.update(running=0, failed=1)
+    rows[0].update(
+        processing="failed",
+        payload={
+            "stages": [
+                dict(stage="extraction", state="completed"),
+                dict(stage="matching", state="failed"),
+            ]
+        },
+    )
+    p = summarize(uuid4(), uuid4(), uuid4(), e, rows, files, now, version=2)
+    assert [s.state for s in p.stages] == [
+        "completed",
+        "completed",
+        "failed",
+        "blocked",
+        "blocked",
+    ]
+    assert p.stages[-1].blocked == 1 and p.processing == "failed"

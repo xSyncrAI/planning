@@ -1588,6 +1588,29 @@
         "mock-alignment",
         "review-experience"
       ]
+    },
+    {
+      "id": "xSyncrAI-078",
+      "summary": "Expand the animated processing pipeline with visual workload and outcomes",
+      "epic": "React UI pages",
+      "phase": "Phase 2",
+      "type": "Task",
+      "scope": "Core",
+      "priority": "P1",
+      "status": "Done",
+      "assignee": "Unassigned",
+      "estimate": "Unestimated",
+      "depends_on": [
+        "xSyncrAI-042",
+        "xSyncrAI-073",
+        "xSyncrAI-074"
+      ],
+      "acceptance_criteria": "Implement the user-approved expanded processing mock with five stage-specific illustrations, a live-status header independent of the ordered carousel recap, queued/running/completed/failed request tiles and distribution strip, separate accepted/awaiting-outcome totals, concurrent stage badges, compact batch activity, expandable real request activity, and a distinct completion summary with early/final View cases navigation. Use only authorized organization/batch/submission-scoped telemetry; unique files, requests and repeated registry-member work remain separate, unknown totals remain unknown, and decorative scenes never claim extracted fields, matches, check passes or clearance. Small batches use bounded representative request tiles; large batches use aggregate segments without percentages, ETAs or simulated advancement. Distinguish stage-detail unavailability with fresh execution totals from full observation loss, stale totals, stalls and processing failures; pause activity motion unless the displayed stage is observed running. Investigate the recorded intermittent missing-stage symptoms with sanitized fixtures and preserve fencing, revision guards, recovery, bounded polling and existing stage dwell. Supply an authoritative submission-scoped accepted-run outcome breakdown rather than borrowing current batch totals; historical/invalid/superseded results and human review stay distinct. Preserve nonblocking browsing, reload discovery, multi-submission identity, permissions, reduced motion, motion pause, keyboard focus, readable status announcements and desktop/390px usability. Keep scenario selectors, autoplay, previous/next, replay, feature switches, fixed sample counts and sample-case creation in the mock only. Verify all nine mock scenarios plus legacy data, zero/unknown totals, all-failed, stale/out-of-order responses, reruns and organization/session changes with offline synthetic tests and matched visual review before Done. Detailed scope, references and planning handoff: tasks/xSyncrAI-078.md.",
+      "labels": [
+        "processing-experience",
+        "visual-pipeline",
+        "mock-alignment"
+      ]
     }
   ]
 }

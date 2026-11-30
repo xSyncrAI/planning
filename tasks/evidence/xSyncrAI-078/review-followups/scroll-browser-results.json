@@ -1,0 +1,35 @@
+{
+  "kind": "production build with synthetic API observations; not worker E2E",
+  "origin": "http://127.0.0.1:5193",
+  "mockSha256": "76b882edc91320da351ff2527165748917191c69b773a6c55483a29f04b904ce",
+  "productionIndexSha256": "2c7a1dd5c12d1363f180a6920911d18fdbeb0a2893722a93ec96d5ec2542cb30",
+  "paidProviderCalls": 0,
+  "results": [
+    {
+      "width": 1440,
+      "matchedScenes": 5,
+      "matchedScenarios": 9,
+      "unknownStageAndFullOutage": true,
+      "boundedLargeBatch": true,
+      "terminalSummaryRecovery": true,
+      "activityOnDemand": true,
+      "reducedMotion": true,
+      "keyboardFocus": true,
+      "reloadDiscovery": true,
+      "pageErrors": []
+    },
+    {
+      "width": 390,
+      "matchedScenes": 5,
+      "matchedScenarios": 9,
+      "unknownStageAndFullOutage": true,
+      "boundedLargeBatch": true,
+      "terminalSummaryRecovery": true,
+      "activityOnDemand": true,
+      "reducedMotion": true,
+      "keyboardFocus": true,
+      "reloadDiscovery": true,
+      "pageErrors": []
+    }
+  ]
+}

@@ -8,12 +8,18 @@ from sqlalchemy import text
 from src import analysis_requests
 from src.authorization import AccessDenied
 from src.case_inspection import cursor, encode, identifier, query
-from src.contracts.progress import BatchProgress, Stage
+from src.contracts.progress import (
+    BatchProgress,
+    BatchProgressV2,
+    RunOutcomes,
+    Stage,
+    StageV2,
+)
 
 STAGES = ("readiness", "extraction", "matching", "reconciliation", "outcomes")
 
 
-def summarize(org, batch, submission, execution, rows, files, now=None):
+def summarize(org, batch, submission, execution, rows, files, now=None, *, version=1):
     now = now or datetime.now(timezone.utc)
     total = execution["total"]
     stages = [
@@ -33,8 +39,12 @@ def summarize(org, batch, submission, execution, rows, files, now=None):
         )
     ]
     stages[0]["queued"] = stages[0].pop("pending")
+    if version == 2:
+        stages[0]["blocked"] = 0
     for name in STAGES[1:]:
         counts = dict(completed=0, running=0, failed=0, queued=0)
+        if version == 2:
+            counts["blocked"] = 0
         unknown = 0
         for row in rows:
             values = (row.get("payload") or {}).get("stages", [])
@@ -68,6 +78,25 @@ def summarize(org, batch, submission, execution, rows, files, now=None):
             else:
                 unknown += 1
                 continue
+            if version == 2 and (
+                row.get("processing") == "failed" or row.get("disposition") == "invalid"
+            ):
+                # Keep already completed stages. The earliest unfinished prerequisite
+                # owns the failure; later work cannot be honestly called queued.
+                completed_stages = {
+                    v["stage"] for v in values if v["state"] == "completed"
+                }
+                failed_stage = next(
+                    (n for n in STAGES[1:] if n not in completed_stages), "outcomes"
+                )
+                if name not in completed_stages:
+                    state = (
+                        "failed"
+                        if STAGES.index(name) <= STAGES.index(failed_stage)
+                        else "blocked"
+                    )
+                elif name == "outcomes" and row.get("disposition") == "invalid":
+                    state = "failed"
             counts[state if state in counts else "queued"] += 1
         status = (
             "unavailable"
@@ -78,6 +107,8 @@ def summarize(org, batch, submission, execution, rows, files, now=None):
             if counts["queued"]
             else "failed"
             if counts["failed"]
+            else "blocked"
+            if counts.get("blocked")
             else "completed"
         )
         stages.append(
@@ -144,7 +175,10 @@ def summarize(org, batch, submission, execution, rows, files, now=None):
     )
     if finished:
         active = "outcomes"
-    return BatchProgress(
+    model, stage_model = (
+        (BatchProgressV2, StageV2) if version == 2 else (BatchProgress, Stage)
+    )
+    return model(
         organization_id=org,
         batch_id=batch,
         submission_id=submission,
@@ -154,13 +188,13 @@ def summarize(org, batch, submission, execution, rows, files, now=None):
         observation=observation,
         processing=processing,
         active_stage=active,
-        stages=[Stage(**s) for s in stages],
+        stages=[stage_model(**s) for s in stages],
         files=files,
         execution=execution,
     )
 
 
-def progress(c, p, batch, submission):
+def progress(c, p, batch, submission, *, version=1):
     execution = analysis_requests.execution(c, p, batch, submission)
     rows = list(
         c.execute(
@@ -191,7 +225,9 @@ def progress(c, p, batch, submission):
         .one()
     )
     rows = [dict(r, progress_revision=r["progress_revision"] or 0) for r in rows]
-    return summarize(p.organization_id, batch, submission, execution, rows, files)
+    return summarize(
+        p.organization_id, batch, submission, execution, rows, files, version=version
+    )
 
 
 def discover(request, c, p):
@@ -238,3 +274,43 @@ def request_progress(request, c, p, batch, submission):
         )
         items.append(dict(request_id=row["id"], observation=payload))
     return dict(items=items, next_cursor=page["next_cursor"])
+
+
+def outcomes(c, p, batch, submission):
+    # Receipt authority binds both the batch and the selected submission before
+    # any aggregate read. Never borrow the mutable cases' business outcome.
+    analysis_requests.receipt(c, p, batch, submission)
+    row = (
+        c.execute(
+            text("""
+        SELECT count(*) AS total,
+          count(*) FILTER (WHERE j.disposition='accepted') AS accepted,
+          count(*) FILTER (WHERE j.disposition='accepted' AND ra.outcome='auto_cleared') AS auto_cleared,
+          count(*) FILTER (WHERE j.disposition='accepted' AND ra.outcome='awaiting_review') AS review_required,
+          count(*) FILTER (WHERE j.disposition='accepted' AND ra.outcome='human_resolved') AS human_resolved,
+          count(*) FILTER (WHERE j.disposition='accepted' AND ra.request_id IS NULL) AS unavailable,
+          count(*) FILTER (WHERE j.disposition='historical') AS historical,
+          count(*) FILTER (WHERE j.disposition='invalid') AS invalid,
+          count(*) FILTER (WHERE cs.active_request_id IS DISTINCT FROM r.id) AS superseded
+        FROM app.analysis_submission_requests m
+        JOIN app.analysis_requests r ON r.organization_id=m.organization_id AND r.id=m.request_id
+        JOIN app.cases cs ON cs.organization_id=r.organization_id AND cs.id=r.case_id
+        LEFT JOIN app.sync_jobs j ON j.organization_id=r.organization_id AND j.request_id=r.id
+        LEFT JOIN app.analysis_results a ON a.organization_id=r.organization_id AND a.case_id=r.case_id AND a.request_id=r.id AND a.disposition='accepted'
+        LEFT JOIN app.run_acceptances ra ON ra.organization_id=r.organization_id AND ra.case_id=r.case_id AND ra.request_id=r.id AND ra.result_id=a.id AND ra.complete
+        WHERE m.organization_id=:org AND m.submission_id=:submission
+    """),
+            dict(org=p.organization_id, submission=submission),
+        )
+        .mappings()
+        .one()
+    )
+    if row["total"] > 1000:
+        raise AccessDenied(503, "dependency_unavailable")
+    return RunOutcomes(
+        organization_id=p.organization_id,
+        batch_id=batch,
+        submission_id=submission,
+        observed_at=datetime.now(timezone.utc),
+        **dict(row),
+    )

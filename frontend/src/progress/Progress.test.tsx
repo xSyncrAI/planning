@@ -17,6 +17,7 @@ beforeEach(()=>{
  vi.stubGlobal('matchMedia',vi.fn((q:string)=>({matches:q.includes('reduced-motion')&&reduced,media:q,onchange:null,addListener:vi.fn(),removeListener:vi.fn(),addEventListener:vi.fn(),removeEventListener:vi.fn(),dispatchEvent:vi.fn()})))
  vi.stubGlobal('fetch',vi.fn(async(path:string)=>{
   if(outage)throw new TypeError('offline')
+  if(path.endsWith('/progress/outcomes'))return new Response('{}',{status:404})
   return new Response(JSON.stringify(path.includes('/analysis-progress')?{items:[current],next_cursor:null}:current),{status:200})
  }))
 })

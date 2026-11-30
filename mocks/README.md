@@ -56,7 +56,7 @@ Validation: checked the review interactions, receipt citation, duplicate decisio
 - Open Harbor Packaging's extraction exception, correct `PO-1O45` to `PO-1045`, and simulate reevaluation and automatic clearance.
 - An unchanged rerun increments **Analysis run** while retaining **Input revision**; the verified PO correction increments both.
 - Inspect the case history after actions.
-- Use New batch to preview filenames and load two fixed synthetic invoices. Selected files are never uploaded, read, or parsed.
+- Use New batch to preview filenames and load 15 fixed synthetic invoice cases (6 auto-cleared and 9 requiring review). Selected files are never uploaded, read, or parsed.
 - Explore Overview, Batches, Evidence library, and Evaluation through the sidebar.
 - Reset sample data to restart. **Refreshing the page also resets all demo changes**, including decisions, corrections, requests, and submissions. A persistent sidebar notice discloses this limitation.
 
@@ -80,17 +80,21 @@ Select synthetic files and submit their filenames. Return to the owner view to s
 
 ## Animated batch-processing preview
 
-Choose **New batch → Run sample batch** to see an approximately eighteen-second, five-stage animation: validation, extraction, matching, reconciliation checks, and outcomes. **Continue browsing** (or the close button) dismisses the dialog while the preview runs; use the workspace banner’s **View progress** to reopen it. Completion adds the same two fixed auto-cleared sample invoices. Refreshing resets the simulation.
+The user approved the expanded pipeline design on November 29, 2026. Production implementation was delivered and user-reviewed in [xSyncrAI-078](../tasks/xSyncrAI-078.md) and its [OpenSpec proposal](../openspec/changes/archive/2026-11-29-expand-visual-processing-pipeline/proposal.md), now synced and archived. Completed story 074 retains its original delivery status; the mock is not production acceptance evidence.
 
-Stage labels and progress are simulated, not real worker telemetry or elapsed-time predictions. The animation respects reduced-motion preferences. Production design should use server-reported per-stage counts, processed/total files, early case outcomes, last-progress time, and explicit retry/failure states. Large batches should run durably while users browse; polling or events reconnect to the actual job. Do not invent percentages or completion estimates. Processing completion and human review completion remain separate.
+After sample sign-in, open **Batches → Pipeline design preview** for a paused, inspectable view, or **New batch → Run sample batch** for an approximately 22-second, five-stage simulation. The fixture represents 4 synthetic source files and 15 invoice requests. Completion loads 15 synthetic invoice cases (6 auto-cleared, 9 requiring review), leaves the completion dialog open, and makes results available through **View cases**. Early accepted results can also be inspected. Refreshing resets the simulation.
 
-Animation design controls: **Previous stage** and **Next stage** step through the five stages and pause automatic advancement. The boundary buttons are disabled at the first/last stage. Toggle **Auto-play** to resume and finish the sample batch. These controls are for mock design, not production job controls.
+The existing carousel retains its five distinct icons/colors and 1.4-second transitions. A larger illustration below it explains validation, extraction, supporting-record matching, reconciliation, or outcome preparation. Motion only runs for an active, observed stage; completed, queued, stalled, and unavailable stages remain static. **Motion** can disable transitions and illustrations, and system reduced-motion preferences always override it.
 
-The processing preview uses a five-stage carousel: shield (validation), scan lines (extraction), linked records (matching), scales (reconciliation), and checked report (outcomes). The current stage is centered and enlarged; neighboring stages are smaller and muted. Previous/Next and Auto-play move the same carousel. Each stage retains its own color; reduced-motion disables sliding and floating.
+The live-status header stays separate from the carousel's presented stage. Four workload tiles show queued, running, completed, and failed analysis requests; the distribution strip and 15 miniature tiles visualize those counts without a percentage or ETA. Accepted outcomes and results awaiting an outcome remain separate. Stage badges show concurrent activity, and source-file readiness remains a separate cohort.
 
-Carousel transitions slide, scale, and fade over 1.4 seconds; Auto-play advances every 3.6 seconds so each stage settles before the next transition. Reduced-motion preferences intentionally keep transitions instant.
+Under **Preview controls**, select live processing, concurrent stages, stage updates unavailable, all updates unavailable, no recent progress, partial processing failure, completed batch, completed stage recap, or a 1,000-request batch. The large-batch view uses an aggregated strip rather than 1,000 animated elements. **Previous stage / Next stage** pause playback; **Auto-play** resumes the live simulation or the completed-stage recap. **Replay batch** restarts the presentation without duplicating sample cases. **End preview** removes the banner and allows sample-data reset.
 
-The processing layout now shows only the stage carousel and a centered explanation of the current stage beneath it. The duplicate stage checklist and completed-stage counter were removed; design navigation and Auto-play remain available.
+Use the **Stage illustration**, **Workload display**, **Stage activity badges**, and **Batch activity** switches to compare simpler versions. **Processing details & sample request activity** exposes illustrative request rows, cohort explanations, and freshness information. Scenario controls and all counts are design fixtures, not real worker telemetry. They do not upload or parse files, call AI, or represent elapsed-time predictions.
+
+**Continue browsing** or the close button dismisses the dialog while the simulation runs. The workspace banner shows counters and reopens the same preview. Missing stage updates preserve execution totals, while a full outage labels all totals as last observed. Completion distinguishes execution, accepted outcomes, and business review; clearance never authorizes payment.
+
+Verification: inline JavaScript syntax and DOM interaction checks cover all nine scenarios, fixture count consistency, feature switches, background completion, early/full result navigation, and duplicate-free replay. Browser visual review remains pending because the browser connection was unavailable and the native Chrome check was interrupted. Responsive styles provide a two-column desktop view and stacked layout below 650 pixels, but rendered desktop/mobile geometry has not been verified.
 
 Review queue styling: alternating white/soft neutral rows, a stronger mint hover/keyboard-focus highlight with a teal leading accent, and warm amber rounded Review required badges. Awaiting information retains its own blue mail badge; status text and icons remain visible alongside color.
 

@@ -1,0 +1,84 @@
+{
+  "artifacts": {
+    "application.openapi.json": {
+      "owner": "application-api",
+      "sha256": "6533c438a0e77b9617d4fe44c86d549b8965fa1bf3ca2af2d1d279a003507bad",
+      "status": "implemented"
+    },
+    "business-foundation.openapi.json": {
+      "owner": "application-api",
+      "sha256": "d81ebea788580bfa6a444cf9aa496a31bfe0ea3678dc1f1aa70f7448856c38d5",
+      "status": "planned"
+    },
+    "examples/case-corrections.json": {
+      "owner": "application-api",
+      "sha256": "1cd9574a0170a75f1631afc5415acc2606996d06e97a241fe925a43cbb0bb668",
+      "status": "planned"
+    },
+    "examples/case-decisions.json": {
+      "owner": "application-api",
+      "sha256": "e1776ba3b1bf371aa15aa42e262edee2b236b8cd92570d81525351af0b2cdc11",
+      "status": "planned"
+    },
+    "examples/check-outcomes.json": {
+      "owner": "application-api",
+      "sha256": "1889b8402c4070b3bb2136ed8a182ce84936ed94bfd9c5fecbf9886b84ea49dd",
+      "status": "planned"
+    },
+    "examples/citations.json": {
+      "owner": "application-api",
+      "sha256": "0a2be271b8a7ca512f1a21b472ce041f37fa683a352f3296cc5eb7c79963befe",
+      "status": "planned"
+    },
+    "examples/components.json": {
+      "owner": "application-api",
+      "sha256": "1f4be27309400241ea82bf382e335cf9613a4b3098eb38d58615a3c8a2b00a11",
+      "status": "planned"
+    },
+    "examples/evaluation.json": {
+      "owner": "application-api",
+      "sha256": "1412a54f1fc9f5e971cfc05f904d6687d2d959dab41bd4591ae71bc19ca97c5b",
+      "status": "planned"
+    },
+    "examples/history.json": {
+      "owner": "application-api",
+      "sha256": "7650887ad86ed4f928ecfb92925c7f1dce1d08a4d1aa9009b43619ddcb5e6e2c",
+      "status": "planned"
+    },
+    "examples/intake-mapping.json": {
+      "owner": "application-api",
+      "sha256": "e5dee9f88cee047088d69c27c8aa32147cec223a3274c458ecd41eece56ca70a",
+      "status": "planned"
+    },
+    "examples/link-discovery.json": {
+      "owner": "application-api",
+      "sha256": "5754a1a8e8420625429acc7ba5ec94a00b4bd02e47f6d428a7cce1db99971c20",
+      "status": "planned"
+    },
+    "examples/matching.json": {
+      "owner": "application-api",
+      "sha256": "4cb1b6dd62e58b47e5756b3e1ca2f49d11851459d776a3a69e482a6a83a1762e",
+      "status": "planned"
+    },
+    "examples/retries.json": {
+      "owner": "application-api",
+      "sha256": "2c55a2b4478f8fe50bbecce3964f4450c8d313bb4d751fa871ab23db405ed1a6",
+      "status": "planned"
+    },
+    "examples/review-projection.json": {
+      "owner": "application-api",
+      "sha256": "4fe68b4564a08cdaf66a0bf00f1f875f525cdbfeed342f44b217bfcf83098e5b",
+      "status": "planned"
+    },
+    "examples/summary.json": {
+      "owner": "application-api",
+      "sha256": "1e145881d67139b85e903dd4ff658bcd3a4a32e4f535f6f74a3f524bc28d934c",
+      "status": "planned"
+    }
+  },
+  "migration_plan_sha256": "35e3e51f1f83f5f076defb2530c4e34a20e03c568966077badbfafba7dcf4fdf",
+  "previous": "24.0.0",
+  "source_manifest_sha256": "6597e874564339ec3a91f15b74e388f63b7070d4adff693804e38cc27afb2394",
+  "state": "candidate",
+  "version": "25.0.0"
+}

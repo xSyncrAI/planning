@@ -198,3 +198,32 @@ observation/heartbeat; it never triggers a retry or terminal failure. Successful
 backoff remains unchanged. The dialog holds observed stages for at least one second
 and visits confirmed completed stages in order without delaying execution or result access. Progress
 revision guards late responses; retry command identity remains unchanged.
+
+### Expanded visual progress (078)
+
+The additive `/progress/v2` read returns `batch-progress-v2`. Stage counts include
+`blocked`; known stage totals equal completed + running + failed + queued + blocked.
+Completed prerequisites remain completed after later failure. Mixed stages retain
+blocked participants alongside running/queued peers. Released `/progress` and
+`batch-progress-v1` discovery remain compatible; their legacy queued counts can
+include blocked work. No worker pacing, execution capacity or outcome policy changes.
+
+`/progress/outcomes` returns closed `accepted-run-outcomes-v1`, scoped to the
+organization/batch/submission authorized by its receipt. A bounded aggregate joins
+submission membership and accepted results to immutable `app.run_acceptances`.
+Auto-cleared, Review required and Human-resolved describe outcomes at acceptance,
+not current review status. Accepted results without an acceptance witness retain
+explicit unavailable category coverage. Historical/invalid results cannot establish
+clearance; superseded request state overlaps recorded acceptance and does not erase
+it. Summary observation time is independent of progress observations. Both new
+reads are read-only and need no new database migration on the current baseline.
+
+The browser retains independent execution/stage/summary/activity freshness.
+A successful database read is not evidence of recent worker advancement. Missing
+stage payloads and workflow observation errors can leave execution totals readable.
+Transient summary failure retries after terminal execution through bounded visible
+polling; successful terminal coverage or explicit unsupported coverage stops those
+retries. Request activity uses existing paginated `/progress/requests` and
+`/execution/requests` only while expanded, joined by request identity and cursor.
+
+Reviewed story [078](../tasks/xSyncrAI-078.md) is complete; see its [archived change](../openspec/changes/archive/2026-11-29-expand-visual-processing-pipeline/proposal.md) and maintained [processing workspace](../openspec/specs/owner-intake-workspace/spec.md) / [analysis persistence](../openspec/specs/analysis-persistence/spec.md) specifications.

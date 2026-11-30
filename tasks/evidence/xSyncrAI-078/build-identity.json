@@ -1,0 +1,25 @@
+{
+  "story": "xSyncrAI-078",
+  "change": "expand-visual-processing-pipeline",
+  "status": "In Review",
+  "base_git_head": "745afcc593e093f03da4c73a818ac6adaba9084b",
+  "uncommitted_workspace": true,
+  "mock_sha256": "76b882edc91320da351ff2527165748917191c69b773a6c55483a29f04b904ce",
+  "production_index_sha256": "aafb0baf5d2aea78b084b58584950c05ac2821be9339feb02414b89fee459b76",
+  "built_assets_sha256": {
+    "assets/index-C4u0qalb.js": "5e370a2318967d4754eca4e2730ea06d90c2fe48b8ae14071182e6f08fb2bb64",
+    "assets/render-cvFoY6Z1.css": "2c9ae2e4049bf61f888ad48857d21d9e2b2d0c6eb6d3fefc9f7a7469b485db79",
+    "assets/render-fnlMOccE.js": "406138e680b24485e7cc007751aa183d53af03d1c232aa5a7e9ab8446cf94f92",
+    "favicon.svg": "69bee8bfb6393bb90d89feecc0e4b558f3ea484922dbbb35e5c7bb1c34f096af",
+    "index.html": "aafb0baf5d2aea78b084b58584950c05ac2821be9339feb02414b89fee459b76"
+  },
+  "frontend_tests": 661,
+  "backend_targeted_tests": 77,
+  "viewports": [
+    1440,
+    390
+  ],
+  "paid_provider_calls": 0,
+  "browser_basis": "synthetic API observations; separate disposable real database/API checks",
+  "contract_candidate": "25.0.0"
+}

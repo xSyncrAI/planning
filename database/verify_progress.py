@@ -117,6 +117,18 @@ def application(cluster, client, principal, fixture, source_bytes):
             Settings(_env_file=None),
         )
     path = base + f"/batches/{batch}/analysis-submissions/{receipt['id']}/progress"
+    v2 = client.get(path + "/v2")
+    assert v2.status_code == 200, v2.text
+    assert v2.json()["progress_version"] == "batch-progress-v2"
+    assert all("blocked" in stage for stage in v2.json()["stages"])
+    accepted = client.get(path + "/outcomes")
+    assert accepted.status_code == 200, accepted.text
+    assert accepted.json()["total"] == 2 and accepted.json()["accepted"] == 0
+    assert accepted.json()["basis"] == "recorded_run_acceptance"
+    foreign = path.replace(str(org), str(uuid4()))
+    assert client.get(foreign + "/v2").status_code in {403, 404}
+    assert client.get(foreign + "/outcomes").status_code in {403, 404}
+
     response = client.get(path)
     assert response.status_code == 200, response.text
     p = response.json()
@@ -345,17 +357,140 @@ def application(cluster, client, principal, fixture, source_bytes):
             flush=True,
         )
 
+        accepted_outcome_fixture(cluster, client, principal, fixture)
+
     finally:
         engine.dispose()
         sync.dispose()
 
 
+def accepted_outcome_fixture(cluster, client, principal, fixture):
+    """Test-only seeded acceptance witnesses, not workflow execution evidence."""
+    batch, _ = fixture(6)
+    org = principal.organization_id
+    base = f"/api/v1/organizations/{org}/batches/{batch}"
+    ready = client.get(base + "/analysis-readiness").json()
+    command = ready["configuration"] | dict(
+        expected_context_generation=ready["expected_context_generation"]
+    )
+    # Existing helper submits through the actual authorized service transaction.
+    from src.analysis_models import Command
+    from src.analysis_requests import submit
+    from src.config import Settings
+
+    engine = create_engine(cluster.target.url("app"), hide_parameters=True)
+    try:
+        with engine.begin() as c:
+            c.exec_driver_sql("SET LOCAL ROLE xs_app")
+            c.execute(
+                text(
+                    "SELECT set_config('xsyncrai.organization_id',:org,true),set_config('xsyncrai.user_id',:uid,true)"
+                ),
+                dict(org=str(org), uid=str(principal.user_id)),
+            )
+            receipt = submit(
+                c,
+                principal,
+                batch,
+                None,
+                "progress078-outcomes",
+                Command(**command),
+                Settings(_env_file=None),
+            )
+        path = base + f"/analysis-submissions/{receipt['id']}/progress/outcomes"
+        with cluster.admin() as c:
+            rows = c.execute(
+                "SELECT r.id,r.case_id FROM app.analysis_requests r JOIN app.analysis_submission_requests m ON m.organization_id=r.organization_id AND m.request_id=r.id WHERE m.submission_id=%s ORDER BY r.id",
+                (receipt["id"],),
+            ).fetchall()
+            for i, (request, case) in enumerate(rows):
+                disposition = (
+                    "accepted" if i < 4 else "historical" if i == 4 else "invalid"
+                )
+                result, event = uuid4(), uuid4()
+                c.execute(
+                    "INSERT INTO app.sync_jobs(request_id,organization_id,state,disposition) VALUES(%s,%s,'completed',%s)",
+                    (request, org, disposition),
+                )
+                c.execute(
+                    "INSERT INTO app.analysis_results(id,organization_id,case_id,request_id,payload,result_fingerprint,disposition) VALUES(%s,%s,%s,%s,'{}',%s,%s)",
+                    (result, org, case, request, "0" * 64, disposition),
+                )
+                if i < 3:
+                    outcome = ["auto_cleared", "awaiting_review", "human_resolved"][i]
+                    c.execute(
+                        "INSERT INTO app.case_events(id,organization_id,case_id,request_id,event_type,metadata) VALUES(%s,%s,%s,%s,'synthetic_acceptance_witness','{}')",
+                        (event, org, case, request),
+                    )
+                    c.execute(
+                        "INSERT INTO app.run_acceptances VALUES(%s,%s,%s,%s,%s,clock_timestamp(),%s,'application-clearance-v1','decision-scope-v1',true)",
+                        (org, case, request, result, event, outcome),
+                    )
+        first = client.get(path)
+        assert first.status_code == 200, first.text
+        counts = first.json()
+        assert [
+            counts[k]
+            for k in [
+                "total",
+                "accepted",
+                "auto_cleared",
+                "review_required",
+                "human_resolved",
+                "unavailable",
+                "historical",
+                "invalid",
+            ]
+        ] == [6, 4, 1, 1, 1, 1, 1, 1], counts
+        with cluster.admin() as c:
+            c.execute(
+                "UPDATE app.cases SET active_request_id=NULL,last_accepted_outcome='human_resolved' WHERE organization_id=%s AND batch_id=%s",
+                (org, batch),
+            )
+        later = client.get(path).json()
+        assert later["superseded"] == 6
+        assert all(
+            later[k] == counts[k]
+            for k in [
+                "accepted",
+                "auto_cleared",
+                "review_required",
+                "human_resolved",
+                "unavailable",
+            ]
+        )
+        assert client.get(path.replace(str(org), str(uuid4()))).status_code in {
+            403,
+            404,
+        }
+        assert client.get(path.replace(receipt["id"], str(uuid4()))).status_code == 404
+        print(
+            "PASS 078 immutable accepted-run categories, unknown coverage, historical/invalid, superseded stability and foreign submission denial (seeded witnesses)",
+            flush=True,
+        )
+    finally:
+        engine.dispose()
+
+
 def main():
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--outcomes-only", action="store_true")
+    args = parser.parse_args()
     cluster = DisposableCluster().start()
     try:
         initialize(cluster.target, cluster.admin_url())
-        workflow_fences(cluster)
-        run(cluster, sync_check=application)
+        if args.outcomes_only:
+            run(
+                cluster,
+                sync_check=lambda cl, client, principal, fixture, source: (
+                    accepted_outcome_fixture(cl, client, principal, fixture)
+                ),
+            )
+        else:
+            workflow_fences(cluster)
+            run(cluster, sync_check=application)
         print(
             "PASS 074 disposable migration and API verification; zero paid provider calls"
         )

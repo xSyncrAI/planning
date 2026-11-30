@@ -16,6 +16,7 @@ try{for(const width of [1440,390]){
   const p=new URL(route.request().url()).pathname;let v={items:[],next_cursor:null},status=200
   if(p.endsWith('/auth/me'))v=profile
   else if(p.includes('/analysis-progress'))v={items:[current],next_cursor:null}
+  else if(p.endsWith('/progress/v2')||p.endsWith('/progress/outcomes')){v={};status=404}
   else if(p.endsWith('/progress')||p.endsWith('/execution')){v=p.endsWith('/execution')?current.execution:current;if(outage){v={};status=503}}
   else if(p.endsWith('/analysis-readiness'))v={allowed:false,owner_eligible:true,reason_codes:[],expected_context_generation:'1',configuration:null,submission:{id,batch_id:batch,request_count:20}}
   else if(p.endsWith('/batches/'+batch))v={id:batch,organization_id:org,name:'Synthetic batch '+('long name '.repeat(20)),state:'ready',intakes:[],finalization:{id,batch_id:batch,user_id:id,state:'ready',created_at:'2026-11-25T12:00:00Z',included_document_ids:[id],excluded_document_ids:[]}}

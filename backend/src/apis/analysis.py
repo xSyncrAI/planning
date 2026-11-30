@@ -24,7 +24,13 @@ from src.apis.intake_provenance import contract
 from src.authorization import AccessDenied, OwnerRouter
 from src.case_corrections import owner
 from src.case_inspection import identifier
-from src.contracts.progress import BatchProgress, ProgressPage, RequestProgressPage
+from src.contracts.progress import (
+    BatchProgress,
+    BatchProgressV2,
+    ProgressPage,
+    RequestProgressPage,
+    RunOutcomes,
+)
 from src.correction_models import unique_object
 
 router = OwnerRouter(
@@ -448,3 +454,46 @@ def request_progress(request, c, p):
 )
 def progress_discovery(request, c, p):
     return response(ProgressPage, batch_progress.discover(request, c, p))
+
+
+@router.operation(
+    "/batches/{batch_id}/analysis-submissions/{submission_id}/progress/v2",
+    permission="read",
+    methods=["GET"],
+    read_snapshot=True,
+    response_model=BatchProgressV2,
+    responses=ERRORS,
+    openapi_extra=metadata("batch_id", "submission_id"),
+)
+def progress_v2(request, c, p):
+    return response(
+        BatchProgressV2,
+        batch_progress.progress(
+            c,
+            p,
+            identifier(request.path_params["batch_id"]),
+            identifier(request.path_params["submission_id"]),
+            version=2,
+        ),
+    )
+
+
+@router.operation(
+    "/batches/{batch_id}/analysis-submissions/{submission_id}/progress/outcomes",
+    permission="read",
+    methods=["GET"],
+    read_snapshot=True,
+    response_model=RunOutcomes,
+    responses=ERRORS,
+    openapi_extra=metadata("batch_id", "submission_id"),
+)
+def progress_outcomes(request, c, p):
+    return response(
+        RunOutcomes,
+        batch_progress.outcomes(
+            c,
+            p,
+            identifier(request.path_params["batch_id"]),
+            identifier(request.path_params["submission_id"]),
+        ),
+    )
