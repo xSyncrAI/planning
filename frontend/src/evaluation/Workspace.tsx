@@ -4,6 +4,8 @@ import {useSearchParams} from 'react-router'
 import {useAppSelector} from '../session/store'
 import {useSessionRuntime} from '../session/context'
 import {surfaces} from '../theme/theme'
+import {EvaluationHeading} from '../components/PageHeadings'
+import {focusPageHeading} from '../components/pageFocus'
 import {client,EvaluationError,type Published,type Run,type Metric} from './api'
 const human=(s:string)=>s.replaceAll('_',' ').replace(/^./,x=>x.toUpperCase())
 const panel={p:3,minWidth:0,border:`1px solid ${surfaces.border}`,boxShadow:surfaces.shadow,overflowWrap:'anywhere'} as const
@@ -15,7 +17,7 @@ function Scoped({org}:{org:string}){
  const [result,setResult]=useState<{key:string;items:Run[];next:string|null;data:Published|null;error:EvaluationError|null;loading:boolean}>({key:'',items:[],next:null,data:null,error:null,loading:true})
  const [retry,setRetry]=useState(0),[cursor,setCursor]=useState<string|null>(null)
  const run=params.get('run'),path=params.get('path'),stage=params.get('stage'),key=`${run??''}:${cursor??''}:${retry}`
- useEffect(()=>{document.title='xSyncrAI · Evaluation';document.querySelector<HTMLElement>('main h1')?.focus()},[])
+ useEffect(()=>{document.title='xSyncrAI · Evaluation';focusPageHeading()},[])
  useEffect(()=>{
   const controller=new AbortController(),api=client(org,controller.signal,()=>runtime.endSession())
   void(async()=>{
@@ -33,7 +35,7 @@ function Scoped({org}:{org:string}){
  const metrics=report?.aggregate.metrics.filter(m=>(!path||m.path===path)&&(!stage||m.stage===stage))??[]
  function select(name:string,value:string){const q=new URLSearchParams(params);if(value)q.set(name,value);else q.delete(name);if(name==='run'){q.delete('path');q.delete('stage')}if(name==='path')q.delete('stage');setParams(q)}
  const cards:[string,string[]][]=[['Unsafe auto-clears',['unsafe_auto_clear_rate','unsafe_review_required_rate']],['Exception precision / recall',['exception_precision','exception_recall']],['Evidence traceability',['evidence_traceability','localization_availability','localization_accuracy','extraction_value_correctness','matching_correctness']],['Structured-output validity',['structured_output_validity']],['Processing reliability',['latency','retries','failure_isolation']]]
- return <Box sx={{minWidth:0}}><Typography variant="overline">Quality / Evaluation</Typography><Typography component="h1" variant="h1" tabIndex={-1} sx={{mb:1}}>A measurable reconciliation workflow.</Typography><Typography color="text.secondary" sx={{mb:3}}>Evaluation of the MVP 1 synthetic dataset.</Typography>
+ return <Box sx={{minWidth:0}}><EvaluationHeading/>
  {!current&&<><LinearProgress aria-label="Loading evaluation"/><Typography role="status">Loading evaluation…</Typography></>}
  {current?.error&&<Alert severity="error" action={current.error.status!==403&&<Button onClick={()=>setRetry(x=>x+1)}>Retry</Button>}>{current.error.status===403?'You no longer have access to this evaluation.':current.error.message}</Alert>}
  {current&&!current.error&&<>

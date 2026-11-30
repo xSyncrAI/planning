@@ -11,6 +11,8 @@ import { uploadSelection } from './selection'
 import { consumeBatchIntent } from './creationIntent'
 import { AnalysisStart } from './AnalysisStart'
 import { AiUsage } from './AiUsage'
+import { IntakeHeading, RouteHeading } from '../components/PageHeadings'
+import { focusPageHeading } from '../components/pageFocus'
 import { createIntakeClient, IntakeError, selectable, uuid, type Batch, type Document, type Inspection, type IntakeClient, type Page } from './api'
 
 const rowStyle = { p: 2.5, gap: 2, alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' } } as const
@@ -55,8 +57,8 @@ function FinalizationWarning({documents}:{documents:Document[]}) {
   </>
 }
 function Heading({title,subtitle,action}:{title:string;subtitle:string;action?:React.ReactNode}) {
-  useEffect(() => { document.title = `xSyncrAI · ${title}`; document.querySelector<HTMLElement>('h1')?.focus() },[title])
-  return <Stack spacing={1.5} sx={{mb:3}}><Typography variant="overline" color="text.secondary">{title === 'Evidence library' ? 'Evidence / Library' : 'Intake / Batches'}</Typography><Stack direction={{xs:'column',sm:'row'}} sx={{gap:2,justifyContent:"space-between"}}><Typography component="h1" variant="h1" tabIndex={-1}>{title}</Typography>{action}</Stack><Typography color="text.secondary">{subtitle}</Typography></Stack>
+  useEffect(() => { document.title = `xSyncrAI · ${title}`; focusPageHeading('h1') },[title])
+  return <IntakeHeading title={title} subtitle={subtitle} action={action}/>
 }
 function Preview({value,onClose}:{value:{url:string;text?:string;type:string;filename:string}|null;onClose:()=>void}) {
   return <Dialog open={!!value} onClose={onClose} fullWidth maxWidth="lg"><DialogTitle sx={{overflowWrap:'anywhere'}}>{value?.filename}</DialogTitle><DialogContent>
@@ -102,7 +104,7 @@ function ScopedWorkspace({org,kind}:{org:string;kind:'batches'|'evidence'|'detai
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(()=>{const controller=new AbortController();setScope({controller,client:createIntakeClient(org,controller.signal,()=>runtime.endSession())});return()=>controller.abort()},[org,runtime])
   const [error,setError]=useState<unknown>(null)
-  if(!scope)return <Typography role="status">Loading intake workspace…</Typography>
+  if(!scope)return <><RouteHeading pathname={location.pathname}/><Typography role="status">Loading intake workspace…</Typography></>
   const {client,controller}=scope
   const recheck=()=>void runtime.check(location.pathname)
   const props={client,signal:controller.signal,writable,error,fail:setError,recheck}

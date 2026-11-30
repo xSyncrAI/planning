@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { Provider } from 'react-redux'
@@ -53,7 +53,8 @@ it('fails closed when the layout is mounted without a checked boundary context',
   expect(privatePage).not.toHaveBeenCalled()
   expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
   expect(screen.queryByText('Private owner name')).not.toBeInTheDocument()
-  expect(screen.getByRole('progressbar',{name:'Checking account access'})).toBeVisible()
+  // The status is announced at once; its spinner only fades in for a slow check.
+  expect(screen.getByRole('progressbar',{name:'Checking account access'}).closest('[role="status"]')).not.toBeNull()
 })
 it.each([401,503])('removes the retained frame when a warm check fails with %s',async status=>{
   const {me}=setup();await screen.findByText('private-evidence.csv')
@@ -66,4 +67,80 @@ it.each([401,503])('removes the retained frame when a warm check fails with %s',
   expect(screen.queryByLabelText('Workspace menu')).not.toBeInTheDocument()
   expect(screen.queryByText('private-evidence.csv')).not.toBeInTheDocument()
   expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+})
+
+const held=()=>{
+  let release!:(value:{profile:typeof profile;deadline:number})=>void,reject!:(error:SessionError)=>void
+  const pending=new Promise<{profile:typeof profile;deadline:number}>((resolve,fail)=>{release=resolve;reject=fail})
+  return {pending,release:()=>release({profile,deadline:Date.now()+3600000}),reject:(status:number)=>reject(new SessionError(status))}
+}
+const heldRow=(label:string)=>within(screen.getByLabelText('Workspace menu')).getByText(label)
+it('keeps public sidebar labels and the page heading in place while held, without navigation or private content',async()=>{
+  const {me}=setup();await screen.findByText('private-evidence.csv')
+  const check=held();me.mockImplementationOnce(()=>check.pending)
+  act(()=>fireEvent(window,new Event('focus')))
+  await screen.findByRole('progressbar',{name:'Checking account access'})
+  for(const route of ['Overview','Review queue','Batches','Client requests','Evidence library','Evaluation'])expect(heldRow(route)).toBeInTheDocument()
+  expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  expect(screen.queryByRole('link',{name:'Batches'})).not.toBeInTheDocument()
+  // Public heading copy keeps its place but is not announced as the destination.
+  expect(within(screen.getByRole('main')).getByText('The original evidence behind your intake.')).toBeInTheDocument()
+  expect(screen.queryByRole('heading',{level:1})).not.toBeInTheDocument()
+  for(const text of ['private-evidence.csv','Private owner name','private@example.test','Private organization'])expect(screen.queryByText(text,{exact:true})).not.toBeInTheDocument()
+  await act(async()=>check.release())
+  await screen.findByText('private-evidence.csv')
+})
+it('keeps the click that refocused the window and navigates only after the check succeeds',async()=>{
+  const {me}=setup();await screen.findByText('private-evidence.csv')
+  const check=held();me.mockImplementationOnce(()=>check.pending)
+  const reads=vi.mocked(fetch).mock.calls.length
+  // Window focus starts the check before the press is delivered (as in Chrome).
+  act(()=>fireEvent(window,new Event('focus')))
+  await screen.findByRole('progressbar',{name:'Checking account access'})
+  fireEvent.pointerDown(heldRow('Client requests'),{button:0});fireEvent.click(heldRow('Client requests'))
+  expect(screen.queryByRole('heading',{name:'Client requests',level:1})).not.toBeInTheDocument()
+  expect(vi.mocked(fetch).mock.calls).toHaveLength(reads)
+  await act(async()=>check.release())
+  await screen.findByRole('heading',{name:'Client requests',level:1})
+  expect(screen.getByRole('link',{name:'Client requests'})).toHaveAttribute('aria-current','page')
+})
+it('never queues or replays a press on held page content',async()=>{
+  const {me}=setup();await screen.findByText('private-evidence.csv')
+  const check=held();me.mockImplementationOnce(()=>check.pending)
+  act(()=>fireEvent(window,new Event('focus')))
+  await screen.findByRole('progressbar',{name:'Checking account access'})
+  const main=screen.getByRole('main')
+  for(const target of [main,...main.querySelectorAll<HTMLElement>('*')]){fireEvent.pointerDown(target,{button:0});fireEvent.pointerUp(target,{button:0});fireEvent.click(target)}
+  // A press that starts on page content and ends on a sidebar row is not navigation either;
+  // the browser sends its click to the common ancestor, not to the row.
+  fireEvent.pointerDown(main,{button:0});fireEvent.pointerUp(heldRow('Client requests'),{button:0});fireEvent.click(document.body)
+  await act(async()=>check.release())
+  await screen.findByRole('heading',{name:'Evidence library',level:1})
+  expect(screen.getByRole('link',{name:'Evidence library'})).toHaveAttribute('aria-current','page')
+  expect(vi.mocked(fetch).mock.calls.filter(([,init])=>(init?.method??'GET')!=='GET')).toHaveLength(0)
+})
+it.each([401,503])('discards held navigation intent when the check fails with %s',async status=>{
+  const {me}=setup();await screen.findByText('private-evidence.csv')
+  const check=held();me.mockImplementationOnce(()=>check.pending)
+  act(()=>fireEvent(window,new Event('focus')))
+  await screen.findByRole('progressbar',{name:'Checking account access'})
+  fireEvent.pointerDown(heldRow('Client requests'),{button:0});fireEvent.click(heldRow('Client requests'))
+  await act(async()=>check.reject(status))
+  await screen.findByRole('heading',{name:status===401?'Welcome back.':'Account service unavailable'})
+  expect(screen.queryByLabelText('Workspace menu')).not.toBeInTheDocument()
+  if(status===503){
+    await userEvent.click(screen.getByRole('button',{name:'Retry'}))
+    await screen.findByText('private-evidence.csv')
+    expect(screen.queryByRole('heading',{name:'Client requests',level:1})).not.toBeInTheDocument()
+  }
+})
+it('returns keyboard focus to the same sidebar link after a recheck of the same page',async()=>{
+  const {me}=setup();await screen.findByText('private-evidence.csv')
+  act(()=>screen.getByRole('link',{name:'Batches'}).focus())
+  const check=held();me.mockImplementationOnce(()=>check.pending)
+  act(()=>fireEvent(window,new Event('focus')))
+  await screen.findByRole('progressbar',{name:'Checking account access'})
+  await act(async()=>check.release())
+  await screen.findByText('private-evidence.csv')
+  expect(document.activeElement).toBe(screen.getByRole('link',{name:'Batches'}))
 })
