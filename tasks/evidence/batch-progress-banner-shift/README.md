@@ -49,3 +49,18 @@ Active (running) work is checked with the mocked `acceptance/progress-review.mjs
 - `finished-batch-1440-before-after.png`: the end state of opening the finished batch, main vs fix, at 1440 px.
 - `finished-batch-390-before-after.png`: the same comparison at 390 px.
 - `banner-open-and-dismissed-1440.png`: the banner after View progress, and the empty batch after Dismiss.
+
+## Review fix: the watched submission refreshes independently (e500f50)
+
+Headed installed Chrome against the real demo API. Batch B ("test", `df171b00…`) was selected
+for the banner through View progress, and every detail read for B (`/progress` and the
+`/execution` fallback) was left unanswered by the probe. Then batch A (`25556976…`) was opened
+from Batches.
+
+| Build | A's status card |
+| --- | --- |
+| Before (a3d5c92, with #22) | still "Queued for analysis · 2 cases" after 12 s (waiting behind B) |
+| After (e500f50, with #22) | "Execution completed · 2 cases" after 114 ms; B's read still outstanding |
+
+The banner probe and banner flow above were re-run on e500f50 (with #22) at 1440 and 390 px
+with the same results, and `acceptance/progress-review.mjs` passes.
