@@ -1,3 +1,6 @@
+# Promotional Video
+https://www.youtube.com/watch?v=D3lUpey-aes
+
 # xSyncrAI
 
 An AI-native business reconciliation, exception-management, and evidence-backed reporting platform. MVP 1 demonstrates the first procure-to-pay Business Pack using synthetic business data.
@@ -285,3 +288,4 @@ Use xSyncrAI-004 below as an example; replace it with your assigned story. Revie
 The assistant edits story data in JSON, runs `scripts/render_backlog.py`, and keeps task/index status aligned. Do not manually edit generated backlog story sections or duplicate OpenSpec checklists in task notes. When resuming in a new chat, provide the story ID and ask the assistant to read its task file and linked change before proceeding. If a skill shorthand is unavailable, use the explicit file-reading prompt above.
 
 Maintained presentation files live in `presentations/`. Temporary builds in `.presentation-build/` and generated copies in `output/` are excluded from version control. The product name is **xSyncrAI**; existing filenames and planned repository slugs remain unchanged.
+
